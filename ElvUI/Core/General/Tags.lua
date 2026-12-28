@@ -2,6 +2,7 @@ local E, L, V, P, G = unpack(ElvUI)
 local ElvUF = E.oUF
 local Tags = ElvUF.Tags
 local LC = E.Libs.Compat
+local HealComm = E.Libs.HealComm
 
 -- local RangeCheck = E.Libs.RangeCheck
 local Translit = E.Libs.Translit
@@ -30,7 +31,6 @@ local UnitClassification = UnitClassification
 local UnitDetailedThreatSituation = UnitDetailedThreatSituation
 local UnitExists = UnitExists
 local UnitFactionGroup = UnitFactionGroup
-local UnitGetIncomingHeals = UnitGetIncomingHeals
 local UnitGUID = UnitGUID
 local UnitHealthMax = UnitHealthMax
 local UnitIsAFK = UnitIsAFK
@@ -66,6 +66,13 @@ local PVP = PVP
 -- GLOBALS: UnitPower, UnitHealth, UnitName, UnitClass, UnitIsDead, UnitIsGhost, UnitIsDeadOrGhost, UnitIsConnected -- override during testing groups
 -- GLOBALS: GetTitleNPC, Abbrev, GetClassPower, GetQuestData, UnitEffectiveLevel, NameHealthColor -- custom ones we made
 
+local eventRemap = { -- events that dont exist on 3.3.5a
+	UNIT_HEALTH_FREQUENT = 'UNIT_HEALTH',
+	UNIT_POWER_FREQUENT = 'UNIT_MANA UNIT_RAGE UNIT_FOCUS UNIT_ENERGY UNIT_RUNIC_POWER',
+	UNIT_POWER_UPDATE = 'UNIT_MANA UNIT_RAGE UNIT_FOCUS UNIT_ENERGY UNIT_RUNIC_POWER',
+	UNIT_MAXPOWER = 'UNIT_MAXMANA UNIT_MAXRAGE UNIT_MAXFOCUS UNIT_MAXENERGY UNIT_MAXRUNIC_POWER'
+}
+
 local RefreshNewTags -- will turn true at EOF
 function E:AddTag(tagName, eventsOrSeconds, func, block, spells)
 	if block then return end -- easy killer for tags
@@ -73,7 +80,7 @@ function E:AddTag(tagName, eventsOrSeconds, func, block, spells)
 	if type(eventsOrSeconds) == 'number' then
 		Tags.OnUpdateThrottle[tagName] = eventsOrSeconds
 	else
-		Tags.Events[tagName] = 'UNIT_HEALTH'
+		Tags.Events[tagName] = gsub(eventsOrSeconds, '%S+', eventRemap)
 	end
 
 	-- we need to trigger the newindex on oUF side to set the env
@@ -214,7 +221,7 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 		end
 	end)
 
-	E:AddTag(format('classpower:%s', tagFormat), (E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE ' or '') .. 'UNIT_DISPLAYPOWER', function(unit)
+	E:AddTag(format('classpower:%s', tagFormat), (E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE ' or '') .. 'UNIT_POWER_FREQUENT UNIT_MAXPOWER UNIT_DISPLAYPOWER', function(unit)
 		local powerType = UnitPowerType(unit)
 		local min, max = UnitPower(unit, powerType), UnitPowerMax(unit, powerType)
 		if min ~= 0 then
@@ -250,7 +257,7 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 			return E:GetFormattedText(textFormat, UnitPower(unit, SPELL_POWER_MANA), UnitPowerMax(unit, SPELL_POWER_MANA), nil, true)
 		end)
 
-		E:AddTag(format('classpower:%s:shortvalue', tagFormat), (E.myclass == 'MONK' and 'UNIT_AURA ' or E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE ' or '') .. 'UNIT_DISPLAYPOWER', function(unit)
+		E:AddTag(format('classpower:%s:shortvalue', tagFormat), (E.myclass == 'MONK' and 'UNIT_AURA ' or E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE ' or '') .. 'UNIT_POWER_FREQUENT UNIT_MAXPOWER UNIT_DISPLAYPOWER', function(unit)
 			local powerType = UnitPowerType(unit)
 			local min, max = UnitPower(unit, powerType), UnitPowerMax(unit, powerType)
 			if min ~= 0 then
@@ -565,26 +572,28 @@ E:AddTag('manacolor', 'UNIT_DISPLAYPOWER', function()
 	return Hex(color.r, color.g, color.b)
 end)
 
-E:AddTag('incomingheals:personal', 'UNIT_HEAL_PREDICTION', function(unit)
-	local heal = UnitGetIncomingHeals(unit, 'player') or 0
+-- UnitGetIncomingHeals and UNIT_HEAL_PREDICTION dont exist on 3.3.5a, use LibHealComm instead
+E:AddTag('incomingheals:personal', 0.25, function(unit)
+	local guid = UnitGUID(unit)
+	local heal = guid and HealComm:GetHealAmount(guid, HealComm.ALL_HEALS, nil, E.myguid) or 0
 	if heal ~= 0 then
-		return E:ShortValue(heal)
+		return E:ShortValue(heal * (HealComm:GetHealModifier(guid) or 1))
 	end
 end)
 
-E:AddTag('incomingheals:others', 'UNIT_HEAL_PREDICTION', function(unit)
-	local personal = UnitGetIncomingHeals(unit, 'player') or 0
-	local heal = UnitGetIncomingHeals(unit) or 0
-	local others = heal - personal
+E:AddTag('incomingheals:others', 0.25, function(unit)
+	local guid = UnitGUID(unit)
+	local others = guid and HealComm:GetOthersHealAmount(guid, HealComm.ALL_HEALS) or 0
 	if others ~= 0 then
-		return E:ShortValue(others)
+		return E:ShortValue(others * (HealComm:GetHealModifier(guid) or 1))
 	end
 end)
 
-E:AddTag('incomingheals', 'UNIT_HEAL_PREDICTION', function(unit)
-	local heal = UnitGetIncomingHeals(unit) or 0
+E:AddTag('incomingheals', 0.25, function(unit)
+	local guid = UnitGUID(unit)
+	local heal = guid and HealComm:GetHealAmount(guid, HealComm.ALL_HEALS) or 0
 	if heal ~= 0 then
-		return E:ShortValue(heal)
+		return E:ShortValue(heal * (HealComm:GetHealModifier(guid) or 1))
 	end
 end)
 

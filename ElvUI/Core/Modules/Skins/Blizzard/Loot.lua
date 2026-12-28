@@ -43,7 +43,6 @@ function S:LootFrame()
 		_G['LootButton'..i..'NameFrame']:Hide()
 
 		S:HandleItemButton(button, true)
-		S:HandleIconBorder(button.IconBorder, button.backdrop)
 
 		button:NudgePoint(nil, 30, nil, nil, true)
 	end
@@ -62,7 +61,7 @@ function S:LootFrame()
 		local button = _G['LootButton'..index]
 		local slot = (numLootToShow * (LootFrame.page - 1)) + index
 		if button and button:IsShown() then
-			local texture, _, isQuestItem, questId, isActive
+			local texture, _, quality, isQuestItem, questId, isActive
 			if LootFrame.AutoLootTable then
 				local entry = LootFrame.AutoLootTable[slot]
 				if entry.hide then
@@ -70,15 +69,22 @@ function S:LootFrame()
 					return
 				else
 					texture = entry.texture
+					quality = entry.quality
 					isQuestItem = entry.isQuestItem
 					questId = entry.questId
 					isActive = entry.isActive
 				end
 			else
-				texture, _, _, _, _, _, isQuestItem, questId, isActive = GetLootSlotInfo(slot)
+				texture, _, _, quality, _, isQuestItem, questId, isActive = GetLootSlotInfo(slot)
 			end
 
 			if texture then
+				if quality and quality > 1 then
+					button.backdrop:SetBackdropBorderColor(E:GetItemQualityColor(quality))
+				else
+					button.backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
+				end
+
 				if questId and not isActive then
 					LCG.ShowOverlayGlow(button)
 				elseif questId or isQuestItem then

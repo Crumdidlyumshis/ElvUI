@@ -293,7 +293,7 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 
 		return nameColor
 	else
-		local levelLine = TT:GetLevelLine(tt, 2)
+		local levelLine = TT:GetLevelLine(tt, 1)
 		if levelLine then
 			local pvpFlag, classificationString = '', ''
 			local level = UnitLevel(unit)
