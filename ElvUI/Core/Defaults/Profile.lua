@@ -525,8 +525,8 @@ P.nameplates = {
 	},
 	fadeIn = true,
 	threat = {
-		goodScale = 0.8,
-		badScale = 1.2,
+		goodScale = 1,
+		badScale = 1,
 		useThreatColor = true
 	},
 	filters = {
