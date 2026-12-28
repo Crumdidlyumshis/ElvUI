@@ -57,6 +57,7 @@ local EditBox_HighlightText = EditBox_HighlightText
 local BankFrameItemButton_UpdateLocked = BankFrameItemButton_UpdateLocked
 local BankFrame_UpdateCooldown = BankFrame_UpdateCooldown
 
+local BankButtonIDToInvSlotID = BankButtonIDToInvSlotID
 local ContainerIDToInventoryID = ContainerIDToInventoryID
 local GetContainerItemCooldown = GetContainerItemCooldown
 local GetContainerNumFreeSlots = GetContainerNumFreeSlots
@@ -483,9 +484,16 @@ function B:UpdateSlotColors(slot, isQuestItem, questId, isActiveQuest)
 	end
 end
 
-function B:GetBindTypeText(itemLink)
-	local bindType
-	local itemInfo = E.ScanTooltip:GetHyperlinkInfo(itemLink)
+function B:GetBindTypeText(itemLink, bagID, slotID)
+	local bindType, itemInfo
+	if not bagID or bagID == KEYRING_CONTAINER then
+		itemInfo = E.ScanTooltip:GetHyperlinkInfo(itemLink)
+	elseif bagID == BANK_CONTAINER then -- SetBagItem doesnt work for the main bank
+		itemInfo = E.ScanTooltip:GetInventoryInfo('player', BankButtonIDToInvSlotID(slotID))
+	else -- item links dont know when the item is soulbound
+		itemInfo = E.ScanTooltip:GetBagItemInfo(bagID, slotID)
+	end
+
 	if itemInfo then
 		for i = 2, BIND do
 			local line = itemInfo.lines[i]
@@ -564,7 +572,7 @@ function B:UpdateSlot(frame, bagID, slotID)
 	local isQuestItem, questId, isActiveQuest
 	if slot.itemLink then
 		local _, spellID = GetItemSpell(slot.itemLink)
-		local bindType = B:GetBindTypeText(slot.itemLink)
+		local bindType = B:GetBindTypeText(slot.itemLink, bagID, slotID)
 		local name, _, _, iLvL, _, itemType, itemSubType, _, itemEquipLoc = GetItemInfo(slot.itemLink)
 		slot.name, slot.spellID, slot.isEquipment, slot.itemEquipLoc, slot.itemType, slot.itemSubType, slot.iLvL = name, spellID, B.IsEquipmentSlot[itemEquipLoc], itemEquipLoc, itemType, itemSubType, iLvL
 
