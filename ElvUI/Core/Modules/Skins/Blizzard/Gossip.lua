@@ -49,6 +49,10 @@ S:AddCallback("Skin_Gossip", function()
 		for i = 1, GossipFrame.buttonIndex do
 			local button = _G["GossipTitleButton"..i]
 
+			if button.highlightGradient then -- GossipResize changes the height to fit the text
+				button.highlightGradient:Height(button:GetHeight() * 0.95)
+			end
+
 			if button:GetText() and find(button:GetText(), "|cff000000") then
 				button:SetText(gsub(button:GetText(), "|cff000000", "|cffFFFF00"))
 			end
