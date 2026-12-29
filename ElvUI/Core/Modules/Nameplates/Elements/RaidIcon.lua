@@ -14,6 +14,7 @@ function NP:Update_RaidIcon(frame)
 	if frame.Health:IsShown() then
 		icon:SetPoint(E.InversePoints[db.position], frame.Health, db.position, db.xOffset, db.yOffset)
 	else
-		icon:SetPoint("BOTTOM", frame, "TOP", 0, 15)
+		local parent = (frame.IconOnlyChanged and frame.IconFrame) or (frame.NameOnlyChanged or self.db.units[frame.UnitType].name.enable) and frame.Name or frame
+		icon:SetPoint(E.InversePoints[db.position], parent, db.position, db.xOffset, db.yOffset)
 	end
 end

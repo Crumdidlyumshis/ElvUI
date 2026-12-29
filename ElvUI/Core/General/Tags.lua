@@ -437,7 +437,8 @@ end)
 
 E:AddTag('difficultycolor', 'UNIT_LEVEL PLAYER_LEVEL_UP', function(unit)
 	local color
-	color = GetQuestDifficultyColor(UnitLevel(unit))
+	local level = UnitLevel(unit)
+	color = GetQuestDifficultyColor(level < 0 and 999 or level) -- ?? is -1
 
 	return Hex(color.r, color.g, color.b)
 end)
