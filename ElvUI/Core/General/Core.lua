@@ -1897,7 +1897,7 @@ function E:Initialize()
 		end
 
 		if E.db.general.loginmessage then
-			local msg = format(L["LOGIN_MSG"], E.versionString)
+			local msg, _ = format(L["LOGIN_MSG"], E.versionString)
 
 			if Chat.Initialized then -- setup the link
 				_, msg = Chat:FindURL('CHAT_MSG_DUMMY', msg)

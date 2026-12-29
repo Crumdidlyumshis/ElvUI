@@ -841,7 +841,7 @@ function DT:CurrencyListInfo(index)
 end
 
 function DT:CurrencyInfo(id)
-	local info = {}
+	local info, _ = {}
 
 	info.name, _, _, _, _, _, _, info.maxQuantity, _, info.iconFileID = GetItemInfo(id)
 
@@ -854,7 +854,7 @@ function DT:CurrencyInfo(id)
 end
 
 function DT:BackpackCurrencyInfo(index)
-	local info = {}
+	local info, _ = {}
 
 	info.name, info.quantity, _, info.iconFileID, info.currencyTypesID = GetBackpackCurrencyInfo(index)
 	info.iconFileID = (info.currencyTypesID == honorID and honorTex) or (info.currencyTypesID == arenaID and arenaTex) or info.iconFileID

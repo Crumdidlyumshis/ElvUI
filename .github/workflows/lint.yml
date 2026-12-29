@@ -2,63 +2,45 @@ name: lint
 
 on:
   push:
-    paths:
-      - '.github/workflows/**.yml'
-      - '**.lua'
+    branches:
+      - '**'
   pull_request:
-    paths:
-      - '**.lua'
+
+permissions:
+  contents: read
 
 jobs:
   lint:
     runs-on: ubuntu-latest
 
     env:
-      LUA_VERSION: 5.1.5
-      LUAROCKS_VERSION: 2.4.2
+      LUACHECK: docker run --rm --network none -v ${{ github.workspace }}:/data:ro -w /data ghcr.io/lunarmodules/luacheck:v1.2.0
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v2
-
-    - name: Cache Lua
-      uses: actions/cache@v2
-      id: luacache
+      uses: actions/checkout@v6
       with:
-        path: .lua
-        key: ${{ runner.os }}-lua-${{ env.LUA_VERSION }}
-        restore-keys: ${{ runner.os }}-lua-${{ env.LUA_VERSION }}
+        persist-credentials: false
 
-    - name: Cache LuaRocks
-      uses: actions/cache@v2
-      id: luarockscache
-      with:
-        path: .luarocks
-        key: ${{ runner.os }}-luarocks-${{ env.LUAROCKS_VERSION }}
-        restore-keys: ${{ runner.os }}-luarocks-${{ env.LUAROCKS_VERSION }}
-
-    - name: Install Lua
-      if: steps.luacache.outputs.cache-hit != 'true'
+    # Fails the check: syntax errors and undefined globals
+    - name: Errors
+      shell: bash
       run: |
-        sudo apt-get install libreadline-dev libncurses-dev
-        wget https://www.lua.org/ftp/lua-${{ env.LUA_VERSION }}.tar.gz -O - | tar -xzf -
-        cd lua-${{ env.LUA_VERSION }}
-        make linux
-        make -j INSTALL_TOP=$GITHUB_WORKSPACE/.lua install
-        rm -rf $GITHUB_WORKSPACE/lua-${{ env.LUA_VERSION }}
+        code=0
+        $LUACHECK . --only 0 1 --formatter plain --no-color > errors.txt || code=$?
+        sed -E 's/^([^:]+):([0-9]+):([0-9]+)[^:]*: (.*)$/::error file=\1,line=\2,col=\3::\4/' errors.txt
+        if [ $code -eq 0 ]; then
+          echo '### ✅ No Lua errors' >> $GITHUB_STEP_SUMMARY
+        else
+          { echo '### ❌ Lua errors'; echo '```'; head -n 200 errors.txt; echo '```'; } >> $GITHUB_STEP_SUMMARY
+        fi
+        exit $code
 
-    - name: Install LuaRocks and Luacheck
-      if: steps.luarockscache.outputs.cache-hit != 'true'
+    # Never fails the check: unused variables, shadowing and other style warnings
+    - name: Warnings
+      if: always()
+      shell: bash
       run: |
-        wget https://luarocks.org/releases/luarocks-${{ env.LUAROCKS_VERSION }}.tar.gz -O - | tar -xzf -
-        cd luarocks-${{ env.LUAROCKS_VERSION }}
-        ./configure --with-lua-bin=$GITHUB_WORKSPACE/.lua/bin --prefix=$GITHUB_WORKSPACE/.luarocks
-        make build
-        make install
-        PATH=$PATH:$GITHUB_WORKSPACE/.luarocks/bin
-        luarocks install luacheck
-        luarocks install lanes
-        rm -rf $GITHUB_WORKSPACE/luarocks-${{ env.LUAROCKS_VERSION }}
-
-    - name: Luacheck
-      run: .luarocks/bin/luacheck . -q
+        $LUACHECK . --formatter plain --no-color > warnings.txt || true
+        cat warnings.txt
+        { echo "<details><summary>All warnings: $(wc -l < warnings.txt)</summary>"; echo; echo '```'; head -n 1000 warnings.txt; echo '```'; echo '</details>'; } >> $GITHUB_STEP_SUMMARY

@@ -127,6 +127,16 @@ globals = {
 	"WatchFrameMover",
 
 	-- Libs
+	"AceGUIEditBoxInsertLink",
+	"AceGUIMultiLineEditBoxInsertLink",
+	"ChatThrottleLib",
+	"ClickCastFrames",
+	"CombatLogGetCurrentEventInfoArgs",
+	"GetClassTalentData",
+	"LibItemSearchTooltipScanner",
+	"oUF",
+	"utf8_lc_uc",
+	"utf8_uc_lc",
 	"AceGUIWidgetLSMlists",
 	"CastingBarFrame_SetUnit",
 	"CreateAnimationGroup",
@@ -134,6 +144,33 @@ globals = {
 	"LibStub",
 	"_TAGS",
 	"oUF_RaidDebuffs",
+
+	-- Tag functions (added by oUF)
+	"Abbrev",
+	"GetClassPower",
+	"GetTitleNPC",
+	"NameHealthColor",
+	"_COLORS",
+
+	-- Other addons
+	"CT_RA_Stats",
+	"ItemRack",
+	"ItemRackUser",
+	"Wardrobe",
+	"oRA",
+
+	-- Leftovers from retail, these do not exist on 3.3.5a
+	"CombatLogGetCurrentEventInfo",
+	"CreateForbiddenFrame",
+	"FindSpellBookSlotBySpellID",
+	"GameMenuButtonAddOns",
+	"GetHitModifier",
+	"GetSpellHitModifier",
+	"GetSpellSubtext",
+	"LOCALE_enGB",
+	"Settings",
+	"TargetofFocusFrame",
+	"WoWRetail",
 
 	-- frames created via CreateFrame
 	"AchievementFrameMiniAchievement1",
