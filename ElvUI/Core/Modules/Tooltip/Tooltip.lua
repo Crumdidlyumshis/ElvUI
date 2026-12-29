@@ -266,7 +266,7 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 		end
 
 		if levelLine then
-			local diffColor = GetQuestDifficultyColor(level)
+			local diffColor = GetQuestDifficultyColor(level < 0 and 999 or level)
 			local race = UnitRace(unit)
 			local hexColor = E:RGBToHex(diffColor.r, diffColor.g, diffColor.b)
 			local unitGender = TT.db.gender and genderTable[gender]
@@ -299,7 +299,7 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 			local level = UnitLevel(unit)
 			local creatureClassification = UnitClassification(unit)
 			local creatureType = UnitCreatureType(unit)
-			local diffColor = GetQuestDifficultyColor(level)
+			local diffColor = GetQuestDifficultyColor(level < 0 and 999 or level) -- ?? is -1
 
 			if UnitIsPVP(unit) then
 				pvpFlag = format(' (%s)', _G.PVP)
