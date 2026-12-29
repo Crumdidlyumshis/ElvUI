@@ -118,15 +118,15 @@ local function OnEnter()
 	local startTime = _G.GetWintergraspWaitTime()
 	local _, instanceType = IsInInstance()
 
-	if startTime == nil then
-		startTime = WINTERGRASP_IN_PROGRESS
-	elseif instanceType ~= "none" then
+	if instanceType ~= "none" then
 		startTime = QUEUE_TIME_UNAVAILABLE
+	elseif startTime == nil then
+		startTime = WINTERGRASP_IN_PROGRESS
 	elseif startTime ~= 0 then
 		startTime = ToTime(startTime)
 	end
 
-	if _G.WintergraspTimer.canQueue and startTime ~= 0 then
+	if startTime ~= 0 then
 		if not addedHeader then
 			DT.tooltip:AddLine(VOICE_CHAT_BATTLEGROUND)
 			addedHeader = true
