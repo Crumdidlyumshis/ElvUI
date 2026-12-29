@@ -158,7 +158,7 @@ local function OnColorSelect(frame, r, g, b)
 	if not frame:IsVisible() then
 		DelayCall()
 	elseif not delayFunc then
-		delayFunc = ColorPickerFrame.swatchFunc
+		delayFunc = ColorPickerFrame.func -- swatchFunc on retail
 		E:Delay(delayWait, DelayCall)
 	end
 end
@@ -166,7 +166,7 @@ end
 function BL:EnhanceColorPicker()
 	if E.OtherAddons.ColorPickerPlus then return end
 
-	ColorPickerFrame.swatchFunc = E.noop -- REMOVE THIS LATER IF WE CAN? errors on Footer.OkayButton
+	ColorPickerFrame.func = ColorPickerFrame.func or E.noop -- REMOVE THIS LATER IF WE CAN? errors on Footer.OkayButton
 
 	local Header = ColorPickerFrame.Header or _G.ColorPickerFrameHeader
 	Header:StripTextures()
@@ -370,6 +370,22 @@ function BL:EnhanceColorPicker()
 				end
 			end)
 		end
+
+		-- OnChar doesn't let us know about a paste here
+		box:SetScript('OnTextChanged', function(eb, userInput)
+			if not userInput or not IsControlKeyDown() then
+				eb.pasted = nil
+			elseif eb.pasted ~= eb:GetText() then
+				eb.pasted = eb:GetText()
+
+				if i == 5 then
+					UpdateAlpha(eb)
+				elseif i ~= 4 or eb:GetNumLetters() == 6 then
+					UpdateColorTexts(nil, nil, nil, eb)
+					UpdateColor()
+				end
+			end
+		end)
 
 		box:SetScript('OnEditFocusGained', function(eb) eb:SetCursorPosition(0) eb:HighlightText() end)
 		box:SetScript('OnEditFocusLost', function(eb) eb:HighlightText(0,0) end)
