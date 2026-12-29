@@ -392,7 +392,7 @@ end
 
 do
 	function E:GetSpellInfo(spellID)
-		local info = {}
+		local info, _ = {}
 		info.name, _, info.iconID, info.castTime, info.minRange, info.maxRange, info.spellID, info.originalIconID = spellID and GetSpellInfo(spellID)
 		if not info then return end
 
