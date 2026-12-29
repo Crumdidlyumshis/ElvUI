@@ -2558,6 +2558,23 @@ local function ToggleAllBags()
 end
 _G.ToggleAllBags = ToggleAllBags
 
+-- 3.3.5a OpenAllBags toggles every bag on its own, so our hooks would open and close the frame once per bag
+function B:ReplaceOpenAllBags()
+	_G.OpenAllBags = function(forceOpen)
+		if not UIParent:IsShown() then return end
+
+		local backpack = IsBagOpen(BACKPACK_CONTAINER)
+		if backpack and not B.BagFrame:IsShown() then
+			_G.ToggleBackpack() -- backpack was left open by the vendor, close it first
+			backpack = nil
+		end
+
+		if not backpack or not forceOpen then
+			_G.ToggleBackpack()
+		end
+	end
+end
+
 function B:Initialize()
 	BIND = B:GetBindLines()
 
@@ -2627,6 +2644,8 @@ function B:Initialize()
 	--Create Containers
 	B.BagFrame = B:ConstructContainerFrame('ElvUI_ContainerFrame')
 	B.BankFrame = B:ConstructContainerFrame('ElvUI_BankContainerFrame', true)
+
+	B:ReplaceOpenAllBags()
 
 	B:SecureHook('BackpackTokenFrame_Update', 'UpdateTokens')
 	B:SecureHook('ToggleBag')
