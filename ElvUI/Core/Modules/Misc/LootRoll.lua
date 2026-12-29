@@ -470,7 +470,10 @@ function M:CHAT_MSG_LOOT(_, msg)
 
 		for _, bar in ipairs(self.RollBars) do
 			if bar.rollID and bar.button.link == itemName and not bar.rolls[playerName] then
-				bar.rolls[playerName] = {rollType, class}
+				if not bar.rolls[rollType] then bar.rolls[rollType] = {} end
+
+				bar.rolls[playerName] = true -- one roll per player on each bar
+				tinsert(bar.rolls[rollType], { playerName, class })
 				bar.rollButtons[rollType]:IncreaseRollCount()
 				break
 			end

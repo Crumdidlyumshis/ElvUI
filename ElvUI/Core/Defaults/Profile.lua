@@ -525,8 +525,8 @@ P.nameplates = {
 	},
 	fadeIn = true,
 	threat = {
-		goodScale = 0.8,
-		badScale = 1.2,
+		goodScale = 1,
+		badScale = 1,
 		useThreatColor = true
 	},
 	filters = {
@@ -4527,7 +4527,7 @@ P.actionbar.bar1.enabled = true
 P.actionbar.bar1.visibility = ''
 
 P.actionbar.bar1.paging.ROGUE = '[bonusbar:1] 7; [bonusbar:2] 8;'
-P.actionbar.bar1.paging.WARLOCK = '[form:1] 7;'
+P.actionbar.bar1.paging.WARLOCK = '[form:2] 7;' -- Metamorphosis is form 2 on 3.3.5a
 P.actionbar.bar1.paging.DRUID = '[bonusbar:1,nostealth] 7; [bonusbar:1,stealth] 8; [bonusbar:2] 10; [bonusbar:3] 9; [bonusbar:4] 10;'
 P.actionbar.bar1.paging.PRIEST = '[bonusbar:1] 7;'
 P.actionbar.bar1.paging.WARRIOR = '[bonusbar:1] 7; [bonusbar:2] 8; [bonusbar:3] 9;'

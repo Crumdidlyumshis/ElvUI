@@ -2236,7 +2236,7 @@ do
 	end
 
 	local function GetPhysicalScreenSize()
-		local width, height = strmatch(({GetScreenResolutions()})[GetCurrentResolution()], "(%d+)x(%d+)")
+		local width, height = strmatch(({GetScreenResolutions()})[GetCurrentResolution()] or GetCVar("gxResolution"), "(%d+)x(%d+)")
 		return tonumber(width), tonumber(height)
 	end
 
