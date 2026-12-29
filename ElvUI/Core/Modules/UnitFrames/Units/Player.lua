@@ -55,7 +55,7 @@ function UF:Construct_PlayerFrame(frame)
 
 	frame.customTexts = {}
 	frame:Point("BOTTOM", E.UIParent, "BOTTOM", -342, 139)
-	E:CreateMover(frame, frame:GetName().."Mover", L["Player Frame"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,player,generalGroup")
+	E:CreateMover(frame, frame:GetName().."Mover", L["Player Frame"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,player,generalGroup")
 
 	frame.unitframeType = "player"
 end

@@ -256,7 +256,7 @@ E.PopupDialogs.RESET_UF_UNIT = {
 			if IsAddOnLoaded('ElvUI_Options') then
 				local ACD = E.Libs.AceConfigDialog
 				if ACD and ACD.OpenFrames and ACD.OpenFrames.ElvUI then
-					ACD:SelectGroup('ElvUI', 'unitframe', data.unit)
+					ACD:SelectGroup('ElvUI', 'unitframe', UF.units[data.unit] and 'individualUnits' or 'groupUnits', data.unit)
 				end
 			end
 		else
