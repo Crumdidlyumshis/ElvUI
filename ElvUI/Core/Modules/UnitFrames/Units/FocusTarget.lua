@@ -26,7 +26,7 @@ function UF:Construct_FocusTargetFrame(frame)
 
 	frame.customTexts = {}
 	frame:Point("BOTTOM", ElvUF_Focus, "TOP", 0, 7)
-	E:CreateMover(frame, frame:GetName().."Mover", L["FocusTarget Frame"], nil, -7, nil, "ALL,SOLO", nil, "unitframe,focustarget,generalGroup")
+	E:CreateMover(frame, frame:GetName().."Mover", L["FocusTarget Frame"], nil, -7, nil, "ALL,SOLO", nil, "unitframe,individualUnits,focustarget,generalGroup")
 
 	frame.unitframeType = "focustarget"
 end
