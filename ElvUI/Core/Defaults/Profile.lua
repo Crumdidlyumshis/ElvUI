@@ -4521,6 +4521,16 @@ for _, bar in next, {'barPet', 'stanceBar', 'vehicleExitButton'} do
 		db.countTextPosition = 'BOTTOMRIGHT'
 		db.useCountColor = false
 	end
+
+	db.hotkeyColor = { r = 1, g = 1, b = 1 }
+	db.hotkeyFont = 'Homespun'
+	db.hotkeyFontOutline = 'MONOCHROMEOUTLINE'
+	db.hotkeyFontSize = 10
+	db.hotkeytext = true
+	db.hotkeyTextPosition = 'TOPRIGHT'
+	db.hotkeyTextXOffset = 0
+	db.hotkeyTextYOffset = -3
+	db.useHotkeyColor = false
 end
 
 P.actionbar.bar1.enabled = true
