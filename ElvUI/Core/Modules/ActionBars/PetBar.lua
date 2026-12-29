@@ -254,7 +254,9 @@ function AB:CreateBarPet()
 		button.parentName = 'ElvUI_BarPet'
 		bar.buttons[i] = button
 
+		button.HotKey = _G['PetActionButton'..i..'HotKey'] -- UpdatePetBindings runs before UpdatePet
 		button.commandName = 'BONUSACTIONBUTTON'..i -- to support KB like retail
+		button:UnregisterEvent('UPDATE_BINDINGS') -- PetActionButton_SetHotkeys clears the text, we use UpdatePetBindings
 
 		AB:HookScript(button, 'OnEnter', 'Button_OnEnter')
 		AB:HookScript(button, 'OnLeave', 'Button_OnLeave')
