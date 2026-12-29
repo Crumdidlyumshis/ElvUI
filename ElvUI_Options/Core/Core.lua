@@ -352,7 +352,9 @@ do -- Import and Export
 			return E:ProfileTableToPluginFormat(profileData, profileType)
 		else
 			local decodedText = (profileData and E:TableToLuaString(profileData)) or nil
-			return D:CreateProfileExport(decodedText, profileType, profileKey)
+			if decodedText and profileTypeItems[profileType] then
+				return D:CreateProfileExport(profileType, profileKey, decodedText)
+			end
 		end
 	end
 
