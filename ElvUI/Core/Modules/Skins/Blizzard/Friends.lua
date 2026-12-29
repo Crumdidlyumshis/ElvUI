@@ -637,7 +637,7 @@ S:AddCallback("Skin_Friends", function()
 	S:HandleButton(RaidFrameNotInRaidRaidBrowserButton)
 
 	RaidFrameConvertToRaidButton:PointXY(45, -33)
-	RaidFrameRaidInfoButton:PointXY(69, 0)
+	RaidFrameRaidInfoButton:Point("LEFT", RaidFrameConvertToRaidButton, "RIGHT", 69, 0) -- anchored to RaidFrameReadyCheckButton after a reload in raid
 
 	-- Raid Info Frame
 	RaidInfoFrame:StripTextures(true)

@@ -33,7 +33,7 @@ function S:Blizzard_RaidUI()
 	S:HandleButton(_G.RaidFrameRaidBrowserButton)
 	S:HandleButton(_G.RaidFrameReadyCheckButton)
 
-	_G.RaidFrameConvertToRaidButton:Point('BOTTOMRIGHT', -6, 4)
+	_G.RaidFrameRaidBrowserButton:Point('TOPLEFT', _G.RaidFrame, 45, -33)
 
 	for _, object in ipairs(StripAllTextures) do
 		local obj = _G[object]
