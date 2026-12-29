@@ -1128,7 +1128,7 @@ function E:LoadAPI()
 	E:RegisterEvent('PLAYER_ENTERING_WORLD')
 	E:RegisterEvent('PLAYER_REGEN_ENABLED')
 	E:RegisterEvent('PLAYER_REGEN_DISABLED')
-	E:RegisterEvent('UI_SCALE_CHANGED', 'PixelScaleChanged')
+	E:RegisterEvent('DISPLAY_SIZE_CHANGED', 'PixelScaleChanged') -- UI_SCALE_CHANGED doesnt exist on 3.3.5a
 
 	E:PARTY_MEMBERS_CHANGED()
 	E:RAID_ROSTER_UPDATE()
