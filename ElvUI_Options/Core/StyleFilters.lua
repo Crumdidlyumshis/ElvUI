@@ -473,7 +473,7 @@ end
 
 do
 	local exportText = ''
-	local EXPORT_PREFIX = '!E1!'
+	local EXPORT_PREFIX = '!E2!'
 	local label = ACH:Description('', 10)
 	local function Filters_Empty() if not next(exportList) then StyleFilters.export.args.text.hidden = true return true end end
 	local function Filters_Get(_, key) Filters_Empty() return exportList[key] end
@@ -494,10 +494,10 @@ do
 
 		local printableString
 		if which == 'text' then
-			local serialString = D:Serialize(data)
+			local serialString = E:SerializeCBOR(data)
 			local exportString = D:CreateProfileExport('styleFilters', 'styleFilters', serialString)
 			local compressedData = LibDeflate:CompressDeflate(exportString, LibDeflate.compressLevel)
-			local printable = LibDeflate:EncodeForPrint(compressedData)
+			local printable = E:EncodeBase64(compressedData)
 			if printable then
 				printableString = format('%s%s', EXPORT_PREFIX, printable)
 			end

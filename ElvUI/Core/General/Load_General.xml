@@ -26,6 +26,7 @@
 	<Script file='Movers.lua'/>
 	<Script file='Config.lua'/>
 	<Script file='Tutorials.lua'/>
+	<Script file='EncodingUtil.lua'/>
 	<Script file='Distributor.lua'/>
 	<Script file='Dropdown.lua'/>
 	<Script file='ItemLevel.lua'/>

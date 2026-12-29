@@ -15,7 +15,8 @@ local IsInGroup, UnitInParty = LC.IsInGroup, UnitInParty
 local ACCEPT, CANCEL, YES, NO = ACCEPT, CANCEL, YES, NO
 -- GLOBALS: ElvDB, ElvPrivateDB
 
-local EXPORT_PREFIX = '!E1!' -- also in Options StyleFilters
+local EXPORT_PREFIX = '!E2!' -- also in Options StyleFilters
+local PREVIOUS_PREFIX = '!E1!' -- import only
 local REQUEST_PREFIX = 'ELVUI_REQUEST'
 local REPLY_PREFIX = 'ELVUI_REPLY'
 local TRANSFER_PREFIX = 'ELVUI_TRANSFER'
@@ -29,6 +30,29 @@ local ACECOMMPREFIXES = {
 
 -- Set compression
 LibDeflate.compressLevel = { level = 5 }
+
+local profileTypes = {
+	profile = true,
+	private = true,
+	global = true,
+	filters = true,
+	styleFilters = true
+}
+
+-- Retail uses tags for the nameplate health text
+local healthFormats = {
+	CURRENT = '[health:current:shortvalue]',
+	CURRENT_MAX = '[health:current:shortvalue] - [health:max:shortvalue]',
+	CURRENT_PERCENT = '[health:current:shortvalue] - [perhp]%',
+	CURRENT_MAX_PERCENT = '[health:current:shortvalue] - [health:max:shortvalue] | [perhp]%',
+	PERCENT = '[perhp]%',
+	DEFICIT = '-[missinghp:shortvalue]'
+}
+
+local healthTags = { ['[perhp]'] = 'PERCENT' }
+for style, tag in pairs(healthFormats) do
+	healthTags[tag] = style
+end
 
 -- The active downloads
 local Downloads = {}
@@ -456,10 +480,14 @@ function D:GetProfileExport(dataType, dataKey, dataFormat)
 
 	local profileExport
 	if dataFormat == 'text' then
-		local serialString = D:Serialize(profileData)
+		if dataType == 'profile' then
+			D:ConvertHealthFormats(profileData, healthFormats)
+		end
+
+		local serialString = E:SerializeCBOR(profileData)
 		local exportString = D:CreateProfileExport(dataType, profileKey, serialString)
 		local compressedData = LibDeflate:CompressDeflate(exportString, LibDeflate.compressLevel)
-		local printableString = LibDeflate:EncodeForPrint(compressedData)
+		local printableString = E:EncodeBase64(compressedData)
 		profileExport = printableString and format('%s%s', EXPORT_PREFIX, printableString) or nil
 	elseif dataFormat == 'luaTable' then
 		local exportString = E:TableToLuaString(profileData)
@@ -476,15 +504,39 @@ function D:CreateProfileExport(dataType, dataKey, dataString)
 end
 
 function D:GetImportStringType(dataString)
-	return (strmatch(dataString, '^'..EXPORT_PREFIX) and 'Deflate') or (strmatch(dataString, '^{') and 'Table') or ''
+	return (strmatch(dataString, '^'..EXPORT_PREFIX) and 'Deflate') or (strmatch(dataString, '^'..PREVIOUS_PREFIX) and 'Previous') or (strmatch(dataString, '^{') and 'Table') or ''
+end
+
+function D:GetExportInfo(str)
+	local profileData, profileType, profileKey = strmatch(str, '(.+)::([^:]-)::(.-)$')
+	if profileTypes[profileType] then
+		return profileData, profileType, profileKey
+	end
+
+	local exportData, exportType = strmatch(str, '(.+)::([^:]-)$')
+	if profileTypes[exportType] then
+		return exportData, exportType
+	end
+end
+
+function D:ConvertHealthFormats(profileData, formats)
+	local units = profileData.nameplates and profileData.nameplates.units
+	if not units then return end
+
+	for _, unit in pairs(units) do
+		local text = unit.health and unit.health.text
+		if text and text.format then
+			text.format = formats[text.format]
+		end
+	end
 end
 
 function D:Decode(dataString)
 	local stringType = D:GetImportStringType(dataString)
 	local profileInfo, profileType, profileKey, profileData
 
-	if stringType == 'Deflate' then
-		local data = gsub(dataString, '^'..EXPORT_PREFIX, '')
+	if stringType == 'Previous' then
+		local data = gsub(dataString, '^'..PREVIOUS_PREFIX, '')
 		local decodedData = LibDeflate:DecodeForPrint(data)
 		local decompressed = LibDeflate:DecompressDeflate(decodedData)
 
@@ -508,6 +560,30 @@ function D:Decode(dataString)
 		if not success then
 			E:Print('Error deserializing:', profileData)
 			return
+		end
+	elseif stringType == 'Deflate' then
+		local data = gsub(dataString, '^'..EXPORT_PREFIX, '')
+		local decodedData = E:DecodeBase64(data)
+		local decompressed = decodedData and (LibDeflate:DecompressDeflate(decodedData) or LibDeflate:DecompressZlib(decodedData))
+		if not decompressed then
+			E:Print('Error decompressing data.')
+			return
+		end
+
+		profileData, profileType, profileKey = D:GetExportInfo(decompressed)
+		if not profileData then
+			E:Print('Error extracting data to deserialize.')
+			return
+		end
+
+		profileData = E:DeserializeCBOR(profileData)
+		if type(profileData) ~= 'table' then
+			E:Print('Error deserializing data.')
+			return
+		end
+
+		if profileType == 'profile' then
+			D:ConvertHealthFormats(profileData, healthTags)
 		end
 	elseif stringType == 'Table' then
 		local profileDataAsString
