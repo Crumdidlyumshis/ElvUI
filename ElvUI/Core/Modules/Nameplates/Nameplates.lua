@@ -9,7 +9,7 @@ local _G = _G
 local pcall = pcall
 local type = type
 local select, unpack, pairs, next, tonumber = select, unpack, pairs, next, tonumber
-local floor, random = math.floor, math.random
+local floor = math.floor
 local format, gsub, match, split = string.format, string.gsub, string.match, string.split
 local twipe = table.wipe
 --WoW API / Variables
@@ -24,6 +24,7 @@ local UnitClass = UnitClass
 local UnitExists = UnitExists
 local UnitFactionGroup = UnitFactionGroup
 local UnitGUID = UnitGUID
+local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
 local UnitIsFriend = UnitIsFriend
 local UnitIsPlayer = UnitIsPlayer
@@ -361,7 +362,7 @@ function NP:OnShow(isConfig, dontHideHighlight)
 	frame.UnitType = unitType
 	frame.UnitReaction = reaction
 
-	local unit = NP:GetUnitByName(frame, unitType)
+	local unit = frame ~= NP.TestFrame and NP:GetUnitByName(frame, unitType)
 	if unit then
 		frame.unit = unit
 		frame.isGroupUnit = true
@@ -759,11 +760,7 @@ function NP:Update_Unit(frame)
 end
 
 function NP:SetTargetFrame(frame)
-	if frame == NP.TestFrame then
-		NP:Update_CPoints(frame)
-		NP:Update_Runes(frame)
-		return
-	end
+	if frame == NP.TestFrame then return end
 
 	if hasTarget and frame.alpha == 1 then
 		if not frame.isTarget then
@@ -1157,6 +1154,11 @@ end
 
 function NP:UNIT_HEALTH(_, unit)
 	if unit ~= "player" then return end
+
+	if ElvNP_Test:IsShown() then
+		NP:UpdateTestHealth()
+	end
+
 	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_HEALTH")
 end
 
@@ -1268,6 +1270,12 @@ function NP:CacheGroupPetUnits()
 	end
 end
 
+function NP:UpdateTestHealth()
+	local healthBar = NP.TestFrame.oldHealthBar
+	healthBar:SetMinMaxValues(0, UnitHealthMax("player"))
+	healthBar:SetValue(UnitHealth("player"))
+end
+
 function NP:ToggleTestFrame(unitType)
 	local unitFrame = ElvNP_Test.UnitFrame
 	if not ElvNP_Test:IsShown() or unitFrame.UnitType ~= unitType then
@@ -1282,17 +1290,12 @@ function NP:ToggleTestFrame(unitType)
 			unitFrame.oldHealthBar:SetStatusBarColor(color.r, color.g, color.b)
 		end
 
-		local maxHealth = UnitHealthMax("player")
-		unitFrame.oldHealthBar:SetMinMaxValues(0, maxHealth)
-		unitFrame.oldHealthBar:SetValue(random(1, maxHealth))
+		NP:UpdateTestHealth()
 
-		unitFrame.oldName:SetText(L[unitType])
+		unitFrame.oldName:SetText(E.myname)
 		unitFrame.oldLevel:SetText(E.mylevel)
 		unitFrame.Buffs.forceShow = true
 		unitFrame.Debuffs.forceShow = true
-		unitFrame.RaidIcon:SetTexture([[Interface\TargetingFrame\UI-RaidTargetingIcons]])
-		SetRaidTargetIconTexture(unitFrame.RaidIcon, random(1, 8))
-		unitFrame.RaidIcon:Show()
 
 		if not ElvNP_Test:IsShown() then
 			ElvNP_Test:Show()

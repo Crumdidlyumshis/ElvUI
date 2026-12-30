@@ -111,7 +111,7 @@ local gameFuncs = {
 }
 
 local function CallTag(frame, func, realUnit, customArgs)
-	local unit = frame.unit
+	local unit = frame.unit or frame.testUnit
 	if unit and UnitExists(unit) then
 		return func(unit, realUnit, customArgs)
 	end

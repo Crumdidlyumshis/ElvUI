@@ -23,8 +23,6 @@ function NP:Update_CPoints(frame)
 	local numPoints
 	if frame.isTarget and not self.db.units[frame.UnitType].nameOnly then
 		numPoints = GetComboPoints("player", "target")
-	elseif frame == NP.TestFrame and (E.myclass == "ROGUE" or E.myclass == "DRUID") and not self.db.units[frame.UnitType].nameOnly then
-		numPoints = MAX_COMBO_POINTS
 	end
 
 	if numPoints and numPoints > 0 then
@@ -140,7 +138,7 @@ function NP:Update_Rune(frame, runeID)
 	rune:SetStatusBarColor(color.r, color.g, color.b)
 
 	local start, duration, runeReady = GetRuneCooldown(runeID)
-	if runeReady or not start or frame == NP.TestFrame then
+	if runeReady or not start then
 		rune:SetScript("OnUpdate", nil)
 		rune:SetMinMaxValues(0, 1)
 		rune:SetValue(1)
@@ -156,7 +154,7 @@ function NP:Update_Runes(frame)
 	if not frame.Runes then return end
 
 	local isEnemy = frame.UnitType == "ENEMY_PLAYER" or frame.UnitType == "ENEMY_NPC"
-	if self.db.units.TARGET.runes.enable and isEnemy and not self.db.units[frame.UnitType].nameOnly and (frame == NP.TestFrame or (frame.isTarget and not UnitHasVehicleUI("player"))) then
+	if self.db.units.TARGET.runes.enable and isEnemy and not self.db.units[frame.UnitType].nameOnly and frame.isTarget and not UnitHasVehicleUI("player") then
 		for runeID = 1, MAX_RUNES do
 			self:Update_Rune(frame, runeID)
 		end
