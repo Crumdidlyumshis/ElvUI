@@ -40,26 +40,7 @@ function NP:Update_CPoints(frame)
 	end
 end
 
-function NP:Configure_CPointsScale(frame, scale, noPlayAnimation)
-	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
-	local db = self.db.units.TARGET.comboPoints
-	if not db.enable then return end
-
-	if noPlayAnimation then
-		frame.CPoints:SetWidth(((db.width * 5) + (db.spacing * 4)) * scale)
-		frame.CPoints:SetHeight(db.height * scale)
-	else
-		if frame.CPoints.scale:IsPlaying() then
-			frame.CPoints.scale:Stop()
-		end
-
-		frame.CPoints.scale.width:SetChange(((db.width * 5) + (db.spacing * 4)) * scale)
-		frame.CPoints.scale.height:SetChange(db.height * scale)
-		frame.CPoints.scale:Play()
-	end
-end
-
-function NP:Configure_CPoints(frame, configuring)
+function NP:Configure_CPoints(frame)
 	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
 	local db = self.db.units.TARGET.comboPoints
 	if not db.enable then return end
@@ -80,7 +61,7 @@ function NP:Configure_CPoints(frame, configuring)
 		local color = self.db.colors.comboPoints[i]
 		comboPoint.backdrop:SetVertexColor(color.r, color.g, color.b)
 
-		comboPoint:SetWidth(db.width)
+		comboPoint:Width(db.width)
 
 		comboPoint:ClearAllPoints()
 		if i == 1 then
@@ -92,31 +73,12 @@ function NP:Configure_CPoints(frame, configuring)
 		end
 	end
 
-	comboBar.spacing = db.spacing * (MAX_COMBO_POINTS - 1)
-
-	if configuring then
-		self:Configure_CPointsScale(frame, frame.currentScale or 1, configuring)
-	end
-end
-
-local function CPoints_OnSizeChanged(self, width)
-	width = width - self.spacing
-	for i = 1, MAX_COMBO_POINTS do
-		self[i]:SetWidth(width * 0.2)
-	end
+	comboBar:Size((db.width * MAX_COMBO_POINTS) + (db.spacing * (MAX_COMBO_POINTS - 1)), db.height)
 end
 
 function NP:Construct_CPoints(parent)
 	local comboBar = CreateFrame("Frame", "$parentComboPoints", parent)
 	comboBar:Hide()
-
-	comboBar.scale = CreateAnimationGroup(comboBar)
-	comboBar.scale.width = comboBar.scale:CreateAnimation("Width")
-	comboBar.scale.width:SetDuration(0.2)
-	comboBar.scale.height = comboBar.scale:CreateAnimation("Height")
-	comboBar.scale.height:SetDuration(0.2)
-
-	comboBar:SetScript("OnSizeChanged", CPoints_OnSizeChanged)
 
 	for i = 1, MAX_COMBO_POINTS do
 		comboBar[i] = CreateFrame("Frame", "$parentComboPoint"..i, comboBar)
@@ -179,22 +141,6 @@ function NP:UpdateRuneVisibility(_, unit)
 	end
 end
 
-function NP:Configure_RunesScale(frame, scale)
-	if not frame.Runes then return end
-
-	local db = self.db.units.TARGET.runes
-	local spacing = db.spacing * scale
-
-	frame.Runes:SetSize((db.width * MAX_RUNES * scale) + (spacing * (MAX_RUNES - 1)), db.height * scale)
-
-	for i = 1, MAX_RUNES do
-		local rune = frame.Runes[i]
-		rune:SetSize(db.width * scale, db.height * scale)
-		rune:ClearAllPoints()
-		rune:SetPoint("LEFT", frame.Runes, "LEFT", (i - 1) * ((db.width * scale) + spacing), 0)
-	end
-end
-
 function NP:Configure_Runes(frame)
 	if not frame.Runes then return end
 
@@ -207,10 +153,14 @@ function NP:Configure_Runes(frame)
 	end
 
 	for i = 1, MAX_RUNES do
-		frame.Runes[i]:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+		local rune = frame.Runes[i]
+		rune:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+		rune:Size(db.width, db.height)
+		rune:ClearAllPoints()
+		rune:Point("LEFT", frame.Runes, "LEFT", (i - 1) * (db.width + db.spacing), 0)
 	end
 
-	self:Configure_RunesScale(frame, frame.currentScale or 1)
+	frame.Runes:Size((db.width * MAX_RUNES) + (db.spacing * (MAX_RUNES - 1)), db.height)
 end
 
 function NP:Construct_Runes(parent)

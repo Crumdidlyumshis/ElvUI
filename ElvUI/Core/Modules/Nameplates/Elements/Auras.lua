@@ -371,11 +371,6 @@ function NP:Update_CooldownOptions(button)
 	E:Cooldown_Options(button, self.db.cooldown, button)
 end
 
-function NP:Configure_AurasScale(frame, scale)
-	frame.Buffs:SetScale(scale)
-	frame.Debuffs:SetScale(scale)
-end
-
 function NP:Configure_Auras(frame, auraType)
 	local auras = frame[auraType]
 	local db = self.db.units[frame.UnitType][auras.type]
@@ -383,7 +378,7 @@ function NP:Configure_Auras(frame, auraType)
 	auras:SetWidth(db.perrow * db.size + ((db.perrow - 1) * db.spacing))
 	auras:SetHeight(db.numrows * ((db.keepSizeRatio and db.size) or db.height) + ((db.numrows - 1) * db.spacing))
 	auras:ClearAllPoints()
-	auras:SetPoint(E.InversePoints[db.anchorPoint], db.attachTo == "BUFFS" and frame.Buffs or frame.PlateAnchor, db.anchorPoint, db.xOffset, db.yOffset)
+	auras:SetPoint(E.InversePoints[db.anchorPoint], db.attachTo == "BUFFS" and frame.Buffs or frame, db.anchorPoint, db.xOffset, db.yOffset)
 end
 
 function NP:ConstructElement_Auras(frame, auraType)

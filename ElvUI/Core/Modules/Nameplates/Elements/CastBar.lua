@@ -306,40 +306,16 @@ function NP:Update_CastBar(frame, event, unit)
 	self:StyleFilterUpdate(frame, "FAKE_Casting")
 end
 
-function NP:Configure_CastBarScale(frame, scale, noPlayAnimation)
-	if frame.currentScale == scale then return end
-	local db = self.db.units[frame.UnitType].castbar
-	if not db.enable then return end
-
-	local castBar = frame.CastBar
-
-	if noPlayAnimation then
-		castBar:SetSize(db.width * scale, db.height * scale)
-		castBar.Icon:SetSize(db.iconSize * scale, db.iconSize * scale)
-	else
-		if castBar.scale:IsPlaying() or castBar.Icon.scale:IsPlaying() then
-			castBar.scale:Stop()
-			castBar.Icon.scale:Stop()
-		end
-
-		castBar.scale.width:SetChange(db.width * scale)
-		castBar.scale.height:SetChange(db.height * scale)
-		castBar.scale:Play()
-
-		castBar.Icon.scale.width:SetChange(db.iconSize * scale)
-		castBar.Icon.scale.height:SetChange(db.iconSize * scale)
-		castBar.Icon.scale:Play()
-	end
-end
-
-function NP:Configure_CastBar(frame, configuring)
+function NP:Configure_CastBar(frame)
 	local db = self.db.units[frame.UnitType].castbar
 	local castBar = frame.CastBar
 
+	castBar:Size(db.width, db.height)
 	castBar:ClearAllPoints()
-	castBar:SetPoint(E.InversePoints[db.anchorPoint], frame.PlateAnchor, db.anchorPoint, db.xOffset, db.yOffset)
+	castBar:SetPoint(E.InversePoints[db.anchorPoint], frame, db.anchorPoint, db.xOffset, db.yOffset)
 
 	if db.showIcon then
+		castBar.Icon:Size(db.iconSize)
 		castBar.Icon:ClearAllPoints()
 		castBar.Icon:SetPoint(db.iconPosition == "RIGHT" and "BOTTOMLEFT" or "BOTTOMRIGHT", castBar, db.iconPosition == "RIGHT" and "BOTTOMRIGHT" or "BOTTOMLEFT", db.iconOffsetX, db.iconOffsetY)
 		castBar.Icon:Show()
@@ -362,10 +338,6 @@ function NP:Configure_CastBar(frame, configuring)
 	else
 		castBar.Time:SetPoint("RIGHT", castBar, "RIGHT", -4, 0)
 		castBar.Name:SetPoint("LEFT", castBar, "LEFT", 4, 0)
-	end
-
-	if configuring then
-		self:Configure_CastBarScale(frame, frame.currentScale or 1, configuring)
 	end
 
 	castBar.Name:FontTemplate(LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
@@ -428,18 +400,6 @@ function NP:Construct_CastBar(parent)
 
 	frame.holdTime = 0
 	frame.interrupted = nil
-
-	frame.scale = CreateAnimationGroup(frame)
-	frame.scale.width = frame.scale:CreateAnimation("Width")
-	frame.scale.width:SetDuration(0.2)
-	frame.scale.height = frame.scale:CreateAnimation("Height")
-	frame.scale.height:SetDuration(0.2)
-
-	frame.Icon.scale = CreateAnimationGroup(frame.Icon)
-	frame.Icon.scale.width = frame.Icon.scale:CreateAnimation("Width")
-	frame.Icon.scale.width:SetDuration(0.2)
-	frame.Icon.scale.height = frame.Icon.scale:CreateAnimation("Height")
-	frame.Icon.scale.height:SetDuration(0.2)
 
 	frame:Hide()
 

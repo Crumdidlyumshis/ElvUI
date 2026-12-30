@@ -59,19 +59,14 @@ function NP:Update_UnitPower(_, unit)
 	end
 end
 
-function NP:Configure_PowerScale(frame, scale)
-	local db = self.db.units[frame.UnitType].power
-	frame.Power:SetSize(db.width * scale, db.height * scale)
-end
-
 function NP:Configure_Power(frame)
 	local db = self.db.units[frame.UnitType].power
 	local power = frame.Power
 
 	power:ClearAllPoints()
-	power:Point(E.InversePoints[db.anchorPoint], frame.PlateAnchor, db.anchorPoint, db.xOffset, db.yOffset)
+	power:Point(E.InversePoints[db.anchorPoint], frame, db.anchorPoint, db.xOffset, db.yOffset)
 	power:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
-	self:Configure_PowerScale(frame, frame.currentScale or 1)
+	power:Size(db.width, db.height)
 
 	E:SetSmoothing(power, db.smoothbars)
 

@@ -1373,6 +1373,24 @@ do -- nameplates use tags now
 	end
 end
 
+function E:ConvertNameplateWidth() -- the health bar is as wide as the nameplate now
+	local size, default = E.db.nameplates.plateSize, P.nameplates.plateSize
+
+	for _, unit in ipairs({'ENEMY_NPC','ENEMY_PLAYER','FRIENDLY_NPC','FRIENDLY_PLAYER'}) do
+		local health = E.db.nameplates.units[unit].health
+		if health.width then
+			local width = strfind(unit, 'ENEMY') and 'enemyWidth' or 'friendlyWidth'
+			if size[width] == default[width] then
+				size[width] = health.width
+			end
+
+			health.width = nil
+		end
+	end
+
+	E.db.nameplates.plateScale = nil
+end
+
 local auraBarSorting = {
 	TIME_REMAINING = {'TIME_REMAINING', 'ASCENDING'},
 	TIME_REMAINING_REVERSE = {'TIME_REMAINING', 'DESCENDING'},
@@ -1407,6 +1425,7 @@ end
 function E:DBConvertDev()
 	E:ConvertAuraIndicators()
 	E:ConvertNameplateFormats()
+	E:ConvertNameplateWidth()
 	E:ConvertRangeSpells()
 	E:ConvertAuraSorting()
 

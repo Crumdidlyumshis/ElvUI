@@ -98,7 +98,7 @@ function NP:Update_HealthColor(frame)
 		if frame.isTarget and self.db.useTargetScale then
 			scale = scale * self.db.targetScale
 		end
-		self:SetFrameScale(frame, scale * (frame.ActionScale or 1))
+		self:ScalePlate(frame, scale * (frame.ActionScale or 1))
 	end
 end
 
@@ -143,48 +143,21 @@ function NP:Update_HealthBar(frame)
 	end
 end
 
--- retail places everything on the nameplate, which has the health bar in its center
-function NP:Construct_PlateAnchor(frame)
-	local anchor = CreateFrame("Frame", nil, frame)
-	anchor:SetPoint("LEFT", frame.Health, "LEFT")
-	anchor:SetPoint("RIGHT", frame.Health, "RIGHT")
-	anchor:SetHeight(30)
-
-	return anchor
-end
-
 function NP:GetTextAnchor(frame, parent)
-	return parent == "Nameplate" and frame.PlateAnchor or frame[parent]
-end
-
-function NP:Configure_HealthBarScale(frame, scale, noPlayAnimation)
-	local friendly = frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC"
-	frame.PlateAnchor:SetHeight((friendly and self.db.plateSize.friendlyHeight or self.db.plateSize.enemyHeight) * scale)
-
-	if noPlayAnimation then
-		frame.Health:SetWidth(self.db.units[frame.UnitType].health.width * scale)
-		frame.Health:SetHeight(self.db.units[frame.UnitType].health.height * scale)
-	else
-		if frame.Health.scale:IsPlaying() then
-			frame.Health.scale:Stop()
-		end
-
-		frame.Health.scale.width:SetChange(self.db.units[frame.UnitType].health.width * scale)
-		frame.Health.scale.height:SetChange(self.db.units[frame.UnitType].health.height * scale)
-		frame.Health.scale:Play()
-	end
+	return parent == "Nameplate" and frame or frame[parent]
 end
 
 function NP:Configure_HealthBar(frame, configuring)
 	local db = self.db.units[frame.UnitType].health
 	local healthBar = frame.Health
 
-	healthBar:SetPoint("TOP", frame, "TOP", 0, 0)
+	healthBar:SetPoint("CENTER")
+	healthBar:SetPoint("LEFT")
+	healthBar:SetPoint("RIGHT")
+	healthBar:Height(db.height)
 
 	if configuring then
 		healthBar:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar), "BORDER")
-
-		self:Configure_HealthBarScale(frame, frame.currentScale or 1, configuring)
 
 		E:SetSmoothing(healthBar, self.db.smoothbars)
 
@@ -222,12 +195,6 @@ function NP:Construct_HealthBar(parent)
 	frame.Text = frame:CreateFontString(nil, "OVERLAY")
 	frame.Text:SetAllPoints(frame)
 	frame.Text:SetWordWrap(false)
-
-	frame.scale = CreateAnimationGroup(frame)
-	frame.scale.width = frame.scale:CreateAnimation("Width")
-	frame.scale.width:SetDuration(0.2)
-	frame.scale.height = frame.scale:CreateAnimation("Height")
-	frame.scale.height:SetDuration(0.2)
 
 	frame:Hide()
 

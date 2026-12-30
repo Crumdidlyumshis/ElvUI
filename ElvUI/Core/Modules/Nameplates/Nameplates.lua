@@ -88,14 +88,9 @@ function NP:IsHealthShown(frame)
 	return db.health.enable or (frame.isTarget and NP.db.alwaysShowTargetHealth)
 end
 
-function NP:SetFrameScale(frame, scale, noPlayAnimation)
+function NP:ScalePlate(frame, scale)
 	if frame.currentScale ~= scale then
-		NP:Configure_HealthBarScale(frame, scale, noPlayAnimation)
-		NP:Configure_CastBarScale(frame, scale, noPlayAnimation)
-		NP:Configure_CPointsScale(frame, scale, noPlayAnimation)
-		NP:Configure_RunesScale(frame, scale)
-		NP:Configure_PowerScale(frame, scale)
-		NP:Configure_AurasScale(frame, scale)
+		frame:SetScale(scale * E.uiscale)
 		frame.currentScale = scale
 	end
 end
@@ -141,7 +136,7 @@ end
 
 function NP:StyleFrame(parent, noBackdrop, point)
 	point = point or parent
-	local noscalemult = E.mult * E.uiscale
+	local noscalemult = E.mult * E.uiscale / parent:GetEffectiveScale() -- one pixel on any scale
 
 	if point.bordertop then return end
 
@@ -373,10 +368,13 @@ function NP:OnShow(isConfig, dontHideHighlight)
 
 	frame.UnitClass = NP:UnitClass(frame, unitType)
 
+	NP:ScalePlate(frame, 1)
+	NP:UpdatePlateSize(frame)
+
 	if unitType ~= oldUnitType or isConfig then
 		NP:Update_HealthBar(frame)
 
-		NP:Configure_CPoints(frame, true)
+		NP:Configure_CPoints(frame)
 		NP:Configure_Runes(frame)
 
 		NP:Configure_Level(frame)
@@ -390,7 +388,7 @@ function NP:OnShow(isConfig, dontHideHighlight)
 
 		if not NP.db.units[unitType].nameOnly and (NP.db.units[unitType].health.enable or NP.db.alwaysShowTargetHealth) then
 			NP:Configure_HealthBar(frame, true)
-			NP:Configure_CastBar(frame, true)
+			NP:Configure_CastBar(frame)
 		end
 
 		NP:Configure_Glow(frame)
@@ -446,10 +444,6 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	end
 
 	NP:StyleFilterClear(frame)
-
-	if frame.currentScale and frame.currentScale ~= 1 then
-		NP:SetFrameScale(frame, 1, true)
-	end
 
 	if frame.isEventsRegistered then
 		NP:UnregisterAllEvents(frame)
@@ -581,6 +575,16 @@ function NP:UpdateElement_All(frame, noTargetFrame, filterIgnore)
 	end
 end
 
+function NP:UpdatePlateSize(frame)
+	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then
+		frame.width, frame.height = NP.db.plateSize.friendlyWidth, NP.db.plateSize.friendlyHeight
+	else
+		frame.width, frame.height = NP.db.plateSize.enemyWidth, NP.db.plateSize.enemyHeight
+	end
+
+	frame:Size(frame.width, frame.height)
+end
+
 function NP:SetSize(frame)
 	if InCombatLockdown() then
 		NP.ResizeQueue[frame] = true
@@ -592,11 +596,7 @@ function NP:SetSize(frame)
 		if NP.db.clickThrough[unitType] then
 			frame:SetSize(0.001, 0.001)
 		else
-			if unitType == "friendly" then
-				frame:SetSize(NP.db.plateSize.friendlyWidth, NP.db.plateSize.friendlyHeight)
-			else
-				frame:SetSize(NP.db.plateSize.enemyWidth, NP.db.plateSize.enemyHeight)
-			end
+			frame:SetSize(unitFrame.width * E.uiscale, unitFrame.height * E.uiscale)
 		end
 
 		NP.ResizeQueue[frame] = nil
@@ -612,14 +612,13 @@ function NP:OnCreated(frame)
 	local unitFrame = CreateFrame("Frame", format("ElvUI_NamePlate%d", plateID), frame)
 	frame.UnitFrame = unitFrame
 	unitFrame:Hide()
-	unitFrame:SetAllPoints()
+	unitFrame:SetPoint("CENTER")
 	unitFrame:SetScript("OnEvent", NP.OnEvent)
-	unitFrame:SetScale(NP.db.plateScale and E.uiscale or 1)
+	unitFrame:SetScale(E.uiscale)
 	unitFrame.plateID = plateID
 
 	NP:Construct_Tags(unitFrame)
 	unitFrame.Health = NP:Construct_HealthBar(unitFrame)
-	unitFrame.PlateAnchor = NP:Construct_PlateAnchor(unitFrame)
 	unitFrame.Health.Highlight = NP:Construct_Highlight(unitFrame)
 	unitFrame.CutawayHealth = NP:ConstructElement_CutawayHealth(unitFrame)
 	unitFrame.Level = NP:Construct_Level(unitFrame)
@@ -770,7 +769,7 @@ function NP:SetTargetFrame(frame)
 			NP:SetPlateFrameLevel(frame, NP:GetPlateFrameLevel(frame), true)
 
 			if NP.db.useTargetScale then
-				NP:SetFrameScale(frame, (frame.ThreatScale or 1) * NP.db.targetScale)
+				NP:ScalePlate(frame, (frame.ThreatScale or 1) * (frame.ActionScale or 1) * NP.db.targetScale)
 			end
 
 			if not frame.isGroupUnit then
@@ -811,7 +810,7 @@ function NP:SetTargetFrame(frame)
 		NP:SetPlateFrameLevel(frame, NP:GetPlateFrameLevel(frame))
 
 		if NP.db.useTargetScale then
-			NP:SetFrameScale(frame, (frame.ThreatScale or 1))
+			NP:ScalePlate(frame, (frame.ThreatScale or 1) * (frame.ActionScale or 1))
 		end
 
 		if not frame.isGroupUnit then

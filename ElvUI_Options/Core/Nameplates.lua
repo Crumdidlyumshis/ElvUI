@@ -129,7 +129,7 @@ local function GetUnitSettings(unit, name)
 	group.args.healthGroup = ACH:Group(L["Health"], nil, 10, nil, function(info) return E.db.nameplates.units[unit].health[info[#info]] end, function(info, value) E.db.nameplates.units[unit].health[info[#info]] = value NP:ConfigureAll() end)
 	group.args.healthGroup.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 	group.args.healthGroup.args.height = ACH:Range(L["Height"], nil, 3, { min = minHeight, max = maxHeight, step = 1 })
-	group.args.healthGroup.args.width = ACH:Range(L["Width"], nil, 4, { min = minWidth, max = 200, step = 1 })
+	group.args.healthGroup.args.width = ACH:Execute(L["Width"], nil, 4, function() ACD:SelectGroup('ElvUI', 'nameplates', 'generalGroup', 'clickableRange') end)
 
 	group.args.healthGroup.args.textGroup = ACH:Group(L["Text"], nil, 200, nil, function(info) return E.db.nameplates.units[unit].health.text[info[#info]] end, function(info, value) E.db.nameplates.units[unit].health.text[info[#info]] = value NP:ConfigureAll() end)
 	group.args.healthGroup.args.textGroup.inline = true
@@ -313,7 +313,6 @@ NamePlates.generalGroup.args.highlight = ACH:Toggle(L["Hover Highlight"], nil, 1
 NamePlates.generalGroup.args.nameColoredGlow = ACH:Toggle(L["Name Colored Glow"], L["Use the Name Color of the unit for the Name Glow."], 14, nil, nil, nil, nil, nil, function() return not E.db.nameplates.highlight end)
 NamePlates.generalGroup.args.fadeIn = ACH:Toggle(L["Alpha Fading"], nil, 15)
 NamePlates.generalGroup.args.smoothbars = ACH:Toggle(L["Smooth Bars"], L["Bars will transition smoothly."], 16)
-NamePlates.generalGroup.args.plateScale = ACH:Toggle(L["Nameplate Scaling"], L["Scale Nameplates to UI Scale."], 17, nil, nil, nil, nil, function(info, value) E.db.nameplates[info[#info]] = value E:StaticPopup_Show('CONFIG_RL') end)
 
 NamePlates.generalGroup.args.clickThrough = ACH:Group(L["Click Through"], nil, 65, nil, function(info) return E.db.nameplates.clickThrough[info[#info]] end, function(info, value) E.db.nameplates.clickThrough[info[#info]] = value NP:ConfigureAll() end)
 NamePlates.generalGroup.args.clickThrough.args.friendly = ACH:Toggle(L["Friendly"], nil, 2)

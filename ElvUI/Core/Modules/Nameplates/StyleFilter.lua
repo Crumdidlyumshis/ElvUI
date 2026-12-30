@@ -666,7 +666,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		if frame.isTarget and NP.db.useTargetScale then
 			scale = scale * NP.db.targetScale
 		end
-		NP:SetFrameScale(frame, scale * actions.scale)
+		NP:ScalePlate(frame, scale * actions.scale)
 	end
 	if AlphaChanged then
 		frame.StyleChanged = true
@@ -839,7 +839,7 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 		if frame.isTarget and NP.db.useTargetScale then
 			scale = scale * NP.db.targetScale
 		end
-		NP:SetFrameScale(frame, scale)
+		NP:ScalePlate(frame, scale)
 	end
 	if AlphaChanged then
 		frame.AlphaChanged = nil
