@@ -228,7 +228,7 @@ function D:Distribute(target, otherServer, dataKey)
 	if otherServer then
 		if IsInRaid() and UnitInRaid('target') then
 			D:SendCommMessage(REQUEST_PREFIX, message, 'RAID')
-		elseif IsInGroup() > 0 and UnitInParty('target') then
+		elseif IsInGroup() and UnitInParty('target') then
 			D:SendCommMessage(REQUEST_PREFIX, message, 'PARTY')
 		else
 			E:Print(L["Must be in group with the player if he isn't on the same server as you."])
