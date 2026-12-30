@@ -16,6 +16,10 @@ local UnitFrame_OnEnter = UnitFrame_OnEnter
 local UnitFrame_OnLeave = UnitFrame_OnLeave
 local IsInInstance = IsInInstance
 local InCombatLockdown = InCombatLockdown
+local PlaySound = PlaySound
+local UnitExists = UnitExists
+local UnitIsEnemy = UnitIsEnemy
+local UnitIsFriend = UnitIsFriend
 local GetInstanceInfo = GetInstanceInfo
 local UnregisterStateDriver = UnregisterStateDriver
 local RegisterStateDriver = RegisterStateDriver
@@ -1401,6 +1405,30 @@ function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, ad
 	end
 end
 
+function UF:TargetSound(unit)
+	if not UnitExists(unit) then
+		PlaySound("INTERFACESOUND_LOSTTARGETUNIT")
+	elseif UnitIsEnemy(unit, "player") then
+		PlaySound("igCreatureAggroSelect")
+	elseif UnitIsFriend(unit, "player") then
+		PlaySound("igCharacterNPCSelect")
+	else
+		PlaySound("igCreatureNeutralSelect")
+	end
+end
+
+function UF:PLAYER_FOCUS_CHANGED()
+	if UF.db.targetSound then
+		UF:TargetSound("focus")
+	end
+end
+
+function UF:PLAYER_TARGET_CHANGED()
+	if UF.db.targetSound then
+		UF:TargetSound("target")
+	end
+end
+
 function UF:Initialize()
 	UF.db = E.db.unitframe
 	UF.thinBorders = UF.db.thinBorders or E.PixelMode
@@ -1421,6 +1449,8 @@ function UF:Initialize()
 
 	UF:LoadUnits()
 	UF:RegisterEvent("PLAYER_ENTERING_WORLD")
+	UF:RegisterEvent("PLAYER_TARGET_CHANGED")
+	UF:RegisterEvent("PLAYER_FOCUS_CHANGED")
 
 	for k in pairs(UnitPopupMenus) do
 		for x, y in pairs(UnitPopupMenus[k]) do

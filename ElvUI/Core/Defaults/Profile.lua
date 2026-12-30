@@ -1520,6 +1520,7 @@ P.tooltip = {
 --UnitFrame
 P.unitframe = {
 	smoothbars = false,
+	targetSound = false,
 	statusbar = "ElvUI Norm",
 	font = "Homespun",
 	fontSize = 10,
