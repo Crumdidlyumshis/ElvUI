@@ -1,15 +1,18 @@
 local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule("NamePlates")
+local UF = E:GetModule("UnitFrames")
 local LSM = E.Libs.LSM
 
 --Lua functions
 local unpack = unpack
 local abs = math.abs
+local utf8sub = string.utf8sub
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local GetTime = GetTime
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
+local UnitName = UnitName
 local FAILED = FAILED
 local INTERRUPTED = INTERRUPTED
 
@@ -121,6 +124,30 @@ function NP:Update_CastBarColor(frame)
 	end
 end
 
+function NP:Update_CastBarText(frame, unit, spellName)
+	local db = self.db.units[frame.UnitType].castbar
+	local castBar = frame.CastBar
+
+	local length = db.nameLength
+	local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
+
+	-- the cast target of other players isn't always their target, can be misleading if they mouseover cast
+	local target = db.displayTarget and (frame.UnitType == "ENEMY_NPC" or frame.UnitType == "FRIENDLY_NPC") and UnitName(unit.."target")
+	if target and target ~= "" and target ~= frame.UnitName then
+		local color = (db.displayTargetClass and UF:GetCasterColor(unit.."target")) or "FFdddddd"
+		if db.targetStyle == "SEPARATE" then
+			castBar.Name:SetText(name)
+			castBar.TargetText:SetFormattedText("|c%s%s|r", color, target)
+		else
+			castBar.Name:SetFormattedText("%s: |c%s%s|r", name, color, target)
+			castBar.TargetText:SetText("")
+		end
+	else
+		castBar.Name:SetText(name)
+		castBar.TargetText:SetText("")
+	end
+end
+
 function NP:Update_CastBar(frame, event, unit)
 	local castBar = frame.CastBar
 	if unit then
@@ -177,7 +204,7 @@ function NP:Update_CastBar(frame, event, unit)
 
 		castBar.Icon.texture:SetTexture(texture)
 		castBar.Spark:Show()
-		castBar.Name:SetText(name)
+		self:Update_CastBarText(frame, unit, name)
 		castBar.Time:SetText()
 
 		castBar:Show()
@@ -189,6 +216,7 @@ function NP:Update_CastBar(frame, event, unit)
 		if castBar:IsShown() then
 			castBar.Spark:Hide()
 			castBar.Name:SetText(event == "UNIT_SPELLCAST_FAILED" and FAILED or INTERRUPTED)
+			castBar.TargetText:SetText("")
 
 			castBar.holdTime = self.db.units[frame.UnitType].castbar.timeToHold --How long the castbar should stay visible after being interrupted, in seconds
 			castBar.interrupted = true
@@ -227,7 +255,7 @@ function NP:Update_CastBar(frame, event, unit)
 				delta = 0
 			end
 
-			castBar.Name:SetText(name)
+			self:Update_CastBarText(frame, unit, name)
 			castBar.max = endTime - startTime
 			castBar.startTime = startTime
 			castBar.delay = castBar.delay + delta
@@ -317,6 +345,16 @@ function NP:Configure_CastBar(frame, configuring)
 		castBar.Time:Show()
 	end
 
+	if db.displayTarget and not db.hideSpellName and db.targetStyle == "SEPARATE" then
+		castBar.TargetText:ClearAllPoints()
+		castBar.TargetText:Point(E.InversePoints[db.targetAnchorPoint], castBar, db.targetAnchorPoint, db.targetXOffset, db.targetYOffset)
+		castBar.TargetText:FontTemplate(LSM:Fetch("font", db.targetFont), db.targetFontSize, db.targetFontOutline)
+		castBar.TargetText:SetJustifyH(db.targetJustifyH)
+		castBar.TargetText:Show()
+	else
+		castBar.TargetText:Hide()
+	end
+
 	castBar:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
 
 	castBar.castTimeFormat = db.castTimeFormat
@@ -341,6 +379,10 @@ function NP:Construct_CastBar(parent)
 	frame.Name = frame:CreateFontString(nil, "OVERLAY")
 	frame.Name:SetJustifyH("LEFT")
 	frame.Name:SetWordWrap(false)
+
+	frame.TargetText = frame:CreateFontString(nil, "OVERLAY")
+	frame.TargetText:FontTemplate(LSM:Fetch("font", self.db.font), self.db.fontSize, self.db.fontOutline)
+	frame.TargetText:SetJustifyH("LEFT")
 
 	frame.Spark = frame:CreateTexture(nil, "OVERLAY")
 	frame.Spark:SetTexture([[Interface\CastingBar\UI-CastingBar-Spark]])
