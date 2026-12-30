@@ -34,6 +34,7 @@ function UF:Construct_RaidFrames()
 	self.RaidRoleFramesAnchor = UF:Construct_RaidRoleFrames(self)
 	self.MouseGlow = UF:Construct_MouseGlow(self)
 	self.TargetGlow = UF:Construct_TargetGlow(self)
+	self.FocusGlow = UF:Construct_FocusGlow(self)
 
 	self.ThreatIndicator = UF:Construct_Threat(self)
 	self.GroupRoleIndicator = UF:Construct_RoleIcon(self)
