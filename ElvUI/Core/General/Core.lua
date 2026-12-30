@@ -1394,6 +1394,16 @@ function E:ConvertNameplateAuras() -- same names as retail
 	end
 end
 
+function E:ConvertNameplateSmoothing() -- smooth bars is set on each bar now
+	if E.db.nameplates.smoothbars then
+		for _, unit in ipairs({'FRIENDLY_PLAYER','ENEMY_PLAYER','FRIENDLY_NPC','ENEMY_NPC'}) do
+			E.db.nameplates.units[unit].health.smoothbars = true
+		end
+	end
+
+	E.db.nameplates.smoothbars = nil
+end
+
 function E:ConvertNameplateWidth() -- the health bar is as wide as the nameplate now
 	local size, default = E.db.nameplates.plateSize, P.nameplates.plateSize
 
@@ -1448,6 +1458,7 @@ function E:DBConvertDev()
 	E:ConvertNameplateFormats()
 	E:ConvertNameplateWidth()
 	E:ConvertNameplateAuras()
+	E:ConvertNameplateSmoothing()
 	E:ConvertRangeSpells()
 	E:ConvertAuraSorting()
 

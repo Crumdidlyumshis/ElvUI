@@ -428,7 +428,6 @@ end
 --NamePlate
 P.nameplates = {
 	statusbar = "ElvUI Norm",
-	smoothbars = false,
 	clickThrough = {
 		friendly = false,
 		enemy = false,
@@ -589,6 +588,7 @@ P.nameplates = {
 		},
 		FRIENDLY_PLAYER = {
 			health = {
+				smoothbars = false,
 				enable = true,
 				height = 10,
 				glowStyle = "TARGET_THREAT",
@@ -629,6 +629,13 @@ P.nameplates = {
 				fontSize = 11
 			},
 			castbar = {
+				smoothbars = false,
+				sourceInterrupt = true,
+				sourceInterruptClassColor = true,
+				textXOffset = 0,
+				textYOffset = 0,
+				timeXOffset = 0,
+				timeYOffset = 0,
 				enable = true,
 				width = 150,
 				height = 8,
@@ -735,6 +742,7 @@ P.nameplates = {
 				stackAuras = true
 			},
 			raidTargetIndicator = {
+				enable = true,
 				size = 24,
 				position = "LEFT",
 				xOffset = -4,
@@ -744,6 +752,7 @@ P.nameplates = {
 		ENEMY_PLAYER = {
 			markHealers = true,
 			health = {
+				smoothbars = false,
 				enable = true,
 				height = 10,
 				glowStyle = "TARGET_THREAT",
@@ -784,6 +793,13 @@ P.nameplates = {
 				fontSize = 11
 			},
 			castbar = {
+				smoothbars = false,
+				sourceInterrupt = true,
+				sourceInterruptClassColor = true,
+				textXOffset = 0,
+				textYOffset = 0,
+				timeXOffset = 0,
+				timeYOffset = 0,
 				enable = true,
 				width = 150,
 				height = 8,
@@ -899,6 +915,7 @@ P.nameplates = {
 				stackAuras = true
 			},
 			raidTargetIndicator = {
+				enable = true,
 				size = 24,
 				position = "LEFT",
 				xOffset = -4,
@@ -907,6 +924,7 @@ P.nameplates = {
 		},
 		FRIENDLY_NPC = {
 			health = {
+				smoothbars = false,
 				enable = true,
 				height = 10,
 				glowStyle = "TARGET_THREAT",
@@ -945,6 +963,13 @@ P.nameplates = {
 				fontSize = 11
 			},
 			castbar = {
+				smoothbars = false,
+				sourceInterrupt = true,
+				sourceInterruptClassColor = true,
+				textXOffset = 0,
+				textYOffset = 0,
+				timeXOffset = 0,
+				timeYOffset = 0,
 				enable = true,
 				width = 150,
 				height = 8,
@@ -1059,6 +1084,7 @@ P.nameplates = {
 				yOffset = 0
 			},
 			raidTargetIndicator = {
+				enable = true,
 				size = 24,
 				position = "LEFT",
 				xOffset = -4,
@@ -1075,6 +1101,7 @@ P.nameplates = {
 		},
 		ENEMY_NPC = {
 			health = {
+				smoothbars = false,
 				enable = true,
 				height = 10,
 				glowStyle = "TARGET_THREAT",
@@ -1113,6 +1140,13 @@ P.nameplates = {
 				fontSize = 11
 			},
 			castbar = {
+				smoothbars = false,
+				sourceInterrupt = true,
+				sourceInterruptClassColor = true,
+				textXOffset = 0,
+				textYOffset = 0,
+				timeXOffset = 0,
+				timeYOffset = 0,
 				enable = true,
 				width = 150,
 				height = 8,
@@ -1233,6 +1267,7 @@ P.nameplates = {
 				yOffset = 0
 			},
 			raidTargetIndicator = {
+				enable = true,
 				size = 24,
 				position = "LEFT",
 				xOffset = -4,

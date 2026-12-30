@@ -10,6 +10,7 @@ function NP:Update_RaidIcon(frame)
 
 	icon:SetParent(frame.Health:IsShown() and frame.Health or frame)
 	icon:SetDrawLayer("OVERLAY")
+	icon:SetAlpha(db.enable and 1 or 0) -- the client shows and hides it
 	icon:SetSize(db.size, db.size)
 
 	icon:ClearAllPoints()

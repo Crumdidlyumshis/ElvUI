@@ -6,9 +6,11 @@ local LSM = E.Libs.LSM
 --Lua functions
 local unpack = unpack
 local abs = math.abs
+local format, match = string.format, string.match
 local utf8sub = string.utf8sub
 --WoW API / Variables
 local CreateFrame = CreateFrame
+local GetPlayerInfoByGUID = GetPlayerInfoByGUID
 local GetTime = GetTime
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
@@ -179,6 +181,36 @@ function NP:Update_TestCastBar(frame)
 	self:Update_CastBarColor(frame)
 end
 
+function NP:Update_InterruptSource(frame) -- the cast and the combat log event come in any order
+	local castBar = frame.CastBar
+	local source = castBar.interruptSource
+	if source and castBar.interruptTime and abs(castBar.interruptTime - castBar.sourceTime) < 0.5 then
+		castBar.Name:SetText(source)
+		castBar.interruptSource, castBar.interruptTime = nil, nil
+	end
+end
+
+function NP:COMBAT_LOG_EVENT_UNFILTERED(_, _, event, sourceGUID, sourceName, _, targetGUID)
+	if event ~= "SPELL_INTERRUPT" or not targetGUID or not sourceName or sourceName == "" then return end
+
+	local frame = NP:SearchNameplateByGUID(targetGUID)
+	local db = frame and NP.db.units[frame.UnitType].castbar
+	if db and db.enable and db.sourceInterrupt and db.timeToHold > 0 then
+		local name = match(sourceName, "([^%-]+).*")
+		if db.sourceInterruptClassColor then
+			local _, class = GetPlayerInfoByGUID(sourceGUID)
+			local color = E:ClassColor(class)
+
+			name = format("|c%s%s|r", color and color.colorStr or "FFdddddd", name)
+		end
+
+		frame.CastBar.interruptSource = format("%s [%s]", INTERRUPTED, name)
+		frame.CastBar.sourceTime = GetTime()
+
+		NP:Update_InterruptSource(frame)
+	end
+end
+
 function NP:Update_CastBar(frame, event, unit)
 	if frame == NP.TestFrame then
 		NP:Update_TestCastBar(frame)
@@ -253,6 +285,9 @@ function NP:Update_CastBar(frame, event, unit)
 			castBar.Spark:Hide()
 			castBar.Name:SetText(event == "UNIT_SPELLCAST_FAILED" and FAILED or INTERRUPTED)
 			castBar.TargetText:SetText("")
+
+			castBar.interruptTime = event == "UNIT_SPELLCAST_INTERRUPTED" and GetTime() or nil
+			self:Update_InterruptSource(frame)
 
 			castBar.holdTime = self.db.units[frame.UnitType].castbar.timeToHold --How long the castbar should stay visible after being interrupted, in seconds
 			castBar.interrupted = true
@@ -330,14 +365,14 @@ function NP:Configure_CastBar(frame)
 	castBar.Spark:SetHeight(db.height * 2)
 
 	if db.textPosition == "BELOW" then
-		castBar.Time:SetPoint("TOPRIGHT", castBar, "BOTTOMRIGHT")
-		castBar.Name:SetPoint("TOPLEFT", castBar, "BOTTOMLEFT")
+		castBar.Time:SetPoint("TOPRIGHT", castBar, "BOTTOMRIGHT", db.timeXOffset, db.timeYOffset)
+		castBar.Name:SetPoint("TOPLEFT", castBar, "BOTTOMLEFT", db.textXOffset, db.textYOffset)
 	elseif db.textPosition == "ABOVE" then
-		castBar.Time:SetPoint("BOTTOMRIGHT", castBar, "TOPRIGHT")
-		castBar.Name:SetPoint("BOTTOMLEFT", castBar, "TOPLEFT")
+		castBar.Time:SetPoint("BOTTOMRIGHT", castBar, "TOPRIGHT", db.timeXOffset, db.timeYOffset)
+		castBar.Name:SetPoint("BOTTOMLEFT", castBar, "TOPLEFT", db.textXOffset, db.textYOffset)
 	else
-		castBar.Time:SetPoint("RIGHT", castBar, "RIGHT", -4, 0)
-		castBar.Name:SetPoint("LEFT", castBar, "LEFT", 4, 0)
+		castBar.Time:SetPoint("RIGHT", castBar, "RIGHT", db.timeXOffset, db.timeYOffset)
+		castBar.Name:SetPoint("LEFT", castBar, "LEFT", db.textXOffset, db.textYOffset)
 	end
 
 	castBar.Name:FontTemplate(LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
@@ -365,6 +400,8 @@ function NP:Configure_CastBar(frame)
 	end
 
 	castBar:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+
+	E:SetSmoothing(castBar, db.smoothbars)
 
 	castBar.castTimeFormat = db.castTimeFormat
 	castBar.channelTimeFormat = db.channelTimeFormat

@@ -159,7 +159,7 @@ function NP:Configure_HealthBar(frame, configuring)
 	if configuring then
 		healthBar:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar), "BORDER")
 
-		E:SetSmoothing(healthBar, self.db.smoothbars)
+		E:SetSmoothing(healthBar, db.smoothbars)
 
 		if db.text.enable then
 			healthBar.Text:ClearAllPoints()
