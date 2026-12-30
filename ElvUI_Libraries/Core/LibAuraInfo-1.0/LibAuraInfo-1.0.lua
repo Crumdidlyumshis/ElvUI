@@ -7,7 +7,7 @@ Description: Database of spellID's duration and debuff type.
 Dependencies: LibStub
 ]]
 
-local MAJOR, MINOR = "LibAuraInfo-1.0-ElvUI", 19
+local MAJOR, MINOR = "LibAuraInfo-1.0-ElvUI", 20
 if not LibStub then error(MAJOR .. " requires LibStub") return end
 
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
@@ -179,9 +179,15 @@ do
 			i = i + 1
 			srcGUID = nil
 		end
-
-		lib.callbacks:Fire("LibAuraInfo_UNIT_AURA", dstGUID)
 	end
+end
+
+local function UpdateUnitAuras(unitID)
+	ResetUnitAuras(unitID)
+	CheckUnitAuras(unitID, "HELPFUL")
+	CheckUnitAuras(unitID, "HARMFUL")
+
+	lib.callbacks:Fire("LibAuraInfo_UNIT_AURA", UnitGUID(unitID))
 end
 
 lib.frame = lib.frame or CreateFrame("Frame")
@@ -192,15 +198,11 @@ lib.frame:SetScript("OnEvent", function(self, event, ...)
 end)
 
 function lib.frame:UPDATE_MOUSEOVER_UNIT()
-	ResetUnitAuras("mouseover")
-	CheckUnitAuras("mouseover", "HELPFUL")
-	CheckUnitAuras("mouseover", "HARMFUL")
+	UpdateUnitAuras("mouseover")
 end
 
 function lib.frame:PLAYER_TARGET_CHANGED()
-	ResetUnitAuras("target")
-	CheckUnitAuras("target", "HELPFUL")
-	CheckUnitAuras("target", "HARMFUL")
+	UpdateUnitAuras("target")
 end
 
 do
@@ -208,18 +210,14 @@ do
 	function lib.frame:UNIT_TARGET(_, unitID)
 		if not UnitIsUnit(unitID, "player") then
 			targetID = unitID.."target"
-			ResetUnitAuras(targetID)
-			CheckUnitAuras(targetID, "HELPFUL")
-			CheckUnitAuras(targetID, "HARMFUL")
+			UpdateUnitAuras(targetID)
 		end
 	end
 end
 
 function lib.frame:UNIT_AURA(_, unitID)
 	if not unitID then return end
-	ResetUnitAuras(unitID)
-	CheckUnitAuras(unitID, "HELPFUL")
-	CheckUnitAuras(unitID, "HARMFUL")
+	UpdateUnitAuras(unitID)
 end
 
 ------------------------------------------------------------------------------------------------------
