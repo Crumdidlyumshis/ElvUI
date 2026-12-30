@@ -177,12 +177,14 @@ S:AddCallback("Skin_WorldMap", function()
 		end
 	end
 
-	if not E.private.worldmap.enable then
-		WorldMapFrame:EnableMouse(false)
-		WorldMapFrame.EnableMouse = E.noop
+	if not E.private.general.worldMap then
+		E.WorldMap:HandleMapMouse()
 	end
 
-	WorldMapTitleButton:Hide()
+	if WORLDMAP_SETTINGS.size ~= WORLDMAP_WINDOWED_SIZE then
+		WorldMapTitleButton:Hide()
+	end
+
 	WorldMapFrame.backdrop:EnableMouse(true)
 
 	FixSkin()

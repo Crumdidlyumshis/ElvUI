@@ -9,6 +9,7 @@ local GetCVarBool = GetCVarBool
 local GetCursorPosition = GetCursorPosition
 local GetPlayerMapPosition = GetPlayerMapPosition
 local GetUnitSpeed = GetUnitSpeed
+local InCombatLockdown = InCombatLockdown
 
 local MOUSE_LABEL = MOUSE_LABEL
 local PLAYER = PLAYER
@@ -177,10 +178,23 @@ function M:UpdateMapAlpha()
 	end
 end
 
+function M:DisableMapMouse()
+	if InCombatLockdown() and _G.WorldMapFrame:IsProtected() then return end
+
+	_G.WorldMapFrame:EnableMouse(false)
+end
+
+function M:HandleMapMouse()
+	if E:IsAddOnEnabled('Mapster') then return end -- needs the mouse to drag the map
+
+	M:DisableMapMouse()
+	hooksecurefunc('WorldMap_ToggleSizeUp', M.DisableMapMouse) -- blizzard enables it again
+end
+
 function M:Initialize()
 	M.Initialized = true
 
-	if not E.private.worldmap.enable then return end
+	if not E.private.general.worldMap then return end
 
 	M:UpdateMapAlpha()
 
@@ -211,8 +225,7 @@ function M:Initialize()
 		M:RegisterEvent('PLAYER_REGEN_DISABLED')
 	end
 
-	_G.WorldMapFrame:EnableMouse(false)
-	_G.WorldMapFrame.EnableMouse = E.noop
+	M:HandleMapMouse()
 
 	if E.global.general.smallerWorldMap then
 		_G.BlackoutWorld:SetTexture(nil)
