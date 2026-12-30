@@ -223,6 +223,7 @@ function UF:Update_PartyFrames(frame, db)
 		end
 
 		--Health
+		frame.Health.colorPetByUnitClass = frame.childType == "pet" and childDB.colorPetByUnitClass
 		UF:Configure_HealthBar(frame)
 
 		UF:Configure_RaidIcon(frame)

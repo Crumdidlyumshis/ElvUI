@@ -2784,6 +2784,7 @@ P.unitframe = {
 				yOffset = 0,
 				xOffset = -2,
 				colorHappiness = true,
+				colorPetByUnitClass = false,
 			},
 			fader = {
 				enable = true,
@@ -3580,6 +3581,7 @@ P.unitframe = {
 			},
 			petsGroup = {
 				enable = false,
+				colorPetByUnitClass = false,
 				width = 100,
 				height = 22,
 				anchorPoint = "TOPLEFT",
@@ -4112,6 +4114,7 @@ P.unitframe = {
 				yOffset = 2,
 				xOffset = 0,
 				attachTextTo = "Health",
+				colorPetByUnitClass = false,
 			},
 			fader = {
 				enable = true,

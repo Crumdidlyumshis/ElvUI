@@ -139,6 +139,7 @@ function UF:Update_RaidpetFrames(frame, db)
 	end
 
 	--Health
+	frame.Health.colorPetByUnitClass = db.health.colorPetByUnitClass
 	UF:Configure_HealthBar(frame)
 
 	--Name

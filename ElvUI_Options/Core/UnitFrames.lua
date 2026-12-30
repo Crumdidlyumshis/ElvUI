@@ -704,6 +704,10 @@ local function GetOptionsTable_Health(isGroupFrame, updateFunc, groupName, numUn
 		config.args.orientation = ACH:Select(L["Statusbar Fill Orientation"], L["Direction the health bar moves when gaining/losing health."], 9, { HORIZONTAL = L["Horizontal"], VERTICAL = L["Vertical"] })
 	end
 
+	if groupName == 'pet' or groupName == 'raidpet' then
+		config.args.colorPetByUnitClass = ACH:Toggle(L["Color by Unit Class"], nil, 2)
+	end
+
 	if groupName == 'pet' and E.myclass == 'HUNTER' then
 		config.args.colorHappiness = ACH:Toggle(L["Color by Happiness"], nil, 3)
 	end
@@ -1416,6 +1420,10 @@ local function GetUnitSettings(unitType, updateFunc, numUnits)
 			group.args.xOffset = ACH:Range(L["X-Offset"], L["An X offset (in pixels) to be used when anchoring new frames."], 6, { min = -500, max = 500, step = 1 })
 			group.args.yOffset = ACH:Range(L["Y-Offset"], L["An Y offset (in pixels) to be used when anchoring new frames."], 7, { min = -500, max = 500, step = 1 })
 			group.args.name = GetOptionsTable_Name(updateFunc, unitType, numUnits, element)
+
+			if element == 'petsGroup' then
+				group.args.colorPetByUnitClass = ACH:Toggle(L["Color by Unit Class"], nil, 2)
+			end
 
 			config[element] = group
 		else
