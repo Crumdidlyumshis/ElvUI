@@ -1224,6 +1224,8 @@ function AB:Initialize()
 	AB:RegisterEvent('UNIT_ENTERED_VEHICLE', 'UpdateVehicleShown')
 	AB:RegisterEvent('UNIT_EXITED_VEHICLE', 'UpdateVehicleShown')
 
+	AB:SetAuraCooldownDuration(E.db.cooldown.targetAuraDuration)
+
 	if E.myclass == 'SHAMAN' and AB.db.totemBar.enable then
 		AB:CreateTotemBar()
 	end
