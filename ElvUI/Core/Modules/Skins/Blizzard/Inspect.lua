@@ -84,7 +84,7 @@ S:AddCallbackForAddon("Blizzard_InspectUI", "Skin_Blizzard_InspectUI", function(
 				if itemID then
 					local _, _, quality = GetItemInfo(itemID)
 
-					if not quality and quality > 1 then
+					if not quality then
 						E:Delay(0.1, awaitCache, button)
 						return
 					elseif quality and quality > 1 then
