@@ -118,6 +118,10 @@ local function GetUnitSettings(unit, name)
 	group.args.defaultSettings = ACH:Execute(L["Default Settings"], L["Set Settings to Default"], 3, function() NP:ResetSettings(unit) NP:ConfigureAll() end)
 	group.args.copySettings = ACH:Select(L["Copy Settings From"], L["Copy settings from another unit."], 4, copyValues, nil, nil, C.Blank, function(_, value) NP:CopySettings(value, unit) NP:ConfigureAll() end)
 
+	group.args.general = ACH:Group(L["General"], nil, 5)
+	group.args.general.inline = true
+	group.args.general.args.nameOnly = ACH:Toggle(L["Name Only"], nil, 101)
+
 	group.args.aurasGroup = ACH:Group(L["Auras"], nil, 5, 'tab')
 	group.args.aurasGroup.args.buffs = GetUnitAuras(unit, 'buffs')
 	group.args.aurasGroup.args.debuffs = GetUnitAuras(unit, 'debuffs')
@@ -229,9 +233,7 @@ local function GetUnitSettings(unit, name)
 
 	if unit == 'FRIENDLY_PLAYER' or unit == 'ENEMY_PLAYER' then
 		if unit == 'ENEMY_PLAYER' then
-			group.args.general = ACH:Group(L["General"], nil, 5)
 			group.args.general.args.markHealers = ACH:Toggle(L["Healer Icon"], L["Display a healer icon over known healers inside battlegrounds or arenas."], 105, nil, nil, nil, nil, function(info, value) E.db.nameplates.units[unit][info[#info]] = value NP:PLAYER_ENTERING_WORLD() NP:ConfigureAll() end)
-			group.args.general.inline = true
 		end
 
 		group.args.healthGroup.args.useClassColor = ACH:Toggle(L["Use Class Color"], nil, 10)

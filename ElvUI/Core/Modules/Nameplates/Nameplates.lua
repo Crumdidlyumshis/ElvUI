@@ -80,6 +80,13 @@ function NP:CheckBGHealers()
 	end
 end
 
+function NP:IsHealthShown(frame)
+	local db = NP.db.units[frame.UnitType]
+	if not db or db.nameOnly then return false end
+
+	return db.health.enable or (frame.isTarget and NP.db.alwaysShowTargetHealth)
+end
+
 function NP:SetFrameScale(frame, scale, noPlayAnimation)
 	if frame.currentScale ~= scale then
 		NP:Configure_HealthBarScale(frame, scale, noPlayAnimation)
@@ -371,7 +378,7 @@ function NP:OnShow(isConfig, dontHideHighlight)
 		NP:Configure_Auras(frame, "Buffs")
 		NP:Configure_Auras(frame, "Debuffs")
 
-		if NP.db.units[unitType].health.enable or NP.db.alwaysShowTargetHealth then
+		if not NP.db.units[unitType].nameOnly and (NP.db.units[unitType].health.enable or NP.db.alwaysShowTargetHealth) then
 			NP:Configure_HealthBar(frame, true)
 			NP:Configure_CastBar(frame, true)
 		end
@@ -524,7 +531,7 @@ function NP:ForEachVisiblePlate(functionToRun, ...)
 end
 
 function NP:UpdateElement_All(frame, noTargetFrame, filterIgnore)
-	local healthShown = NP.db.units[frame.UnitType].health.enable or (frame.isTarget and NP.db.alwaysShowTargetHealth)
+	local healthShown = NP:IsHealthShown(frame)
 
 	NP:Update_HealthBar(frame)
 
@@ -660,7 +667,7 @@ end
 function NP:RegisterEvents(frame)
 	if not frame.unit then return end
 
-	if NP.db.units[frame.UnitType].health.enable or (frame.isTarget and NP.db.alwaysShowTargetHealth) then
+	if NP:IsHealthShown(frame) then
 		if NP.db.units[frame.UnitType].castbar.enable then
 			frame:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED")
 			frame:RegisterEvent("UNIT_SPELLCAST_DELAYED")
@@ -747,7 +754,7 @@ function NP:SetTargetFrame(frame)
 
 			NP:UpdateElement_Auras(frame)
 
-			if not NP.db.units[frame.UnitType].health.enable and NP.db.alwaysShowTargetHealth then
+			if not NP.db.units[frame.UnitType].health.enable and NP:IsHealthShown(frame) then
 				frame.Health.r, frame.Health.g, frame.Health.b = nil, nil, nil
 
 				NP:Configure_HealthBar(frame)

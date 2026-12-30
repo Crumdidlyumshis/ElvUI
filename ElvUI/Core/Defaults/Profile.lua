@@ -1223,6 +1223,7 @@ P.nameplates = {
 }
 
 for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAYER = "[guild:brackets]", FRIENDLY_NPC = "[npctitle]", ENEMY_NPC = "[npctitle]"} do
+	P.nameplates.units[unit].nameOnly = false
 	P.nameplates.units[unit].title = {
 		enable = false,
 		format = titleFormat,

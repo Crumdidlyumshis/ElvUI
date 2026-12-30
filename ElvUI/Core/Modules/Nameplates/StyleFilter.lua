@@ -687,7 +687,7 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 	if NameOnlyChanged then
 		frame.NameOnlyChanged = nil
 		frame.TopLevelFrame = nil --We can safely clear this here because it is set upon `UpdateElement_Auras` if needed
-		if NP.db.units[frame.UnitType].health.enable or (frame.isTarget and NP.db.alwaysShowTargetHealth) then
+		if NP:IsHealthShown(frame) then
 			frame.Health:Show()
 			NP:Configure_Glow(frame)
 			NP:Update_Glow(frame)
@@ -716,7 +716,7 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 		if NP.db.units[frame.UnitType].iconFrame and NP.db.units[frame.UnitType].iconFrame.enable then
 			NP:Configure_IconFrame(frame)
 		end
-		if NP.db.units[frame.UnitType].health.enable or (frame.isTarget and NP.db.alwaysShowTargetHealth) then
+		if NP:IsHealthShown(frame) then
 			frame.Health:Show()
 			NP:Configure_Glow(frame)
 			NP:Update_Glow(frame)
@@ -1058,7 +1058,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 end
 
 function NP:StyleFilterPass(frame, actions)
-	local healthBarEnabled = (frame.UnitType and NP.db.units[frame.UnitType].health.enable) or (frame.isTarget and NP.db.alwaysShowTargetHealth)
+	local healthBarEnabled = NP:IsHealthShown(frame)
 	local healthBarShown = healthBarEnabled and frame.Health:IsShown()
 
 	if actions.sound and actions.sound.enable and actions.sound.soundFile ~= "" then

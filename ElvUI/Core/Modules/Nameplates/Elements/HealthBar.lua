@@ -136,7 +136,7 @@ function NP:RegisterHealthBarCallbacks(frame, valueChangeCB, colorChangeCB)
 end
 
 function NP:Update_HealthBar(frame)
-	if self.db.units[frame.UnitType].health.enable or (frame.isTarget and self.db.alwaysShowTargetHealth) then
+	if self:IsHealthShown(frame) then
 		frame.Health:Show()
 	else
 		frame.Health:Hide()

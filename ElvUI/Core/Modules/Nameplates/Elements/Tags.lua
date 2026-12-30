@@ -122,7 +122,7 @@ end
 
 local function UpdateTag(element)
 	local frame = element.parent
-	if frame.IconOnlyChanged or (frame.NameOnlyChanged and element == frame.Level) then
+	if frame.IconOnlyChanged or (element == frame.Level and (frame.NameOnlyChanged or NP.db.units[frame.UnitType].nameOnly)) then
 		element:SetText()
 		return
 	end
