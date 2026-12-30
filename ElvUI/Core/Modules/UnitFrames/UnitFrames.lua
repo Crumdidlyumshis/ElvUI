@@ -4,7 +4,7 @@ local LSM = E.Libs.LSM
 local ElvUF = E.oUF
 
 local _G = _G
-local select, pairs, type, unpack, assert, tostring = select, pairs, type, unpack, assert, tostring
+local next, select, pairs, type, unpack, assert, tostring = next, select, pairs, type, unpack, assert, tostring
 local tremove, tinsert = table.remove, table.insert
 local find, gsub, format = string.find, string.gsub, string.format
 local strjoin = strjoin
@@ -207,6 +207,18 @@ function UF:ConvertGroupDB(group)
 
 	if db.growthDirection == "DOWN" then
 		db.growthDirection = "DOWN_RIGHT"
+	end
+end
+
+function UF:ResetFilters() -- keep similar to with resetFilter in Filters.lua of Options
+	for name, data in next, E.global.unitframe.aurafilters do
+		local default = G.unitframe.aurafilters[name]
+		if default then
+			data.type = default.type
+			data.spells = E:CopyTable({}, default.spells)
+		else -- not a default filter, delete it
+			E.global.unitframe.aurafilters[name] = nil
+		end
 	end
 end
 

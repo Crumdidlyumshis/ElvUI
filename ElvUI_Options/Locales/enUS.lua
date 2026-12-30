@@ -1432,6 +1432,7 @@ L["Require All"] = true
 L["Require holding the Alt key down to move cursor or cycle through messages in the editbox."] = true
 L["Require Target"] = true
 L["Reset Action Paging"] = true
+L["Reset All"] = true
 L["Reset all frames to their original positions."] = true
 L["Reset Aura Filters"] = true
 L["Reset Chat Position"] = true
@@ -1751,6 +1752,7 @@ L["This opens the UnitFrames Color settings. These settings affect all unitframe
 L["This option allows the overlay to span the whole health, including the background."] = true
 L["This option controls the Blizzard setting for whether or not the Nameplates should be shown."] = true
 L["This option will force hide Blizzard's cooldown text if it is enabled at [Interface > ActionBars > Show Numbers on Cooldown]."] = true
+L["This reset excludes AuraBar Colors, Aura Highlight, and Aura Indicators."] = true
 L["This section will allow you to copy settings to a select module from or to a different profile."] = true
 L["This section will help reset specfic settings back to default."] = true
 L["This selects the Chat Frame to use as the output of ElvUI messages."] = true
