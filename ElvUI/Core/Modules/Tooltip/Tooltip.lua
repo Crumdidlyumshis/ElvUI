@@ -4,6 +4,7 @@ local AB = E:GetModule('ActionBars')
 local S = E:GetModule('Skins')
 local B = E:GetModule('Bags')
 local LSM = E.Libs.LSM
+local LC = E.Libs.Compat
 
 local _G = _G
 local unpack, select, ipairs = unpack, select, ipairs
@@ -42,7 +43,7 @@ local UnitClass = UnitClass
 local UnitClassification = UnitClassification
 local UnitCreatureType = UnitCreatureType
 local UnitExists = UnitExists
-local UnitGroupRolesAssigned = UnitGroupRolesAssigned
+local UnitGroupRolesAssigned = LC.UnitGroupRolesAssigned
 local UnitGUID = UnitGUID
 local UnitHasVehicleUI = UnitHasVehicleUI
 local UnitHealth = UnitHealth
@@ -67,7 +68,6 @@ local UnitSex = UnitSex
 
 local PRIEST_COLOR = RAID_CLASS_COLORS.PRIEST
 local UNKNOWN = UNKNOWN
-local NONE = NONE
 
 local GameTooltip, GameTooltipStatusBar = GameTooltip, GameTooltipStatusBar
 -- Custom to find LEVEL string on tooltip
@@ -129,7 +129,7 @@ function TT:GameTooltip_SetDefaultAnchor(tt, parent)
 	if parent then
 		if TT.db.cursorAnchor then
 			local anchor = (TT.db.cursorAnchorType == 'ANCHOR_CURSOR_LEFT' and 'ANCHOR_CURSOR_RIGHT' or TT.db.cursorAnchorType)
-			local pointX = ((TT.db.cursorAnchorType == 'ANCHOR_CURSOR_LEFT' and -128 + TT.db.cursorAnchorX or 0) + TT.db.cursorAnchorX)
+			local pointX = (TT.db.cursorAnchorType == 'ANCHOR_CURSOR_LEFT' and -128 or 0) + TT.db.cursorAnchorX
 			local pointY = TT.db.cursorAnchorY
 
 			tt:SetOwner(parent, anchor, pointX, pointY)
@@ -146,26 +146,21 @@ function TT:GameTooltip_SetDefaultAnchor(tt, parent)
 	if anchor == nil or anchor == B.BagFrame or anchor == RightChatPanel or anchor == TooltipMover or anchor == _G.GameTooltipDefaultContainer or anchor == UIParent or anchor == E.UIParent then
 		tt:ClearAllPoints()
 
-		if not E:HasMoverBeenMoved('TooltipMover') then
-			if B.BagFrame and B.BagFrame:IsShown() then
-				tt:Point('BOTTOMRIGHT', B.BagFrame, 'TOPRIGHT', 0, 18)
-			elseif RightChatPanel:GetAlpha() == 1 and RightChatPanel:IsShown() then
-				tt:Point('BOTTOMRIGHT', RightChatPanel, 'TOPRIGHT', 0, 18)
-			else
-				tt:Point('BOTTOMRIGHT', RightChatPanel, 'BOTTOMRIGHT', 0, 18)
-			end
-		else
-			local point = E:GetScreenQuadrant(TooltipMover)
-			if point == 'TOPLEFT' then
-				tt:Point('TOPLEFT', TooltipMover, 'BOTTOMLEFT', 1, -4)
-			elseif point == 'TOPRIGHT' then
-				tt:Point('TOPRIGHT', TooltipMover, 'BOTTOMRIGHT', -1, -4)
-			elseif point == 'BOTTOMLEFT' or point == 'LEFT' then
-				tt:Point('BOTTOMLEFT', TooltipMover, 'TOPLEFT', 1, 18)
-			else
-				tt:Point('BOTTOMRIGHT', TooltipMover, 'TOPRIGHT', -1, 18)
-			end
+		local anchorBags = TT.db.anchorToBags
+		local anchorFrame = anchorBags ~= 'DISABLED' and ((B.BagFrame and B.BagFrame:IsShown() and B.BagFrame) or (not E:HasMoverBeenMoved('TooltipMover') and RightChatPanel:GetAlpha() == 1 and RightChatPanel:IsShown() and RightChatPanel))
+		if anchorFrame then
+			tt:Point(E.InversePoints[anchorBags], anchorFrame, anchorBags, TT.db.xOffset, TT.db.yOffset)
+			return -- dont fallback to the mover
 		end
+
+		local point = E:GetScreenQuadrant(TooltipMover)
+		if point == 'LEFT' then
+			point = 'BOTTOMLEFT'
+		elseif point == 'RIGHT' or point == 'CENTER' then
+			point = 'BOTTOMRIGHT'
+		end
+
+		tt:Point(point, TooltipMover, E.InversePoints[point], TT.db.xOffset, TT.db.yOffset)
 	end
 end
 
@@ -414,9 +409,10 @@ function TT:AddTargetInfo(tt, unit)
 		tt:AddDoubleLine(format('%s:', _G.TARGET), format('|cff%02x%02x%02x%s|r', targetColor.r * 255, targetColor.g * 255, targetColor.b * 255, UnitName(unitTarget)))
 	end
 
-	if GetNumPartyMembers() > 0 then
-		local isInRaid = GetNumRaidMembers() > 1
-		for i = 1, GetNumPartyMembers() do
+	local numRaid, numParty = GetNumRaidMembers(), GetNumPartyMembers()
+	if numRaid > 0 or numParty > 0 then
+		local isInRaid = numRaid > 0
+		for i = 1, (isInRaid and numRaid) or numParty do
 			local groupUnit = (isInRaid and 'raid' or 'party')..i
 			if UnitIsUnit(groupUnit..'target', unit) and not UnitIsUnit(groupUnit,'player') then
 				local _, class = UnitClass(groupUnit)
@@ -434,11 +430,8 @@ function TT:AddTargetInfo(tt, unit)
 end
 
 function TT:AddRoleInfo(tt, unit)
-	local tank, healer, damage = UnitGroupRolesAssigned(unit)
-	local role = (tank and 'TANK') or (healer and 'HEALER') or (damage and 'DAMAGER') or NONE
-	local r, g, b = 1, 1, 1
-
-	if GetNumPartyMembers() > 0 and (UnitInParty(unit) or UnitInRaid(unit)) then
+	local r, g, b, role = 1, 1, 1, UnitGroupRolesAssigned(unit)
+	if (GetNumRaidMembers() > 0 or GetNumPartyMembers() > 0) and (UnitInParty(unit) or UnitInRaid(unit)) and (role and role ~= 'NONE') then
 		if role == 'HEALER' then
 			role, r, g, b = _G.HEALER, 0, 1, .59
 		elseif role == 'TANK' then
