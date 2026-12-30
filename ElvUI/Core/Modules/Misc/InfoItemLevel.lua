@@ -77,6 +77,8 @@ function M:UpdateInspectInfo(event, arg1)
 		else
 			return
 		end
+	elseif event == 'INSPECT_TALENT_READY' then -- INSPECT_READY on retail, which also gives the guid
+		arg1 = frame:IsShown() and frame.unit and UnitGUID(frame.unit)
 	end
 
 	if M.InspectTimer then -- event can spam when it has to load items
@@ -171,14 +173,14 @@ function M:ToggleItemLevelInfo(setupCharacterPage, config)
 	end
 
 	if E.db.general.itemLevel.displayInspectInfo then
-		M:RegisterEvent('INSPECT_READY', 'UpdateInspectInfo')
+		M:RegisterEvent('INSPECT_TALENT_READY', 'UpdateInspectInfo')
 		M:RegisterEvent('UNIT_MODEL_CHANGED', 'UpdateInspectInfo')
 
 		if config then
 			M:UpdateSlotPoints('Inspect', true)
 		end
 	else
-		M:UnregisterEvent('INSPECT_READY')
+		M:UnregisterEvent('INSPECT_TALENT_READY')
 		M:UnregisterEvent('UNIT_MODEL_CHANGED')
 		M:ClearPageInfo(_G.InspectFrame, 'Inspect')
 	end
