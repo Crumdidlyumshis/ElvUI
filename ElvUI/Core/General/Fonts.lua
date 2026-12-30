@@ -2,6 +2,7 @@ local E, L, V, P, G = unpack(ElvUI)
 local LSM = E.Libs.LSM
 
 local _G = _G
+local max = max
 local next = next
 local strsub = strsub
 local tinsert = tinsert
@@ -69,12 +70,37 @@ function E:SetFont(obj, font, size, style, sR, sG, sB, sA, sX, sY, r, g, b, a)
 	end
 end
 
+local UpdateObjectiveLines
 do -- the objective lines dont have their own font object, so add each line as its created
-	local numLines = 0
+	local lines, completed = {}, {}
 	local lineCache = _G.WatchFrame.lineCache
+
+	local function UpdateHeight(line) -- blizzard uses fixed heights, which only fit a font size of 12
+		local text = line.text
+		local _, size = text:GetFont()
+		local limit = size * 2 + 5 -- objectives show two lines, completed quests show all of them
+
+		text:SetHeight(0)
+
+		local height = text:GetHeight()
+		if height > limit and not completed[line] then
+			text:SetHeight(limit)
+			line:SetHeight(limit)
+		else
+			line:SetHeight(max(_G.WATCHFRAME_LINEHEIGHT, height + 4))
+		end
+	end
+
+	local function SetLine(line, _, _, _, _, _, _, isComplete)
+		completed[line] = isComplete
+		UpdateHeight(line)
+	end
+
 	local function AddLines()
-		for i = numLines + 1, lineCache.numFrames do
+		for i = #lines + 1, lineCache.numFrames do
 			local line = _G['WatchFrameLine'..i]
+			lines[i] = line
+
 			for _, object in next, { line.text, line.dash } do
 				tinsert(FontMap.objective.objects, object)
 
@@ -82,13 +108,20 @@ do -- the objective lines dont have their own font object, so add each line as i
 					E:SetFontMap(object, E.db.general.fonts.objective, FontMap.objective, E.private.general.replaceBlizzFonts)
 				end
 			end
-		end
 
-		numLines = lineCache.numFrames
+			hooksecurefunc(line.text, 'SetText', function() UpdateHeight(line) end)
+		end
+	end
+
+	UpdateObjectiveLines = function()
+		for _, line in next, lines do
+			UpdateHeight(line)
+		end
 	end
 
 	AddLines()
 	hooksecurefunc(lineCache, 'GetFrame', AddLines)
+	hooksecurefunc('WatchFrame_SetLine', SetLine)
 end
 
 local lastFont = {}
@@ -166,6 +199,8 @@ function E:UpdateBlizzardFonts()
 			E:SetFontMap(data.object, font, data, replaceFonts)
 		end
 	end
+
+	UpdateObjectiveLines()
 
 	-- handle replace blizzard, when needed
 	if replaceFonts and (lastFont.font ~= NORMAL or lastFont.size ~= size or lastFont.style ~= style or lastFont.blizz ~= blizz or lastFont.noscale ~= noscale) then
