@@ -464,6 +464,8 @@ P.nameplates = {
 	alwaysShowTargetHealth = true,
 
 	colors = {
+		auraByDispels = true,
+		auraByType = true,
 		preferGlowColor = true,
 		glowColor = {r = 1, g = 1, b = 1, a = 1},
 		lowHealthColor = {r = 1, g = 1, b = 0.3, a = 1},
@@ -661,11 +663,11 @@ P.nameplates = {
 			},
 			buffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				attachTo = "FRAME",
 				anchorPoint = "TOPLEFT",
 				growthX = "RIGHT",
@@ -687,19 +689,21 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 0,
-					priority = "Blacklist,blockNoDuration,Personal,TurtleBuffs" --NamePlate FriendlyPlayer Buffs
-				},
+				minDuration = 0,
+				maxDuration = 0,
+				priority = "Blacklist,blockNoDuration,Personal,TurtleBuffs", --NamePlate FriendlyPlayer Buffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			debuffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				yOffset = 35,
 				xOffset = 0,
 				attachTo = "FRAME",
@@ -722,11 +726,13 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 0,
-					priority = "Blacklist,blockNoDuration,Personal,CCDebuffs" --NamePlate FriendlyPlayer Debuffs
-				},
+				minDuration = 0,
+				maxDuration = 0,
+				priority = "Blacklist,blockNoDuration,Personal,CCDebuffs", --NamePlate FriendlyPlayer Debuffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			raidTargetIndicator = {
 				size = 24,
@@ -820,11 +826,11 @@ P.nameplates = {
 			},
 			buffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				yOffset = 5,
 				xOffset = 0,
 				attachTo = "FRAME",
@@ -847,19 +853,21 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 300,
-					priority = "Blacklist,PlayerBuffs,TurtleBuffs" --NamePlate EnemyPlayer Buffs
-				},
+				minDuration = 0,
+				maxDuration = 300,
+				priority = "Blacklist,PlayerBuffs,TurtleBuffs", --NamePlate EnemyPlayer Buffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			debuffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				yOffset = 35,
 				xOffset = 0,
 				attachTo = "FRAME",
@@ -882,11 +890,13 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 0,
-					priority = "Blacklist,blockNoDuration,Personal,CCDebuffs,RaidDebuffs" --NamePlate EnemyPlayer Debuffs
-				},
+				minDuration = 0,
+				maxDuration = 0,
+				priority = "Blacklist,blockNoDuration,Personal,CCDebuffs,RaidDebuffs", --NamePlate EnemyPlayer Debuffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			raidTargetIndicator = {
 				size = 24,
@@ -969,11 +979,11 @@ P.nameplates = {
 			},
 			buffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				yOffset = 5,
 				xOffset = 0,
 				attachTo = "FRAME",
@@ -996,19 +1006,21 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 0,
-					priority = "Blacklist,blockNoDuration,Personal,TurtleBuffs" --NamePlate FriendlyNPC Buffs
-				},
+				minDuration = 0,
+				maxDuration = 0,
+				priority = "Blacklist,blockNoDuration,Personal,TurtleBuffs", --NamePlate FriendlyNPC Buffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			debuffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				yOffset = 35,
 				xOffset = 0,
 				attachTo = "FRAME",
@@ -1031,11 +1043,13 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 0,
-					priority = "Blacklist,CCDebuffs,RaidDebuffs" --NamePlate FriendlyNPC Debuffs
-				},
+				minDuration = 0,
+				maxDuration = 0,
+				priority = "Blacklist,CCDebuffs,RaidDebuffs", --NamePlate FriendlyNPC Debuffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			eliteIcon = {
 				enable = false,
@@ -1141,11 +1155,11 @@ P.nameplates = {
 			},
 			buffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				yOffset = 5,
 				xOffset = 0,
 				attachTo = "FRAME",
@@ -1167,19 +1181,21 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 0,
-					priority = "Blacklist,blockNoDuration,PlayerBuffs,TurtleBuffs" --NamePlate EnemyNPC Buffs
-				},
+				minDuration = 0,
+				maxDuration = 0,
+				priority = "Blacklist,blockNoDuration,PlayerBuffs,TurtleBuffs", --NamePlate EnemyNPC Buffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			debuffs = {
 				enable = true,
-				perrow = 5,
+				numAuras = 5,
 				size = 27,
 				keepSizeRatio = true,
 				height = 23,
-				numrows = 1,
+				numRows = 1,
 				yOffset = 35,
 				xOffset = 0,
 				attachTo = "FRAME",
@@ -1201,11 +1217,13 @@ P.nameplates = {
 				durationPosition = "CENTER",
 				durationXOffset = 0,
 				durationYOffset = 0,
-				filters = {
-					minDuration = 0,
-					maxDuration = 0,
-					priority = "Blacklist,Personal,CCDebuffs" --NamePlate EnemyNPC Debuffs
-				},
+				minDuration = 0,
+				maxDuration = 0,
+				priority = "Blacklist,Personal,CCDebuffs", --NamePlate EnemyNPC Debuffs
+				sortDirection = "DESCENDING",
+				sortMethod = "TIME_REMAINING",
+				desaturate = true,
+				stackAuras = true
 			},
 			eliteIcon = {
 				enable = false,
@@ -1234,6 +1252,7 @@ P.nameplates = {
 
 for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAYER = "[guild:brackets]", FRIENDLY_NPC = "[npctitle]", ENEMY_NPC = "[npctitle]"} do
 	P.nameplates.units[unit].nameOnly = unit == "FRIENDLY_NPC"
+	P.nameplates.units[unit].smartAuraPosition = 'DISABLED'
 	P.nameplates.units[unit].power = {
 		enable = false,
 		smoothbars = false,

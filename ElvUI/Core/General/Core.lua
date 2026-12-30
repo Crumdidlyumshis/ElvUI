@@ -1373,6 +1373,27 @@ do -- nameplates use tags now
 	end
 end
 
+function E:ConvertNameplateAuras() -- same names as retail
+	for _, unit in ipairs({'FRIENDLY_PLAYER','ENEMY_PLAYER','FRIENDLY_NPC','ENEMY_NPC'}) do
+		for _, auraType in ipairs({'buffs','debuffs'}) do
+			local db = E.db.nameplates.units[unit][auraType]
+
+			if db.perrow then db.numAuras, db.perrow = db.perrow, nil end
+			if db.numrows then db.numRows, db.numrows = db.numrows, nil end
+
+			if db.filters then
+				for _, setting in ipairs({'minDuration','maxDuration','priority'}) do
+					if db.filters[setting] then
+						db[setting] = db.filters[setting]
+					end
+				end
+
+				db.filters = nil
+			end
+		end
+	end
+end
+
 function E:ConvertNameplateWidth() -- the health bar is as wide as the nameplate now
 	local size, default = E.db.nameplates.plateSize, P.nameplates.plateSize
 
@@ -1426,6 +1447,7 @@ function E:DBConvertDev()
 	E:ConvertAuraIndicators()
 	E:ConvertNameplateFormats()
 	E:ConvertNameplateWidth()
+	E:ConvertNameplateAuras()
 	E:ConvertRangeSpells()
 	E:ConvertAuraSorting()
 

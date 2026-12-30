@@ -1,14 +1,16 @@
 local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule("NamePlates")
+local UF = E:GetModule("UnitFrames")
 local LSM = E.Libs.LSM
 local LAI = E.Libs.LAI
 
 --Lua functions
-local select, unpack, pairs = select, unpack, pairs
+local ipairs, select, unpack, pairs = ipairs, select, unpack, pairs
 local band = bit.band
 local tinsert = table.insert
-local floor = math.floor
-local split = string.split
+local ceil, floor, min = math.ceil, math.floor, math.min
+local split, sub = string.split, string.sub
+local wipe = wipe
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local GetSpellInfo = GetSpellInfo
@@ -90,6 +92,30 @@ end
 
 local unstableAffliction = GetSpellInfo(30108)
 local vampiricTouch = GetSpellInfo(34914)
+function NP:PostUpdateAura(auras, button)
+	local colors, debuffColors, r, g, b = NP.db.colors, E.db.general.debuffColors
+	local unitType = auras:GetParent().UnitType
+	local enemyNPC = (unitType == "ENEMY_NPC" or unitType == "ENEMY_PLAYER") and not button.isPlayer
+
+	if enemyNPC then
+		if colors.auraByType then
+			r, g, b = debuffColors.EnemyNPC.r, debuffColors.EnemyNPC.g, debuffColors.EnemyNPC.b
+		end
+	elseif colors.auraByDispels and button.name and (button.name == unstableAffliction or button.name == vampiricTouch) and E.myclass ~= "WARLOCK" then
+		r, g, b = debuffColors.BadDispel.r, debuffColors.BadDispel.g, debuffColors.BadDispel.b
+	elseif colors.auraByType then
+		local color = (button.dtype and DebuffTypeColor[button.dtype]) or DebuffTypeColor.none
+		r, g, b = color.r * 0.6, color.g * 0.6, color.b * 0.6
+	end
+
+	if not r then
+		r, g, b = unpack(E.media.bordercolor)
+	end
+
+	NP:StyleFrameColor(button, r, g, b)
+	button.icon:SetDesaturated(enemyNPC and auras.db.desaturate and true or false)
+end
+
 function NP:SetAura(frame, guid, index, filter, isDebuff, visible)
 	local isAura, name, texture, count, debuffType, duration, expiration, caster, spellID, _ = LAI:GUIDAura(guid, index, filter)
 
@@ -142,14 +168,11 @@ function NP:SetAura(frame, guid, index, filter, isDebuff, visible)
 			button:SetID(index)
 			button:Show()
 
-			if isDebuff then
+			if isDebuff and not frame.forceShow then
+				NP:PostUpdateAura(frame, button)
+			elseif isDebuff then
 				local color = (debuffType and DebuffTypeColor[debuffType]) or DebuffTypeColor.none
-				if button.name and (button.name == unstableAffliction or button.name == vampiricTouch) and E.myclass ~= "WARLOCK" then
-					local bad = E.db.general.debuffColors.BadDispel
-					self:StyleFrameColor(button, bad.r, bad.g, bad.b)
-				else
-					self:StyleFrameColor(button, color.r * 0.6, color.g * 0.6, color.b * 0.6)
-				end
+				self:StyleFrameColor(button, color.r * 0.6, color.g * 0.6, color.b * 0.6)
 			end
 
 			return VISIBLE
@@ -165,23 +188,13 @@ end
 
 function NP:Update_AurasPosition(frame, db)
 	local width, height = db.size, (db.keepSizeRatio and db.size) or db.height
-	local sizex, sizey = width + db.spacing, height + db.spacing
-	local anchor = E.InversePoints[db.anchorPoint]
-	local growthx = (db.growthX == "LEFT" and -1) or 1
-	local growthy = (db.growthY == "DOWN" and -1) or 1
-	local cols = db.perrow
 
 	for i = frame.anchoredIcons + 1, #frame do
 		local button = frame[i]
 		if not button then break end
 
-		local col = (i - 1) % cols
-		local row = floor((i - 1) / cols)
-
 		button:SetSize(width, height)
 		button.icon:SetTexCoord(E:CropRatio(width, height))
-		button:ClearAllPoints()
-		button:SetPoint(anchor, frame, anchor, col * sizex * growthx, row * sizey * growthy)
 
 		button.count:FontTemplate(LSM:Fetch("font", db.countFont), db.countFontSize, db.countFontOutline)
 		button.count:ClearAllPoints()
@@ -212,8 +225,36 @@ function NP:Update_AurasPosition(frame, db)
 	end
 end
 
+-- same places as `UF:SetPosition` on retail
+function NP:SetAuraPosition(auras, db, visible)
+	local anchor = E.InversePoints[db.anchorPoint]
+	local growthX = (UF.MatchGrowthX[db.anchorPoint] or db.growthX) == "LEFT" and -1 or 1
+	local growthY = (UF.MatchGrowthY[db.anchorPoint] or db.growthY) == "DOWN" and -1 or 1
+	local width, height = db.size + db.spacing, ((db.keepSizeRatio and db.size) or db.height) + db.spacing
+
+	local center = anchor == "TOP" or anchor == "BOTTOM"
+	local point = (center or anchor == "LEFT" or anchor == "RIGHT") and ((growthY == 1 and "BOTTOM" or "TOP")..(growthX == 1 and "LEFT" or "RIGHT")) or anchor
+
+	for i = 1, visible do
+		local button = auras[i]
+		local col, row = (i - 1) % db.numAuras, floor((i - 1) / db.numAuras)
+		local offset = center and (min(visible - (row * db.numAuras), db.numAuras) * width) / 2 or 0 -- each row is centered
+
+		button:ClearAllPoints()
+		button:SetPoint(point, auras, center and anchor or point, ((col * width) - offset) * growthX, row * height * growthY)
+	end
+
+	if visible == 0 and auras.smartFluid then
+		auras:SetHeight(0.00001)
+	else
+		auras:SetHeight((ceil((visible > 0 and visible or 1) / db.numAuras) * height) - db.spacing)
+	end
+end
+
 function NP:UpdateElement_AuraIcons(frame, guid, filter, limit, isDebuff)
 	local index, visible, hidden, created = 1, 0, 0, 0
+
+	wipe(frame.stacks)
 
 	while visible < limit do
 		local result = NP:SetAura(frame, guid, index, filter, isDebuff, visible)
@@ -241,29 +282,26 @@ function NP:UpdateElement_AuraIcons(frame, guid, filter, limit, isDebuff)
 end
 
 function NP:UpdateElement_AuraFrames(frame, guid)
-	local db = NP.db.units[frame.UnitType].buffs
-	if db.enable then
-		local buffs = frame.Buffs
-		buffs.visibleBuffs = NP:UpdateElement_AuraIcons(buffs, guid, buffs.filter or "HELPFUL", db.perrow * db.numrows)
+	for _, which in ipairs({"Buffs", "Debuffs"}) do
+		local auras = frame[which]
+		local db = NP.db.units[frame.UnitType][auras.type]
+		if db.enable then
+			local isDebuff = which == "Debuffs"
+			local visible = NP:UpdateElement_AuraIcons(auras, guid, auras.filter or (isDebuff and "HARMFUL" or "HELPFUL"), db.numAuras * db.numRows, isDebuff)
+			auras.visibleAuras = visible
 
-		if #buffs > buffs.anchoredIcons then
-			self:Update_AurasPosition(buffs, db)
+			if #auras > auras.anchoredIcons then
+				NP:Update_AurasPosition(auras, db)
 
-			buffs.anchoredIcons = #buffs
+				auras.anchoredIcons = #auras
+			end
+
+			UF.SortAuras(auras)
+			NP:SetAuraPosition(auras, db, visible)
 		end
 	end
 
-	db = NP.db.units[frame.UnitType].debuffs
-	if db.enable then
-		local debuffs = frame.Debuffs
-		debuffs.visibleDebuffs = NP:UpdateElement_AuraIcons(debuffs, guid, debuffs.filter or "HARMFUL", db.perrow * db.numrows, true)
-
-		if #debuffs > debuffs.anchoredIcons then
-			self:Update_AurasPosition(debuffs, db)
-
-			debuffs.anchoredIcons = #debuffs
-		end
-	end
+	NP:UpdateAuraSmartPosition(frame)
 end
 
 function NP:UpdateElement_Auras(frame)
@@ -371,14 +409,70 @@ function NP:Update_CooldownOptions(button)
 	E:Cooldown_Options(button, self.db.cooldown, button)
 end
 
+local SmartPosition = {
+	BUFFS_ON_DEBUFFS = { from = "Buffs", to = "Debuffs" },
+	DEBUFFS_ON_BUFFS = { from = "Debuffs", to = "Buffs" },
+	FLUID_BUFFS_ON_DEBUFFS = { from = "Buffs", to = "Debuffs", fluid = true },
+	FLUID_DEBUFFS_ON_BUFFS = { from = "Debuffs", to = "Buffs", fluid = true }
+}
+
+function NP:GetAuraAnchorFrame(frame, auraType)
+	local unitDB = NP.db.units[frame.UnitType]
+	local buffs, debuffs = unitDB.buffs.attachTo, unitDB.debuffs.attachTo
+	local attachTo = auraType == "Buffs" and buffs or debuffs
+
+	local smart = SmartPosition[unitDB.smartAuraPosition]
+	if smart then
+		if smart.from == auraType then
+			return frame[smart.to]
+		elseif attachTo == "BUFFS" or attachTo == "DEBUFFS" then
+			return frame
+		end
+	end
+
+	if attachTo == "BUFFS" and auraType == "Debuffs" then
+		return frame.Buffs
+	elseif attachTo == "DEBUFFS" and auraType == "Buffs" and debuffs ~= "BUFFS" then -- they can't be attached to each other
+		return frame.Debuffs
+	elseif attachTo == "HEALTH" then
+		return frame.Health
+	elseif attachTo == "POWER" then
+		return frame.Power
+	end
+
+	return frame
+end
+
+function NP:UpdateAuraSmartPosition(frame)
+	local smart = SmartPosition[NP.db.units[frame.UnitType].smartAuraPosition]
+	if not (smart and smart.fluid) then return end
+
+	local element, other = frame[smart.from], frame[smart.to]
+	local empty = (other.visibleAuras or 0) == 0
+	local db = empty and other.db or element.db
+
+	element:ClearAllPoints()
+	element:SetPoint(E.InversePoints[db.anchorPoint], empty and NP:GetAuraAnchorFrame(frame, smart.to) or other, db.anchorPoint, db.xOffset, db.yOffset)
+end
+
 function NP:Configure_Auras(frame, auraType)
 	local auras = frame[auraType]
 	local db = self.db.units[frame.UnitType][auras.type]
+	local smart = SmartPosition[self.db.units[frame.UnitType].smartAuraPosition]
 
-	auras:SetWidth(db.perrow * db.size + ((db.perrow - 1) * db.spacing))
-	auras:SetHeight(db.numrows * ((db.keepSizeRatio and db.size) or db.height) + ((db.numrows - 1) * db.spacing))
+	auras.db = db -- for SortAuras
+	auras.smartFluid = smart and smart.fluid
+	auras.visibleAuras = nil
+
+	auras:SetWidth(db.numAuras * db.size + ((db.numAuras - 1) * db.spacing))
+	auras:SetHeight((db.keepSizeRatio and db.size) or db.height)
+
+	if auraType == "Buffs" then
+		frame.Debuffs:ClearAllPoints() -- it can still be attached to the buffs
+	end
+
 	auras:ClearAllPoints()
-	auras:SetPoint(E.InversePoints[db.anchorPoint], db.attachTo == "BUFFS" and frame.Buffs or frame, db.anchorPoint, db.xOffset, db.yOffset)
+	auras:SetPoint(E.InversePoints[db.anchorPoint], self:GetAuraAnchorFrame(frame, auraType), db.anchorPoint, db.xOffset, db.yOffset)
 end
 
 function NP:ConstructElement_Auras(frame, auraType)
@@ -387,6 +481,7 @@ function NP:ConstructElement_Auras(frame, auraType)
 	auras:SetSize(150, 27)
 	auras:SetPoint("TOP", 0, 22)
 	auras.anchoredIcons = 0
+	auras.stacks = {}
 	auras.type = string.lower(auraType)
 
 	return auras
@@ -421,6 +516,22 @@ function NP:CheckFilter(name, spellID, isPlayer, allowDuration, noDuration, ...)
 	end
 end
 
+function NP:AuraStacks(auras, button, name, icon, count, caster)
+	local matching = caster and sub(caster, 5, 5) == "0" and caster..name or name -- keep the auras of players apart
+	local amount = (count and count > 0 and count) or 1
+	local stack = auras.stacks[matching]
+	if not stack then
+		auras.stacks[matching] = button
+		button.matches = amount
+		button.texture = icon
+	elseif stack.texture == icon then
+		stack.matches = stack.matches + amount
+		stack.count:SetText(stack.matches)
+
+		return true -- its stacking
+	end
+end
+
 function NP:AuraFilter(guid, button, name, texture, count, debuffType, duration, expiration, caster, spellID)
 	local parent = button:GetParent()
 	local parentType = parent.type
@@ -439,18 +550,21 @@ function NP:AuraFilter(guid, button, name, texture, count, debuffType, duration,
 	button.spellID = spellID
 	button.spell = name
 	button.priority = 0
+	button.noTime = not duration or duration == 0
 
-	if not db.filters then return true end
-
-	local priority = db.filters.priority
+	local priority = db.priority
 	local noDuration = (not duration or duration == 0)
-	local allowDuration = noDuration or (duration and (duration > 0) and db.filters.maxDuration == 0 or duration <= db.filters.maxDuration) and (db.filters.minDuration == 0 or duration >= db.filters.minDuration)
+	local allowDuration = noDuration or (duration and (duration > 0) and (db.maxDuration == 0 or duration <= db.maxDuration) and (db.minDuration == 0 or duration >= db.minDuration))
 	local filterCheck
 
 	if priority ~= "" then
 		filterCheck = NP:CheckFilter(name, spellID, isPlayer, allowDuration, noDuration, split(",", priority))
 	else
 		filterCheck = allowDuration and true -- Allow all auras to be shown when the filter list is empty, while obeying duration sliders
+	end
+
+	if filterCheck and db.stackAuras and NP:AuraStacks(parent, button, name, texture, count, caster) then
+		return false -- stacking so dont allow it
 	end
 
 	return filterCheck

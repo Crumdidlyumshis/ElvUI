@@ -1000,11 +1000,11 @@ function NP:ResetAuraPriority()
 	for unitType, content in pairs(E.db.nameplates.units) do
 		local default = P.nameplates.units[unitType]
 		if default then
-			if content.buffs and content.buffs.filters then
-				content.buffs.filters.priority = default.buffs.filters.priority
+			if content.buffs then
+				content.buffs.priority = default.buffs.priority
 			end
-			if content.debuffs and content.debuffs.filters then
-				content.debuffs.filters.priority = default.debuffs.filters.priority
+			if content.debuffs then
+				content.debuffs.priority = default.debuffs.priority
 			end
 		end
 	end
