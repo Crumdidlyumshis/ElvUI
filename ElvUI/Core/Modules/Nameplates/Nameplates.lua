@@ -397,6 +397,9 @@ function NP:OnShow(isConfig, dontHideHighlight)
 	frame:Show()
 
 	NP:StyleFilterUpdate(frame, "NAME_PLATE_UNIT_ADDED")
+	if NP.StyleFilterTriggerEvents.FAKE_PlateAmount then
+		NP:ForEachVisiblePlate("StyleFilterUpdate", "FAKE_PlateAmount")
+	end
 	NP:ForEachVisiblePlate("ResetNameplateFrameLevel") --keep this after `StyleFilterUpdate`
 end
 
@@ -476,6 +479,14 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	end
 
 	NP:StyleFilterClearVariables(self)
+
+	if not self:IsShown() then -- not when the plate is only updated
+		frame.StyleFilterSounds = nil
+
+		if NP.StyleFilterTriggerEvents.FAKE_PlateAmount then
+			NP:ForEachVisiblePlate("StyleFilterUpdate", "FAKE_PlateAmount")
+		end
+	end
 end
 
 function NP:UpdateAllFrame(frame, isConfig, dontHideHighlight)
@@ -874,6 +885,7 @@ function NP:OnUpdate()
 			frame.ThreatStatus = status
 
 			NP:Update_HealthColor(frame)
+			NP:StyleFilterUpdate(frame, "UNIT_THREAT_SITUATION_UPDATE")
 		end
 	end
 end

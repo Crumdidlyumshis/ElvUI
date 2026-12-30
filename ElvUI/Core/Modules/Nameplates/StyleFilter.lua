@@ -8,13 +8,25 @@ local tinsert, sort, twipe = table.insert, table.sort, table.wipe
 local match = string.match
 --WoW API / Variables
 local GetInstanceInfo = GetInstanceInfo
+local GetInventoryItemID = GetInventoryItemID
+local GetMinimapZoneText = GetMinimapZoneText
+local GetQuestGreenRange = GetQuestGreenRange
+local GetRealZoneText = GetRealZoneText
 local GetSpellCooldown = GetSpellCooldown
 local GetSpellInfo = GetSpellInfo
 local GetTime = GetTime
+local IsEquippedItem = IsEquippedItem
 local IsResting = IsResting
+local IsSpellKnown = IsSpellKnown
+local PlaySoundFile = PlaySoundFile
 local UnitAffectingCombat = UnitAffectingCombat
+local UnitExists = UnitExists
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
+local UnitInParty = UnitInParty
+local UnitInRaid = UnitInRaid
+local UnitInVehicle = UnitInVehicle
+local UnitIsInMyGuild = UnitIsInMyGuild
 local UnitPower = UnitPower
 local UnitPowerMax = UnitPowerMax
 
@@ -467,7 +479,7 @@ function NP:StyleFilterCooldownCheck(names, mustHaveAll)
 	end
 end
 
-function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged)
+function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged, CastbarColorChanged)
 	if VisibilityChanged then
 		frame.StyleChanged = true
 		frame.VisibilityChanged = true
@@ -539,6 +551,11 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 			end
 		end
 	end
+	if CastbarColorChanged then
+		frame.StyleChanged = true
+		frame.CastbarColorChanged = actions.color.castbarColor -- we pass this to `Update_CastBarColor`
+		NP:Update_CastBarColor(frame)
+	end
 	if NameOnlyChanged then
 		frame.StyleChanged = true
 		frame.NameOnlyChanged = true
@@ -587,7 +604,30 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 	end
 end
 
-function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged)
+do
+	local lastPlayed = {}
+	function NP:StyleFilterPlaySound(frame, sound)
+		if not frame.StyleFilterSounds then
+			frame.StyleFilterSounds = {}
+		end
+
+		-- the changes are applied again on every update, only play the sound when the filter starts to match
+		local sounds, file = frame.StyleFilterSounds, LSM:Fetch("sound", sound.soundFile)
+		if file and sounds[file] == nil then
+			local now = GetTime()
+			if sound.overlap or not lastPlayed[file] or (now - lastPlayed[file]) > 1 then -- 3.3.5a can't tell if a sound is still playing
+				PlaySoundFile(file)
+				lastPlayed[file] = now
+			end
+		end
+
+		if file then
+			sounds[file] = true
+		end
+	end
+end
+
+function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged, CastbarColorChanged)
 	frame.StyleChanged = nil
 	if VisibilityChanged then
 		frame.VisibilityChanged = nil
@@ -637,6 +677,10 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 	if NameColorChanged then
 		frame.NameColorChanged = nil
 		frame.Name:SetTextColor(frame.Name.r, frame.Name.g, frame.Name.b)
+	end
+	if CastbarColorChanged then
+		frame.CastbarColorChanged = nil
+		NP:Update_CastBarColor(frame)
 	end
 	if NameOnlyChanged then
 		frame.NameOnlyChanged = nil
@@ -723,9 +767,139 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 		if underPowerThreshold or overPowerThreshold then passed = true else return end
 	end
 
-	-- Require Target
-	if trigger.requireTarget then
-		if UnitExists("target") then passed = true else return end
+	-- Target Existence
+	if trigger.requireTarget or trigger.noTarget then
+		local target = UnitExists("target")
+		if (trigger.requireTarget and target) or (trigger.noTarget and not target) then passed = true else return end
+	end
+
+	do -- Nameplate Amount Displaying
+		local below, above = trigger.amountBelow or 0, trigger.amountAbove or 0
+		local hasBelow, hasAbove = below > 0, above > 0
+		if hasBelow or hasAbove then
+			local numPlates = 0
+			for _ in pairs(NP.VisiblePlates) do
+				numPlates = numPlates + 1
+			end
+
+			local isBelow = hasBelow and numPlates < below
+			local isAbove = hasAbove and numPlates > above
+			if hasBelow and hasAbove then
+				if isBelow and isAbove then passed = true else return end
+			elseif isBelow or isAbove then passed = true else
+				return
+	end end end
+
+	-- Class and Specialization
+	if trigger.class and next(trigger.class) then
+		local Class = trigger.class[E.myclass]
+		if not Class or (Class.specs and next(Class.specs) and not Class.specs[E.myspecID]) then
+			return
+		else
+			passed = true
+		end
+	end
+
+	-- Player Vehicle
+	if trigger.inVehicle or trigger.outOfVehicle then
+		local inVehicle = UnitInVehicle("player")
+		if (trigger.inVehicle and inVehicle) or (trigger.outOfVehicle and not inVehicle) then passed = true else return end
+	end
+
+	-- Key Modifier
+	if trigger.keyMod and trigger.keyMod.enable then
+		for key, value in pairs(trigger.keyMod) do
+			local isDown = NP.TriggerConditions.keys[key]
+			if value and isDown then
+				if isDown() then passed = true else return end
+			end
+		end
+	end
+
+	-- Slots
+	if trigger.slots then
+		for slot, value in pairs(trigger.slots) do
+			if value then -- only run if at least one is selected
+				if GetInventoryItemID("player", slot) then passed = true else return end
+			end
+		end
+	end
+
+	-- Items
+	if trigger.items then
+		for item, value in pairs(trigger.items) do
+			if value then -- only run if at least one is selected
+				local hasItem = IsEquippedItem(tonumber(item) or item)
+				if (not trigger.negativeMatch and hasItem) or (trigger.negativeMatch and not hasItem) then passed = true else return end
+			end
+		end
+	end
+
+	-- Known Spells
+	if trigger.known and trigger.known.spells then
+		for spell, value in pairs(trigger.known.spells) do
+			if value then -- only run if at least one is selected
+				local spellID = tonumber(spell)
+				local name = (spellID and GetSpellInfo(spellID)) or (not spellID and spell)
+				if name then
+					local known = (spellID and IsSpellKnown(spellID)) or GetSpellInfo(name) -- by name it only returns spells from the spellbook
+					if (not trigger.known.notKnown and known) or (trigger.known.notKnown and not known) then passed = true else return end
+				end
+			end
+		end
+	end
+
+	-- In Party, In Raid, My Guild; there are no units for nameplates but these accept the name of a player
+	if trigger.inParty or trigger.notInParty or trigger.inRaid or trigger.notInRaid or trigger.inMyGuild or trigger.notMyGuild then
+		local name = (frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER") and frame.UnitName
+
+		if trigger.inParty or trigger.notInParty then
+			local inParty = name and UnitInParty(name)
+			if (trigger.inParty and inParty) or (trigger.notInParty and not inParty) then passed = true else return end
+		end
+
+		if trigger.inRaid or trigger.notInRaid then
+			local inRaid = name and UnitInRaid(name)
+			if (trigger.inRaid and inRaid) or (trigger.notInRaid and not inRaid) then passed = true else return end
+		end
+
+		if trigger.inMyGuild or trigger.notMyGuild then
+			local myGuild = name and UnitIsInMyGuild(name)
+			if (trigger.inMyGuild and myGuild) or (trigger.notMyGuild and not myGuild) then passed = true else return end
+		end
+	end
+
+	-- Tap Denied
+	if trigger.isTapDenied or trigger.isNotTapDenied then
+		local tapDenied = frame.UnitReaction == 1
+		if (trigger.isTapDenied and tapDenied) or (trigger.isNotTapDenied and not tapDenied) then passed = true else return end
+	end
+
+	-- Trivial
+	if trigger.isTrivial or trigger.notTrivial then
+		local level = tonumber((NP:UnitLevel(frame)))
+		local isTrivial = level and (E.mylevel - level) > GetQuestGreenRange()
+		if (trigger.isTrivial and isTrivial) or (trigger.notTrivial and not isTrivial) then passed = true else return end
+	end
+
+	-- Threat
+	if trigger.threat and trigger.threat.enable then
+		if trigger.threat.good or trigger.threat.goodTransition or trigger.threat.badTransition or trigger.threat.bad then
+			local status = frame.ThreatStatus
+			local value = (E.myrole == "TANK" and NP.TriggerConditions.tankThreat[status]) or status
+			if value and trigger.threat[NP.TriggerConditions.threat[value]] then passed = true else return end
+		end
+	end
+
+	-- Location
+	local location = trigger.location
+	if location and (location.zoneNamesEnabled or location.subZoneNamesEnabled) then
+		if location.zoneNamesEnabled and next(location.zoneNames) then
+			if location.zoneNames[GetRealZoneText()] then passed = true else return end
+		end
+		if location.subZoneNamesEnabled and next(location.subZoneNames) then
+			if location.subZoneNames[GetMinimapZoneText()] then passed = true else return end
+		end
 	end
 
 	-- Player Combat
@@ -774,9 +948,10 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 		if curLevel or minLevel or maxLevel or matchMyLevel then passed = true else return end
 	end
 
-	-- Resting
-	if trigger.isResting then
-		if IsResting() then passed = true else return end
+	-- Resting State
+	if trigger.isResting or trigger.notResting then
+		local resting = IsResting()
+		if (trigger.isResting and resting) or (trigger.notResting and not resting) then passed = true else return end
 	end
 
 	-- Unit Type
@@ -882,6 +1057,10 @@ function NP:StyleFilterPass(frame, actions)
 	local healthBarEnabled = (frame.UnitType and NP.db.units[frame.UnitType].health.enable) or (frame.isTarget and NP.db.alwaysShowTargetHealth)
 	local healthBarShown = healthBarEnabled and frame.Health:IsShown()
 
+	if actions.sound and actions.sound.enable and actions.sound.soundFile ~= "" then
+		NP:StyleFilterPlaySound(frame, actions.sound)
+	end
+
 	NP:StyleFilterSetChanges(frame, actions,
 		(healthBarShown and actions.color and actions.color.health), --HealthColorChanged
 		(healthBarShown and actions.color and actions.color.border and frame.Health.backdrop), --BorderChanged
@@ -894,13 +1073,14 @@ function NP:StyleFilterPass(frame, actions)
 		(actions.nameOnly), --NameOnlyChanged
 		(actions.hide), --VisibilityChanged
 		(actions.icon), --IconChanged
-		(actions.iconOnly) --IconOnlyChanged
+		(actions.iconOnly), --IconOnlyChanged
+		(actions.color and actions.color.castbar) --CastbarColorChanged
 	)
 end
 
 function NP:StyleFilterClear(frame)
 	if frame and frame.StyleChanged then
-		NP:StyleFilterClearChanges(frame, frame.HealthColorChanged, frame.BorderChanged, frame.FlashingHealth, frame.TextureChanged, frame.ScaleChanged, frame.FrameLevelChanged, frame.AlphaChanged, frame.NameColorChanged, frame.NameOnlyChanged, frame.VisibilityChanged, frame.IconChanged, frame.IconOnlyChanged)
+		NP:StyleFilterClearChanges(frame, frame.HealthColorChanged, frame.BorderChanged, frame.FlashingHealth, frame.TextureChanged, frame.ScaleChanged, frame.FrameLevelChanged, frame.AlphaChanged, frame.NameColorChanged, frame.NameOnlyChanged, frame.VisibilityChanged, frame.IconChanged, frame.IconOnlyChanged, frame.CastbarColorChanged)
 	end
 end
 
@@ -917,6 +1097,45 @@ end
 
 NP.StyleFilterTriggerList = {}
 NP.StyleFilterTriggerEvents = {}
+
+do -- events which are only used by Style Filters
+	local watchEvents = {
+		"ACTIVE_TALENT_GROUP_CHANGED",
+		"MODIFIER_STATE_CHANGED",
+		"PARTY_MEMBERS_CHANGED",
+		"PLAYER_EQUIPMENT_CHANGED",
+		"PLAYER_TALENT_UPDATE",
+		"RAID_ROSTER_UPDATE",
+		"SPELLS_CHANGED",
+		"UNIT_ENTERED_VEHICLE",
+		"UNIT_EXITED_VEHICLE",
+		"ZONE_CHANGED",
+		"ZONE_CHANGED_INDOORS",
+		"ZONE_CHANGED_NEW_AREA"
+	}
+
+	local watcher = CreateFrame("Frame")
+	watcher:SetScript("OnEvent", function(_, event, unit)
+		if (event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE") and unit ~= "player" then
+			return
+		elseif event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
+			E:CheckRole() -- make sure the spec is updated before we check it
+		end
+
+		NP:ForEachVisiblePlate("StyleFilterUpdate", event)
+	end)
+
+	function NP:StyleFilterWatchEvents()
+		for _, event in ipairs(watchEvents) do
+			if NP.StyleFilterTriggerEvents[event] then
+				watcher:RegisterEvent(event)
+			else
+				watcher:UnregisterEvent(event)
+			end
+		end
+	end
+end
+
 function NP:StyleFilterConfigure()
 	twipe(NP.StyleFilterTriggerList)
 	twipe(NP.StyleFilterTriggerEvents)
@@ -977,7 +1196,48 @@ function NP:StyleFilterConfigure()
 					NP.StyleFilterTriggerEvents.PLAYER_REGEN_ENABLED = true
 				end
 
-				if t.isResting then
+				if (t.amountBelow and t.amountBelow > 0) or (t.amountAbove and t.amountAbove > 0) then
+					NP.StyleFilterTriggerEvents.FAKE_PlateAmount = 1
+				end
+
+				if t.class and next(t.class) then
+					NP.StyleFilterTriggerEvents.ACTIVE_TALENT_GROUP_CHANGED = 1
+					NP.StyleFilterTriggerEvents.PLAYER_TALENT_UPDATE = 1
+				end
+
+				if t.inVehicle or t.outOfVehicle then
+					NP.StyleFilterTriggerEvents.UNIT_ENTERED_VEHICLE = 1
+					NP.StyleFilterTriggerEvents.UNIT_EXITED_VEHICLE = 1
+				end
+
+				if t.keyMod and t.keyMod.enable then
+					NP.StyleFilterTriggerEvents.MODIFIER_STATE_CHANGED = 1
+				end
+
+				if (t.slots and next(t.slots)) or (t.items and next(t.items)) then
+					NP.StyleFilterTriggerEvents.PLAYER_EQUIPMENT_CHANGED = 1
+				end
+
+				if t.known and t.known.spells and next(t.known.spells) then
+					NP.StyleFilterTriggerEvents.SPELLS_CHANGED = 1
+				end
+
+				if t.inParty or t.notInParty or t.inRaid or t.notInRaid then
+					NP.StyleFilterTriggerEvents.PARTY_MEMBERS_CHANGED = 1
+					NP.StyleFilterTriggerEvents.RAID_ROSTER_UPDATE = 1
+				end
+
+				if t.threat and t.threat.enable then
+					NP.StyleFilterTriggerEvents.UNIT_THREAT_SITUATION_UPDATE = 1
+				end
+
+				if t.location and (t.location.zoneNamesEnabled or t.location.subZoneNamesEnabled) then
+					NP.StyleFilterTriggerEvents.ZONE_CHANGED = 1
+					NP.StyleFilterTriggerEvents.ZONE_CHANGED_INDOORS = 1
+					NP.StyleFilterTriggerEvents.ZONE_CHANGED_NEW_AREA = 1
+				end
+
+				if t.isResting or t.notResting then
 					NP.StyleFilterTriggerEvents.PLAYER_UPDATE_RESTING = 1
 				end
 
@@ -1005,6 +1265,8 @@ function NP:StyleFilterConfigure()
 		end
 	end
 
+	NP:StyleFilterWatchEvents()
+
 	if next(NP.StyleFilterTriggerList) then
 		sort(NP.StyleFilterTriggerList, NP.StyleFilterSort) -- sort by priority
 	else
@@ -1028,10 +1290,24 @@ function NP:StyleFilterUpdate(frame, event)
 
 	NP:StyleFilterClear(frame)
 
+	if frame.StyleFilterSounds then
+		for file in pairs(frame.StyleFilterSounds) do
+			frame.StyleFilterSounds[file] = false
+		end
+	end
+
 	for filterNum in ipairs(NP.StyleFilterTriggerList) do
 		local filter = E.global.nameplates.filters[NP.StyleFilterTriggerList[filterNum][1]]
 		if filter then
 			NP:StyleFilterConditionCheck(frame, filter, filter.triggers)
+		end
+	end
+
+	if frame.StyleFilterSounds then
+		for file, active in pairs(frame.StyleFilterSounds) do
+			if not active then
+				frame.StyleFilterSounds[file] = nil
+			end
 		end
 	end
 end

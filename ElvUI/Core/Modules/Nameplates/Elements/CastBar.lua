@@ -97,6 +97,30 @@ function NP:Update_CastBarOnUpdate(elapsed)
 	end
 end
 
+function NP:Update_CastBarColor(frame)
+	local castBar = frame.CastBar
+
+	if not castBar.notInterruptible then
+		if castBar.interrupted then
+			castBar:SetStatusBarColor(self.db.colors.castInterruptedColor.r, self.db.colors.castInterruptedColor.g, self.db.colors.castInterruptedColor.b)
+		else
+			castBar:SetStatusBarColor(self.db.colors.castColor.r, self.db.colors.castColor.g, self.db.colors.castColor.b)
+		end
+		castBar.Icon.texture:SetDesaturated(false)
+	else
+		castBar:SetStatusBarColor(self.db.colors.castNoInterruptColor.r, self.db.colors.castNoInterruptColor.g, self.db.colors.castNoInterruptColor.b)
+
+		if self.db.colors.castbarDesaturate then
+			castBar.Icon.texture:SetDesaturated(true)
+		end
+	end
+
+	local color = frame.CastbarColorChanged -- set by Style Filters
+	if color and not castBar.interrupted then
+		castBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
+	end
+end
+
 function NP:Update_CastBar(frame, event, unit)
 	local castBar = frame.CastBar
 	if unit then
@@ -214,21 +238,7 @@ function NP:Update_CastBar(frame, event, unit)
 		castBar.notInterruptible = event == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE"
 	end
 
-	if not castBar.notInterruptible then
-		if castBar.interrupted then
-			castBar:SetStatusBarColor(self.db.colors.castInterruptedColor.r, self.db.colors.castInterruptedColor.g, self.db.colors.castInterruptedColor.b)
-		else
-			castBar:SetStatusBarColor(self.db.colors.castColor.r, self.db.colors.castColor.g, self.db.colors.castColor.b)
-		end
-		castBar.Icon.texture:SetDesaturated(false)
-	else
-		castBar:SetStatusBarColor(self.db.colors.castNoInterruptColor.r, self.db.colors.castNoInterruptColor.g, self.db.colors.castNoInterruptColor.b)
-
-		if self.db.colors.castbarDesaturate then
-			castBar.Icon.texture:SetDesaturated(true)
-		end
-	end
-
+	self:Update_CastBarColor(frame)
 	self:StyleFilterUpdate(frame, "FAKE_Casting")
 end
 
