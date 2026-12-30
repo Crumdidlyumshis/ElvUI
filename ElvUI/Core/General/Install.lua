@@ -395,7 +395,6 @@ function E:LayoutAnniversary()
 	E.db.chat.panelWidth = 427
 	E.db.chat.panelWidthRight = 288
 	E.db.chat.separateSizes = true
-	E.db.chat.socialQueueMessages = true
 	E.db.chat.tabFont = 'Expressway'
 	E.db.chat.tabFontOutline = 'OUTLINE'
 	E.db.chat.tabSelector = 'BOX1'
@@ -436,7 +435,6 @@ function E:LayoutAnniversary()
 	E.db.datatexts.wordWrap = true
 	E.db.general.autoRepair = 'PLAYER'
 	E.db.general.backdropfadecolor = { r = 0.13, g = 0.13, b = 0.13, a = 0.69 }
-	E.db.general.bonusObjectivePosition = 'AUTO'
 	E.db.general.bottomPanel = false
 	E.db.general.font = 'Expressway'
 	E.db.general.fontSize = 11
@@ -894,7 +892,6 @@ function E:LayoutNormal()
 		E.db.databars.threat.height = 24
 		E.db.databars.threat.width = 472
 		--General
-		E.db.general.bonusObjectivePosition = 'AUTO'
 		E.db.general.minimap.size = 220
 		E.db.general.objectiveFrameHeight = 400
 		E.db.general.totems.growthDirection = 'HORIZONTAL'

@@ -25,8 +25,6 @@ G.general = {
 	disableTutorialButtons = true
 }
 
-G.classtimer = {}
-
 G.chat = {
 	classColorMentionExcludedNames = {}
 }

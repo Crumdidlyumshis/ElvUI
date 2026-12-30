@@ -24,7 +24,6 @@ P.general = {
 	enhancedPvpMessages = true,
 	objectiveFrameHeight = 480,
 	objectiveFrameAutoHide = true,
-	bonusObjectivePosition = 'LEFT',
 	vehicleSeatIndicatorSize = 128,
 	resurrectSound = false,
 	questRewardMostValueIcon = true,
@@ -301,8 +300,6 @@ P.databars.experience.questCurrentZoneOnly = false
 
 P.databars.reputation.enable = false
 P.databars.reputation.hideBelowMaxLevel = false
-P.databars.reputation.showReward = true
-P.databars.reputation.rewardPosition = "LEFT"
 
 P.databars.petExperience.hideAtMaxLevel = true
 P.databars.petExperience.width = 230
@@ -392,7 +389,6 @@ P.bags = {
 		bank = true,
 		mail = true,
 		vendor = true,
-		soulBind = true,
 		auctionHouse = true,
 		professions = false,
 		guildBank = false,
@@ -1393,7 +1389,6 @@ P.chat = {
 	useCustomTimeColor = true,
 	customTimeColor = {r = 0.7, g = 0.7, b = 0.7},
 	numScrollMessages = 3,
-	socialQueueMessages = false,
 	tabFont = "PT Sans Narrow",
 	tabFontSize = 12,
 	tabFontOutline = "SHADOW",
@@ -1591,7 +1586,7 @@ P.unitframe = {
 		transparentCastbar = false,
 		transparentAurabars = false,
 		transparentClasspower = false,
-		invertCastBar = false,
+		invertCastbar = false,
 		invertAurabars = false,
 		invertPower = false,
 		invertClasspower = false,
@@ -1666,9 +1661,6 @@ P.unitframe = {
 			personal = {r = 0, g = 1, b = 0.5, a = 0.25},
 			others = {r = 0, g = 1, b = 0, a = 0.25},
 			absorbs = {r = 1, g = 1, b = 0, a = 0.25},
-			healAbsorbs = {r = 1, g = 0, b = 0, a = 0.25},
-			overabsorbs = {r = 1, g = 1, b = 0, a = 0.25},
-			overhealabsorbs = {r = 1, g = 0, b = 0, a = 0.25},
 			maxOverflow = 0,
 		},
 		powerPrediction = {
@@ -4652,7 +4644,6 @@ P.cooldown = {
 	targetAura = true,
 	hideBlizzard = false,
 	useIndicatorColor = false,
-	showModRate = false,
 
 	expiringColor = { r = 1, g = 0.2, b = 0.2 },
 	secondsColor = { r = 1, g = 1, b = 0.2 },
