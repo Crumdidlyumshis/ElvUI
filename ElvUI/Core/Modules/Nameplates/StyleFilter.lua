@@ -1,10 +1,12 @@
 local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule("NamePlates")
 local LSM = E.Libs.LSM
+local LAI = E.Libs.LAI
 
 --Lua functions
 local ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring = ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring
 local tinsert, sort, twipe = table.insert, table.sort, table.wipe
+local huge, min = math.huge, math.min
 local match = string.match
 --WoW API / Variables
 local GetInstanceInfo = GetInstanceInfo
@@ -431,15 +433,55 @@ end
 
 G.nameplates.totemTypes = totemTypes
 
-function NP:StyleFilterAuraCheck(names, icons, mustHaveAll, missing, minTimeLeft, maxTimeLeft)
-	local total, count = 0, 0
+function NP:StyleFilterAuraTimer(frame)
+	frame.StyleFilterAuraTicker = nil
+
+	if NP.VisiblePlates[frame] then
+		NP:StyleFilterUpdate(frame, "FAKE_AuraWaitTimer")
+	end
+end
+
+function NP:StyleFilterAuraWait(frame, updateIn)
+	if frame.StyleFilterAuraTicker then
+		NP:CancelTimer(frame.StyleFilterAuraTicker)
+		frame.StyleFilterAuraTicker = nil
+	end
+
+	if updateIn then -- also add a tenth of a second to updateIn to prevent the timer from firing on the same second
+		frame.StyleFilterAuraTicker = NP:ScheduleTimer("StyleFilterAuraTimer", updateIn + 0.1, frame)
+	end
+end
+
+function NP:StyleFilterAuraCheck(frame, names, filter, mustHaveAll, missing, minTimeLeft, maxTimeLeft)
+	local total, count, now = 0, 0, GetTime()
+	local hasMinTime = minTimeLeft and minTimeLeft ~= 0
+	local hasMaxTime = maxTimeLeft and maxTimeLeft ~= 0
+
 	for name, value in pairs(names) do
 		if value == true then --only if they are turned on
 			total = total + 1 --keep track of the names
-		end
-		for _, icon in ipairs(icons) do
-			if icon:IsShown() and (value == true) and ((icon.name and icon.name == name) or (icon.spellID and icon.spellID == tonumber(name)))
-				and (not minTimeLeft or (minTimeLeft == 0 or (icon.expirationTime and (icon.expirationTime - GetTime()) > minTimeLeft))) and (not maxTimeLeft or (maxTimeLeft == 0 or (icon.expirationTime and (icon.expirationTime - GetTime()) < maxTimeLeft))) then
+
+			local spell, index, matched = tonumber(name), 1
+			local isAura, auraName, _, _, _, _, expiration, _, spellID = LAI:GUIDAura(frame.guid, index, filter)
+			while isAura do -- check the auras of the unit, not the icons, those can be filtered or turned off
+				local timeLeft = (expiration and expiration > 0 and expiration - now) or huge -- without a duration it never runs out
+				if timeLeft > 0 and (auraName == name or (spell and spellID == spell)) then
+					if (not hasMinTime or timeLeft > minTimeLeft) and (not hasMaxTime or timeLeft < maxTimeLeft) then
+						matched = true
+					end
+
+					if timeLeft ~= huge then -- if we use a min/max time setting; we must check again when it's reached
+						local minWait, maxWait = hasMinTime and timeLeft - minTimeLeft, hasMaxTime and timeLeft - maxTimeLeft
+						if minWait and minWait > 0 then frame.StyleFilterAuraWaitTime = min(minWait, frame.StyleFilterAuraWaitTime or minWait) end
+						if maxWait and maxWait > 0 then frame.StyleFilterAuraWaitTime = min(maxWait, frame.StyleFilterAuraWaitTime or maxWait) end
+					end
+				end
+
+				index = index + 1
+				isAura, auraName, _, _, _, _, expiration, _, spellID = LAI:GUIDAura(frame.guid, index, filter)
+			end
+
+			if matched then
 				count = count + 1 --keep track of how many matches we have
 			end
 		end
@@ -1023,7 +1065,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Buffs
 	if frame.Buffs and trigger.buffs and trigger.buffs.names and next(trigger.buffs.names) then
-		local buff = NP:StyleFilterAuraCheck(trigger.buffs.names, frame.Buffs, trigger.buffs.mustHaveAll, trigger.buffs.missing, trigger.buffs.minTimeLeft, trigger.buffs.maxTimeLeft)
+		local buff = NP:StyleFilterAuraCheck(frame, trigger.buffs.names, "HELPFUL", trigger.buffs.mustHaveAll, trigger.buffs.missing, trigger.buffs.minTimeLeft, trigger.buffs.maxTimeLeft)
 		if buff ~= nil then -- ignore if none are selected
 			if buff then passed = true else return end
 		end
@@ -1031,7 +1073,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Debuffs
 	if frame.Debuffs and trigger.debuffs and trigger.debuffs.names and next(trigger.debuffs.names) then
-		local debuff = NP:StyleFilterAuraCheck(trigger.debuffs.names, frame.Debuffs, trigger.debuffs.mustHaveAll, trigger.debuffs.missing, trigger.debuffs.minTimeLeft, trigger.debuffs.maxTimeLeft)
+		local debuff = NP:StyleFilterAuraCheck(frame, trigger.debuffs.names, "HARMFUL", trigger.debuffs.mustHaveAll, trigger.debuffs.missing, trigger.debuffs.minTimeLeft, trigger.debuffs.maxTimeLeft)
 		if debuff ~= nil then -- ignore if none are selected
 			if debuff then passed = true else return end
 		end
@@ -1264,6 +1306,7 @@ function NP:StyleFilterConfigure()
 					for _, value in pairs(t.buffs.names) do
 						if value then
 							NP.StyleFilterTriggerEvents.UNIT_AURA = true
+							NP.StyleFilterTriggerEvents.FAKE_AuraWaitTimer = 0 -- for minTimeLeft and maxTimeLeft aura trigger
 							break
 				end end end
 
@@ -1271,6 +1314,7 @@ function NP:StyleFilterConfigure()
 					for _, value in pairs(t.debuffs.names) do
 						if value then
 							NP.StyleFilterTriggerEvents.UNIT_AURA = true
+							NP.StyleFilterTriggerEvents.FAKE_AuraWaitTimer = 0 -- for minTimeLeft and maxTimeLeft aura trigger
 							break
 				end end end
 			end
@@ -1298,6 +1342,10 @@ function NP:StyleFilterUpdate(frame, event)
 		elseif GetTime() > (frame.StyleFilterWaitTime + 0.1) then
 			frame.StyleFilterWaitTime = nil
 		else
+			if event == "UNIT_AURA" then -- but don't miss the last change
+				NP:StyleFilterAuraWait(frame, 0)
+			end
+
 			return -- block calls faster than 0.1 second
 		end
 	end
@@ -1310,12 +1358,16 @@ function NP:StyleFilterUpdate(frame, event)
 		end
 	end
 
+	frame.StyleFilterAuraWaitTime = nil
+
 	for filterNum in ipairs(NP.StyleFilterTriggerList) do
 		local filter = E.global.nameplates.filters[NP.StyleFilterTriggerList[filterNum][1]]
 		if filter then
 			NP:StyleFilterConditionCheck(frame, filter, filter.triggers)
 		end
 	end
+
+	NP:StyleFilterAuraWait(frame, frame.StyleFilterAuraWaitTime)
 
 	if frame.StyleFilterSounds then
 		for file, active in pairs(frame.StyleFilterSounds) do

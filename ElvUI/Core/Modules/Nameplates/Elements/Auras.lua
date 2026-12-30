@@ -259,24 +259,7 @@ function NP:UpdateElement_AuraIcons(frame, guid, filter, limit, isDebuff)
 	return visible
 end
 
-function NP:UpdateElement_Auras(frame)
-	if not frame.Health:IsShown() then return end
-
-	local guid = frame.guid
-	if not guid then
-		if RAID_CLASS_COLORS[frame.UnitClass] then
-			guid = self:GetGUIDByName(frame.UnitName, frame.UnitType)
-		elseif frame.RaidIcon:IsShown() then
-			guid = ByRaidIcon[frame.RaidIconType]
-		end
-
-		if guid then
-			frame.guid = guid
-		elseif not frame.Buffs.forceShow and not frame.Debuffs.forceShow then
-			return
-		end
-	end
-
+function NP:UpdateElement_AuraFrames(frame, guid)
 	local db = NP.db.units[frame.UnitType].buffs
 	if db.enable then
 		local buffs = frame.Buffs
@@ -300,8 +283,34 @@ function NP:UpdateElement_Auras(frame)
 			debuffs.anchoredIcons = #debuffs
 		end
 	end
+end
+
+function NP:UpdateElement_Auras(frame)
+	local guid = frame.guid
+	if not guid then
+		if RAID_CLASS_COLORS[frame.UnitClass] then
+			guid = self:GetGUIDByName(frame.UnitName, frame.UnitType)
+		elseif frame.RaidIcon:IsShown() then
+			guid = ByRaidIcon[frame.RaidIconType]
+		end
+
+		if guid then
+			frame.guid = guid
+		elseif not frame.Buffs.forceShow and not frame.Debuffs.forceShow then
+			return
+		end
+	end
+
+	local healthShown = frame.Health:IsShown()
+	if healthShown then
+		NP:UpdateElement_AuraFrames(frame, guid)
+	end
 
 	self:StyleFilterUpdate(frame, "UNIT_AURA")
+
+	if not healthShown and frame.Health:IsShown() then -- a filter showed it again
+		NP:UpdateElement_AuraFrames(frame, guid)
+	end
 end
 
 function NP:UpdateElement_AurasByGUID(guid, event)

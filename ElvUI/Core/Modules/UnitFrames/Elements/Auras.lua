@@ -3,7 +3,7 @@ local UF = E:GetModule("UnitFrames")
 local LSM = E.Libs.LSM
 
 local unpack = unpack
-local ceil = math.ceil
+local ceil, huge = math.ceil, math.huge
 local find, format, split = string.find, string.format, string.split
 local sort, wipe = table.sort, wipe
 local utf8sub = string.utf8sub
@@ -61,7 +61,7 @@ function UF:Construct_Debuffs(frame)
 	return debuffs
 end
 
-local function OnClick(btn)
+function UF.Aura_OnClick(btn)
 	local mod = E.db.unitframe.auraBlacklistModifier
 	if mod == "NONE" or not ((mod == "SHIFT" and IsShiftKeyDown()) or (mod == "ALT" and IsAltKeyDown()) or (mod == "CTRL" and IsControlKeyDown())) then return end
 	local auraName = btn.name
@@ -96,7 +96,7 @@ function UF:Construct_AuraIcon(button)
 	button.stealable:SetTexture()
 
 	button:RegisterForClicks("RightButtonUp")
-	button:SetScript("OnClick", OnClick)
+	button:SetScript("OnClick", UF.Aura_OnClick)
 
 	button.cd.CooldownOverride = "unitframe"
 	E:RegisterCooldown(button.cd)
@@ -327,8 +327,8 @@ local function SortAurasByTime(a, b)
 	if a and b and a:GetParent().db then
 		if a:IsShown() and b:IsShown() then
 			local sortDirection = a:GetParent().db.sortDirection
-			local aTime = a.expiration or -1
-			local bTime = b.expiration or -1
+			local aTime = (a.noTime and huge) or a.expiration or -1
+			local bTime = (b.noTime and huge) or b.expiration or -1
 			if (aTime and bTime) then
 				if sortDirection == "DESCENDING" then
 					return aTime < bTime
@@ -365,8 +365,8 @@ local function SortAurasByDuration(a, b)
 	if a and b and a:GetParent().db then
 		if a:IsShown() and b:IsShown() then
 			local sortDirection = a:GetParent().db.sortDirection
-			local aTime = a.duration or -1
-			local bTime = b.duration or -1
+			local aTime = (a.noTime and huge) or a.duration or -1
+			local bTime = (b.noTime and huge) or b.duration or -1
 			if aTime and bTime then
 				if sortDirection == "DESCENDING" then
 					return aTime < bTime
@@ -514,9 +514,10 @@ function UF:AuraFilter(unit, button, name, _, icon, count, debuffType, duration,
 
 	if db.priority ~= "" then
 		local isUnit = unit and caster and UnitIsUnit(unit, caster)
-		local canDispell = (self.type == "buffs" and isStealable) or (self.type == "debuffs" and debuffType and E:IsDispellableByMe(debuffType))
+		local isDebuff = self.type == "debuffs" or (self.type == "aurabar" and button.isDebuff)
+		local canDispell = (not isDebuff and isStealable) or (isDebuff and debuffType and E:IsDispellableByMe(debuffType))
 		filterCheck, spellPriority = UF:CheckFilter(name, caster, spellID, isFriend, isPlayer, isUnit, allowDuration, noDuration, canDispell, split(",", db.priority))
-		if spellPriority then button.priority = spellPriority end -- this is the only difference from auarbars code
+		if spellPriority then button.priority = spellPriority end
 	else
 		filterCheck = allowDuration and true -- Allow all auras to be shown when the filter list is empty, while obeying duration sliders
 	end

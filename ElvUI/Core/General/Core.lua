@@ -1373,6 +1373,16 @@ do -- nameplates use tags now
 	end
 end
 
+local auraBarSorting = {
+	TIME_REMAINING = {'TIME_REMAINING', 'ASCENDING'},
+	TIME_REMAINING_REVERSE = {'TIME_REMAINING', 'DESCENDING'},
+	TIME_DURATION = {'DURATION', 'ASCENDING'},
+	TIME_DURATION_REVERSE = {'DURATION', 'DESCENDING'},
+	Name = {'NAME', 'ASCENDING'},
+	NAME = {'NAME', 'ASCENDING'},
+	NONE = {'INDEX', 'ASCENDING'}
+}
+
 function E:ConvertAuraSorting() -- the options saved Name, which never sorted anything
 	for _, db in pairs(E.db.unitframe.units) do
 		if db.groupBy == 'Name' then
@@ -1385,8 +1395,11 @@ function E:ConvertAuraSorting() -- the options saved Name, which never sorted an
 			end
 		end
 
-		if db.aurabar and db.aurabar.sort == 'Name' then
-			db.aurabar.sort = 'NAME'
+		-- aurabar sort -> sortMethod & sortDirection
+		local sorting = db.aurabar and auraBarSorting[db.aurabar.sort]
+		if sorting then
+			db.aurabar.sortMethod, db.aurabar.sortDirection = sorting[1], sorting[2]
+			db.aurabar.sort = nil
 		end
 	end
 end
