@@ -46,7 +46,7 @@ function UF:Construct_PlayerFrame(frame)
 	frame.RaidRoleFramesAnchor = self:Construct_RaidRoleFrames(frame)
 	frame.RestingIndicator = self:Construct_RestingIndicator(frame)
 	frame.CombatIndicator = self:Construct_CombatIndicator(frame)
-	frame.PvPText = self:Construct_PvPIndicator(frame)
+	frame.PvPText = self:Construct_PvPText(frame)
 	frame.DebuffHighlight = self:Construct_DebuffHighlight(frame)
 	frame.HealCommBar = self:Construct_HealComm(frame)
 	frame.AuraBars = self:Construct_AuraBarHeader(frame)
@@ -131,7 +131,7 @@ function UF:Update_PlayerFrame(frame, db)
 	UF:UpdateNameSettings(frame)
 
 	--PvP
-	UF:Configure_PVPIndicator(frame)
+	UF:Configure_PVPText(frame)
 
 	--Power
 	UF:Configure_Power(frame)
