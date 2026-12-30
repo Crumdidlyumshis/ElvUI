@@ -1,5 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule("NamePlates")
+local LSM = E.Libs.LSM
 
 --Lua functions
 --WoW API / Variables
@@ -7,7 +8,7 @@ local NP = E:GetModule("NamePlates")
 function NP:UpdateElement_CutawayHealthFadeOut(frame)
 	local cutawayHealth = frame.CutawayHealth
 	cutawayHealth.fading = true
-	E:UIFrameFadeOut(cutawayHealth, self.db.cutawayHealthFadeOutTime, cutawayHealth:GetAlpha(), 0)
+	E:UIFrameFadeOut(cutawayHealth, self.db.cutaway.health.fadeOutTime, cutawayHealth:GetAlpha(), 0)
 	cutawayHealth.isPlaying = nil
 end
 
@@ -16,7 +17,7 @@ local function CutawayHealthClosure(frame)
 end
 
 function NP:CutawayHealthValueChangeCallback(frame, health, maxHealth)
-	if self.db.cutawayHealth then
+	if self.db.cutaway.health.enabled then
 		frame.CutawayHealth:SetMinMaxValues(0, maxHealth)
 		local oldValue = frame.Health:GetValue()
 		local change = oldValue - health
@@ -29,7 +30,7 @@ function NP:CutawayHealthValueChangeCallback(frame, health, maxHealth)
 			cutawayHealth:SetValue(oldValue)
 			cutawayHealth:SetAlpha(1)
 
-			E:Delay(self.db.cutawayHealthLength, CutawayHealthClosure, frame)
+			E:Delay(self.db.cutaway.health.lengthBeforeFade, CutawayHealthClosure, frame)
 
 			cutawayHealth.isPlaying = true
 			cutawayHealth:Show()
@@ -45,6 +46,10 @@ end
 
 function NP:CutawayHealthColorChangeCallback(frame, r, g, b)
 	frame.CutawayHealth:SetStatusBarColor(r * 1.5, g * 1.5, b * 1.5, 1)
+end
+
+function NP:Configure_CutawayHealth(frame)
+	frame.CutawayHealth:SetStatusBarTexture(self.db.cutaway.health.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", self.db.statusbar))
 end
 
 function NP:ConstructElement_CutawayHealth(parent)

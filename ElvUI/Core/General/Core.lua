@@ -1404,6 +1404,17 @@ function E:ConvertNameplateSmoothing() -- smooth bars is set on each bar now
 	E.db.nameplates.smoothbars = nil
 end
 
+function E:ConvertNameplateCutaway()
+	local db = E.db.nameplates
+	local health = db.cutaway.health
+
+	if db.cutawayHealth then health.enabled = true end
+	if db.cutawayHealthLength then health.lengthBeforeFade = db.cutawayHealthLength end
+	if db.cutawayHealthFadeOutTime then health.fadeOutTime = db.cutawayHealthFadeOutTime end
+
+	db.cutawayHealth, db.cutawayHealthLength, db.cutawayHealthFadeOutTime = nil, nil, nil
+end
+
 function E:ConvertNameplateWidth() -- the health bar is as wide as the nameplate now
 	local size, default = E.db.nameplates.plateSize, P.nameplates.plateSize
 
@@ -1458,6 +1469,7 @@ function E:DBConvertDev()
 	E:ConvertNameplateFormats()
 	E:ConvertNameplateWidth()
 	E:ConvertNameplateAuras()
+	E:ConvertNameplateCutaway()
 	E:ConvertNameplateSmoothing()
 	E:ConvertRangeSpells()
 	E:ConvertAuraSorting()

@@ -3,7 +3,14 @@ local NP = E:GetModule("NamePlates")
 local LSM = E.Libs.LSM
 
 --Lua functions
+local ipairs, tonumber = ipairs, tonumber
+local sub = string.sub
+local tinsert = table.insert
 --WoW API / Variables
+local CreateFrame = CreateFrame
+local UnitExists = UnitExists
+local UnitGUID = UnitGUID
+local UnitIsUnit = UnitIsUnit
 
 function NP:Update_HealthOnValueChanged()
 	local frame = self:GetParent().UnitFrame
@@ -14,6 +21,24 @@ function NP:Update_HealthOnValueChanged()
 	NP:Update_Glow(frame)
 	NP:Update_Tags(frame, "UNIT_HEALTH")
 	NP:StyleFilterUpdate(frame, "UNIT_HEALTH")
+end
+
+local ThreatPets = { [15352] = true } -- Greater Earth Elemental
+
+-- the target of a nameplate is only known when it has a unit
+function NP:ThreatRoles(frame)
+	local db = NP.db.threat
+	local isTank = E.myrole == "TANK"
+	local useSolo = not E.IsInGroup and db.useSoloColor
+
+	local unit = isTank and db.beingTankedByTank and NP:StyleFilterUnit(frame)
+	if not unit then return isTank, false, useSolo end
+
+	local targetUnit = unit.."target"
+	local guid = UnitExists(targetUnit) and not UnitIsUnit(targetUnit, "player") and UnitGUID(targetUnit)
+	local offTank = guid and (E.GroupRoles[guid] == "TANK" or (db.beingTankedByPet and ThreatPets[tonumber(sub(guid, 9, 12), 16)])) or E:UnitTankedByGroup(unit)
+
+	return isTank, offTank and true or false, useSolo
 end
 
 function NP:Update_HealthColor(frame)
@@ -29,39 +54,25 @@ function NP:Update_HealthColor(frame)
 		r, g, b = classColor.r, classColor.g, classColor.b
 	else
 		local db = self.db.colors
-		local status = frame.ThreatStatus
+		local threat = NP.db.threat
+		local status = threat.enable and frame.ThreatStatus
 		if status then
-			if status == 3 then
-				if E.myrole == "TANK" then
-					r, g, b = db.threat.goodColor.r, db.threat.goodColor.g, db.threat.goodColor.b
-					scale = NP.db.threat.goodScale
-				else
-					r, g, b = db.threat.badColor.r, db.threat.badColor.g, db.threat.badColor.b
-					scale = NP.db.threat.badScale
-				end
-			elseif status == 2 then
-				if E.myrole == "TANK" then
-					r, g, b = db.threat.badTransition.r, db.threat.badTransition.g, db.threat.badTransition.b
-				else
-					r, g, b = db.threat.goodTransition.r, db.threat.goodTransition.g, db.threat.goodTransition.b
-				end
-				scale = 1
-			elseif status == 1 then
-				if E.myrole == "TANK" then
-					r, g, b = db.threat.goodTransition.r, db.threat.goodTransition.g, db.threat.goodTransition.b
-				else
-					r, g, b = db.threat.badTransition.r, db.threat.badTransition.g, db.threat.badTransition.b
-				end
-				scale = 1
-			else
-				if E.myrole == "TANK" then
-					r, g, b = db.threat.badColor.r, db.threat.badColor.g, db.threat.badColor.b
-					scale = self.db.threat.badScale
-				else
-					r, g, b = db.threat.goodColor.r, db.threat.goodColor.g, db.threat.goodColor.b
-					scale = self.db.threat.goodScale
-				end
+			local isTank, offTank, useSolo = NP:ThreatRoles(frame)
+			local color
+
+			if status == 3 then -- securely tanking
+				color = (useSolo and db.threat.soloColor) or (isTank and db.threat.goodColor) or db.threat.badColor
+				scale = (useSolo or isTank) and threat.goodScale or threat.badScale
+			elseif status == 2 then -- insecurely tanking
+				color = (offTank and db.threat.offTankColorBadTransition) or (isTank and db.threat.badTransition) or db.threat.goodTransition
+			elseif status == 1 then -- not tanking but threat higher than tank
+				color = (offTank and db.threat.offTankColorGoodTransition) or (isTank and db.threat.goodTransition) or db.threat.badTransition
+			else -- not tanking at all
+				color = (offTank and db.threat.offTankColor) or (isTank and db.threat.badColor) or db.threat.goodColor
+				scale = (isTank and not offTank) and threat.badScale or threat.goodScale
 			end
+
+			r, g, b = color.r, color.g, color.b
 		end
 
 		if (not status) or (status and not NP.db.threat.useThreatColor) then

@@ -388,6 +388,7 @@ function NP:OnShow(isConfig, dontHideHighlight)
 
 		if not NP.db.units[unitType].nameOnly and (NP.db.units[unitType].health.enable or NP.db.alwaysShowTargetHealth) then
 			NP:Configure_HealthBar(frame, true)
+			NP:Configure_CutawayHealth(frame)
 			NP:Configure_CastBar(frame)
 		end
 

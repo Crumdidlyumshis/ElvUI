@@ -456,9 +456,14 @@ P.nameplates = {
 	nameColoredGlow = false,
 	highlight = true,
 
-	cutawayHealth = false,
-	cutawayHealthLength = 0.3,
-	cutawayHealthFadeOutTime = 0.6,
+	cutaway = {
+		health = {
+			enabled = false,
+			fadeOutTime = 0.6,
+			forceBlankTexture = true,
+			lengthBeforeFade = 0.3
+		}
+	},
 
 	alwaysShowTargetHealth = true,
 
@@ -484,6 +489,10 @@ P.nameplates = {
 			badColor = {r = 1, g = 0.2, b = 0.2},
 			goodTransition = {r = 1, g = 0.86, b = 0.2},
 			badTransition = {r = 1, g = 0.6, b = 0.2},
+			offTankColor = {r = 0.8, g = 0.2, b = 0.8},
+			offTankColorGoodTransition = {r = 0.2, g = 0.4, b = 0.8},
+			offTankColorBadTransition = {r = 0.4, g = 0.2, b = 0.8},
+			soloColor = {r = 0.2, g = 0.86, b = 0.6},
 		},
 		comboPoints = {
 			[1] = {r = .69, g = .31, b = .31},
@@ -533,8 +542,12 @@ P.nameplates = {
 	},
 	fadeIn = true,
 	threat = {
+		enable = true,
+		beingTankedByPet = true,
+		beingTankedByTank = true,
 		goodScale = 1,
 		badScale = 1,
+		useSoloColor = false,
 		useThreatColor = true
 	},
 	filters = {
