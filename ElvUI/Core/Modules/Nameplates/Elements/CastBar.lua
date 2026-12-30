@@ -148,7 +148,43 @@ function NP:Update_CastBarText(frame, unit, spellName)
 	end
 end
 
+function NP:Update_TestCastBar(frame)
+	local db = self.db.units[frame.UnitType].castbar
+	if not db.enable or not frame.Health:IsShown() then return end
+
+	local castBar = frame.CastBar
+	local length = db.nameLength
+	local name = (length and length > 0 and utf8sub(L["Casting"], 1, length)) or L["Casting"]
+
+	if db.displayTarget then
+		local color = (db.displayTargetClass and UF:GetCasterColor("player")) or "FFdddddd"
+		if db.targetStyle == "SEPARATE" then
+			castBar.Name:SetText(name)
+			castBar.TargetText:SetFormattedText("|c%s%s|r", color, E.myname)
+		else
+			castBar.Name:SetFormattedText("%s: |c%s%s|r", name, color, E.myname)
+			castBar.TargetText:SetText("")
+		end
+	else
+		castBar.Name:SetText(name)
+		castBar.TargetText:SetText("")
+	end
+
+	castBar.Time:SetText("3.1")
+	castBar.Icon.texture:SetTexture([[Interface\Icons\Spell_Holy_Penance]])
+	castBar:SetMinMaxValues(0, 1)
+	castBar:SetValue(0.6)
+	castBar:Show()
+
+	self:Update_CastBarColor(frame)
+end
+
 function NP:Update_CastBar(frame, event, unit)
+	if frame == NP.TestFrame then
+		NP:Update_TestCastBar(frame)
+		return
+	end
+
 	local castBar = frame.CastBar
 	if unit then
 		if not event then

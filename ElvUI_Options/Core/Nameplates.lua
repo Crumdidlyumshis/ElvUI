@@ -114,7 +114,7 @@ local function GetUnitSettings(unit, name)
 	end
 
 	local group = ACH:Group(name, nil, ORDER, 'tree', function(info) return E.db.nameplates.units[unit][info[#info]] end, function(info, value) E.db.nameplates.units[unit][info[#info]] = value NP:ConfigureAll() end, function() return not E.NamePlates.Initialized end)
-	group.args.showTestFrame = ACH:Execute(L["Show/Hide Test Frame"], nil, 2, function() NP:TogleTestFrame(unit) end)
+	group.args.showTestFrame = ACH:Execute(L["Show/Hide Test Frame"], nil, 2, function() NP:ToggleTestFrame(unit) end)
 	group.args.defaultSettings = ACH:Execute(L["Default Settings"], L["Set Settings to Default"], 3, function() NP:ResetSettings(unit) NP:ConfigureAll() end)
 	group.args.copySettings = ACH:Select(L["Copy Settings From"], L["Copy settings from another unit."], 4, copyValues, nil, nil, C.Blank, function(_, value) NP:CopySettings(value, unit) NP:ConfigureAll() end)
 

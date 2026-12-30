@@ -1287,6 +1287,8 @@ function NP:StyleFilterConfigure()
 end
 
 function NP:StyleFilterUpdate(frame, event)
+	if frame == NP.TestFrame then return end
+
 	local hasEvent = NP.StyleFilterTriggerEvents[event]
 	if not hasEvent then
 		return

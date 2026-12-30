@@ -255,7 +255,9 @@ for class, color in pairs(RAID_CLASS_COLORS) do
 end
 
 function NP:UnitClass(frame, unitType)
-	if unitType == "FRIENDLY_PLAYER" then
+	if frame == NP.TestFrame then
+		return (unitType == "FRIENDLY_PLAYER" or unitType == "ENEMY_PLAYER") and E.myclass or nil
+	elseif unitType == "FRIENDLY_PLAYER" then
 		if frame.unit then
 			local _, class = UnitClass(frame.unit)
 			if class then
@@ -346,7 +348,9 @@ function NP:OnShow(isConfig, dontHideHighlight)
 	local frame = self.UnitFrame
 	NP:CheckRaidIcon(frame)
 
-	if self:IsShown() then
+	if frame == NP.TestFrame then -- not a real nameplate, keep it away from the target, mouseover and raid icon checks
+		NP:ResetNameplateFrameLevel(frame)
+	elseif self:IsShown() then
 		NP.VisiblePlates[frame] = 1
 	end
 
@@ -750,6 +754,11 @@ function NP:Update_Unit(frame)
 end
 
 function NP:SetTargetFrame(frame)
+	if frame == NP.TestFrame then
+		NP:Update_CPoints(frame)
+		return
+	end
+
 	if hasTarget and frame.alpha == 1 then
 		if not frame.isTarget then
 			frame.isTarget = true
@@ -1248,7 +1257,7 @@ function NP:CacheGroupPetUnits()
 	end
 end
 
-function NP:TogleTestFrame(unitType)
+function NP:ToggleTestFrame(unitType)
 	local unitFrame = ElvNP_Test.UnitFrame
 	if not ElvNP_Test:IsShown() or unitFrame.UnitType ~= unitType then
 		if unitType == "ENEMY_NPC" then
@@ -1325,15 +1334,10 @@ function NP:Initialize()
 	NP:StyleFrame(ElvNP_Test, true)
 	NP:OnCreated(ElvNP_Test)
 	ElvNP_Test.UnitFrame.testUnit = "player"
-	local castbar = ElvNP_Test.UnitFrame.CastBar
-	castbar:SetParent(ElvNP_Test.UnitFrame.Health)
-	castbar.Hide = castbar.Show
-	castbar:Show()
-	castbar.Name:SetText("Casting")
-	castbar.Time:SetText("3.1")
-	castbar.Icon.texture:SetTexture([[Interface\Icons\Spell_Holy_Penance]])
-	castbar:SetStatusBarColor(NP.db.colors.castColor.r, NP.db.colors.castColor.g, NP.db.colors.castColor.b)
+	ElvNP_Test.UnitFrame.CastBar:SetScript("OnUpdate", nil)
 	ElvNP_Test:Hide()
+
+	NP.TestFrame = ElvNP_Test.UnitFrame
 
 	NP.Frame = CreateFrame("Frame"):SetScript("OnUpdate", NP.OnUpdate)
 

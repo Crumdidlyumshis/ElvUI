@@ -15,6 +15,8 @@ function NP:Update_CPoints(frame)
 	local numPoints
 	if frame.isTarget and not self.db.units[frame.UnitType].nameOnly then
 		numPoints = GetComboPoints("player", "target")
+	elseif frame == NP.TestFrame and (E.myclass == "ROGUE" or E.myclass == "DRUID") and not self.db.units[frame.UnitType].nameOnly then
+		numPoints = MAX_COMBO_POINTS
 	end
 
 	if numPoints and numPoints > 0 then
