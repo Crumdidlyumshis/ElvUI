@@ -9,6 +9,7 @@ local GetCVarBool = GetCVarBool
 local GetCursorPosition = GetCursorPosition
 local GetPlayerMapPosition = GetPlayerMapPosition
 local GetUnitSpeed = GetUnitSpeed
+local InCombatLockdown = InCombatLockdown
 
 local MOUSE_LABEL = MOUSE_LABEL
 local PLAYER = PLAYER
@@ -141,24 +142,36 @@ function M:PositionCoords()
 	M.coordsHolder.mouseCoords:Point(position, M.coordsHolder.playerCoords, INVERTED_POINTS[position], 0, y)
 end
 
+function M:UpdateMapScale()
+	if E:IsAddOnEnabled('Mapster') then return end -- has its own scale
+
+	_G.WorldMapFrame:SetScale(WORLDMAP_SETTINGS.size == _G.WORLDMAP_WINDOWED_SIZE and 1 or E.global.general.smallerWorldMapScale)
+	_G.WorldMapBlobFrame.xRatio = nil -- force hit recalculations
+end
+
 function M:ToggleMapFramerate()
 	if WORLDMAP_SETTINGS.size == _G.WORLDMAP_FULLMAP_SIZE or WORLDMAP_SETTINGS.size == _G.WORLDMAP_QUESTLIST_SIZE then
 		_G.WorldMapFrame:SetAttribute('UIPanelLayout-area', 'center')
 		_G.WorldMapFrame:SetAttribute('UIPanelLayout-allowOtherPanels', true)
-
-		_G.WorldMapFrame:SetScale(1)
 	end
+
+	M:UpdateMapScale()
 end
 
 function M:CheckMovement()
 	if not _G.WorldMapFrame:IsShown() then return end
 
-	if GetUnitSpeed('player') ~= 0 and not _G.WorldMapPositioningGuide:IsMouseOver() then
-		E:UIFrameFadeOut(_G.WorldMapFrame, 0.3, _G.WorldMapFrame:GetAlpha(), E.global.general.mapAlphaWhenMoving)
+	local fadeOut = GetUnitSpeed('player') ~= 0 and not _G.WorldMapPositioningGuide:IsMouseOver()
+	local endAlpha = fadeOut and E.global.general.mapAlphaWhenMoving or 1
+	if M.fadeAlpha == endAlpha then return end -- already there or on its way
+	M.fadeAlpha = endAlpha
+
+	if fadeOut then
+		E:UIFrameFadeOut(_G.WorldMapFrame, E.global.general.fadeMapDuration, _G.WorldMapFrame:GetAlpha(), E.global.general.mapAlphaWhenMoving)
 		_G.WorldMapBlobFrame:SetFillAlpha(128 * E.global.general.mapAlphaWhenMoving)
 		_G.WorldMapBlobFrame:SetBorderAlpha(192 * E.global.general.mapAlphaWhenMoving)
 	else
-		E:UIFrameFadeIn(_G.WorldMapFrame, 0.3, _G.WorldMapFrame:GetAlpha(), 1)
+		E:UIFrameFadeIn(_G.WorldMapFrame, E.global.general.fadeMapDuration, _G.WorldMapFrame:GetAlpha(), 1)
 		_G.WorldMapBlobFrame:SetFillAlpha(128)
 		_G.WorldMapBlobFrame:SetBorderAlpha(192)
 	end
@@ -168,7 +181,9 @@ function M:UpdateMapAlpha()
 	if (not E.global.general.fadeMapWhenMoving or E.global.general.mapAlphaWhenMoving >= 1) and M.MovingTimer then
 		M:CancelTimer(M.MovingTimer)
 		M.MovingTimer = nil
+		M.fadeAlpha = nil
 
+		E:UIFrameFadeRemoveFrame(_G.WorldMapFrame)
 		_G.WorldMapFrame:SetAlpha(1)
 		_G.WorldMapBlobFrame:SetFillAlpha(128)
 		_G.WorldMapBlobFrame:SetBorderAlpha(192)
@@ -177,10 +192,23 @@ function M:UpdateMapAlpha()
 	end
 end
 
+function M:DisableMapMouse()
+	if InCombatLockdown() and _G.WorldMapFrame:IsProtected() then return end
+
+	_G.WorldMapFrame:EnableMouse(false)
+end
+
+function M:HandleMapMouse()
+	if E:IsAddOnEnabled('Mapster') then return end -- needs the mouse to drag the map
+
+	M:DisableMapMouse()
+	hooksecurefunc('WorldMap_ToggleSizeUp', M.DisableMapMouse) -- blizzard enables it again
+end
+
 function M:Initialize()
 	M.Initialized = true
 
-	if not E.private.worldmap.enable then return end
+	if not E.private.general.worldMap then return end
 
 	M:UpdateMapAlpha()
 
@@ -211,8 +239,7 @@ function M:Initialize()
 		M:RegisterEvent('PLAYER_REGEN_DISABLED')
 	end
 
-	_G.WorldMapFrame:EnableMouse(false)
-	_G.WorldMapFrame.EnableMouse = E.noop
+	M:HandleMapMouse()
 
 	if E.global.general.smallerWorldMap then
 		_G.BlackoutWorld:SetTexture(nil)
@@ -222,6 +249,8 @@ function M:Initialize()
 
 		_G.WorldMapFrame:EnableKeyboard(false)
 		_G.WorldMapFrame.EnableKeyboard = E.noop
+
+		_G.WorldMapFrame:HookScript('OnShow', M.UpdateMapScale) -- blizzard resets the scale of the big map here
 
 		if not GetCVarBool('miniWorldMap') then
 			ShowUIPanel(_G.WorldMapFrame)
