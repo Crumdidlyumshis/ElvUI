@@ -12,6 +12,7 @@ function NP:Update_HealthOnValueChanged()
 	NP:Update_Health(frame)
 	NP:Update_HealthColor(frame)
 	NP:Update_Glow(frame)
+	NP:Update_Tags(frame, "UNIT_HEALTH")
 	NP:StyleFilterUpdate(frame, "UNIT_HEALTH")
 end
 
@@ -118,7 +119,7 @@ function NP:Update_Health(frame)
 	frame.FlashTexture:Point("TOPRIGHT", frame.Health:GetStatusBarTexture(), "TOPRIGHT") --idk why this fixes this
 
 	if self.db.units[frame.UnitType].health.text.enable then
-		frame.Health.Text:SetText(E:GetFormattedText(self.db.units[frame.UnitType].health.text.format, health, maxHealth, nil, true))
+		self:Update_TagText(frame, frame.Health.Text, self.db.units[frame.UnitType].health.text.format)
 	end
 end
 
@@ -135,7 +136,7 @@ function NP:RegisterHealthBarCallbacks(frame, valueChangeCB, colorChangeCB)
 end
 
 function NP:Update_HealthBar(frame)
-	if self.db.units[frame.UnitType].health.enable or (frame.isTarget and self.db.alwaysShowTargetHealth) then
+	if self:IsHealthShown(frame) then
 		frame.Health:Show()
 	else
 		frame.Health:Hide()
@@ -176,6 +177,7 @@ function NP:Configure_HealthBar(frame, configuring)
 			healthBar.Text:FontTemplate(LSM:Fetch("font", db.text.font), db.text.fontSize, db.text.fontOutline)
 			healthBar.Text:Show()
 		else
+			self:Update_TagText(frame, healthBar.Text)
 			healthBar.Text:Hide()
 		end
 	end

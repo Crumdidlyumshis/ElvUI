@@ -1,15 +1,19 @@
 local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
+local LSM = E.Libs.LSM
 local ElvUF = E.oUF
 
 local unpack = unpack
-local abs, min = math.abs, math.min
+local abs, min, max = math.abs, math.min, math.max
+local hooksecurefunc = hooksecurefunc
+local utf8sub = string.utf8sub
 
 local CreateFrame = CreateFrame
 local UnitIsPlayer = UnitIsPlayer
 local UnitClass = UnitClass
 local UnitReaction = UnitReaction
 local UnitCanAttack = UnitCanAttack
+local UnitName = UnitName
 
 local INVERT_ANCHORPOINT = {
 	TOPLEFT = "BOTTOMRIGHT",
@@ -24,6 +28,57 @@ local INVERT_ANCHORPOINT = {
 }
 
 local ticks = {}
+
+do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our own texture instead
+	local function UpdateFill(castbar)
+		if not castbar.reverseFill then return end
+
+		local _, maxValue = castbar:GetMinMaxValues()
+		local progress = maxValue > 0 and max(0, min(1, castbar:GetValue() / maxValue)) or 0
+
+		castbar.ReverseTexture:SetTexCoord(1 - progress, 1, 0, 1)
+		castbar.ReverseTexture:SetWidth(max(castbar:GetWidth() * progress, 0.001))
+	end
+
+	local function UpdateTexture(castbar, texture)
+		castbar.ReverseTexture:SetTexture(texture)
+
+		if castbar.reverseFill then
+			castbar:GetStatusBarTexture():SetAlpha(0)
+		end
+	end
+
+	local function UpdateColor(castbar, r, g, b, a)
+		castbar.ReverseTexture:SetVertexColor(r, g, b, a or 1)
+
+		if castbar.reverseFill then
+			castbar:GetStatusBarTexture():SetAlpha(0)
+		end
+	end
+
+	function UF:Castbar_SetReverseFill(castbar, reverse)
+		if reverse and not castbar.ReverseTexture then
+			castbar.ReverseTexture = castbar:CreateTexture(nil, "ARTWORK")
+			castbar.ReverseTexture:SetPoint("TOPRIGHT")
+			castbar.ReverseTexture:SetPoint("BOTTOMRIGHT")
+
+			hooksecurefunc(castbar, "SetStatusBarTexture", UpdateTexture)
+			hooksecurefunc(castbar, "SetStatusBarColor", UpdateColor)
+
+			castbar:HookScript("OnValueChanged", UpdateFill)
+			castbar:HookScript("OnMinMaxChanged", UpdateFill)
+			castbar:HookScript("OnSizeChanged", UpdateFill)
+		end
+
+		castbar.reverseFill = reverse
+		castbar:GetStatusBarTexture():SetAlpha(reverse and 0 or 1)
+
+		if castbar.ReverseTexture then
+			castbar.ReverseTexture:SetShown(reverse)
+			UpdateFill(castbar)
+		end
+	end
+end
 
 function UF:Construct_Castbar(frame, moverName)
 	local castbar = CreateFrame("StatusBar", nil, frame)
@@ -40,17 +95,17 @@ function UF:Construct_Castbar(frame, moverName)
 	castbar:CreateBackdrop(nil, nil, nil, self.thinBorders, true)
 
 	castbar.Time = castbar:CreateFontString(nil, "OVERLAY")
-	self:Configure_FontString(castbar.Time)
 	castbar.Time:Point("RIGHT", castbar, "RIGHT", -4, 0)
 	castbar.Time:SetTextColor(0.84, 0.75, 0.65)
 	castbar.Time:SetJustifyH("RIGHT")
+	castbar.Time:FontTemplate()
 
 	castbar.Text = castbar:CreateFontString(nil, "OVERLAY")
-	self:Configure_FontString(castbar.Text)
 	castbar.Text:Point("LEFT", castbar, "LEFT", 4, 0)
 	castbar.Text:SetTextColor(0.84, 0.75, 0.65)
 	castbar.Text:SetJustifyH("LEFT")
 	castbar.Text:SetWordWrap(false)
+	castbar.Text:FontTemplate()
 
 	castbar.Spark_ = castbar:CreateTexture(nil, "OVERLAY")
 	castbar.Spark_:SetTexture(E.media.blankTex)
@@ -126,14 +181,42 @@ function UF:Configure_Castbar(frame)
 
 		castbar.timeToHold = db.castbar.timeToHold
 
+		E:SetSmoothing(castbar, db.castbar.smoothbars)
+		UF:Castbar_SetReverseFill(castbar, db.castbar.reverse)
+
 		--Latency
-		if db.castbar.latency then
+		if frame.unitframeType == "player" and db.castbar.latency then
 			castbar.SafeZone = castbar.LatencyTexture
 			castbar.LatencyTexture:Show()
 		else
 			castbar.SafeZone = nil
 			castbar.LatencyTexture:Hide()
 		end
+
+		--Font Options
+		local customFont = db.castbar.customTextFont
+		if customFont.enable then
+			castbar.Text:FontTemplate(LSM:Fetch("font", customFont.font), customFont.fontSize, customFont.fontStyle)
+		else
+			UF:Update_FontString(castbar.Text)
+		end
+
+		customFont = db.castbar.customTimeFont
+		if customFont.enable then
+			castbar.Time:FontTemplate(LSM:Fetch("font", customFont.font), customFont.fontSize, customFont.fontStyle)
+		else
+			UF:Update_FontString(castbar.Time)
+		end
+
+		local textColor = E:UpdateClassColor(db.castbar.textColor)
+		castbar.Text:SetTextColor(textColor.r, textColor.g, textColor.b)
+		castbar.Time:SetTextColor(textColor.r, textColor.g, textColor.b)
+
+		castbar.Text:Point("LEFT", castbar, "LEFT", db.castbar.xOffsetText, db.castbar.yOffsetText)
+		castbar.Time:Point("RIGHT", castbar, "RIGHT", db.castbar.xOffsetTime, db.castbar.yOffsetTime)
+
+		castbar.Text:SetAlpha(db.castbar.hideName and 0 or 1)
+		castbar.Time:SetAlpha(db.castbar.hideTime and 0 or 1)
 
 		--Icon
 		if db.castbar.icon then
@@ -161,7 +244,7 @@ function UF:Configure_Castbar(frame)
 		if db.castbar.spark then
 			castbar.Spark = castbar.Spark_
 			castbar.Spark:ClearAllPoints()
-			castbar.Spark:Point(db.reverse and 'LEFT' or 'RIGHT', castbar:GetStatusBarTexture())
+			castbar.Spark:Point(db.castbar.reverse and 'LEFT' or 'RIGHT', db.castbar.reverse and castbar.ReverseTexture or castbar:GetStatusBarTexture())
 			castbar.Spark:Point('BOTTOM')
 			castbar.Spark:Point('TOP')
 		elseif castbar.Spark then
@@ -195,6 +278,12 @@ function UF:Configure_Castbar(frame)
 			local isMoved = E:HasMoverBeenMoved(frame:GetName().."CastbarMover") or not castbar.Holder.mover
 			if not isMoved then
 				castbar.Holder.mover:ClearAllPoints()
+			end
+
+			local positions = db.castbar.positionsGroup
+			if positions then
+				castbar.Holder:ClearAllPoints()
+				castbar.Holder:Point(E.InversePoints[positions.anchorPoint], frame, positions.anchorPoint, positions.xOffset, positions.yOffset - (frame.BORDER - frame.SPACING))
 			end
 
 			castbar:ClearAllPoints()
@@ -243,8 +332,18 @@ function UF:Configure_Castbar(frame)
 			end
 		end
 
-		castbar.custom_backdrop = UF.db.colors.customcastbarbackdrop and UF.db.colors.castbar_backdrop
-		UF:ToggleTransparentStatusBar(UF.db.colors.transparentCastbar, castbar, castbar.bg, nil, UF.db.colors.invertCastbar)
+		local customColor = db.castbar.customColor
+		if customColor and customColor.enable then
+			E:UpdateClassColor(customColor.color)
+			E:UpdateClassColor(customColor.colorNoInterrupt)
+			E:UpdateClassColor(customColor.colorInterrupted)
+
+			castbar.custom_backdrop = customColor.useCustomBackdrop and E:UpdateClassColor(customColor.colorBackdrop)
+			UF:ToggleTransparentStatusBar(customColor.transparent, castbar, castbar.bg, true, customColor.invertColors, db.castbar.reverse)
+		else
+			castbar.custom_backdrop = UF.db.colors.customcastbarbackdrop and UF.db.colors.castbar_backdrop
+			UF:ToggleTransparentStatusBar(UF.db.colors.transparentCastbar, castbar, castbar.bg, true, UF.db.colors.invertCastbar, db.castbar.reverse)
+		end
 	else
 		if not db.castbar.enable and frame:IsElementEnabled("Castbar") then
 			frame:DisableElement("Castbar")
@@ -340,24 +439,69 @@ function UF:SetCastTicks(frame, numTicks)
 	end
 end
 
+function UF:GetInterruptColor(db, unit)
+	local colors = ElvUF.colors
+	local customColor = db and db.castbar and db.castbar.customColor
+	local custom, r, g, b = customColor and customColor.enable and customColor, colors.castColor[1], colors.castColor[2], colors.castColor[3]
+
+	if (self.notInterruptible and unit ~= "player") and UnitCanAttack("player", unit) then
+		if custom and custom.colorNoInterrupt then
+			return custom.colorNoInterrupt.r, custom.colorNoInterrupt.g, custom.colorNoInterrupt.b
+		else
+			return colors.castNoInterrupt[1], colors.castNoInterrupt[2], colors.castNoInterrupt[3]
+		end
+	elseif ((custom and custom.useClassColor) or (not custom and UF.db.colors.castClassColor)) and UnitIsPlayer(unit) then
+		local _, Class = UnitClass(unit)
+		local t = Class and colors.class[Class]
+		if t then return t[1], t[2], t[3] end
+	elseif (custom and custom.useReactionColor) or (not custom and UF.db.colors.castReactionColor) then
+		local Reaction = UnitReaction(unit, "player")
+		local t = Reaction and colors.reaction[Reaction]
+		if t then return t[1], t[2], t[3] end
+	elseif custom then
+		return custom.color.r, custom.color.g, custom.color.b
+	end
+
+	return r, g, b
+end
+
+function UF:GetCasterColor(unit)
+	if not unit then return end
+
+	local _, className = UnitClass(unit)
+	local classColor = className and E:ClassColor(className)
+	if classColor then
+		return classColor.colorStr
+	end
+end
+
 function UF:PostCastStart(unit)
-	local db = self:GetParent().db
+	local parent = self:GetParent()
+	local db = parent.db
 	if not db or not db.castbar then return end
 
 	if unit == "vehicle" then unit = "player" end
 
-	if db.castbar.displayTarget and self.curTarget then
-		self.Text:SetText(self.spellName.." > "..self.curTarget)
+	local spellName = self.spellName
+	local length = db.castbar.nameLength
+	local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
+	local target = db.castbar.displayTarget and ((parent.unitframeType == "player" and self.curTarget) or ((parent.unitframeType == "pet" or parent.unitframeType == "boss") and UnitName(unit.."target")))
+	if target and target ~= "" and (parent.unitframeType == "player" or target ~= UnitName(unit)) then
+		local color = db.castbar.displayTargetClass and UF:GetCasterColor(target)
+		self.Text:SetFormattedText("%s: |c%s%s|r", name, color or "FFdddddd", target)
+	elseif name ~= spellName then
+		self.Text:SetText(name)
 	end
 
 	-- Get length of Time, then calculate available length for Text
 	local timeWidth = self.Time:GetStringWidth()
-	local textWidth = self:GetWidth() - timeWidth - 10
+	local textSpace = self:GetWidth() - db.castbar.xOffsetText + db.castbar.xOffsetTime - 2
+	local textWidth = textSpace - timeWidth
 	local textStringWidth = self.Text:GetStringWidth()
 
 	if timeWidth == 0 or textStringWidth == 0 then
 		E:Delay(0.05, function() -- Delay may need tweaking
-			textWidth = self:GetWidth() - self.Time:GetStringWidth() - 10
+			textWidth = textSpace - self.Time:GetStringWidth()
 			textStringWidth = self.Text:GetStringWidth()
 			if textWidth > 0 then self.Text:Width(min(textWidth, textStringWidth)) end
 		end)
@@ -379,26 +523,18 @@ function UF:PostCastStart(unit)
 		end
 	end
 
-	local colors = ElvUF.colors
-	local r, g, b = colors.castColor[1], colors.castColor[2], colors.castColor[3]
-
-	if (self.notInterruptible and unit ~= "player") and UnitCanAttack("player", unit) then
-		r, g, b = colors.castNoInterrupt[1], colors.castNoInterrupt[2], colors.castNoInterrupt[3]
-	elseif UF.db.colors.castClassColor and UnitIsPlayer(unit) then
-		local _, Class = UnitClass(unit)
-		local t = Class and ElvUF.colors.class[Class]
-		if t then r, g, b = t[1], t[2], t[3] end
-	elseif UF.db.colors.castReactionColor then
-		local Reaction = UnitReaction(unit, "player")
-		local t = Reaction and ElvUF.colors.reaction[Reaction]
-		if t then r, g, b = t[1], t[2], t[3] end
-	end
-
 	if self.SafeZone then
+		if db.castbar.reverse then
+			self.SafeZone:ClearAllPoints()
+			self.SafeZone:Point("TOP")
+			self.SafeZone:Point("BOTTOM")
+			self.SafeZone:Point(self.casting and "LEFT" or "RIGHT")
+		end
+
 		self.SafeZone:Show()
 	end
 
-	self:SetStatusBarColor(r, g, b)
+	self:SetStatusBarColor(UF.GetInterruptColor(self, db, unit))
 end
 
 function UF:PostCastStop(unit)
@@ -422,20 +558,8 @@ end
 function UF:PostCastInterruptible(unit)
 	if unit == "vehicle" or unit == "player" then return end
 
-	local colors = ElvUF.colors
-	local r, g, b = colors.castColor[1], colors.castColor[2], colors.castColor[3]
+	local db = self:GetParent().db
+	if not db or not db.castbar then return end
 
-	if self.notInterruptible and UnitCanAttack("player", unit) then
-		r, g, b = colors.castNoInterrupt[1], colors.castNoInterrupt[2], colors.castNoInterrupt[3]
-	elseif UF.db.colors.castClassColor and UnitIsPlayer(unit) then
-		local _, Class = UnitClass(unit)
-		local t = Class and ElvUF.colors.class[Class]
-		if t then r, g, b = t[1], t[2], t[3] end
-	elseif UF.db.colors.castReactionColor then
-		local Reaction = UnitReaction(unit, "player")
-		local t = Reaction and ElvUF.colors.reaction[Reaction]
-		if t then r, g, b = t[1], t[2], t[3] end
-	end
-
-	self:SetStatusBarColor(r, g, b)
+	self:SetStatusBarColor(UF.GetInterruptColor(self, db, unit))
 end

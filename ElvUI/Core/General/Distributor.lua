@@ -39,21 +39,6 @@ local profileTypes = {
 	styleFilters = true
 }
 
--- Retail uses tags for the nameplate health text
-local healthFormats = {
-	CURRENT = '[health:current:shortvalue]',
-	CURRENT_MAX = '[health:current:shortvalue] - [health:max:shortvalue]',
-	CURRENT_PERCENT = '[health:current:shortvalue] - [perhp]%',
-	CURRENT_MAX_PERCENT = '[health:current:shortvalue] - [health:max:shortvalue] | [perhp]%',
-	PERCENT = '[perhp]%',
-	DEFICIT = '-[missinghp:shortvalue]'
-}
-
-local healthTags = { ['[perhp]'] = 'PERCENT' }
-for style, tag in pairs(healthFormats) do
-	healthTags[tag] = style
-end
-
 -- The active downloads
 local Downloads = {}
 local Uploads = {}
@@ -483,10 +468,6 @@ function D:GetProfileExport(dataType, dataKey, dataFormat)
 
 	local profileExport
 	if dataFormat == 'text' then
-		if dataType == 'profile' then
-			D:ConvertHealthFormats(profileData, healthFormats)
-		end
-
 		local serialString = E:SerializeCBOR(profileData)
 		local exportString = D:CreateProfileExport(dataType, profileKey, serialString)
 		local compressedData = LibDeflate:CompressDeflate(exportString, LibDeflate.compressLevel)
@@ -519,18 +500,6 @@ function D:GetExportInfo(str)
 	local exportData, exportType = strmatch(str, '(.+)::([^:]-)$')
 	if profileTypes[exportType] then
 		return exportData, exportType
-	end
-end
-
-function D:ConvertHealthFormats(profileData, formats)
-	local units = profileData.nameplates and profileData.nameplates.units
-	if not units then return end
-
-	for _, unit in pairs(units) do
-		local text = unit.health and unit.health.text
-		if text and text.format then
-			text.format = formats[text.format]
-		end
 	end
 end
 
@@ -583,10 +552,6 @@ function D:Decode(dataString)
 		if type(profileData) ~= 'table' then
 			E:Print('Error deserializing data.')
 			return
-		end
-
-		if profileType == 'profile' then
-			D:ConvertHealthFormats(profileData, healthTags)
 		end
 	elseif stringType == 'Table' then
 		local profileDataAsString

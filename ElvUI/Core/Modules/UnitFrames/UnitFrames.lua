@@ -7,6 +7,7 @@ local _G = _G
 local select, pairs, type, unpack, assert, tostring = select, pairs, type, unpack, assert, tostring
 local tremove, tinsert = table.remove, table.insert
 local find, gsub, format = string.find, string.gsub, string.format
+local strjoin = strjoin
 
 local hooksecurefunc = hooksecurefunc
 local CreateFrame = CreateFrame
@@ -54,15 +55,22 @@ UF.instanceMapIDs = {
 	[483] = 15,
 }
 
+local function GetSorting(header, sortMethod)
+	local db = UF.db.units[header.groupName]
+	return (db and db.sortMethod) or sortMethod, db
+end
+
 UF.headerGroupBy = {
 	["CLASS"] = function(header)
-		header:SetAttribute("groupingOrder", "DEATHKNIGHT,DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARLOCK,WARRIOR")
-		header:SetAttribute("sortMethod", "NAME")
+		local sortMethod, db = GetSorting(header, "NAME")
+		local groupingOrder = db and db.CLASS1 and strjoin(",", db.CLASS1, db.CLASS2, db.CLASS3, db.CLASS4, db.CLASS5, db.CLASS6, db.CLASS7, db.CLASS8, db.CLASS9, db.CLASS10)
+		header:SetAttribute("groupingOrder", groupingOrder or "DEATHKNIGHT,DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARLOCK,WARRIOR")
+		header:SetAttribute("sortMethod", sortMethod)
 		header:SetAttribute("groupBy", "CLASS")
 	end,
 	["MTMA"] = function(header)
 		header:SetAttribute("groupingOrder", "MAINTANK,MAINASSIST,NONE")
-		header:SetAttribute("sortMethod", "NAME")
+		header:SetAttribute("sortMethod", (GetSorting(header, "NAME")))
 		header:SetAttribute("groupBy", "ROLE")
 	end,
 	["NAME"] = function(header)
@@ -72,7 +80,7 @@ UF.headerGroupBy = {
 	end,
 	["GROUP"] = function(header)
 		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
-		header:SetAttribute("sortMethod", "INDEX")
+		header:SetAttribute("sortMethod", (GetSorting(header, "INDEX")))
 		header:SetAttribute("groupBy", "GROUP")
 	end,
 	["PETNAME"] = function(header)
@@ -80,6 +88,11 @@ UF.headerGroupBy = {
 		header:SetAttribute("sortMethod", "NAME")
 		header:SetAttribute("groupBy", nil)
 		header:SetAttribute("filterOnPet", true) --This is the line that matters. Without this, it sorts based on the owners name
+	end,
+	["INDEX"] = function(header)
+		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
+		header:SetAttribute("sortMethod", "INDEX")
+		header:SetAttribute("groupBy", nil)
 	end,
 }
 
@@ -210,9 +223,29 @@ function UF:ResetAuraPriority()
 	end
 end
 
+function UF:SetAlpha_MouseTags(mousetags, alpha)
+	if not mousetags then return end
+
+	for fs in next, mousetags do
+		fs:SetAlpha(alpha)
+	end
+end
+
+function UF:UnitFrame_OnEnter()
+	UnitFrame_OnEnter(self)
+
+	UF:SetAlpha_MouseTags(self.__mousetags, 1)
+end
+
+function UF:UnitFrame_OnLeave()
+	UnitFrame_OnLeave(self)
+
+	UF:SetAlpha_MouseTags(self.__mousetags, 0)
+end
+
 function UF:Construct_UF(frame, unit)
-	frame:SetScript("OnEnter", UnitFrame_OnEnter)
-	frame:SetScript("OnLeave", UnitFrame_OnLeave)
+	frame:SetScript("OnEnter", UF.UnitFrame_OnEnter)
+	frame:SetScript("OnLeave", UF.UnitFrame_OnLeave)
 
 	if self.thinBorders then
 		frame.SPACING = 0
@@ -338,6 +371,10 @@ function UF:UpdateColors()
 	ElvUF.colors.threat[1] = E:SetColorTable(ElvUF.colors.threat[1], db.threat[1])
 	ElvUF.colors.threat[2] = E:SetColorTable(ElvUF.colors.threat[2], db.threat[2])
 	ElvUF.colors.threat[3] = E:SetColorTable(ElvUF.colors.threat[3], db.threat[3])
+
+	for i = 1, 3 do
+		ElvUF.colors.happiness[i] = E:SetColorTable(ElvUF.colors.happiness[i], db.happiness[i])
+	end
 
 	if not ElvUF.colors.ComboPoints then ElvUF.colors.ComboPoints = {} end
 	ElvUF.colors.ComboPoints[1] = E:SetColorTable(ElvUF.colors.ComboPoints[1], db.classResources.comboPoints[1])
@@ -1193,13 +1230,20 @@ function UF:ResetUnitSettings(unit)
 	self:Update_AllFrames()
 end
 
-function UF:ToggleForceShowGroupFrames(unitGroup, numGroup)
+function UF:ToggleForceShowFrame(unit)
+	local frame = UF[unit]
+	if not frame then return end
+
+	if not frame.isForced then
+		UF:ForceShow(frame)
+	else
+		UF:UnforceShow(frame)
+	end
+end
+
+function UF:ToggleForceShowGroupFrames(group, numGroup)
 	for i = 1, numGroup do
-		if self[unitGroup..i] and not self[unitGroup..i].isForced then
-			UF:ForceShow(self[unitGroup..i])
-		elseif self[unitGroup..i] then
-			UF:UnforceShow(self[unitGroup..i])
-		end
+		UF:ToggleForceShowFrame(group..i)
 	end
 end
 
@@ -1297,23 +1341,26 @@ function UF:UpdatePredictionStatusBar(prediction, parent)
 	UF:Update_StatusBar(prediction.otherBar, texture)
 end
 
-function UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation)
+function UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation, reverseFill)
 	backdropTex:ClearAllPoints()
 	if statusBarOrientation == "VERTICAL" then
 		backdropTex:SetPoint("TOPLEFT", statusBar)
 		backdropTex:SetPoint("BOTTOMRIGHT", statusBarTex, "TOPRIGHT")
+	elseif reverseFill then
+		backdropTex:SetPoint("TOPLEFT", statusBar)
+		backdropTex:SetPoint("BOTTOMRIGHT", statusBarTex, "BOTTOMLEFT")
 	else
 		backdropTex:SetPoint("TOPRIGHT", statusBar)
 		backdropTex:SetPoint("BOTTOMLEFT", statusBarTex, "BOTTOMRIGHT")
 	end
 end
 
-function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, adjustBackdropPoints, invertColors)
+function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, adjustBackdropPoints, invertColors, reverseFill)
 	statusBar.isTransparent = isTransparent
 	statusBar.invertColors = invertColors
 	statusBar.backdropTex = backdropTex
 
-	local statusBarTex = statusBar:GetStatusBarTexture()
+	local statusBarTex = (reverseFill and statusBar.ReverseTexture) or statusBar:GetStatusBarTexture()
 	local statusBarOrientation = statusBar:GetOrientation()
 
 	if not statusBar.hookedColor then
@@ -1333,7 +1380,7 @@ function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, ad
 
 		if statusBar.texture then statusBar.texture = statusBar:GetStatusBarTexture() end --Needed for Power element
 
-		UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation)
+		UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation, reverseFill)
 	else
 		if statusBar.backdrop then
 			statusBar.backdrop:SetTemplate(nil, nil, nil, not statusBar.PostCastStart and self.thinBorders, true)
@@ -1430,8 +1477,7 @@ function UF:Initialize()
 		ORD.MatchBySpellName = true
 	end
 
-	UF:UpdateRangeCheckSpells()
-	UF:RegisterEvent("LEARNED_SPELL_IN_TAB", "UpdateRangeCheckSpells")
+	UF:UpdateRangeSpells()
 end
 
 E:RegisterInitialModule(UF:GetName())

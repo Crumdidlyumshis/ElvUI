@@ -9,12 +9,17 @@ local _G = _G
 local wipe, pairs, strmatch = wipe, pairs, strmatch
 local next, sort, tinsert, tonumber, format = next, sort, tinsert, tonumber, format
 
+local CLASS_SORT_ORDER = CLASS_SORT_ORDER
 local GetSpellInfo = GetSpellInfo
+local tIndexOf = E.Libs.Compat.tIndexOf
 
 local MAX_PLAYER_LEVEL = MAX_PLAYER_LEVEL
 
 local filters, sortedFilters = {}, {}
 local exportList = {}
+local sortedClasses = E:CopyTable({}, CLASS_SORT_ORDER)
+sort(sortedClasses)
+
 local raidTargetIcon = [[|TInterface\TargetingFrame\UI-RaidTargetingIcon_%s:0|t %s]]
 
 C.StyleFilterSelected = nil
@@ -82,9 +87,9 @@ local function GetSpellFilterInfo(name)
 	return spell, spellDescription
 end
 
-local spellTypes = { casting = true, debuffs = true, buffs = true, cooldowns = true }
+local spellTypes = { casting = true, known = true, debuffs = true, buffs = true, cooldowns = true }
 local cdOptions = { DISABLED = L["Disable"], ONCD = L["On Cooldown"], OFFCD = L["Off Cooldown"] }
-local subTypes = { casting = 'spells', debuffs = 'names', buffs = 'names', cooldowns = 'names', names = 'list' }
+local subTypes = { casting = 'spells', known = 'spells', debuffs = 'names', buffs = 'names', cooldowns = 'names', names = 'list', items = 'list' }
 local function GetFilterOption(which)
 	local option
 	if which == 'cooldowns' then
@@ -135,10 +140,12 @@ end
 
 local function UpdateFilterGroup()
 	UpdateFilterList('names', true)
+	UpdateFilterList('items', true)
 	UpdateFilterList('cooldowns', true)
 	UpdateFilterList('buffs', true)
 	UpdateFilterList('debuffs', true)
 	UpdateFilterList('casting', true)
+	UpdateFilterList('known', true)
 end
 
 function C:StyleFilterSetConfig(filter)
@@ -172,6 +179,7 @@ StyleFilters.triggers.args.resetFilter = ACH:Execute(L["Clear Filter"], L["Retur
 StyleFilters.triggers.args.names = ACH:Group(L["Name"], nil, 6, nil, nil, nil, DisabledFilter)
 StyleFilters.triggers.args.names.args.addName = ACH:Input(L["Add Name"], L["Add a Name to the list."], 1, nil, nil, C.Blank, function(_, value) local triggers = GetFilter(true) triggers.names[value] = true UpdateFilterList('names', nil, value, true) NP:ConfigureAll() end, nil, nil, ValidateString)
 StyleFilters.triggers.args.names.args.removeName = ACH:Select(L["Remove Name"], L["Remove a Name from the list."], 2, function() local triggers, values = GetFilter(true), {} for name in next, triggers.names do values[name] = name end return values end, nil, nil, C.Blank, function(_, value) local triggers = GetFilter(true) triggers.names[value] = nil UpdateFilterList('names', nil, value) NP:ConfigureAll() end)
+StyleFilters.triggers.args.names.args.negativeMatch = ACH:Toggle(L["Negative Match"], L["Match if Name is NOT in the list."], 3, nil, nil, nil, function(info) local triggers = GetFilter(true) return triggers[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers[info[#info]] = value NP:ConfigureAll() end)
 
 StyleFilters.triggers.args.names.args.list = ACH:Group('', nil, 50, nil, function(info) local triggers = GetFilter(true) return triggers.names and triggers.names[info[#info]] end, function(info, value) local triggers = GetFilter(true) if not triggers.names then triggers.names = {} end triggers.names[info[#info]] = value NP:ConfigureAll() end, nil, true)
 StyleFilters.triggers.args.names.args.list.inline = true
@@ -182,6 +190,7 @@ StyleFilters.triggers.args.targeting.args.types.inline = true
 StyleFilters.triggers.args.targeting.args.types.args.isTarget = ACH:Toggle(L["Is Targeted"], L["If enabled then the filter will only activate when you are targeting the unit."], 1)
 StyleFilters.triggers.args.targeting.args.types.args.notTarget = ACH:Toggle(L["Not Targeted"], L["If enabled then the filter will only activate when you are not targeting the unit."], 2)
 StyleFilters.triggers.args.targeting.args.types.args.requireTarget = ACH:Toggle(L["Require Target"], L["If enabled then the filter will only activate when you have a target."], 3)
+StyleFilters.triggers.args.targeting.args.types.args.noTarget = ACH:Toggle(L["No Target"], nil, 4)
 
 StyleFilters.triggers.args.casting = ACH:Group(L["Casting"], nil, 8, nil, function(info) local triggers = GetFilter(true) return triggers.casting[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.casting[info[#info]] = value NP:ConfigureAll() end, DisabledFilter)
 StyleFilters.triggers.args.casting.args.types = ACH:Group('', nil, 1)
@@ -207,13 +216,96 @@ StyleFilters.triggers.args.casting.args.changeList.args.description2 = ACH:Descr
 StyleFilters.triggers.args.casting.args.spells = ACH:Group('', nil, 50, nil, function(info) local triggers = GetFilter(true) return triggers.casting.spells and triggers.casting.spells[info[#info]] end, function(info, value) local triggers = GetFilter(true) if not triggers.casting.spells then triggers.casting.spells = {} end triggers.casting.spells[info[#info]] = value NP:ConfigureAll() end, nil, true)
 StyleFilters.triggers.args.casting.args.spells.inline = true
 
+StyleFilters.triggers.args.known = ACH:Group(L["Known Spells"], nil, 9, nil, function(info) local triggers = GetFilter(true) return triggers.known[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.known[info[#info]] = value NP:ConfigureAll() end, DisabledFilter)
+StyleFilters.triggers.args.known.args.types = ACH:Group('', nil, 1)
+StyleFilters.triggers.args.known.args.types.inline = true
+StyleFilters.triggers.args.known.args.types.args.notKnown = ACH:Toggle(L["Not Known"], L["Match this trigger if the spell is not known."], 1)
+
+StyleFilters.triggers.args.known.args.addSpell = ACH:Input(L["Add Spell ID or Name"], nil, 2, nil, nil, C.Blank, function(_, value) local triggers = GetFilter(true) triggers.known.spells[value] = true UpdateFilterList('known', nil, value, true) NP:ConfigureAll() end, nil, nil, ValidateString)
+StyleFilters.triggers.args.known.args.removeSpell = ACH:Select(L["Remove Spell ID or Name"], L["If the aura is listed with a number then you need to use that to remove it from the list."], 3, function() local triggers, values = GetFilter(true), {} for spell in next, triggers.known.spells do values[spell] = spell end return values end, nil, nil, nil, function(_, value) local triggers = GetFilter(true) triggers.known.spells[value] = nil UpdateFilterList('known', nil, value) NP:ConfigureAll() end)
+
+StyleFilters.triggers.args.known.args.spells = ACH:Group('', nil, 50, nil, function(info) local triggers = GetFilter(true) return triggers.known.spells and triggers.known.spells[info[#info]] end, function(info, value) local triggers = GetFilter(true) if not triggers.known.spells then triggers.known.spells = {} end triggers.known.spells[info[#info]] = value NP:ConfigureAll() end, nil, true)
+StyleFilters.triggers.args.known.args.spells.inline = true
+
 StyleFilters.triggers.args.combat = ACH:Group(L["Unit Conditions"], nil, 10, nil, function(info) local triggers = GetFilter(true) return triggers[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers[info[#info]] = value NP:ConfigureAll() end, DisabledFilter)
+
+StyleFilters.triggers.args.combat.args.amountBelow = ACH:Range(L["Amount Below"], nil, 1, { min = 0, max = 40, step = 1 })
+StyleFilters.triggers.args.combat.args.amountAbove = ACH:Range(L["Amount Above"], nil, 2, { min = 0, max = 40, step = 1 })
 
 StyleFilters.triggers.args.combat.args.playerGroup = ACH:Group(L["Player"], nil, 10)
 StyleFilters.triggers.args.combat.args.playerGroup.inline = true
 StyleFilters.triggers.args.combat.args.playerGroup.args.inCombat = ACH:Toggle(L["Player in Combat"], L["If enabled then the filter will only activate when you are in combat."], 1)
 StyleFilters.triggers.args.combat.args.playerGroup.args.outOfCombat = ACH:Toggle(L["Player Out of Combat"], L["If enabled then the filter will only activate when you are out of combat."], 2)
+StyleFilters.triggers.args.combat.args.playerGroup.args.inVehicle = ACH:Toggle(L["In Vehicle"], L["If enabled then the filter will only activate when you are in a Vehicle."], 3)
+StyleFilters.triggers.args.combat.args.playerGroup.args.outOfVehicle = ACH:Toggle(L["Out of Vehicle"], L["If enabled then the filter will only activate when you are not in a Vehicle."], 4)
 StyleFilters.triggers.args.combat.args.playerGroup.args.isResting = ACH:Toggle(L["Player is Resting"], L["If enabled then the filter will only activate when you are resting at an Inn."], 5)
+StyleFilters.triggers.args.combat.args.playerGroup.args.notResting = ACH:Toggle(L["Not Resting"], nil, 6)
+
+StyleFilters.triggers.args.combat.args.unitGroup = ACH:Group(L["Unit"], nil, 20)
+StyleFilters.triggers.args.combat.args.unitGroup.inline = true
+StyleFilters.triggers.args.combat.args.unitGroup.args.inParty = ACH:Toggle(L["In Party"], L["If enabled then the filter will only activate when the unit is in your Party."], 5)
+StyleFilters.triggers.args.combat.args.unitGroup.args.notInParty = ACH:Toggle(L["Not in Party"], L["If enabled then the filter will only activate when the unit is not in your Party."], 6)
+StyleFilters.triggers.args.combat.args.unitGroup.args.inRaid = ACH:Toggle(L["In Raid"], L["If enabled then the filter will only activate when the unit is in your Raid."], 7)
+StyleFilters.triggers.args.combat.args.unitGroup.args.notInRaid = ACH:Toggle(L["Not in Raid"], L["If enabled then the filter will only activate when the unit is not in your Raid."], 8)
+StyleFilters.triggers.args.combat.args.unitGroup.args.isTapDenied = ACH:Toggle(L["Tap Denied"], L["If enabled then the filter will only activate when the unit is tap denied."], 17)
+StyleFilters.triggers.args.combat.args.unitGroup.args.isNotTapDenied = ACH:Toggle(L["Not Tap Denied"], L["If enabled then the filter will only activate when the unit is not tap denied."], 18)
+StyleFilters.triggers.args.combat.args.unitGroup.args.inMyGuild = ACH:Toggle(L["My Guild"], nil, 19)
+StyleFilters.triggers.args.combat.args.unitGroup.args.notMyGuild = ACH:Toggle(L["Not My Guild"], nil, 20)
+StyleFilters.triggers.args.combat.args.unitGroup.args.isTrivial = ACH:Toggle(L["Is Trivial"], nil, 23)
+StyleFilters.triggers.args.combat.args.unitGroup.args.notTrivial = ACH:Toggle(L["Not Trivial"], nil, 24)
+
+StyleFilters.triggers.args.class = ACH:Group(L["CLASS"], nil, 12, nil, nil, nil, DisabledFilter)
+
+for _, info in next, E.ClassInfoByID do
+	local className, classFile = info.className, info.classFile
+
+	local coloredName = E:ClassColor(classFile)
+	coloredName = (coloredName and coloredName.colorStr) or 'ff666666'
+	StyleFilters.triggers.args.class.args[classFile] = ACH:Toggle(format('|c%s%s|r', coloredName, className), nil, tIndexOf(sortedClasses, classFile), nil, nil, nil, function() local triggers = GetFilter(true) local tagTrigger = triggers.class[classFile] return tagTrigger and tagTrigger.enabled end, function(_, value) local triggers = GetFilter(true) local tagTrigger = triggers.class[classFile] if not tagTrigger then triggers.class[classFile] = {} end if value then triggers.class[classFile].enabled = value else triggers.class[classFile] = nil end NP:ConfigureAll() end)
+
+	local group = ACH:Group(className, nil, tIndexOf(sortedClasses, classFile) + 13, nil, nil, nil, nil, function() local triggers = GetFilter(true) local tagTrigger = triggers.class[classFile] return not tagTrigger or not tagTrigger.enabled end)
+	group.inline = true
+
+	for specIndex, specID in next, E.SpecByClass[classFile] do
+		group.args[format('%s%s', classFile, specID)] = ACH:Toggle(format('|c%s%s|r', coloredName, E.SpecName[specID]), nil, specIndex, nil, nil, nil, function() local triggers = GetFilter(true) local tagTrigger = triggers.class[classFile] return tagTrigger and tagTrigger.specs and tagTrigger.specs[specID] end, function(_, value) local triggers = GetFilter(true) local tagTrigger = triggers.class[classFile] if not tagTrigger.specs then triggers.class[classFile].specs = {} end triggers.class[classFile].specs[specID] = value or nil if not next(triggers.class[classFile].specs) then triggers.class[classFile].specs = nil end NP:ConfigureAll() end)
+	end
+
+	StyleFilters.triggers.args.class.args[format('%s%s', classFile, 'spec')] = group
+end
+
+local EquippedValues = {
+	[0] = L["INVTYPE_AMMO"],
+	[1] = L["INVTYPE_HEAD"],
+	[2] = L["INVTYPE_NECK"],
+	[3] = L["INVTYPE_SHOULDER"],
+	[4] = L["INVTYPE_BODY"], -- (shirt)
+	[5] = L["INVTYPE_CHEST"],
+	[6] = L["INVTYPE_WAIST"],
+	[7] = L["INVTYPE_LEGS"],
+	[8] = L["INVTYPE_FEET"],
+	[9] = L["INVTYPE_WRIST"],
+	[10] = L["INVTYPE_HAND"],
+	[11] = L["INVTYPE_FINGER1"],
+	[12] = L["INVTYPE_FINGER2"],
+	[13] = L["INVTYPE_TRINKET1"],
+	[14] = L["INVTYPE_TRINKET2"],
+	[15] = L["INVTYPE_CLOAK"],
+	[16] = L["INVTYPE_WEAPONMAINHAND"],
+	[17] = L["INVTYPE_WEAPONOFFHAND"],
+	[18] = L["INVTYPE_RANGED"],
+	[19] = L["INVTYPE_TABARD"],
+}
+
+StyleFilters.triggers.args.slots = ACH:Group(L["Slots"], nil, 13, nil, nil, nil, DisabledFilter)
+StyleFilters.triggers.args.slots.args.types = ACH:MultiSelect(L["Equipped"], nil, 1, EquippedValues, nil, nil, function(_, key) local triggers = GetFilter(true) return triggers.slots[key] end, function(_, key, value) local triggers = GetFilter(true) triggers.slots[key] = value or nil NP:ConfigureAll() end, nil, nil, true)
+
+StyleFilters.triggers.args.items = ACH:Group(L["Items"], nil, 14, nil, nil, nil, DisabledFilter)
+StyleFilters.triggers.args.items.args.addItem = ACH:Input(L["Add Item Name or ID"], L["Add a Item Name or ID to the list."], 1, nil, nil, C.Blank, function(_, value) local triggers = GetFilter(true) triggers.items[value] = true UpdateFilterList('items', nil, value, true) NP:ConfigureAll() end, nil, nil, ValidateString)
+StyleFilters.triggers.args.items.args.removeItem = ACH:Select(L["Remove Item Name or ID"], L["Remove a Item Name or ID from the list."], 2, function() local triggers, values = GetFilter(true), {} for name in next, triggers.items do values[name] = name end return values end, nil, nil, nil, function(_, value) local triggers = GetFilter(true) triggers.items[value] = nil UpdateFilterList('items', nil, value) NP:ConfigureAll() end)
+StyleFilters.triggers.args.items.args.negativeMatch = ACH:Toggle(L["Negative Match"], L["Match if Item Name or ID is NOT in the list."], 3, nil, nil, nil, function(info) local triggers = GetFilter(true) return triggers[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers[info[#info]] = value NP:ConfigureAll() end)
+
+StyleFilters.triggers.args.items.args.list = ACH:Group('', nil, 50, nil, function(info) local triggers = GetFilter(true) return triggers.items and triggers.items[info[#info]] end, function(info, value) local triggers = GetFilter(true) if not triggers.items then triggers.items = {} end triggers.items[info[#info]] = value NP:ConfigureAll() end, nil, true)
+StyleFilters.triggers.args.items.args.list.inline = true
 
 StyleFilters.triggers.args.role = ACH:Group(L["ROLE"], nil, 15, nil, nil, nil, DisabledFilter)
 StyleFilters.triggers.args.role.args.role = ACH:Group(L["Player"], nil, nil, nil, function(info) local triggers = GetFilter(true) return triggers.role and triggers.role[info[#info]] end, function(info, value) local triggers = GetFilter(true) if not triggers.role then triggers.role = {} end triggers.role[info[#info]] = value NP:ConfigureAll() end)
@@ -235,6 +327,21 @@ StyleFilters.triggers.args.power.args.powerThreshold = ACH:Toggle(L["Enable"], L
 StyleFilters.triggers.args.power.args.spacer1 = ACH:Spacer(3, 'full')
 StyleFilters.triggers.args.power.args.underPowerThreshold = ACH:Range(L["Under Power Threshold"], L["If this threshold is used then the power of the unit needs to be lower than this value in order for the filter to activate. Set to 0 to disable."], 4, { min = 0, max = 1, step = 0.01, isPercent = true }, nil, function() local triggers = GetFilter(true) return triggers.underPowerThreshold or 0 end, nil, function() local triggers = GetFilter(true) return not triggers.powerThreshold end)
 StyleFilters.triggers.args.power.args.overPowerThreshold = ACH:Range(L["Over Power Threshold"], L["If this threshold is used then the power of the unit needs to be higher than this value in order for the filter to activate. Set to 0 to disable."], 5, { min = 0, max = 1, step = 0.01, isPercent = true }, nil, function() local triggers = GetFilter(true) return triggers.overPowerThreshold or 0 end, nil, function() local triggers = GetFilter(true) return not triggers.powerThreshold end)
+
+StyleFilters.triggers.args.keyMod = ACH:Group(L["Key Modifiers"], nil, 19, nil, function(info) local triggers = GetFilter(true) return triggers.keyMod and triggers.keyMod[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.keyMod[info[#info]] = value NP:ConfigureAll() end, DisabledFilter)
+StyleFilters.triggers.args.keyMod.args.enable = ACH:Toggle(L["Enable"], nil, 0)
+StyleFilters.triggers.args.keyMod.args.types = ACH:Group('', nil, 1, nil, nil, nil, function() local triggers = GetFilter(true) return DisabledFilter() or not triggers.keyMod.enable end)
+StyleFilters.triggers.args.keyMod.args.types.inline = true
+StyleFilters.triggers.args.keyMod.args.types.args.Shift = ACH:Toggle(L["SHIFT_KEY_TEXT"], nil, 1)
+StyleFilters.triggers.args.keyMod.args.types.args.Alt = ACH:Toggle(L["ALT_KEY_TEXT"], nil, 2)
+StyleFilters.triggers.args.keyMod.args.types.args.Control = ACH:Toggle(L["CTRL_KEY_TEXT"], nil, 3)
+StyleFilters.triggers.args.keyMod.args.types.args.Modifier = ACH:Toggle(L["Any"], nil, 4)
+StyleFilters.triggers.args.keyMod.args.types.args.LeftShift = ACH:Toggle(L["Left Shift"], nil, 6)
+StyleFilters.triggers.args.keyMod.args.types.args.LeftAlt = ACH:Toggle(L["Left Alt"], nil, 7)
+StyleFilters.triggers.args.keyMod.args.types.args.LeftControl = ACH:Toggle(L["Left Control"], nil, 8)
+StyleFilters.triggers.args.keyMod.args.types.args.RightShift = ACH:Toggle(L["Right Shift"], nil, 10)
+StyleFilters.triggers.args.keyMod.args.types.args.RightAlt = ACH:Toggle(L["Right Alt"], nil, 11)
+StyleFilters.triggers.args.keyMod.args.types.args.RightControl = ACH:Toggle(L["Right Control"], nil, 12)
 
 StyleFilters.triggers.args.levels = ACH:Group(L["Level"], nil, 20, nil, function(info) local triggers = GetFilter(true) return triggers[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers[info[#info]] = value NP:ConfigureAll() end, DisabledFilter)
 StyleFilters.triggers.args.levels.args.level = ACH:Toggle(L["Enable"], nil, 1)
@@ -277,6 +384,15 @@ StyleFilters.triggers.args.cooldowns.args.mustHaveAll = ACH:Toggle(L["Require Al
 StyleFilters.triggers.args.cooldowns.args.names = ACH:Group('', nil, 50, nil, function(info) local triggers = GetFilter(true) return triggers.cooldowns.names and triggers.cooldowns.names[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.cooldowns.names[info[#info]] = value NP:ConfigureAll() end, nil, true)
 StyleFilters.triggers.args.cooldowns.args.names.inline = true
 
+StyleFilters.triggers.args.threat = ACH:Group(L["Threat"], nil, 25, nil, nil, nil, DisabledFilter)
+StyleFilters.triggers.args.threat.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function() local triggers = GetFilter(true) return triggers.threat and triggers.threat.enable end, function(_, value) local triggers = GetFilter(true) triggers.threat.enable = value NP:ConfigureAll() end)
+StyleFilters.triggers.args.threat.args.types = ACH:Group('', nil, 1, nil, function(info) local triggers = GetFilter(true) return triggers.threat[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.threat[info[#info]] = value NP:ConfigureAll() end, function() local triggers = GetFilter(true) return DisabledFilter() or not triggers.threat.enable end)
+StyleFilters.triggers.args.threat.args.types.inline = true
+StyleFilters.triggers.args.threat.args.types.args.good = ACH:Toggle(L["Good"], nil, 1)
+StyleFilters.triggers.args.threat.args.types.args.goodTransition = ACH:Toggle(L["Good Transition"], nil, 2)
+StyleFilters.triggers.args.threat.args.types.args.badTransition = ACH:Toggle(L["Bad Transition"], nil, 3)
+StyleFilters.triggers.args.threat.args.types.args.bad = ACH:Toggle(L["Bad"], nil, 4)
+
 StyleFilters.triggers.args.nameplateType = ACH:Group(L["Unit Type"], nil, 26, nil, nil, nil, DisabledFilter)
 StyleFilters.triggers.args.nameplateType.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function() local triggers = GetFilter(true) return triggers.nameplateType and triggers.nameplateType.enable end, function(_, value) local triggers = GetFilter(true) triggers.nameplateType.enable = value NP:ConfigureAll() end)
 StyleFilters.triggers.args.nameplateType.args.types = ACH:Group('', nil, 1, nil, function(info) local triggers = GetFilter(true) return triggers.nameplateType[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.nameplateType[info[#info]] = value NP:ConfigureAll() end, function() local triggers = GetFilter(true) return DisabledFilter() or not triggers.nameplateType.enable end)
@@ -306,6 +422,38 @@ StyleFilters.triggers.args.instanceType.args.types.args.pvp = ACH:Toggle(L["Batt
 
 StyleFilters.triggers.args.instanceType.args.dungeonDifficulty = ACH:MultiSelect(L["DUNGEON_DIFFICULTY"], L["Check these to only have the filter active in certain difficulties. If none are checked, it is active in all difficulties."], 10, { normal = L["PLAYER_DIFFICULTY1"], heroic = L["PLAYER_DIFFICULTY2"] }, nil, nil, function(_, key) local triggers = GetFilter(true) return triggers.instanceDifficulty.dungeon[key] end, function(_, key, value) local triggers = GetFilter(true) triggers.instanceDifficulty.dungeon[key] = value NP:ConfigureAll() end, nil, function() local filter = GetFilter() return not filter.triggers.instanceType.party end)
 StyleFilters.triggers.args.instanceType.args.raidDifficulty = ACH:MultiSelect(L["Raid Difficulty"], L["Check these to only have the filter active in certain difficulties. If none are checked, it is active in all difficulties."], 11, { normal = L["PLAYER_DIFFICULTY1"], heroic = L["PLAYER_DIFFICULTY2"] }, nil, nil, function(_, key) local triggers = GetFilter(true) return triggers.instanceDifficulty.raid[key] end, function(_, key, value) local triggers = GetFilter(true) triggers.instanceDifficulty.raid[key] = value NP:ConfigureAll() end, nil, function() local filter = GetFilter() return not filter.triggers.instanceType.raid end)
+
+local removeLocationTable = { removeZoneName = 'zoneNames', removeSubZoneName = 'subZoneNames' }
+local function RemoveLocationList(info)
+	local vals = {}
+	local triggers = GetFilter(true)
+	local names = triggers.location[removeLocationTable[info[#info]]]
+
+	for value in pairs(names) do
+		vals[value] = value
+	end
+
+	return vals
+end
+
+StyleFilters.triggers.args.location = ACH:Group(L["Location"], nil, 30, nil, function(info) local triggers = GetFilter(true) return triggers.location[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.location[info[#info]] = value NP:ConfigureAll() end, DisabledFilter)
+
+StyleFilters.triggers.args.location.args.zoneName = ACH:Group('', nil, 3)
+StyleFilters.triggers.args.location.args.zoneName.inline = true
+StyleFilters.triggers.args.location.args.zoneName.args.zoneNamesEnabled = ACH:Toggle(L["Use Zone Names"], L["If enabled, the style filter will only activate when you are in one of the zones specified in Add Zone Name."], 1, nil, nil, 200)
+StyleFilters.triggers.args.location.args.zoneName.args.zoneNames = ACH:Input(L["Add Zone Name"], nil, 2, nil, nil, C.Blank, function(_, value) local triggers = GetFilter(true) triggers.location.zoneNames[value] = true NP:ConfigureAll() end, function() local triggers = GetFilter(true) return not triggers.location.zoneNamesEnabled end, nil, function(_, value) local triggers = GetFilter(true) return not (strmatch(value, '^[%s%p]-$') or triggers.location.zoneNames[value]) end)
+StyleFilters.triggers.args.location.args.zoneName.args.removeZoneName = ACH:Select(L["Remove Zone Name"], nil, 3, RemoveLocationList, nil, nil, nil, function(_, value) local triggers = GetFilter(true) triggers.location.zoneNames[value] = nil NP:ConfigureAll() end, function() local triggers = GetFilter(true) local zone = triggers.location.zoneNames return not (triggers.location.zoneNamesEnabled and zone and next(zone)) end)
+
+StyleFilters.triggers.args.location.args.subZoneName = ACH:Group('', nil, 4)
+StyleFilters.triggers.args.location.args.subZoneName.inline = true
+StyleFilters.triggers.args.location.args.subZoneName.args.subZoneNamesEnabled = ACH:Toggle(L["Use Subzone Names"], L["If enabled, the style filter will only activate when you are in one of the subzones specified in Add Subzone Name."], 1, nil, nil, 200)
+StyleFilters.triggers.args.location.args.subZoneName.args.subZoneNames = ACH:Input(L["Add Subzone Name"], nil, 2, nil, nil, C.Blank, function(_, value) local triggers = GetFilter(true) triggers.location.subZoneNames[value] = true NP:ConfigureAll() end, function() local triggers = GetFilter(true) return not triggers.location.subZoneNamesEnabled end)
+StyleFilters.triggers.args.location.args.subZoneName.args.removeSubZoneName = ACH:Select(L["Remove Subzone Name"], nil, 3, RemoveLocationList, nil, nil, nil, function(_, value) local triggers = GetFilter(true) triggers.location.subZoneNames[value] = nil NP:ConfigureAll() end, function() local triggers = GetFilter(true) local zone = triggers.location.subZoneNames return not (triggers.location.subZoneNamesEnabled and zone and next(zone)) end)
+
+StyleFilters.triggers.args.location.args.btns = ACH:Group(L["Add Current"], nil, 5)
+StyleFilters.triggers.args.location.args.btns.inline = true
+StyleFilters.triggers.args.location.args.btns.args.zoneName = ACH:Execute(L["Zone Name"], nil, 3, function() local zone = E.MapInfo.realZoneText if not zone then return end local triggers = GetFilter(true) if triggers.location.zoneNames[zone] then return end triggers.location.zoneNames[zone] = true NP:ConfigureAll() E:Print(format(L["Added Zone Name: %s"], zone)) end, nil, nil, 130)
+StyleFilters.triggers.args.location.args.btns.args.subZoneName = ACH:Execute(L["Subzone Name"], nil, 4, function() local subZone = E.MapInfo.subZoneText if not subZone then return end local triggers = GetFilter(true) if triggers.location.subZoneNames[subZone] then return end triggers.location.subZoneNames[subZone] = true NP:ConfigureAll() E:Print(format(L["Added Subzone Name: %s"], subZone)) end, nil, nil, 130)
 
 StyleFilters.triggers.args.raidTarget = ACH:Group(L["BINDING_HEADER_RAID_TARGET"], nil, 31, nil, function(info) local triggers = GetFilter(true) return triggers.raidTarget[info[#info]] end, function(info, value) local triggers = GetFilter(true) triggers.raidTarget[info[#info]] = value NP:ConfigureAll() end, DisabledFilter)
 StyleFilters.triggers.args.raidTarget.args.types = ACH:Group('')
@@ -394,7 +542,7 @@ do
 	StyleFilters.actions.args.general.args.spacer1 = ACH:Spacer(4, 'full')
 	StyleFilters.actions.args.general.args.scale = ACH:Range(L["Scale"], nil, 5, { min = .35, max = 1.5, step = .01 }, nil, ActionNumber(1), nil, ActionHidePlate)
 	StyleFilters.actions.args.general.args.alpha = ACH:Range(L["Alpha"], L["Change the alpha level of the frame."], 6, { min = -1, max = 100, step = 1 }, nil, ActionNumber(-1), nil, ActionHidePlate)
-	StyleFilters.actions.args.general.args.frameLevel = ACH:Range(L["Frame Level"], L["NAMEPLATE_FRAMELEVEL_DESC"], 7, { min = 0, max = 10, step = 1 }, nil, ActionNumber(0), nil, ActionHidePlate)
+	StyleFilters.actions.args.general.args.frameLevel = ACH:Range(L["Frame Level"], L["Nameplates with a higher frame level are shown above the others. Set to 0 to disable."], 7, { min = 0, max = 10, step = 1 }, nil, ActionNumber(0), nil, ActionHidePlate)
 	StyleFilters.actions.args.general.inline = true
 end
 
@@ -407,6 +555,9 @@ StyleFilters.actions.args.color.args.borderColor = ACH:Color(L["Border Color"], 
 StyleFilters.actions.args.color.args.spacer2 = ACH:Spacer(6, 'full')
 StyleFilters.actions.args.color.args.name = ACH:Toggle(L["Name"], nil, 7)
 StyleFilters.actions.args.color.args.nameColor = ACH:Color(L["Name Color"], nil, 8, true, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.name end)
+StyleFilters.actions.args.color.args.spacer3 = ACH:Spacer(9, 'full')
+StyleFilters.actions.args.color.args.castbar = ACH:Toggle(L["Castbar"], nil, 10)
+StyleFilters.actions.args.color.args.castbarColor = ACH:Color(L["Castbar Color"], nil, 11, true, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.castbar end)
 StyleFilters.actions.args.color.inline = true
 
 StyleFilters.actions.args.texture = ACH:Group(L["Texture"], nil, 20, nil, ActionSubGroup, ActionSubGroup, ActionHidePlate)
@@ -419,6 +570,12 @@ StyleFilters.actions.args.flash.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 StyleFilters.actions.args.flash.args.speed = ACH:Range(L["SPEED"], nil, 2, { min = 1, max = 10, step = 1 })
 StyleFilters.actions.args.flash.args.color = ACH:Color(L["COLOR"], nil, 3, true)
 StyleFilters.actions.args.flash.inline = true
+
+StyleFilters.actions.args.sound = ACH:Group(L["Sound"], nil, 50, nil, ActionSubGroup, ActionSubGroup, ActionHidePlate)
+StyleFilters.actions.args.sound.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+StyleFilters.actions.args.sound.args.overlap = ACH:Toggle(L["Overlap"], nil, 2)
+StyleFilters.actions.args.sound.args.soundFile = ACH:SharedMediaSound(L["Sound"], nil, 3, 'double')
+StyleFilters.actions.args.sound.inline = true
 
 -- Import / Export
 local function DecodeString(text)

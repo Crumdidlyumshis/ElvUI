@@ -18,6 +18,7 @@
 	<Script file="Name.lua"/>
 	<Script file="Portrait.lua"/>
 	<Script file="Power.lua"/>
+	<Script file="PowerPrediction.lua"/>
 	<Script file="PvPIcon.lua"/>
 	<Script file="PvPIndicator.lua"/>
 	<Script file="RaidDebuffs.lua"/>

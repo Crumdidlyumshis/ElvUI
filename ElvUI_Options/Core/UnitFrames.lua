@@ -7,10 +7,12 @@ local ACH = E.Libs.ACH
 local _G = _G
 local wipe, next, pairs, ipairs, gsub = wipe, next, pairs, ipairs, gsub
 local format, strfind, strsplit, ceil = format, strfind, strsplit, ceil
-local select, tinsert, tonumber = select, tinsert, tonumber
+local select, tinsert, tonumber, tostring = select, tinsert, tonumber, tostring
 local setmetatable = setmetatable
 
+local CopyTable = CopyTable
 local GetScreenWidth = GetScreenWidth
+local GetSpellInfo = GetSpellInfo
 local IsAddOnLoaded = IsAddOnLoaded
 
 local petTypes = {
@@ -68,6 +70,7 @@ local minBarHeight = (E.db.unitframe.thinBorders or E.PixelMode) and 3 or 7
 local minBarSpacing = (E.db.unitframe.thinBorders or E.PixelMode) and -1 or -4
 local offsetShort = { min = -100, max = 100, step = 1 }
 local offsetLong = { min = -300, max = 300, step = 1 }
+local spacingNormal = { min = -5, softMax = 50, max = 100, step = 1 }
 
 local individual = {
 	player = true,
@@ -183,6 +186,7 @@ local function GetOptionsTable_Auras(auraType, updateFunc, groupName, numUnits)
 	local key = auraKeys[auraType]
 	local config = ACH:Group(key.name, nil, key.order, nil, function(info) return E.db.unitframe.units[groupName][auraType][info[#info]] end, function(info, value) E.db.unitframe.units[groupName][auraType][info[#info]] = value updateFunc(UF, groupName, numUnits) end)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.stackAuras = ACH:Toggle(L["Stack Auras"], L["This will join auras together which are normally separated. Example: Bolstering and Force of Nature."], 2)
 	config.args.keepSizeRatio = ACH:Toggle(L["Keep Size Ratio"], nil, 3)
 
 	config.args.generalGroup = ACH:Group(L["General"], nil, 10)
@@ -192,17 +196,28 @@ local function GetOptionsTable_Auras(auraType, updateFunc, groupName, numUnits)
 	config.args.generalGroup.args.numrows = ACH:Range(L["Num Rows"], nil, 7, { min = 1, max = 10, step = 1 })
 	config.args.generalGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 8, offsetLong)
 	config.args.generalGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 9, offsetLong)
+	config.args.generalGroup.args.spacing = ACH:Range(L["Spacing"], nil, 10, spacingNormal)
 	config.args.generalGroup.args.attachTo = ACH:Select(L["Attach To"], L["What to attach the buff anchor frame to."], 11, { FRAME = L["Frame"], DEBUFFS = L["Debuffs"], HEALTH = L["Health"], POWER = L["Power"] }, nil, nil, nil, nil, function() local position = E.db.unitframe.units[groupName].smartAuraPosition return position == 'BUFFS_ON_DEBUFFS' or position == 'FLUID_BUFFS_ON_DEBUFFS' end)
 	config.args.generalGroup.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 12, C.Values.AllPoints)
+	config.args.generalGroup.args.growthX = ACH:Select(L["Growth X-Direction"], nil, 13, { AUTO = L["Automatic"], LEFT = L["Left"], RIGHT = L["Right"] }, nil, nil, nil, nil, function() local point = E.db.unitframe.units[groupName][auraType].anchorPoint return point == 'LEFT' or point == 'RIGHT' end)
+	config.args.generalGroup.args.growthY = ACH:Select(L["Growth Y-Direction"], nil, 14, { AUTO = L["Automatic"], UP = L["Up"], DOWN = L["Down"] }, nil, nil, nil, nil, function() local point = E.db.unitframe.units[groupName][auraType].anchorPoint return point == 'TOP' or point == 'BOTTOM' end)
 	config.args.generalGroup.args.sortDirection = ACH:Select(L["Sort Direction"], L["Ascending or Descending order."], 15, { ASCENDING = L["Ascending"], DESCENDING = L["Descending"] })
-	config.args.generalGroup.args.sortMethod = ACH:Select(L["Sort By"], L["Method to sort by."], 16, { TIME_REMAINING = L["Time Remaining"], DURATION = L["Duration"], Name = L["Name"], INDEX = L["Index"], PLAYER = L["PLAYER"] })
+	config.args.generalGroup.args.sortMethod = ACH:Select(L["Sort By"], L["Method to sort by."], 16, { TIME_REMAINING = L["Time Remaining"], DURATION = L["Duration"], NAME = L["Name"], INDEX = L["Index"], PLAYER = L["Player"] })
 	config.args.generalGroup.args.clickThrough = ACH:Toggle(L["Click Through"], L["Ignore mouse events."], 18)
+
+	config.args.tooltip = ACH:Group(L["Tooltip"], nil, 20)
+	config.args.tooltip.args.tooltipAnchorType = ACH:Select(L["Anchor Type"], nil, 1, C.Values.TooltipAnchors)
+	config.args.tooltip.args.tooltipAnchorX = ACH:Range(L["Anchor Offset X"], nil, 2, { min = -300, max = 300, step = 1 })
+	config.args.tooltip.args.tooltipAnchorY = ACH:Range(L["Anchor Offset Y"], nil, 3, { min = -300, max = 300, step = 1 })
 
 	config.args.textGroup = ACH:Group(L["Text"], nil, 30)
 	config.args.textGroup.args.stacks = ACH:Group(L["Stack Counter"], nil, 1)
 	config.args.textGroup.args.stacks.args.countFont = ACH:SharedMediaFont(L["Font"], nil, 1)
 	config.args.textGroup.args.stacks.args.countFontSize = ACH:Range(L["Font Size"], nil, 2, { min = 4, max = 20, step = 1 }) -- max 20 cause otherwise it looks weird
 	config.args.textGroup.args.stacks.args.countFontOutline = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 3)
+	config.args.textGroup.args.stacks.args.countXOffset = ACH:Range(L["X-Offset"], nil, 4, { min = -60, max = 60, step = 1 })
+	config.args.textGroup.args.stacks.args.countYOffset = ACH:Range(L["Y-Offset"], nil, 5, { min = -60, max = 60, step = 1 })
+	config.args.textGroup.args.stacks.args.countPosition = ACH:Select(L["Position"], nil, 6, C.Values.AllPoints)
 	config.args.textGroup.args.stacks.inline = true
 
 	config.args.textGroup.args.duration = ACH:Group(L["Duration"], nil, 2)
@@ -210,9 +225,25 @@ local function GetOptionsTable_Auras(auraType, updateFunc, groupName, numUnits)
 	config.args.textGroup.args.duration.args.durationPosition = ACH:Select(L["Position"], nil, 2, C.Values.AllPoints)
 	config.args.textGroup.args.duration.inline = true
 
+	config.args.sourceGroup = ACH:Group(L["Source Text"], nil, 40, nil, function(info) return E.db.unitframe.units[groupName][auraType].sourceText[info[#info]] end, function(info, value) E.db.unitframe.units[groupName][auraType].sourceText[info[#info]] = value updateFunc(UF, groupName, numUnits) end)
+	config.args.sourceGroup.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.sourceGroup.args.class = ACH:Toggle(L["Use Class Color"], nil, 2)
+	config.args.sourceGroup.args.position = ACH:Select(L["Position"], nil, 4, C.Values.AllPoints)
+	config.args.sourceGroup.args.length = ACH:Range(L["Length"], nil, 5, { min = 0, max = 12, step = 1 })
+	config.args.sourceGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, { min = -80, max = 80, step = 1 })
+	config.args.sourceGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, { min = -80, max = 80, step = 1 })
+	config.args.sourceGroup.args.font = ACH:SharedMediaFont(L["Font"], nil, 10)
+	config.args.sourceGroup.args.fontSize = ACH:Range(L["Font Size"], nil, 11, C.Values.FontSize)
+	config.args.sourceGroup.args.fontOutline = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 12)
+
+	config.args.strataAndLevel = GetOptionsTable_StrataAndFrameLevel(updateFunc, groupName, numUnits, auraType)
+	config.args.strataAndLevel.inline = nil
+	config.args.strataAndLevel.order = 35
+
 	config.args.filtersGroup = GetOptionsTable_AuraFilters(auraType, updateFunc, groupName, numUnits)
 
 	if auraType == 'debuffs' then
+		config.args.desaturate = ACH:Toggle(L["Desaturate Icon"], L["Set auras that are not from you to desaturated."], 4)
 		config.args.generalGroup.args.attachTo.desc = L["What to attach the debuff anchor frame to."]
 		config.args.generalGroup.args.attachTo.values = { FRAME = L["Frame"], BUFFS = L["Buffs"], HEALTH = L["Health"], POWER = L["Power"] }
 		config.args.generalGroup.args.attachTo.disabled = function() local position = E.db.unitframe.units[groupName].smartAuraPosition return position == 'DEBUFFS_ON_BUFFS' or position == 'FLUID_DEBUFFS_ON_BUFFS' end
@@ -241,6 +272,20 @@ local function ToggleCastbar(castbar)
 	if not castbar.oldHide then
 		castbar.oldHide = castbar.Hide
 		castbar.Hide = castbar.Show
+
+		if not castbar.casting and not castbar.channeling then -- same as the nameplate test frame
+			castbar:SetMinMaxValues(0, 1)
+			castbar:SetValue(0.6)
+			castbar:SetStatusBarColor(UF.GetInterruptColor(castbar, castbar:GetParent().db, 'player'))
+			castbar.Text:SetWidth(0)
+			castbar.Text:SetText(L["Casting"])
+			castbar.Time:SetText('3.1')
+
+			if castbar.Icon then
+				castbar.Icon:SetTexture([[Interface\Icons\Spell_Holy_Penance]])
+			end
+		end
+
 		castbar:Show()
 	else
 		castbar.Hide = castbar.oldHide
@@ -279,7 +324,8 @@ local function GetOptionsTable_Castbar(updateFunc, groupName, numUnits)
 	config.args.matchsize = ACH:Execute(L["Match Frame Width"], nil, 4, function() E.db.unitframe.units[groupName].castbar.width = E.db.unitframe.units[groupName].width updateFunc(UF, groupName, numUnits) end)
 
 	config.args.spark = ACH:Toggle(L["Spark"], L["Display a spark texture at the end of the castbar statusbar to help show the differance between castbar and backdrop."], 15)
-	config.args.latency = ACH:Toggle(L["Latency"], nil, 19)
+	config.args.reverse = ACH:Toggle(L["Reverse"], nil, 16)
+	config.args.smoothbars = ACH:Toggle(L["Smooth Bars"], L["Bars will transition smoothly."], 17)
 
 	config.args.generalGroup = ACH:Group(L["General"], nil, 10)
 	config.args.generalGroup.args.width = ACH:Range(L["Width"], nil, 8, { min = 50, softMax = 600, max = ceil(GetScreenWidth()), step = 1 })
@@ -287,6 +333,45 @@ local function GetOptionsTable_Castbar(updateFunc, groupName, numUnits)
 	config.args.generalGroup.args.timeToHold = ACH:Range(L["Time To Hold"], L["How many seconds the castbar should stay visible after the cast failed or was interrupted."], 10, { min = 0, max = 10, step = 0.1 })
 	config.args.generalGroup.args.insideInfoPanel = ACH:Toggle(L["Inside Information Panel"], L["Display the castbar inside the information panel, the icon will be displayed outside the main unitframe."], 11, nil, nil, nil, nil, nil, function() local infoPanel = E.db.unitframe.units[groupName].infoPanel return not infoPanel or not infoPanel.enable end)
 	config.args.generalGroup.args.format = ACH:Select(L["Format"], nil, 12, { CURRENTMAX = L["Current / Max"], CURRENT = L["Current"], REMAINING = L["Remaining"], REMAININGMAX = L["Remaining / Max"] })
+
+	config.args.textGroup = ACH:Group(L["Text"], nil, 16, nil, function(info) return E.db.unitframe.units[groupName].castbar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar[info[#info]] = value updateFunc(UF, groupName, numUnits) end)
+	config.args.textGroup.args.hideName = ACH:Toggle(L["Hide Name"], nil, 1)
+	config.args.textGroup.args.hideTime = ACH:Toggle(L["Hide Time"], nil, 2)
+	config.args.textGroup.args.textColor = ACH:Color(L["COLOR"], nil, 3, true, nil, function() local c, d = E.db.unitframe.units[groupName].castbar.textColor, P.unitframe.units[groupName].castbar.textColor return c.r, c.g, c.b, c.a, d.r, d.g, d.b, d.a end, function(_, r, g, b, a) local c = E.db.unitframe.units[groupName].castbar.textColor c.r, c.g, c.b, c.a = r, g, b, a updateFunc(UF, groupName, numUnits) end)
+
+	config.args.textGroup.args.textSettings = ACH:Group(L["Text"], nil, 10, nil, function(info) return E.db.unitframe.units[groupName].castbar.customTextFont[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar.customTextFont[info[#info]] = value updateFunc(UF, groupName, numUnits) end, function() return not E.db.unitframe.units[groupName].castbar.customTextFont.enable end)
+	config.args.textGroup.args.textSettings.inline = true
+	config.args.textGroup.args.textSettings.args.enable = ACH:Toggle(L["Custom Font"], nil, 1, nil, nil, nil, nil, nil, false)
+	config.args.textGroup.args.textSettings.args.font = ACH:SharedMediaFont(L["Font"], nil, 2)
+	config.args.textGroup.args.textSettings.args.fontSize = ACH:Range(L["Font Size"], nil, 3, C.Values.FontSize)
+	config.args.textGroup.args.textSettings.args.fontStyle = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 4)
+	config.args.textGroup.args.textSettings.args.xOffsetText = ACH:Range(L["X-Offset"], nil, 5, { min = -500, max = 500, step = 1 }, nil, function(info) return E.db.unitframe.units[groupName].castbar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar[info[#info]] = value updateFunc(UF, groupName, numUnits) end, false)
+	config.args.textGroup.args.textSettings.args.yOffsetText = ACH:Range(L["Y-Offset"], nil, 6, { min = -500, max = 500, step = 1 }, nil, function(info) return E.db.unitframe.units[groupName].castbar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar[info[#info]] = value updateFunc(UF, groupName, numUnits) end, false)
+	config.args.textGroup.args.textSettings.args.nameLength = ACH:Range(L["Name Length"], nil, 7, { min = 0, max = 100, step = 1 }, nil, function(info) return E.db.unitframe.units[groupName].castbar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar[info[#info]] = value updateFunc(UF, groupName, numUnits) end, false)
+
+	config.args.textGroup.args.timeSettings = ACH:Group(L["Time Options"], nil, 20, nil, function(info) return E.db.unitframe.units[groupName].castbar.customTimeFont[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar.customTimeFont[info[#info]] = value updateFunc(UF, groupName, numUnits) end, function() return not E.db.unitframe.units[groupName].castbar.customTimeFont.enable end)
+	config.args.textGroup.args.timeSettings.inline = true
+	config.args.textGroup.args.timeSettings.args.enable = ACH:Toggle(L["Custom Font"], nil, 1, nil, nil, nil, nil, nil, false)
+	config.args.textGroup.args.timeSettings.args.font = ACH:SharedMediaFont(L["Font"], nil, 2)
+	config.args.textGroup.args.timeSettings.args.fontSize = ACH:Range(L["Font Size"], nil, 3, C.Values.FontSize)
+	config.args.textGroup.args.timeSettings.args.fontStyle = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 4)
+	config.args.textGroup.args.timeSettings.args.xOffsetTime = ACH:Range(L["X-Offset"], nil, 5, { min = -500, max = 500, step = 1 }, nil, function(info) return E.db.unitframe.units[groupName].castbar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar[info[#info]] = value updateFunc(UF, groupName, numUnits) end, false)
+	config.args.textGroup.args.timeSettings.args.yOffsetTime = ACH:Range(L["Y-Offset"], nil, 6, { min = -500, max = 500, step = 1 }, nil, function(info) return E.db.unitframe.units[groupName].castbar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar[info[#info]] = value updateFunc(UF, groupName, numUnits) end, false)
+
+	config.args.customColor = ACH:Group(L["Custom Color"], nil, 21, nil, function(info) if info.type == 'color' then local c, d = E.db.unitframe.units[groupName].castbar.customColor[info[#info]], P.unitframe.units[groupName].castbar.customColor[info[#info]] return c.r, c.g, c.b, c.a, d.r, d.g, d.b, 1 else return E.db.unitframe.units[groupName].castbar.customColor[info[#info]] end end, function(info, ...) if info.type == 'color' then local r, g, b, a = ... local c = E.db.unitframe.units[groupName].castbar.customColor[info[#info]] c.r, c.g, c.b, c.a = r, g, b, a else local value = ... E.db.unitframe.units[groupName].castbar.customColor[info[#info]] = value end updateFunc(UF, groupName, numUnits) end)
+	config.args.customColor.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.customColor.args.transparent = ACH:Toggle(L["Transparent"], L["Make textures transparent."], 2, nil, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.invertColors = ACH:Toggle(L["Invert Colors"], L["Invert foreground and background colors."], 3, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.transparent end, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.spacer1 = ACH:Spacer(4, 'full')
+	config.args.customColor.args.useClassColor = ACH:Toggle(L["Class Color"], L["Color castbar by the class of the unit's class."], 5, nil, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.useReactionColor = ACH:Toggle(L["Reaction Color"], L["Color castbar by the reaction of the unit to the player."], 6, nil, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable or (groupName == 'player' or groupName == 'pet') end)
+	config.args.customColor.args.useCustomBackdrop = ACH:Toggle(L["Custom Backdrop"], L["Use the custom backdrop color instead of a multiple of the main color."], 7, nil, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.spacer2 = ACH:Spacer(8, 'full', function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.colorBackdrop = ACH:Color(L["Custom Backdrop"], L["Use the custom backdrop color instead of a multiple of the main color."], 9, true, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable or not E.db.unitframe.units[groupName].castbar.customColor.useCustomBackdrop end)
+	config.args.customColor.args.color = ACH:Color(L["Interruptible"], nil, 10, true, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.colorNoInterrupt = ACH:Color(L["Non-Interruptible"], nil, 11, true, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.spacer3 = ACH:Spacer(11, 'full', function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
+	config.args.customColor.args.colorInterrupted = ACH:Color(L["Interrupted"], nil, 12, true, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].castbar.customColor.enable end)
 
 	config.args.iconSettings = ACH:Group(L["Icon"], nil, 17)
 	config.args.iconSettings.args.icon = ACH:Toggle(L["Enable"], nil, 1)
@@ -302,13 +387,26 @@ local function GetOptionsTable_Castbar(updateFunc, groupName, numUnits)
 	config.args.strataAndLevel.inline = nil
 
 	if groupName == 'player' then
+		config.args.latency = ACH:Toggle(L["Latency"], nil, 19)
 		config.args.displayTarget = ACH:Toggle(L["Display Target"], L["Display the target of your current cast. Useful for mouseover casts."], 17)
+		config.args.displayTargetClass = ACH:Toggle(L["Target Class Color"], nil, 18)
 
 		config.args.generalGroup.args.ticks = ACH:Group(L["Ticks"], nil, 20)
 		config.args.generalGroup.args.ticks.args.ticks = ACH:Toggle(L["Ticks"], L["Display tick marks on the castbar for channelled spells. This will adjust automatically for spells like Drain Soul and add additional ticks based on haste."], 1)
 		config.args.generalGroup.args.ticks.args.tickColor = ACH:Color(L["COLOR"], nil, 2, true, nil, function() local c, d = E.db.unitframe.units[groupName].castbar.tickColor, P.unitframe.units[groupName].castbar.tickColor return c.r, c.g, c.b, c.a, d.r, d.g, d.b, d.a end, function(_, r, g, b, a) local c = E.db.unitframe.units[groupName].castbar.tickColor c.r, c.g, c.b, c.a = r, g, b, a updateFunc(UF, groupName, numUnits) end)
 		config.args.generalGroup.args.ticks.args.tickWidth = ACH:Range(L["Width"], nil, 3, { min = 1, max = 20, step = 1 })
 		config.args.generalGroup.args.ticks.inline = true
+	elseif groupName == 'pet' or groupName == 'boss' then
+		config.args.displayTarget = ACH:Toggle(L["Display Target"], L["Display the target of current cast."], 17)
+		config.args.displayTargetClass = ACH:Toggle(L["Target Class Color"], nil, 18)
+	end
+
+	if groupName == 'party' or groupName == 'arena' or groupName == 'boss' then
+		config.args.generalGroup.args.positionsGroup = ACH:Group(L["Position"], nil, 19, nil, function(info) return E.db.unitframe.units[groupName].castbar.positionsGroup[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar.positionsGroup[info[#info]] = value updateFunc(UF, groupName, numUnits) end)
+		config.args.generalGroup.args.positionsGroup.args.anchorPoint = ACH:Select(L["Position"], nil, 3, C.Values.AllPoints)
+		config.args.generalGroup.args.positionsGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 4, { min = -500, max = 500, step = 1 })
+		config.args.generalGroup.args.positionsGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 5, { min = -500, max = 500, step = 1 })
+		config.args.generalGroup.args.positionsGroup.inline = true
 	end
 
 	return config
@@ -397,7 +495,7 @@ local function CreateCustomTextGroup(unit, objectName)
 	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 7, { min = -400, max = 400, step = 1 })
 	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 8, { min = -400, max = 400, step = 1 })
 	config.args.attachTextTo = ACH:Select(L["Attach Text To"], nil, 9, attachToValues)
-	config.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 10, nil, 'full')
+	config.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 10, nil, 'full')
 
 	texts[objectName] = config
 
@@ -463,6 +561,75 @@ local function GetOptionsTable_CustomText(updateFunc, groupName, numUnits)
 	return config
 end
 
+local function GetRangeSpell(spell)
+	local spellID = tonumber(spell)
+	local spellName, _, spellTexture = GetSpellInfo(spellID or spell)
+	if spellID and spellName then
+		spell = format('|cFFffff00%s|r |cFFffffff(%d)|r', spellName, spellID)
+	end
+
+	local spellDescription = spellTexture and E:TextureString(spellTexture, ':32:32:0:0:32:32:4:28:4:28')
+
+	return spell, spellDescription
+end
+
+local function UpdateRangeList(list, db, value, add)
+	local setting = list.args.spells
+	if not value then -- initialized
+		setting.args = {}
+
+		if db then
+			for opt in next, db do
+				local spell, desc = GetRangeSpell(opt)
+				if spell then
+					local name = tostring(opt)
+					local option = ACH:Toggle(spell or name, spell and desc or nil)
+					option.textWidth = true
+
+					setting.args[name] = option
+				end
+			end
+		end
+	elseif add then
+		local spell, desc = GetRangeSpell(value)
+		if spell then
+			local name = tostring(value)
+			local option = ACH:Toggle(spell or name, spell and desc or nil)
+			option.textWidth = true
+
+			setting.args[name] = option
+		end
+
+		UF:UpdateRangeSpells()
+	else
+		setting.args[value] = nil
+
+		for which, classes in next, G.unitframe.rangeCheck do
+			if db == E.global.unitframe.rangeCheck[which][E.myclass] and classes[E.myclass][value] then
+				db[value] = false -- a default spell would come back otherwise
+			end
+		end
+
+		UF:UpdateRangeSpells()
+	end
+
+	setting.hidden = not next(setting.args)
+end
+
+local function ResetRangeList(list)
+	E.global.unitframe.rangeCheck.ENEMY[E.myclass] = CopyTable(G.unitframe.rangeCheck.ENEMY[E.myclass])
+	E.global.unitframe.rangeCheck.FRIENDLY[E.myclass] = CopyTable(G.unitframe.rangeCheck.FRIENDLY[E.myclass])
+	E.global.unitframe.rangeCheck.RESURRECT[E.myclass] = CopyTable(G.unitframe.rangeCheck.RESURRECT[E.myclass])
+	E.global.unitframe.rangeCheck.PET[E.myclass] = CopyTable(G.unitframe.rangeCheck.PET[E.myclass])
+
+	UpdateRangeList(list.rangeEnemy, E.global.unitframe.rangeCheck.ENEMY[E.myclass], nil, true)
+	UpdateRangeList(list.rangeFriendly, E.global.unitframe.rangeCheck.FRIENDLY[E.myclass], nil, true)
+	UpdateRangeList(list.rangeResurrect, E.global.unitframe.rangeCheck.RESURRECT[E.myclass], nil, true)
+	UpdateRangeList(list.rangePet, E.global.unitframe.rangeCheck.PET[E.myclass], nil, true)
+
+	UF:UpdateRangeSpells()
+end
+
 local function GetOptionsTable_Fader(updateFunc, groupName, numUnits)
 	local disabled = function() return not E.db.unitframe.units[groupName].fader.enable end
 	local ranged = function() return not E.db.unitframe.units[groupName].fader.enable or E.db.unitframe.units[groupName].fader.range end
@@ -472,8 +639,10 @@ local function GetOptionsTable_Fader(updateFunc, groupName, numUnits)
 	config.args.range = ACH:Toggle(L["Range"], nil, 2, nil, nil, nil, nil, nil, disabled, groupName == 'player')
 	config.args.unittarget = ACH:Toggle(L["Unit Target"], nil, 3, nil, nil, nil, nil, nil, ranged, groupName == 'player')
 
+	config.args.rangeShortcut = ACH:Execute(L["Range"], nil, 5, function() ACD:SelectGroup('ElvUI', 'unitframe', 'rangeGroup') end, nil, nil, nil, nil, nil, nil, function() return groupName == 'player' or not E.db.unitframe.units[groupName].fader.range end)
+
 	config.args.hover = ACH:Toggle(L["Hover"], nil, 11, nil, nil, nil, nil, nil, ranged)
-	config.args.combat = ACH:Toggle(L["COMBAT"], nil, 12, nil, nil, nil, nil, nil, ranged)
+	config.args.combat = ACH:Toggle(L["Combat"], nil, 12, nil, nil, nil, nil, nil, ranged)
 	config.args.playertarget = ACH:Toggle(groupName == 'player' and L["Target"] or L["Player Target"], nil, 13, nil, nil, nil, nil, nil, ranged)
 	config.args.focus = ACH:Toggle(L["Focus"], nil, 14, nil, nil, nil, nil, nil, ranged)
 	config.args.health = ACH:Toggle(L["Health"], nil, 15, nil, nil, nil, nil, nil, ranged)
@@ -521,11 +690,15 @@ local function GetOptionsTable_Health(isGroupFrame, updateFunc, groupName, numUn
 	config.args.textGroup.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
 	config.args.textGroup.args.xOffset = ACH:Range(L["X-Offset"], L["Offset position for text."], 2, offsetLong)
 	config.args.textGroup.args.yOffset = ACH:Range(L["Y-Offset"], L["Offset position for text."], 3, offsetLong)
-	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 4, nil, 'full')
+	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 4, nil, 'full')
 
 	if isGroupFrame then
 		config.args.frequentUpdates = ACH:Toggle(L["Frequent Updates"], L["Rapidly update the health, uses more memory and cpu. Only recommended for healing."], 8)
 		config.args.orientation = ACH:Select(L["Statusbar Fill Orientation"], L["Direction the health bar moves when gaining/losing health."], 9, { HORIZONTAL = L["Horizontal"], VERTICAL = L["Vertical"] })
+	end
+
+	if groupName == 'pet' and E.myclass == 'HUNTER' then
+		config.args.colorHappiness = ACH:Toggle(L["Color by Happiness"], nil, 3)
 	end
 
 	return config
@@ -546,7 +719,7 @@ local function GetOptionsTable_Name(updateFunc, groupName, numUnits, subGroup)
 	config.args.xOffset = ACH:Range(L["X-Offset"], L["Offset position for text."], 2, offsetLong)
 	config.args.yOffset = ACH:Range(L["Y-Offset"], L["Offset position for text."], 3, offsetLong)
 	config.args.attachTextTo = ACH:Select(L["Attach Text To"], nil, 4, attachToValues, nil, nil, nil, nil, nil, subGroup and groupName == 'party')
-	config.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 5, nil, 'full')
+	config.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 5, nil, 'full')
 
 	if subGroup then
 		config.get = function(info) return E.db.unitframe.units[groupName][subGroup].name[info[#info]] end
@@ -611,6 +784,16 @@ local function GetOptionsTable_Power(hasDetatchOption, updateFunc, groupName, nu
 	config.args.generalGroup.args.height = ACH:Range(L["Height"], nil, 7, { min = minBarHeight, max = 50, step = 1 })
 	config.args.generalGroup.args.offset = ACH:Range(L["Offset"], L["Offset of the powerbar to the healthbar, set to 0 to disable."], 8, { min = 0, max = 20, step = 1 })
 
+	if groupName == 'player' then
+		config.args.generalGroup.args.powerPrediction = ACH:Toggle(L["Power Prediction"], nil, 9)
+	end
+
+	config.args.generalGroup.args.visibilityGroup = ACH:Group(L["Visibility"], nil, 30)
+	config.args.generalGroup.args.visibilityGroup.args.onlyHealer = ACH:Toggle(L["Only Healer"], nil, 1, nil, nil, nil, nil, nil, nil, groupName == 'raidpet' or groupName == 'pet')
+	config.args.generalGroup.args.visibilityGroup.args.autoHide = ACH:Toggle(L["Auto-Hide"], nil, 2)
+	config.args.generalGroup.args.visibilityGroup.args.notInCombat = ACH:Toggle(L["Hide Out of Combat"], nil, 3)
+	config.args.generalGroup.args.visibilityGroup.inline = true
+
 	config.args.configureButton = ACH:Execute(L["Coloring"], L["This opens the UnitFrames Color settings. These settings affect all unitframes."], 20, function() ACD:SelectGroup('ElvUI', 'unitframe', 'allColorsGroup', 'powerGroup') end)
 
 	if hasDetatchOption then
@@ -628,7 +811,7 @@ local function GetOptionsTable_Power(hasDetatchOption, updateFunc, groupName, nu
 	config.args.textGroup.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
 	config.args.textGroup.args.xOffset = ACH:Range(L["X-Offset"], L["Offset position for text."], 2, offsetLong)
 	config.args.textGroup.args.yOffset = ACH:Range(L["Y-Offset"], L["Offset position for text."], 3, offsetLong)
-	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 4, nil, 'full')
+	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 4, nil, 'full')
 
 	return config
 end
@@ -780,6 +963,7 @@ local function GetOptionsTable_GeneralGroup(updateFunc, groupName, numUnits)
 	config.args.orientation = ACH:Select(L["Frame Orientation"], L["Set the orientation of the UnitFrame."], 1, orientationValues)
 	config.args.disableMouseoverGlow = ACH:Toggle(L["Block Mouseover Glow"], L["Forces Mouseover Glow to be disabled for these frames"], 3)
 	config.args.disableTargetGlow = ACH:Toggle(L["Block Target Glow"], L["Forces Target Glow to be disabled for these frames"], 4)
+	config.args.disableFocusGlow = ACH:Toggle(L["Block Focus Glow"], L["Forces Focus Glow to be disabled for these frames"], 5)
 
 	if not isTankOrAssist and groupName ~= 'raidpet' then
 		config.args.hideonnpc = ACH:Toggle(L["Text Toggle On NPC"], L["Power text will be hidden on NPC targets, in addition the name text will be repositioned to the power texts anchor point."], 6, nil, nil, nil, function() return E.db.unitframe.units[groupName].power.hideonnpc end, function(_, value) E.db.unitframe.units[groupName].power.hideonnpc = value updateFunc(UF, groupName, numUnits) end)
@@ -819,11 +1003,30 @@ local function GetOptionsTable_GeneralGroup(updateFunc, groupName, numUnits)
 		config.args.sortingGroup.args.raidWideSorting = ACH:Toggle(L["Raid-Wide Sorting"], L["Enabling this allows raid-wide sorting however you will not be able to distinguish between groups."], 1)
 		config.args.sortingGroup.args.invertGroupingOrder = ACH:Toggle(L["Invert Grouping Order"], L["Enabling this inverts the grouping order when the raid is not full, this will reverse the direction it starts from."], 2, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].raidWideSorting end)
 		config.args.sortingGroup.args.startFromCenter = ACH:Toggle(L["Start Near Center"], L["The initial group will start near the center and grow out."], 3, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].raidWideSorting end)
-		config.args.sortingGroup.args.groupBy = ACH:Select(L["Group By"], L["Set the order that the group will sort."], 4, { CLASS = L["CLASS"], Name = L["Name"], MTMA = L["Main Tanks / Main Assist"], GROUP = L["GROUP"] })
+		config.args.sortingGroup.args.groupBy = ACH:Select(L["Group By"], L["Set the order that the group will sort."], 4, { CLASS = L["CLASS"], NAME = L["Name"], MTMA = L["Main Tanks / Main Assist"], GROUP = L["GROUP"], INDEX = L["Index"] })
 		config.args.sortingGroup.args.sortDir = ACH:Select(L["Sort Direction"], L["Defines the sort order of the selected sort method."], 5, { ASC = L["Ascending"], DESC = L["Descending"] })
+		config.args.sortingGroup.args.sortMethod = ACH:Select(L["Sort Method"], nil, 6, { NAME = L["Name"], INDEX = L["Index"] }, nil, nil, function() local db = E.db.unitframe.units[groupName] return db.sortMethod or (db.groupBy == 'GROUP' and 'INDEX' or 'NAME') end, nil, nil, function() local groupBy = E.db.unitframe.units[groupName].groupBy return groupBy == 'INDEX' or groupBy == 'NAME' or groupBy == 'PETNAME' end)
+
+		local function SetClassOrder(info, value) -- the class gets swapped, so none of them can go missing
+			local db = E.db.unitframe.units[groupName]
+			for i = 1, C.Values.NUM_CLASSES do
+				if db['CLASS'..i] == value then
+					db['CLASS'..i] = db[info[#info]]
+				end
+			end
+
+			HeaderUpdate(info, value)
+		end
+
+		config.args.sortingGroup.args.classSetup = ACH:Group(L["Class Order"], nil, 500, nil, nil, nil, nil, function() return E.db.unitframe.units[groupName].groupBy ~= 'CLASS' end)
+		config.args.sortingGroup.args.classSetup.inline = true
+
+		for i = 1, C.Values.NUM_CLASSES do
+			config.args.sortingGroup.args.classSetup.args['CLASS'..i] = ACH:Select(' ', nil, i, C.ClassTable, nil, nil, nil, SetClassOrder)
+		end
 
 		if groupName == 'raidpet' then
-			config.args.sortingGroup.args.groupBy.values = { Name = L["Owners Name"], PETNAME = L["Pet Name"], GROUP = L["GROUP"] }
+			config.args.sortingGroup.args.groupBy.values = { NAME = L["Owners Name"], PETNAME = L["Pet Name"], GROUP = L["GROUP"] }
 		end
 	else
 		config.args.positionsGroup.inline = true -- inline for others
@@ -967,6 +1170,12 @@ Colors.powerGroup.args.powerclass = ACH:Toggle(L["Class Power"], L["Color power 
 Colors.powerGroup.args.custompowerbackdrop = ACH:Toggle(L["Custom Backdrop"], L["Use the custom backdrop color instead of a multiple of the main color."], 5)
 Colors.powerGroup.args.power_backdrop = ACH:Color(L["Custom Backdrop"], L["Use the custom backdrop color instead of a multiple of the main color."], 6, nil, nil, nil, nil, function() return not E.db.unitframe.colors.custompowerbackdrop end)
 
+Colors.powerGroup.args.powerPrediction = ACH:Group(L["Power Prediction"], nil, nil, nil, function(info) if info.type == 'color' then local t, d = E.db.unitframe.colors.powerPrediction[info[#info]], P.unitframe.colors.powerPrediction[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a else return E.db.unitframe.colors.powerPrediction[info[#info]] end end, function(info, ...) if info.type == 'color' then local r, g, b, a = ... local t = E.db.unitframe.colors.powerPrediction[info[#info]] t.r, t.g, t.b, t.a = r, g, b, a else local value = ... E.db.unitframe.colors.powerPrediction[info[#info]] = value end UF:Update_AllFrames() end)
+Colors.powerGroup.args.powerPrediction.inline = true
+Colors.powerGroup.args.powerPrediction.args.enable = ACH:Toggle(L["Custom Power Prediction Color"], nil, 1, nil, nil, 250)
+Colors.powerGroup.args.powerPrediction.args.spacer2 = ACH:Spacer(2)
+Colors.powerGroup.args.powerPrediction.args.color = ACH:Color(L["Power Prediction Color"], nil, 3, true, 200)
+
 Colors.castBars = ACH:Group(L["Castbar"], nil, nil, nil, GetColor, SetColor)
 Colors.castBars.args.transparentCastbar = ACH:Toggle(L["Transparent"], L["Make textures transparent."], 1)
 Colors.castBars.args.invertCastbar = ACH:Toggle(L["Invert Colors"], L["Invert foreground and background colors."], 2, nil, nil, nil, nil, nil, function() return not E.db.unitframe.colors.transparentCastbar end)
@@ -997,6 +1206,11 @@ Colors.reactionGroup = ACH:Group(L["Reactions"], nil, nil, nil, function(info) l
 Colors.reactionGroup.args.BAD = ACH:Color(L["Bad"], nil, 1)
 Colors.reactionGroup.args.NEUTRAL = ACH:Color(L["Neutral"], nil, 2)
 Colors.reactionGroup.args.GOOD = ACH:Color(L["Good"], nil, 3)
+
+Colors.happiness = ACH:Group(L["Pet Happiness"], nil, nil, nil, function(info) local n = tonumber(info[#info]) local t, d = E.db.unitframe.colors.happiness[n], P.unitframe.colors.happiness[n] return t.r, t.g, t.b, t.a, d.r, d.g, d.b end, function(info, r, g, b) local n = tonumber(info[#info]) local t = E.db.unitframe.colors.happiness[n] t.r, t.g, t.b = r, g, b UF:Update_AllFrames() end)
+Colors.happiness.args['1'] = ACH:Color(L["Unhappy"], nil, 1)
+Colors.happiness.args['2'] = ACH:Color(L["Content"], nil, 2)
+Colors.happiness.args['3'] = ACH:Color(L["Happy"], nil, 3)
 
 Colors.debuffHighlight = ACH:Group(L["Debuff Highlighting"], nil, nil, nil, function(info) if info.type == 'color' then local t, d = E.db.unitframe.colors.debuffHighlight[info[#info]], P.unitframe.colors.debuffHighlight[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a else return E.db.unitframe.colors.debuffHighlight[info[#info]] end end, function(info, ...) if info.type == 'color' then local t = E.db.unitframe.colors.debuffHighlight[info[#info]] t.r, t.g, t.b, t.a = ... else local value = ... E.db.unitframe.colors.debuffHighlight[info[#info]] = value end UF:Update_AllFrames() end)
 Colors.debuffHighlight.args.debuffHighlighting = ACH:Select(L["Debuff Highlighting"], L["Color the unit healthbar if there is a debuff that can be dispelled by you."], 1, { NONE = L["None"], GLOW = L["Glow"], FILL = L["Fill"] }, nil, nil, function(info) return E.db.unitframe[info[#info]] end, function(info, value) E.db.unitframe[info[#info]] = value end)
@@ -1048,6 +1262,13 @@ UnitFrame.frameGlowGroup.args.targetGlow.args.spacer = ACH:Spacer(2)
 UnitFrame.frameGlowGroup.args.targetGlow.args.class = ACH:Toggle(L["Use Class Color"], L["Alpha channel is taken from the color option."], 3)
 UnitFrame.frameGlowGroup.args.targetGlow.args.color = ACH:Color(L["COLOR"], nil, 4, true)
 
+UnitFrame.frameGlowGroup.args.focusGlow = ACH:Group(L["Focused Glow"], nil, 2, nil, function(info) local t = E.db.unitframe.colors.frameGlow.focusGlow[info[#info]] if info.type == 'color' then local d = P.unitframe.colors.frameGlow.focusGlow[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a else return t end end, function(info, ...) if info.type == 'color' then local t = E.db.unitframe.colors.frameGlow.focusGlow[info[#info]] t.r, t.g, t.b, t.a = ... else E.db.unitframe.colors.frameGlow.focusGlow[info[#info]] = ... end UF:FrameGlow_UpdateFrames() end, function() return not E.db.unitframe.colors.frameGlow.focusGlow.enable end)
+UnitFrame.frameGlowGroup.args.focusGlow.inline = true
+UnitFrame.frameGlowGroup.args.focusGlow.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, nil, false)
+UnitFrame.frameGlowGroup.args.focusGlow.args.spacer = ACH:Spacer(2)
+UnitFrame.frameGlowGroup.args.focusGlow.args.class = ACH:Toggle(L["Use Class Color"], L["Alpha channel is taken from the color option."], 3)
+UnitFrame.frameGlowGroup.args.focusGlow.args.color = ACH:Color(L["COLOR"], nil, 4, true)
+
 UnitFrame.frameGlowGroup.args.mouseoverGlow = ACH:Group(L["Mouseover Highlight"], nil, 2, nil, function(info) local t = E.db.unitframe.colors.frameGlow.mouseoverGlow[info[#info]] if info.type == 'color' then local d = P.unitframe.colors.frameGlow.mouseoverGlow[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a else return t end end, function(info, ...) if info.type == 'color' then local t = E.db.unitframe.colors.frameGlow.mouseoverGlow[info[#info]] t.r, t.g, t.b, t.a = ... else E.db.unitframe.colors.frameGlow.mouseoverGlow[info[#info]] = ... end UF:FrameGlow_UpdateFrames() end, function() return not E.db.unitframe.colors.frameGlow.mouseoverGlow.enable end)
 UnitFrame.frameGlowGroup.args.mouseoverGlow.inline = true
 UnitFrame.frameGlowGroup.args.mouseoverGlow.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, nil, false)
@@ -1055,6 +1276,42 @@ UnitFrame.frameGlowGroup.args.mouseoverGlow.args.texture = ACH:SharedMediaStatus
 UnitFrame.frameGlowGroup.args.mouseoverGlow.args.spacer = ACH:Spacer(3)
 UnitFrame.frameGlowGroup.args.mouseoverGlow.args.class = ACH:Toggle(L["Use Class Color"], L["Alpha channel is taken from the color option."], 4)
 UnitFrame.frameGlowGroup.args.mouseoverGlow.args.color = ACH:Color(L["COLOR"], nil, 5, true)
+
+UnitFrame.rangeGroup = ACH:Group(L["Range"], nil, 50, nil, nil, nil, function() return not E.UnitFrames.Initialized end)
+UnitFrame.rangeGroup.args.rangeReset = ACH:Execute(L["Reset Spells"], nil, 4, function() ResetRangeList(UnitFrame.rangeGroup.args) end, nil, true)
+
+UnitFrame.rangeGroup.args.rangeEnemy = ACH:Group(L["Enemy Spells"], nil, 10)
+UnitFrame.rangeGroup.args.rangeEnemy.args.addSpell = ACH:Input(L["Add Spell ID or Name"], nil, 2, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.ENEMY[E.myclass] list[value] = true UpdateRangeList(UnitFrame.rangeGroup.args.rangeEnemy, list, value, true) end)
+UnitFrame.rangeGroup.args.rangeEnemy.args.removeSpell = ACH:Select(L["Remove Spell ID or Name"], L["If the aura is listed with a number then you need to use that to remove it from the list."], 3, function() local values, list = {}, E.global.unitframe.rangeCheck.ENEMY[E.myclass] for spell in next, list do values[spell] = spell end return values end, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.ENEMY[E.myclass] list[value] = nil UpdateRangeList(UnitFrame.rangeGroup.args.rangeEnemy, list, value) end)
+
+UnitFrame.rangeGroup.args.rangeEnemy.args.spells = ACH:Group('', nil, 11, nil, function(info) local list = E.global.unitframe.rangeCheck.ENEMY[E.myclass] local value = info[#info] return list[value] end, function(info, value) local list = E.global.unitframe.rangeCheck.ENEMY[E.myclass] list[info[#info]] = value UF:UpdateRangeSpells() end, nil, true)
+UnitFrame.rangeGroup.args.rangeEnemy.args.spells.inline = true
+
+UnitFrame.rangeGroup.args.rangeFriendly = ACH:Group(L["Friendly Spells"], nil, 20)
+UnitFrame.rangeGroup.args.rangeFriendly.args.addSpell = ACH:Input(L["Add Spell ID or Name"], nil, 2, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.FRIENDLY[E.myclass] list[value] = true UpdateRangeList(UnitFrame.rangeGroup.args.rangeFriendly, list, value, true) end)
+UnitFrame.rangeGroup.args.rangeFriendly.args.removeSpell = ACH:Select(L["Remove Spell ID or Name"], L["If the aura is listed with a number then you need to use that to remove it from the list."], 3, function() local values, list = {}, E.global.unitframe.rangeCheck.FRIENDLY[E.myclass] for spell in next, list do values[spell] = spell end return values end, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.FRIENDLY[E.myclass] list[value] = nil UpdateRangeList(UnitFrame.rangeGroup.args.rangeFriendly, list, value) end)
+
+UnitFrame.rangeGroup.args.rangeFriendly.args.spells = ACH:Group('', nil, 11, nil, function(info) local list = E.global.unitframe.rangeCheck.FRIENDLY[E.myclass] local value = info[#info] return list[value] end, function(info, value) local list = E.global.unitframe.rangeCheck.FRIENDLY[E.myclass] list[info[#info]] = value UF:UpdateRangeSpells() end, nil, true)
+UnitFrame.rangeGroup.args.rangeFriendly.args.spells.inline = true
+
+UnitFrame.rangeGroup.args.rangeResurrect = ACH:Group(L["Resurrect Spells"], nil, 30)
+UnitFrame.rangeGroup.args.rangeResurrect.args.addSpell = ACH:Input(L["Add Spell ID or Name"], nil, 2, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.RESURRECT[E.myclass] list[value] = true UpdateRangeList(UnitFrame.rangeGroup.args.rangeResurrect, list, value, true) end)
+UnitFrame.rangeGroup.args.rangeResurrect.args.removeSpell = ACH:Select(L["Remove Spell ID or Name"], L["If the aura is listed with a number then you need to use that to remove it from the list."], 3, function() local values, list = {}, E.global.unitframe.rangeCheck.RESURRECT[E.myclass] for spell in next, list do values[spell] = spell end return values end, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.RESURRECT[E.myclass] list[value] = nil UpdateRangeList(UnitFrame.rangeGroup.args.rangeResurrect, list, value) end)
+
+UnitFrame.rangeGroup.args.rangeResurrect.args.spells = ACH:Group('', nil, 11, nil, function(info) local list = E.global.unitframe.rangeCheck.RESURRECT[E.myclass] local value = info[#info] return list[value] end, function(info, value) local list = E.global.unitframe.rangeCheck.RESURRECT[E.myclass] list[info[#info]] = value UF:UpdateRangeSpells() end, nil, true)
+UnitFrame.rangeGroup.args.rangeResurrect.args.spells.inline = true
+
+UnitFrame.rangeGroup.args.rangePet = ACH:Group(L["Pet Spells"], nil, 40)
+UnitFrame.rangeGroup.args.rangePet.args.addSpell = ACH:Input(L["Add Spell ID or Name"], nil, 2, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.PET[E.myclass] list[value] = true UpdateRangeList(UnitFrame.rangeGroup.args.rangePet, list, value, true) end)
+UnitFrame.rangeGroup.args.rangePet.args.removeSpell = ACH:Select(L["Remove Spell ID or Name"], L["If the aura is listed with a number then you need to use that to remove it from the list."], 3, function() local values, list = {}, E.global.unitframe.rangeCheck.PET[E.myclass] for spell in next, list do values[spell] = spell end return values end, nil, nil, nil, function(_, value) local list = E.global.unitframe.rangeCheck.PET[E.myclass] list[value] = nil UpdateRangeList(UnitFrame.rangeGroup.args.rangePet, list, value) end)
+
+UnitFrame.rangeGroup.args.rangePet.args.spells = ACH:Group('', nil, 11, nil, function(info) local list = E.global.unitframe.rangeCheck.PET[E.myclass] local value = info[#info] return list[value] end, function(info, value) local list = E.global.unitframe.rangeCheck.PET[E.myclass] list[info[#info]] = value UF:UpdateRangeSpells() end, nil, true)
+UnitFrame.rangeGroup.args.rangePet.args.spells.inline = true
+
+UpdateRangeList(UnitFrame.rangeGroup.args.rangeEnemy, E.global.unitframe.rangeCheck.ENEMY[E.myclass], nil, true)
+UpdateRangeList(UnitFrame.rangeGroup.args.rangeFriendly, E.global.unitframe.rangeCheck.FRIENDLY[E.myclass], nil, true)
+UpdateRangeList(UnitFrame.rangeGroup.args.rangeResurrect, E.global.unitframe.rangeCheck.RESURRECT[E.myclass], nil, true)
+UpdateRangeList(UnitFrame.rangeGroup.args.rangePet, E.global.unitframe.rangeCheck.PET[E.myclass], nil, true)
 
 UnitFrame.individualUnits = ACH:Group(L["Individual Units"], nil, 10, 'tab', nil, nil, function() return not E.UnitFrames.Initialized end)
 local IndividualUnits = UnitFrame.individualUnits.args
@@ -1161,7 +1418,7 @@ Player.generalGroup = GetOptionsTable_GeneralGroup(UF.CreateAndUpdateUF, 'player
 
 Player.pvpText = ACH:Group(L["PvP Text"], nil, nil, nil, function(info) return E.db.unitframe.units.player.pvp[info[#info]] end, function(info, value) E.db.unitframe.units.player.pvp[info[#info]] = value UF:CreateAndUpdateUF('player') end)
 Player.pvpText.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
-Player.pvpText.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 100, nil, 'full')
+Player.pvpText.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 100, nil, 'full')
 
 IndividualUnits.pet = ACH:Group(L["Pet"], nil, 2, nil, function(info) return E.db.unitframe.units.pet[info[#info]] end, function(info, value) E.db.unitframe.units.pet[info[#info]] = value UF:CreateAndUpdateUF('pet') end)
 IndividualUnits.pet.args = GetUnitSettings('pet', UF.CreateAndUpdateUF)
@@ -1172,7 +1429,7 @@ Pet.resetSettings = ACH:Execute(L["Restore Defaults"], nil, 3, function() E:Stat
 Pet.copyFrom = ACH:Select(L["Copy From"], L["Select a unit to copy settings from."], 4, CopyFromFunc, true, nil, C.Blank, function(_, value) UF:MergeUnitSettings(value, 'pet') E:RefreshGUI() end)
 Pet.generalGroup = GetOptionsTable_GeneralGroup(UF.CreateAndUpdateUF, 'pet')
 
-Pet.happiness = ACH:Group(L["HAPPINESS"], nil, nil, nil, function(info) return E.db.unitframe.units.pet.happiness[info[#info]] end, function(info, value) E.db.unitframe.units.pet.happiness[info[#info]] = value UF:CreateAndUpdateUF('pet') end, E.myclass ~= 'HUNTER')
+Pet.happiness = ACH:Group(L["Happiness"], nil, nil, nil, function(info) return E.db.unitframe.units.pet.happiness[info[#info]] end, function(info, value) E.db.unitframe.units.pet.happiness[info[#info]] = value UF:CreateAndUpdateUF('pet') end, E.myclass ~= 'HUNTER')
 Pet.happiness.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 Pet.happiness.args.autoHide = ACH:Toggle(L["Auto-Hide"], nil, 2)
 Pet.happiness.args.width = ACH:Range(L["Size"], nil, 3, { min = 5, max = 40, step = 1 })
@@ -1300,6 +1557,7 @@ for unit, locale in next, { tank = L["Tank"], assist = L["Assist"] } do
 	local group = ACH:Group(locale, nil, nil, nil, function(info) return E.db.unitframe.units[unit][info[#info]] end, function(info, value) E.db.unitframe.units[unit][info[#info]] = value UF:CreateAndUpdateHeaderGroup(unit) end)
 	group.args = GetUnitSettings(unit, UF.CreateAndUpdateHeaderGroup)
 	group.args.generalGroup = GetOptionsTable_GeneralGroup(UF.CreateAndUpdateHeaderGroup, unit)
+	group.args.displayFrames = ACH:Execute(L["Display Frames"], L["Force the frames to show, they will act as if they are the player frame."], 2, function() UF:HeaderConfig(UF[unit], UF[unit].forceShow ~= true or nil) end)
 	group.args.resetSettings = ACH:Execute(L["Restore Defaults"], nil, 3, function() E:StaticPopup_Show('RESET_UF_UNIT', locale, nil, { unit = unit }) end)
 
 	group.args.name.args.attachTextTo.values = { Health = L["Health"], Frame = L["Frame"] }

@@ -17,6 +17,7 @@ local InCombatLockdown = InCombatLockdown
 local UnregisterUnitWatch = UnregisterUnitWatch
 local RegisterUnitWatch = RegisterUnitWatch
 local RegisterStateDriver = RegisterStateDriver
+local UnregisterStateDriver = UnregisterStateDriver
 
 local CLASS_SORT_ORDER = CLASS_SORT_ORDER
 local NUM_CLASS_ORDER = #CLASS_SORT_ORDER
@@ -378,7 +379,11 @@ function UF:HeaderConfig(header, configMode)
 	if configMode then
 		RegisterStateDriver(header, 'visibility', 'show')
 	else
-		RegisterStateDriver(header, 'visibility', header.db.visibility)
+		if header.db.enable and header.db.visibility then
+			RegisterStateDriver(header, 'visibility', header.db.visibility)
+		else -- tank and assist set their own when they update
+			UnregisterStateDriver(header, 'visibility')
+		end
 
 		local onEvent = header:GetScript('OnEvent')
 		if onEvent then
@@ -395,6 +400,10 @@ function UF:HeaderConfig(header, configMode)
 	else -- used to show tank/assist
 		UF:HeaderForceShow(header, header, configMode)
 	end
+
+	if not configMode and not header.db.enable then
+		header:Hide()
+	end
 end
 
 function UF:PLAYER_REGEN_DISABLED()
@@ -406,26 +415,20 @@ function UF:PLAYER_REGEN_DISABLED()
 
 	for _, unit in pairs(UF.units) do
 		local frame = self[unit]
-		if frame and frame.forceShow then
+		if frame and frame.isForced then
 			self:UnforceShow(frame)
 		end
 	end
 
 	for i = 1, 5 do
-		if self["arena"..i] and self["arena"..i].isForced then
-			self:UnforceShow(self["arena"..i])
+		local arena = self["arena"..i]
+		if arena and arena.isForced then
+			self:UnforceShow(arena)
 		end
-	end
 
-	for i = 1, 4 do
-		if self["boss"..i] and self["boss"..i].isForced then
-			self:UnforceShow(self["boss"..i])
-		end
-	end
-
-	for i = 1, 4 do
-		if self["party"..i] and self["party"..i].isForced then
-			self:UnforceShow(self["party"..i])
+		local boss = self["boss"..i]
+		if boss and boss.isForced then
+			self:UnforceShow(boss)
 		end
 	end
 end

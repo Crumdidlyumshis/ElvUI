@@ -1324,8 +1324,74 @@ do
 	end
 end
 
+do -- range spells are sorted by type now
+	local rangeTypes = { enemySpells = 'ENEMY', longEnemySpells = 'ENEMY', friendlySpells = 'FRIENDLY', resSpells = 'RESURRECT', petSpells = 'PET' }
+
+	function E:ConvertRangeSpells()
+		local db = E.global.unitframe.rangeCheck
+		for class in pairs(G.unitframe.rangeCheck.ENEMY) do
+			if db[class] then
+				for old, new in pairs(rangeTypes) do
+					for spellID, value in pairs(db[class][old] or {}) do
+						db[new][class][tostring(spellID)] = value
+					end
+				end
+
+				db[class] = nil
+			end
+		end
+	end
+end
+
+do -- nameplates use tags now
+	local healthFormats = {
+		CURRENT = "[health:current:shortvalue]",
+		CURRENT_MAX = "[health:current-max:shortvalue]",
+		CURRENT_PERCENT = "[health:current-percent:shortvalue]",
+		CURRENT_MAX_PERCENT = "[health:current-max-percent:shortvalue]",
+		PERCENT = "[health:percent]",
+		DEFICIT = "[health:deficit:shortvalue]"
+	}
+
+	function E:ConvertNameplateFormats()
+		for _, unit in ipairs({'FRIENDLY_PLAYER','ENEMY_PLAYER','FRIENDLY_NPC','ENEMY_NPC'}) do
+			local db = E.db.nameplates.units[unit]
+
+			local converted = healthFormats[db.health.text.format]
+			if converted then
+				db.health.text.format = converted
+			end
+
+			if db.name.abbrev ~= nil then
+				if db.name.abbrev then
+					db.name.format = "[name:abbrev]"
+				end
+
+				db.name.abbrev = nil
+			end
+		end
+	end
+end
+
+function E:ConvertAuraSorting() -- the options saved Name, which never sorted anything
+	for _, db in pairs(E.db.unitframe.units) do
+		if db.groupBy == 'Name' then
+			db.groupBy = 'NAME'
+		end
+
+		for _, auraType in ipairs({'buffs','debuffs'}) do
+			if db[auraType] and db[auraType].sortMethod == 'Name' then
+				db[auraType].sortMethod = 'NAME'
+			end
+		end
+	end
+end
+
 function E:DBConvertDev()
 	E:ConvertAuraIndicators()
+	E:ConvertNameplateFormats()
+	E:ConvertRangeSpells()
+	E:ConvertAuraSorting()
 
 	if not ElvCharacterDB.ConvertKeybindings then
 		E:ConvertActionBarKeybinds()

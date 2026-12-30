@@ -58,7 +58,17 @@ E.StyleFilterDefaults = {
 		priority = 1,
 		isTarget = false,
 		notTarget = false,
+		requireTarget = false,
+		noTarget = false,
 		level = false,
+		negativeMatch = false,
+		items = {},
+		slots = {},
+		known = {
+			notKnown = false,
+			spells = {}
+		},
+		class = {}, -- this can stay empty we only will accept values that exist
 		casting = {
 			isCasting = false,
 			isChanneling = false,
@@ -83,9 +93,18 @@ E.StyleFilterDefaults = {
 			cross = false,
 			skull = false
 		},
+		threat = {
+			enable = false,
+			good = false,
+			goodTransition = false,
+			badTransition = false,
+			bad = false
+		},
 		curlevel = 0,
 		maxlevel = 0,
 		minlevel = 0,
+		amountAbove = 0,
+		amountBelow = 0,
 		healthThreshold = false,
 		healthUsePlayer = false,
 		underHealthThreshold = 0,
@@ -114,6 +133,25 @@ E.StyleFilterDefaults = {
 			raid = false,
 			arena = false,
 			pvp = false
+		},
+		location = {
+			zoneNamesEnabled = false,
+			zoneNames = {},
+			subZoneNamesEnabled = false,
+			subZoneNames = {}
+		},
+		keyMod = {
+			enable = false,
+			Modifier = false,
+			Shift = false,
+			Alt = false,
+			Control = false,
+			LeftShift = false,
+			LeftAlt = false,
+			LeftControl = false,
+			RightShift = false,
+			RightAlt = false,
+			RightControl = false
 		},
 		instanceDifficulty = {
 			dungeon = {
@@ -157,16 +195,31 @@ E.StyleFilterDefaults = {
 		},
 		inCombat = false,
 		outOfCombat = false,
-		isResting = false
+		inVehicle = false,
+		outOfVehicle = false,
+		isResting = false,
+		notResting = false,
+		inParty = false,
+		notInParty = false,
+		inRaid = false,
+		notInRaid = false,
+		inMyGuild = false,
+		notMyGuild = false,
+		isTapDenied = false,
+		isNotTapDenied = false,
+		isTrivial = false,
+		notTrivial = false
 	},
 	actions = {
 		color = {
 			health = false,
 			border = false,
 			name = false,
+			castbar = false,
 			healthColor = {r = 1, g = 1, b = 1, a = 1},
 			borderColor = {r = 1, g = 1, b = 1, a = 1},
-			nameColor = {r = 1, g = 1, b = 1, a = 1}
+			nameColor = {r = 1, g = 1, b = 1, a = 1},
+			castbarColor = {r = 1, g = 1, b = 1, a = 1}
 		},
 		texture = {
 			enable = false,
@@ -176,6 +229,11 @@ E.StyleFilterDefaults = {
 			enable = false,
 			color = {r = 1, g = 1, b = 1, a = 1},
 			speed = 4
+		},
+		sound = {
+			enable = false,
+			overlap = false,
+			soundFile = ""
 		},
 		hide = false,
 		nameOnly = false,

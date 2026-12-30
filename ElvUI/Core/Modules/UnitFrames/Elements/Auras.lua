@@ -5,7 +5,8 @@ local LSM = E.Libs.LSM
 local unpack = unpack
 local ceil = math.ceil
 local find, format, split = string.find, string.format, string.split
-local sort = table.sort
+local sort, wipe = table.sort, wipe
+local utf8sub = string.utf8sub
 
 local CreateFrame = CreateFrame
 local IsShiftKeyDown = IsShiftKeyDown
@@ -14,10 +15,23 @@ local IsControlKeyDown = IsControlKeyDown
 local UnitCanAttack = UnitCanAttack
 local UnitIsFriend = UnitIsFriend
 local UnitIsUnit = UnitIsUnit
+local UnitClass = UnitClass
+local UnitName = UnitName
+local UnitPlayerControlled = UnitPlayerControlled
+
+local UNKNOWN = UNKNOWN
+local PRIEST_COLOR = RAID_CLASS_COLORS.PRIEST
+
+UF.SideAnchor = { TOP = true, BOTTOM = true, LEFT = true, RIGHT = true }
+UF.GrowthPoints = { UP = "BOTTOM", DOWN = "TOP", RIGHT = "LEFT", LEFT = "RIGHT" }
+UF.MatchGrowthY = { TOP = "UP", BOTTOM = "DOWN" }
+UF.MatchGrowthX = { LEFT = "LEFT", RIGHT = "RIGHT" }
 
 function UF:Construct_Buffs(frame)
 	local buffs = CreateFrame("Frame", frame:GetName().."Buffs", frame)
 	buffs.spacing = E.Spacing
+	buffs.stacks = {}
+	buffs.PreUpdate = self.PreUpdateAura
 	buffs.PreSetPosition = (not frame:GetScript("OnUpdate")) and self.SortAuras or nil
 	buffs.PostCreateIcon = self.Construct_AuraIcon
 	buffs.PostUpdateIcon = self.PostUpdateAura
@@ -33,6 +47,8 @@ end
 function UF:Construct_Debuffs(frame)
 	local debuffs = CreateFrame("Frame", frame:GetName().."Debuffs", frame)
 	debuffs.spacing = E.Spacing
+	debuffs.stacks = {}
+	debuffs.PreUpdate = self.PreUpdateAura
 	debuffs.PreSetPosition = (not frame:GetScript("OnUpdate")) and self.SortAuras or nil
 	debuffs.PostCreateIcon = self.Construct_AuraIcon
 	debuffs.PostUpdateIcon = self.PostUpdateAura
@@ -74,6 +90,8 @@ function UF:Construct_AuraIcon(button)
 	button.count:Point("BOTTOMRIGHT", 1, 1)
 	button.count:SetJustifyH("RIGHT")
 
+	button.text = button.count:GetParent():CreateFontString(nil, "OVERLAY", "NumberFontNormal") -- source text
+
 	button.overlay:SetTexture()
 	button.stealable:SetTexture()
 
@@ -91,9 +109,23 @@ function UF:Construct_AuraIcon(button)
 end
 
 function UF:UpdateAuraSettings(auras, button)
-	if button.db then
-		button.count:FontTemplate(LSM:Fetch("font", button.db.countFont), button.db.countFontSize, button.db.countFontOutline)
+	local db = button.db
+	if db then
+		local point = db.countPosition or "BOTTOMRIGHT"
+		button.count:SetJustifyH(find(point, "RIGHT") and "RIGHT" or "LEFT")
+		button.count:FontTemplate(LSM:Fetch("font", db.countFont), db.countFontSize, db.countFontOutline)
+		button.count:ClearAllPoints()
+		button.count:Point(point, db.countXOffset, db.countYOffset)
+
+		if button.text then
+			point = db.sourceText.position or "TOP"
+			button.text:SetJustifyH(find(point, "RIGHT") and "RIGHT" or "LEFT")
+			button.text:FontTemplate(LSM:Fetch("font", db.sourceText.font), db.sourceText.fontSize, db.sourceText.fontOutline)
+			button.text:ClearAllPoints()
+			button.text:Point(point, db.sourceText.xOffset, db.sourceText.yOffset)
+		end
 	end
+
 	local width = (auras and auras.size) or 30
 	local height = (auras and auras.height) or width
 	if button.icon then
@@ -143,6 +175,11 @@ function UF:Configure_AllAuras(frame)
 	UF:Configure_Auras(frame, 'Debuffs')
 end
 
+function UF:GetAuraHeight(auras, rows)
+	local spacing = (auras.db and auras.db.spacing) or 0
+	return (auras.height or auras.size) * rows + spacing * (rows - 1)
+end
+
 function UF:Configure_Auras(frame, auraType)
 	if not frame.VARIABLES_SET then return end
 
@@ -154,12 +191,15 @@ function UF:Configure_Auras(frame, auraType)
 	local rows = auras.db.numrows
 	auras.forceShow = frame.forceShowAuras
 	auras.num = auras.db.perrow * rows
-	auras.size = auras.db.sizeOverride ~= 0 and auras.db.sizeOverride or ((((auras:GetWidth() - (auras.spacing*(auras.num/rows - 1))) / auras.num)) * rows)
 	auras.height = not auras.db.keepSizeRatio and auras.db.height
 	auras.disableMouse = auras.db.clickThrough
+	auras.spacing = E.Spacing + auras.db.spacing
+	auras.tooltipAnchor = auras.db.tooltipAnchorType
+	auras.tooltipAnchorX = auras.db.tooltipAnchorX
+	auras.tooltipAnchorY = auras.db.tooltipAnchorY
 
 	if auras.db.sizeOverride and auras.db.sizeOverride > 0 then
-		auras:Width(auras.db.perrow * auras.db.sizeOverride)
+		auras:Width(auras.db.perrow * auras.db.sizeOverride + ((auras.db.perrow - 1) * auras.db.spacing))
 	else
 		local totalWidth = frame.UNIT_WIDTH - frame.SPACING*2
 		if frame.USE_POWERBAR_OFFSET then
@@ -170,6 +210,8 @@ function UF:Configure_Auras(frame, auraType)
 		end
 		auras:Width(totalWidth)
 	end
+
+	auras.size = auras.db.sizeOverride ~= 0 and auras.db.sizeOverride or ((((auras:GetWidth() - (auras.spacing*(auras.num/rows - 1))) / auras.num)) * rows)
 
 	local index = 1
 	while auras[index] do
@@ -203,16 +245,27 @@ function UF:Configure_Auras(frame, auraType)
 		return
 	end
 
+	--AUTO follows the anchor point
+	local anchorPoint, growthX, growthY = auras.db.anchorPoint, auras.db.growthX, auras.db.growthY
+	auras["growth-y"] = UF.MatchGrowthY[anchorPoint] or (growthY ~= "AUTO" and growthY) or (find(anchorPoint, "TOP") and "UP" or "DOWN")
+	auras["growth-x"] = UF.MatchGrowthX[anchorPoint] or (growthX ~= "AUTO" and growthX) or (find(anchorPoint, "LEFT") and "RIGHT" or "LEFT")
+	auras.initialAnchor = (UF.SideAnchor[anchorPoint] or anchorPoint == "CENTER") and E.InversePoints[anchorPoint] or (UF.GrowthPoints[auras["growth-y"]]..UF.GrowthPoints[auras["growth-x"]])
+
 	auras:ClearAllPoints()
-	auras:Point(E.InversePoints[auras.db.anchorPoint], attachTo, auras.db.anchorPoint, x + auras.db.xOffset, y + auras.db.yOffset)
-	auras:Height((auras.height or auras.size) * rows)
-	auras["growth-y"] = find(auras.db.anchorPoint, "TOP") and "UP" or "DOWN"
-	auras["growth-x"] = auras.db.anchorPoint == "LEFT" and "LEFT" or auras.db.anchorPoint == "RIGHT" and "RIGHT" or (find(auras.db.anchorPoint, "LEFT") and "RIGHT" or "LEFT")
-	auras.initialAnchor = E.InversePoints[auras.db.anchorPoint]
+	auras:Point(auras.initialAnchor, attachTo, anchorPoint, x + auras.db.xOffset, y + auras.db.yOffset)
+	auras:Height(UF:GetAuraHeight(auras, rows))
+
+	local strataAndLevel = auras.db.strataAndLevel
+	auras:SetFrameStrata(strataAndLevel.useCustomStrata and strataAndLevel.frameStrata or frame:GetFrameStrata())
+	if strataAndLevel.useCustomLevel then
+		auras:SetFrameLevel(strataAndLevel.frameLevel)
+	else
+		auras:OffsetFrameLevel(nil, frame.RaisedElementParent)
+	end
 
 	--These are needed for SmartAuraPosition
 	auras.attachTo = attachTo
-	auras.point = E.InversePoints[auras.db.anchorPoint]
+	auras.point = auras.initialAnchor
 	auras.anchorPoint = auras.db.anchorPoint
 	auras.xOffset = x + auras.db.xOffset
 	auras.yOffset = y + auras.db.yOffset
@@ -363,13 +416,17 @@ function UF:SortAuras()
 	return 1, #self --from/to range needed for the :SetPosition call in oUF aura element. Without this aura icon position gets all whacky when not sorted by index
 end
 
+function UF:PreUpdateAura()
+	wipe(self.stacks)
+end
+
 local unstableAffliction = GetSpellInfo(30108)
 local vampiricTouch = GetSpellInfo(34914)
 function UF:PostUpdateAura(unit, button)
 	if button.isDebuff then
 		if not button.isFriend and not button.isPlayer then --[[and (not E.isDebuffWhiteList[name])]]
 			button:SetBackdropBorderColor(0.9, 0.1, 0.1)
-			button.icon:SetDesaturated((unit and not find(unit, "arena%d")) and true or false)
+			button.icon:SetDesaturated((not self.db or self.db.desaturate) and (unit and not find(unit, "arena%d")) and true or false)
 		else
 			local color = (button.dtype and DebuffTypeColor[button.dtype]) or DebuffTypeColor.none
 			if button.name and (button.name == unstableAffliction or button.name == vampiricTouch) and E.myclass ~= "WARLOCK" then
@@ -387,12 +444,41 @@ function UF:PostUpdateAura(unit, button)
 		end
 	end
 
+	if button.text then
+		local db = button.db and button.db.sourceText
+		if db and db.enable and button.owner then
+			local text = UnitName(button.owner) or UNKNOWN
+			local _, class = UnitClass(button.owner)
+			local color = db.class and E:ClassColor(class) or PRIEST_COLOR
+			button.text:SetTextColor(color.r, color.g, color.b)
+			button.text:SetText(db.length > 0 and utf8sub(text, 1, db.length) or text)
+		else
+			button.text:SetText("")
+		end
+	end
+
 	if button.needsUpdateCooldownPosition and (button.cd and button.cd.timer and button.cd.timer.text) then
 		UF:UpdateAuraCooldownPosition(button)
 	end
 end
 
-function UF:AuraFilter(unit, button, name, _, _, _, debuffType, duration, expiration, caster, isStealable, _, spellID)
+function UF:AuraStacks(auras, button, name, icon, count, caster)
+	local matching = caster and UnitPlayerControlled(caster) and format("%s:%s", caster, name) or name
+	local amount = (count and count > 0 and count) or 1
+	local stack = auras.stacks[matching]
+	if not stack then
+		auras.stacks[matching] = button
+		button.matches = amount
+		button.texture = icon
+	elseif stack.texture == icon then
+		stack.matches = stack.matches + amount
+		stack.count:SetText(stack.matches)
+
+		return true -- its stacking
+	end
+end
+
+function UF:AuraFilter(unit, button, name, _, icon, count, debuffType, duration, expiration, caster, isStealable, _, spellID)
 	if not name then return end -- checking for an aura that is not there, pass nil to break while loop
 
 	local parent = self:GetParent()
@@ -425,6 +511,10 @@ function UF:AuraFilter(unit, button, name, _, _, _, debuffType, duration, expira
 		if spellPriority then button.priority = spellPriority end -- this is the only difference from auarbars code
 	else
 		filterCheck = allowDuration and true -- Allow all auras to be shown when the filter list is empty, while obeying duration sliders
+	end
+
+	if filterCheck and db.stackAuras and self.stacks and UF:AuraStacks(self, button, name, icon, count, caster) then
+		return false -- stacking so dont allow it
 	end
 
 	return filterCheck
@@ -477,7 +567,7 @@ function UF:UpdateBuffsPositionAndDebuffHeight()
 
 	if numDebuffs > 0 then
 		local numRows = ceil(numDebuffs/db.debuffs.perrow)
-		debuffs:Height((debuffs.height or debuffs.size) * (numRows > db.debuffs.numrows and db.debuffs.numrows or numRows))
+		debuffs:Height(UF:GetAuraHeight(debuffs, numRows > db.debuffs.numrows and db.debuffs.numrows or numRows))
 	else
 		debuffs:Height(debuffs.height or debuffs.size)
 	end
@@ -500,7 +590,7 @@ function UF:UpdateDebuffsPositionAndBuffHeight()
 
 	if numBuffs > 0 then
 		local numRows = ceil(numBuffs/db.buffs.perrow)
-		buffs:Height((buffs.height or buffs.size) * (numRows > db.buffs.numrows and db.buffs.numrows or numRows))
+		buffs:Height(UF:GetAuraHeight(buffs, numRows > db.buffs.numrows and db.buffs.numrows or numRows))
 	else
 		buffs:Height(buffs.height or buffs.size)
 	end
@@ -514,7 +604,7 @@ function UF:UpdateBuffsHeight()
 
 	if numBuffs > 0 then
 		local numRows = ceil(numBuffs/db.buffs.perrow)
-		buffs:Height((buffs.height or buffs.size) * (numRows > db.buffs.numrows and db.buffs.numrows or numRows))
+		buffs:Height(UF:GetAuraHeight(buffs, numRows > db.buffs.numrows and db.buffs.numrows or numRows))
 	else
 		buffs:Height(buffs.height or buffs.size)
 		-- Any way to get rid of the last row as well?
@@ -530,7 +620,7 @@ function UF:UpdateDebuffsHeight()
 
 	if numDebuffs > 0 then
 		local numRows = ceil(numDebuffs/db.debuffs.perrow)
-		debuffs:Height((debuffs.height or debuffs.size) * (numRows > db.debuffs.numrows and db.debuffs.numrows or numRows))
+		debuffs:Height(UF:GetAuraHeight(debuffs, numRows > db.debuffs.numrows and db.debuffs.numrows or numRows))
 	else
 		debuffs:Height(debuffs.height or debuffs.size)
 		-- Any way to get rid of the last row as well?

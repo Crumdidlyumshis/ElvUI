@@ -49,6 +49,7 @@ C.Values = {
 	FontFlags = ACH.FontValues,
 	FontSize = { min = 8, max = 24, step = 1 },
 	Roman = { 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX' }, -- 1 to 20
+	TooltipAnchors = { ANCHOR_TOP = 'TOP', ANCHOR_RIGHT = 'RIGHT', ANCHOR_BOTTOM = 'BOTTOM', ANCHOR_LEFT = 'LEFT', ANCHOR_TOPRIGHT = 'TOPRIGHT', ANCHOR_BOTTOMRIGHT = 'BOTTOMRIGHT', ANCHOR_TOPLEFT = 'TOPLEFT', ANCHOR_BOTTOMLEFT = 'BOTTOMLEFT', ANCHOR_CURSOR = 'CURSOR' },
 	AllPositions = { LEFT = 'LEFT', RIGHT = 'RIGHT', TOP = 'TOP', BOTTOM = 'BOTTOM', CENTER = 'CENTER' },
 	EdgePositions = { LEFT = 'LEFT', RIGHT = 'RIGHT', TOP = 'TOP', BOTTOM = 'BOTTOM' },
 	SidePositions = { LEFT = 'LEFT', RIGHT = 'RIGHT' },

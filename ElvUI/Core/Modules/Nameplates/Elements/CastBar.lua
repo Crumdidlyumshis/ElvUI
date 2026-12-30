@@ -1,15 +1,18 @@
 local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule("NamePlates")
+local UF = E:GetModule("UnitFrames")
 local LSM = E.Libs.LSM
 
 --Lua functions
 local unpack = unpack
 local abs = math.abs
+local utf8sub = string.utf8sub
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local GetTime = GetTime
 local UnitCastingInfo = UnitCastingInfo
 local UnitChannelInfo = UnitChannelInfo
+local UnitName = UnitName
 local FAILED = FAILED
 local INTERRUPTED = INTERRUPTED
 
@@ -97,7 +100,91 @@ function NP:Update_CastBarOnUpdate(elapsed)
 	end
 end
 
+function NP:Update_CastBarColor(frame)
+	local castBar = frame.CastBar
+
+	if not castBar.notInterruptible then
+		if castBar.interrupted then
+			castBar:SetStatusBarColor(self.db.colors.castInterruptedColor.r, self.db.colors.castInterruptedColor.g, self.db.colors.castInterruptedColor.b)
+		else
+			castBar:SetStatusBarColor(self.db.colors.castColor.r, self.db.colors.castColor.g, self.db.colors.castColor.b)
+		end
+		castBar.Icon.texture:SetDesaturated(false)
+	else
+		castBar:SetStatusBarColor(self.db.colors.castNoInterruptColor.r, self.db.colors.castNoInterruptColor.g, self.db.colors.castNoInterruptColor.b)
+
+		if self.db.colors.castbarDesaturate then
+			castBar.Icon.texture:SetDesaturated(true)
+		end
+	end
+
+	local color = frame.CastbarColorChanged -- set by Style Filters
+	if color and not castBar.interrupted then
+		castBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
+	end
+end
+
+function NP:Update_CastBarText(frame, unit, spellName)
+	local db = self.db.units[frame.UnitType].castbar
+	local castBar = frame.CastBar
+
+	local length = db.nameLength
+	local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
+
+	-- the cast target of other players isn't always their target, can be misleading if they mouseover cast
+	local target = db.displayTarget and (frame.UnitType == "ENEMY_NPC" or frame.UnitType == "FRIENDLY_NPC") and UnitName(unit.."target")
+	if target and target ~= "" and target ~= frame.UnitName then
+		local color = (db.displayTargetClass and UF:GetCasterColor(unit.."target")) or "FFdddddd"
+		if db.targetStyle == "SEPARATE" then
+			castBar.Name:SetText(name)
+			castBar.TargetText:SetFormattedText("|c%s%s|r", color, target)
+		else
+			castBar.Name:SetFormattedText("%s: |c%s%s|r", name, color, target)
+			castBar.TargetText:SetText("")
+		end
+	else
+		castBar.Name:SetText(name)
+		castBar.TargetText:SetText("")
+	end
+end
+
+function NP:Update_TestCastBar(frame)
+	local db = self.db.units[frame.UnitType].castbar
+	if not db.enable or not frame.Health:IsShown() then return end
+
+	local castBar = frame.CastBar
+	local length = db.nameLength
+	local name = (length and length > 0 and utf8sub(L["Casting"], 1, length)) or L["Casting"]
+
+	if db.displayTarget then
+		local color = (db.displayTargetClass and UF:GetCasterColor("player")) or "FFdddddd"
+		if db.targetStyle == "SEPARATE" then
+			castBar.Name:SetText(name)
+			castBar.TargetText:SetFormattedText("|c%s%s|r", color, E.myname)
+		else
+			castBar.Name:SetFormattedText("%s: |c%s%s|r", name, color, E.myname)
+			castBar.TargetText:SetText("")
+		end
+	else
+		castBar.Name:SetText(name)
+		castBar.TargetText:SetText("")
+	end
+
+	castBar.Time:SetText("3.1")
+	castBar.Icon.texture:SetTexture([[Interface\Icons\Spell_Holy_Penance]])
+	castBar:SetMinMaxValues(0, 1)
+	castBar:SetValue(0.6)
+	castBar:Show()
+
+	self:Update_CastBarColor(frame)
+end
+
 function NP:Update_CastBar(frame, event, unit)
+	if frame == NP.TestFrame then
+		NP:Update_TestCastBar(frame)
+		return
+	end
+
 	local castBar = frame.CastBar
 	if unit then
 		if not event then
@@ -153,7 +240,7 @@ function NP:Update_CastBar(frame, event, unit)
 
 		castBar.Icon.texture:SetTexture(texture)
 		castBar.Spark:Show()
-		castBar.Name:SetText(name)
+		self:Update_CastBarText(frame, unit, name)
 		castBar.Time:SetText()
 
 		castBar:Show()
@@ -165,6 +252,7 @@ function NP:Update_CastBar(frame, event, unit)
 		if castBar:IsShown() then
 			castBar.Spark:Hide()
 			castBar.Name:SetText(event == "UNIT_SPELLCAST_FAILED" and FAILED or INTERRUPTED)
+			castBar.TargetText:SetText("")
 
 			castBar.holdTime = self.db.units[frame.UnitType].castbar.timeToHold --How long the castbar should stay visible after being interrupted, in seconds
 			castBar.interrupted = true
@@ -203,7 +291,7 @@ function NP:Update_CastBar(frame, event, unit)
 				delta = 0
 			end
 
-			castBar.Name:SetText(name)
+			self:Update_CastBarText(frame, unit, name)
 			castBar.max = endTime - startTime
 			castBar.startTime = startTime
 			castBar.delay = castBar.delay + delta
@@ -214,21 +302,7 @@ function NP:Update_CastBar(frame, event, unit)
 		castBar.notInterruptible = event == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE"
 	end
 
-	if not castBar.notInterruptible then
-		if castBar.interrupted then
-			castBar:SetStatusBarColor(self.db.colors.castInterruptedColor.r, self.db.colors.castInterruptedColor.g, self.db.colors.castInterruptedColor.b)
-		else
-			castBar:SetStatusBarColor(self.db.colors.castColor.r, self.db.colors.castColor.g, self.db.colors.castColor.b)
-		end
-		castBar.Icon.texture:SetDesaturated(false)
-	else
-		castBar:SetStatusBarColor(self.db.colors.castNoInterruptColor.r, self.db.colors.castNoInterruptColor.g, self.db.colors.castNoInterruptColor.b)
-
-		if self.db.colors.castbarDesaturate then
-			castBar.Icon.texture:SetDesaturated(true)
-		end
-	end
-
+	self:Update_CastBarColor(frame)
 	self:StyleFilterUpdate(frame, "FAKE_Casting")
 end
 
@@ -307,6 +381,16 @@ function NP:Configure_CastBar(frame, configuring)
 		castBar.Time:Show()
 	end
 
+	if db.displayTarget and not db.hideSpellName and db.targetStyle == "SEPARATE" then
+		castBar.TargetText:ClearAllPoints()
+		castBar.TargetText:Point(E.InversePoints[db.targetAnchorPoint], castBar, db.targetAnchorPoint, db.targetXOffset, db.targetYOffset)
+		castBar.TargetText:FontTemplate(LSM:Fetch("font", db.targetFont), db.targetFontSize, db.targetFontOutline)
+		castBar.TargetText:SetJustifyH(db.targetJustifyH)
+		castBar.TargetText:Show()
+	else
+		castBar.TargetText:Hide()
+	end
+
 	castBar:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
 
 	castBar.castTimeFormat = db.castTimeFormat
@@ -331,6 +415,10 @@ function NP:Construct_CastBar(parent)
 	frame.Name = frame:CreateFontString(nil, "OVERLAY")
 	frame.Name:SetJustifyH("LEFT")
 	frame.Name:SetWordWrap(false)
+
+	frame.TargetText = frame:CreateFontString(nil, "OVERLAY")
+	frame.TargetText:FontTemplate(LSM:Fetch("font", self.db.font), self.db.fontSize, self.db.fontOutline)
+	frame.TargetText:SetJustifyH("LEFT")
 
 	frame.Spark = frame:CreateTexture(nil, "OVERLAY")
 	frame.Spark:SetTexture([[Interface\CastingBar\UI-CastingBar-Spark]])

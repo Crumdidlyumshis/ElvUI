@@ -13,8 +13,10 @@ function NP:Update_CPoints(frame)
 	if not self.db.units.TARGET.comboPoints.enable then return end
 
 	local numPoints
-	if frame.isTarget then
+	if frame.isTarget and not self.db.units[frame.UnitType].nameOnly then
 		numPoints = GetComboPoints("player", "target")
+	elseif frame == NP.TestFrame and (E.myclass == "ROGUE" or E.myclass == "DRUID") and not self.db.units[frame.UnitType].nameOnly then
+		numPoints = MAX_COMBO_POINTS
 	end
 
 	if numPoints and numPoints > 0 then
@@ -57,7 +59,7 @@ function NP:Configure_CPoints(frame, configuring)
 	if not db.enable then return end
 
 	local comboBar = frame.CPoints
-	local healthShown = self.db.units[frame.UnitType].health.enable or (frame.isTarget and self.db.alwaysShowTargetHealth)
+	local healthShown = self:IsHealthShown(frame)
 
 	comboBar:ClearAllPoints()
 	if healthShown then

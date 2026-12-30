@@ -16,7 +16,6 @@ local utf8lower, utf8sub, utf8len = string.utf8lower, string.utf8sub, string.utf
 
 local GetQuestDifficultyColor = GetQuestDifficultyColor
 local GetCurrentTitle = GetCurrentTitle
-local GetGuildInfo = GetGuildInfo
 local GetInstanceInfo = GetInstanceInfo
 local GetPVPRankInfo = GetPVPRankInfo
 local GetPVPTimer = GetPVPTimer
@@ -27,29 +26,19 @@ local GetTitleName = GetTitleName
 local GetUnitSpeed = GetUnitSpeed
 local HasPetUI = HasPetUI
 local IsInInstance = IsInInstance
-local UnitClassification = UnitClassification
-local UnitDetailedThreatSituation = UnitDetailedThreatSituation
 local UnitExists = UnitExists
 local UnitFactionGroup = UnitFactionGroup
 local UnitGUID = UnitGUID
-local UnitHealthMax = UnitHealthMax
 local UnitIsAFK = UnitIsAFK
-local UnitIsConnected = UnitIsConnected
 local UnitIsDead = UnitIsDead
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitIsDND = UnitIsDND
 local UnitIsFeignDeath = UnitIsFeignDeath
 local UnitIsGhost = UnitIsGhost
-local UnitIsPlayer = UnitIsPlayer
 local UnitIsPVP = UnitIsPVP
 local UnitIsPVPFreeForAll = UnitIsPVPFreeForAll
 local UnitIsUnit = UnitIsUnit
-local UnitLevel = UnitLevel
-local UnitPowerMax = UnitPowerMax
-local UnitPowerType = UnitPowerType
-local UnitPVPName = UnitPVPName
 local UnitPVPRank = UnitPVPRank
-local UnitReaction = UnitReaction
 local UnitSex = UnitSex
 
 local GetCVarBool = GetCVarBool
@@ -57,12 +46,15 @@ local GetCVarBool = GetCVarBool
 local GetNumGroupMembers = LC.GetNumGroupMembers
 local IsInGroup = LC.IsInGroup
 local IsInRaid = LC.IsInRaid
+local UnitGroupRolesAssigned = LC.UnitGroupRolesAssigned
 
 local LEVEL = strlower(LEVEL)
 
 local PVP = PVP
 
 -- GLOBALS: Hex, _TAGS, _COLORS -- added by oUF
+-- GLOBALS: GetGuildInfo, UnitClassification, UnitDetailedThreatSituation, UnitHealthMax, UnitIsConnected, UnitIsPlayer -- override for nameplates without a unit
+-- GLOBALS: UnitLevel, UnitPowerMax, UnitPowerType, UnitPVPName, UnitReaction -- override for nameplates without a unit
 -- GLOBALS: UnitPower, UnitHealth, UnitName, UnitClass, UnitIsDead, UnitIsGhost, UnitIsDeadOrGhost, UnitIsConnected -- override during testing groups
 -- GLOBALS: GetTitleNPC, Abbrev, GetClassPower, GetQuestData, UnitEffectiveLevel, NameHealthColor -- custom ones we made
 
@@ -214,7 +206,28 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 		end
 	end)
 
+	E:AddTag(format('power:%s:healeronly', tagFormat), 'UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER', function(unit)
+		local role = UnitGroupRolesAssigned(unit)
+		if role ~= 'HEALER' then return end
+
+		local powerType = UnitPowerType(unit)
+		local min = UnitPower(unit, powerType)
+		if min ~= 0 then
+			return E:GetFormattedText(textFormat, min, UnitPowerMax(unit, powerType))
+		end
+	end)
+
 	E:AddTag(format('mana:%s', tagFormat), 'UNIT_MANA UNIT_MAXMANA', function(unit)
+		local min = UnitPower(unit, SPELL_POWER_MANA)
+		if min ~= 0 then
+			return E:GetFormattedText(textFormat, min, UnitPowerMax(unit, SPELL_POWER_MANA))
+		end
+	end)
+
+	E:AddTag(format('mana:%s:healeronly', tagFormat), 'UNIT_MANA UNIT_MAXMANA', function(unit)
+		local role = UnitGroupRolesAssigned(unit)
+		if role ~= 'HEALER' then return end
+
 		local min = UnitPower(unit, SPELL_POWER_MANA)
 		if min ~= 0 then
 			return E:GetFormattedText(textFormat, min, UnitPowerMax(unit, SPELL_POWER_MANA))
@@ -253,7 +266,25 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 			end
 		end)
 
+		E:AddTag(format('power:%s:shortvalue:healeronly', tagFormat), 'UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER', function(unit)
+			local role = UnitGroupRolesAssigned(unit)
+			if role ~= 'HEALER' then return end
+
+			local powerType = UnitPowerType(unit)
+			local min = UnitPower(unit, powerType)
+			if min ~= 0 and tagFormat ~= 'deficit' then
+				return E:GetFormattedText(textFormat, min, UnitPowerMax(unit, powerType), nil, true)
+			end
+		end)
+
 		E:AddTag(format('mana:%s:shortvalue', tagFormat), 'UNIT_MANA UNIT_MAXMANA', function(unit)
+			return E:GetFormattedText(textFormat, UnitPower(unit, SPELL_POWER_MANA), UnitPowerMax(unit, SPELL_POWER_MANA), nil, true)
+		end)
+
+		E:AddTag(format('mana:%s:shortvalue:healeronly', tagFormat), 'UNIT_MANA UNIT_MAXMANA', function(unit)
+			local role = UnitGroupRolesAssigned(unit)
+			if role ~= 'HEALER' then return end
+
 			return E:GetFormattedText(textFormat, UnitPower(unit, SPELL_POWER_MANA), UnitPowerMax(unit, SPELL_POWER_MANA), nil, true)
 		end)
 
@@ -422,6 +453,16 @@ E:AddTag('power:max', 'UNIT_DISPLAYPOWER UNIT_MAXPOWER', function(unit)
 	return E:GetFormattedText('CURRENT', max, max)
 end)
 
+E:AddTag('power:max:healeronly', 'UNIT_DISPLAYPOWER UNIT_MAXPOWER', function(unit)
+	local role = UnitGroupRolesAssigned(unit)
+	if role ~= 'HEALER' then return end
+
+	local powerType = UnitPowerType(unit)
+	local max = UnitPowerMax(unit, powerType)
+
+	return E:GetFormattedText('CURRENT', max, max)
+end)
+
 E:AddTag('power:max:shortvalue', 'UNIT_DISPLAYPOWER UNIT_MAXPOWER', function(unit)
 	local pType = UnitPowerType(unit)
 	local max = UnitPowerMax(unit, pType)
@@ -429,7 +470,26 @@ E:AddTag('power:max:shortvalue', 'UNIT_DISPLAYPOWER UNIT_MAXPOWER', function(uni
 	return E:GetFormattedText('CURRENT', max, max, nil, true)
 end)
 
+E:AddTag('power:max:shortvalue:healeronly', 'UNIT_DISPLAYPOWER UNIT_MAXPOWER', function(unit)
+	local role = UnitGroupRolesAssigned(unit)
+	if role ~= 'HEALER' then return end
+
+	local pType = UnitPowerType(unit)
+	local max = UnitPowerMax(unit, pType)
+
+	return E:GetFormattedText('CURRENT', max, max, nil, true)
+end)
+
 E:AddTag('mana:max:shortvalue', 'UNIT_MAXPOWER', function(unit)
+	local max = UnitPowerMax(unit, SPELL_POWER_MANA)
+
+	return E:GetFormattedText('CURRENT', max, max, nil, true)
+end)
+
+E:AddTag('mana:max:shortvalue:healeronly', 'UNIT_MAXPOWER', function(unit)
+	local role = UnitGroupRolesAssigned(unit)
+	if role ~= 'HEALER' then return end
+
 	local max = UnitPowerMax(unit, SPELL_POWER_MANA)
 
 	return E:GetFormattedText('CURRENT', max, max, nil, true)
@@ -740,6 +800,15 @@ E:AddTag('name:abbrev', 'UNIT_NAME_UPDATE', function(unit)
 	local name = UnitName(unit)
 	if name and strfind(name, '%s') then
 		name = Abbrev(name)
+	end
+
+	return name
+end)
+
+E:AddTag('name:first', 'UNIT_NAME_UPDATE', function(unit)
+	local name = UnitName(unit)
+	if name and strfind(name, '%s') then
+		name = strmatch(name, '^(%S+)')
 	end
 
 	return name
@@ -1322,18 +1391,30 @@ E.TagInfo = {
 		['additionalmana:deficit:shortvalue'] = { category = 'Mana', description = "" },
 		['permana'] = { category = 'Mana', description = "Displays the unit's mana percentage without decimals" },
 		['curmana'] = { category = 'Mana', description = "Displays the unit's current mana" },
+		['mana:current-max-percent:healeronly'] = { category = 'Mana', description = "Displays the current and max mana of the unit, separated by a dash (% when not full) if their role is set to healer" },
 		['mana:current-max-percent'] = { category = 'Mana', description = "Displays the current and max mana of the unit, separated by a dash (% when not full)" },
+		['mana:current-max:healeronly'] = { category = 'Mana', description = "Displays the unit's current and maximum mana, separated by a dash if their role is set to healer" },
 		['mana:current-max'] = { category = 'Mana', description = "Displays the unit's current and maximum mana, separated by a dash" },
+		['mana:current-percent:healeronly'] = { category = 'Mana', description = "Displays the current mana of the unit and % when not full if their role is set to healer" },
 		['mana:current-percent'] = { category = 'Mana', description = "Displays the current mana of the unit and % when not full" },
+		['mana:current:healeronly'] = { category = 'Mana', description = "Displays the unit's current mana if their role is set to healer" },
 		['mana:current'] = { category = 'Mana', description = "Displays the unit's current mana" },
+		['mana:deficit:healeronly'] = { category = 'Mana', description = "Displays the player's mana as a deficit if their role is set to healer" },
 		['mana:deficit'] = { category = 'Mana', description = "Displays the player's mana as a deficit" },
+		['mana:percent:healeronly'] = { category = 'Mana', description = "Displays the player's mana as a percentage if their role is set to healer" },
 		['mana:percent'] = { category = 'Mana', description = "Displays the player's mana as a percentage" },
 		['maxmana'] = { category = 'Mana', description = "Displays the max amount of mana the unit can have" },
+		['mana:current-max-percent:shortvalue:healeronly'] = { category = 'Mana', description = "" },
 		['mana:current-max-percent:shortvalue'] = { category = 'Mana', description = "" },
+		['mana:current-max:shortvalue:healeronly'] = { category = 'Mana', description = "" },
 		['mana:current-max:shortvalue'] = { category = 'Mana', description = "" },
+		['mana:current-percent:shortvalue:healeronly'] = { category = 'Mana', description = "" },
 		['mana:current-percent:shortvalue'] = { category = 'Mana', description = "" },
+		['mana:current:shortvalue:healeronly'] = { category = 'Mana', description = "" },
 		['mana:current:shortvalue'] = { category = 'Mana', description = "" },
+		['mana:deficit:shortvalue:healeronly'] = { category = 'Mana', description = "" },
 		['mana:deficit:shortvalue'] = { category = 'Mana', description = "" },
+		['mana:max:shortvalue:healeronly'] = { category = 'Mana', description = "" },
 		['mana:max:shortvalue'] = { category = 'Mana', description = "" },
 	-- Miscellaneous
 		['race'] = { category = 'Miscellaneous', description = "Displays the race" },
@@ -1343,6 +1424,7 @@ E.TagInfo = {
 		['name:abbrev:short'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (limited to 10 letters)" },
 		['name:abbrev:veryshort'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (limited to 5 letters)" },
 		['name:abbrev'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (e.g. 'Shadowfury Witch Doctor' becomes 'S. W. Doctor')" },
+		['name:first'] = { category = 'Names', description = "Displays the first word of the unit's name" },
 		['name:last'] = { category = 'Names', description = "Displays the last word of the unit's name" },
 		['name:long:status'] = { category = 'Names', description = "Replace the name of the unit with 'DEAD' or 'OFFLINE' if applicable (limited to 20 letters)" },
 		['name:long:translit'] = { category = 'Names', description = "Displays the name of the unit with transliteration for cyrillic letters (limited to 20 letters)" },
@@ -1372,18 +1454,31 @@ E.TagInfo = {
 		['maxpp'] = { category = 'Power', description = "Displays the max amount of power of the unit in whole numbers without decimals" },
 		['missingpp'] = { category = 'Power', description = "Displays the missing power of the unit in whole numbers when not at full power" },
 		['perpp'] = { category = 'Power', description = "Displays the unit's percentage power without decimals" },
+		['power:current-max-percent:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash (% when not full power) if their role is set to healer" },
 		['power:current-max-percent:shortvalue'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash (% when not full power)" },
+		['power:current-max-percent:healeronly'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash (% when not full power) if their role is set to healer" },
 		['power:current-max-percent'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash (% when not full power)" },
+		['power:current-max:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash if their role is set to healer" },
 		['power:current-max:shortvalue'] = { category = 'Power', description = "Shortvalue of the current power and max power, separated by a dash" },
+		['power:current-max:healeronly'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash if their role is set to healer" },
 		['power:current-max'] = { category = 'Power', description = "Displays the current power and max power, separated by a dash" },
+		['power:current-percent:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the current power and power as a percentage, separated by a dash if their role is set to healer" },
 		['power:current-percent:shortvalue'] = { category = 'Power', description = "Shortvalue of the current power and power as a percentage, separated by a dash" },
+		['power:current-percent:healeronly'] = { category = 'Power', description = "Displays the current power and power as a percentage, separated by a dash if their role is set to healer" },
 		['power:current-percent'] = { category = 'Power', description = "Displays the current power and power as a percentage, separated by a dash" },
+		['power:current:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the unit's current amount of power (e.g. 4k instead of 4000) if their role is set to healer" },
 		['power:current:shortvalue'] = { category = 'Power', description = "Shortvalue of the unit's current amount of power (e.g. 4k instead of 4000)" },
+		['power:current:healeronly'] = { category = 'Power', description = "Displays the unit's current amount of power if their role is set to healer" },
 		['power:current'] = { category = 'Power', description = "Displays the unit's current amount of power" },
+		['power:deficit:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the power as a deficit (Total Power - Current Power = -Deficit) if their role is set to healer" },
 		['power:deficit:shortvalue'] = { category = 'Power', description = "Shortvalue of the power as a deficit (Total Power - Current Power = -Deficit)" },
+		['power:deficit:healeronly'] = { category = 'Power', description = "Displays the power as a deficit (Total Power - Current Power = -Deficit) if their role is set to healer" },
 		['power:deficit'] = { category = 'Power', description = "Displays the power as a deficit (Total Power - Current Power = -Deficit)" },
+		['power:max:shortvalue:healeronly'] = { category = 'Power', description = "Shortvalue of the unit's maximum power if their role is set to healer" },
 		['power:max:shortvalue'] = { category = 'Power', description = "Shortvalue of the unit's maximum power" },
+		['power:max:healeronly'] = { category = 'Power', description = "Displays the unit's maximum power if their role is set to healer" },
 		['power:max'] = { category = 'Power', description = "Displays the unit's maximum power" },
+		['power:percent:healeronly'] = { category = 'Power', description = "Displays the unit's power as a percentage if their role is set to healer" },
 		['power:percent'] = { category = 'Power', description = "Displays the unit's power as a percentage" },
 	-- PvP
 		['arena:number'] = { category = 'PvP', description = "Displays the arena number 1-5" },

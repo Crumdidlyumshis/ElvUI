@@ -468,7 +468,10 @@ P.nameplates = {
 	alwaysShowTargetHealth = true,
 
 	colors = {
+		preferGlowColor = true,
 		glowColor = {r = 1, g = 1, b = 1, a = 1},
+		lowHealthColor = {r = 1, g = 1, b = 0.3, a = 1},
+		lowHealthHalf = {r = 1, g = 0.3, b = 0.3, a = 1},
 		castColor = {r = 1, g = 0.81, b = 0},
 		castNoInterruptColor = {r = 0.78, g = 0.25, b = 0.25},
 		castInterruptedColor = {r = 0.30, g = 0.30, b = 0.30},
@@ -580,7 +583,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -594,7 +597,7 @@ P.nameplates = {
 			name = {
 				enable = true,
 				useClassColor = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -605,6 +608,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = false,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -617,6 +621,17 @@ P.nameplates = {
 				enable = true,
 				width = 150,
 				height = 8,
+				nameLength = 0,
+				displayTarget = false,
+				displayTargetClass = true,
+				targetStyle = "APPEND",
+				targetAnchorPoint = "CENTER",
+				targetJustifyH = "LEFT",
+				targetXOffset = 0,
+				targetYOffset = 0,
+				targetFont = "PT Sans Narrow",
+				targetFontOutline = "OUTLINE",
+				targetFontSize = 11,
 				hideSpellName = false,
 				hideTime = false,
 				textPosition = "BELOW",
@@ -719,7 +734,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -733,7 +748,7 @@ P.nameplates = {
 			name = {
 				enable = true,
 				useClassColor = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -744,6 +759,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = true,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -756,6 +772,17 @@ P.nameplates = {
 				enable = true,
 				width = 150,
 				height = 8,
+				nameLength = 0,
+				displayTarget = false,
+				displayTargetClass = true,
+				targetStyle = "APPEND",
+				targetAnchorPoint = "CENTER",
+				targetJustifyH = "LEFT",
+				targetXOffset = 0,
+				targetYOffset = 0,
+				targetFont = "PT Sans Narrow",
+				targetFontOutline = "OUTLINE",
+				targetFontSize = 11,
 				hideSpellName = false,
 				hideTime = false,
 				textPosition = "BELOW",
@@ -866,7 +893,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -878,7 +905,7 @@ P.nameplates = {
 			},
 			name = {
 				enable = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -889,6 +916,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = true,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -901,6 +929,17 @@ P.nameplates = {
 				enable = true,
 				width = 150,
 				height = 8,
+				nameLength = 0,
+				displayTarget = false,
+				displayTargetClass = true,
+				targetStyle = "APPEND",
+				targetAnchorPoint = "CENTER",
+				targetJustifyH = "LEFT",
+				targetXOffset = 0,
+				targetYOffset = 0,
+				targetFont = "PT Sans Narrow",
+				targetFontOutline = "OUTLINE",
+				targetFontSize = 11,
 				hideSpellName = false,
 				hideTime = false,
 				textPosition = "BELOW",
@@ -1018,7 +1057,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -1030,7 +1069,7 @@ P.nameplates = {
 			},
 			name = {
 				enable = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -1041,6 +1080,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = true,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -1053,6 +1093,17 @@ P.nameplates = {
 				enable = true,
 				width = 150,
 				height = 8,
+				nameLength = 0,
+				displayTarget = false,
+				displayTargetClass = true,
+				targetStyle = "APPEND",
+				targetAnchorPoint = "CENTER",
+				targetJustifyH = "LEFT",
+				targetXOffset = 0,
+				targetYOffset = 0,
+				targetFont = "PT Sans Narrow",
+				targetFontOutline = "OUTLINE",
+				targetFontSize = 11,
 				hideSpellName = false,
 				hideTime = false,
 				textPosition = "BELOW",
@@ -1170,6 +1221,51 @@ P.nameplates = {
 		}
 	}
 }
+
+for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAYER = "[guild:brackets]", FRIENDLY_NPC = "[npctitle]", ENEMY_NPC = "[npctitle]"} do
+	P.nameplates.units[unit].nameOnly = false
+	P.nameplates.units[unit].power = {
+		enable = false,
+		smoothbars = false,
+		useClassColor = false,
+		hideWhenEmpty = false,
+		width = 150,
+		height = 8,
+		xOffset = 0,
+		yOffset = -10,
+		anchorPoint = "CENTER",
+		text = {
+			enable = false,
+			format = "[power:percent]",
+			position = "CENTER",
+			parent = "Health",
+			xOffset = 0,
+			yOffset = -10,
+			font = "PT Sans Narrow",
+			fontOutline = "OUTLINE",
+			fontSize = 11
+		}
+	}
+	P.nameplates.units[unit].portrait = {
+		enable = false,
+		position = "RIGHT",
+		height = 28,
+		width = 28,
+		xOffset = 3,
+		yOffset = -5
+	}
+	P.nameplates.units[unit].title = {
+		enable = false,
+		format = titleFormat,
+		position = "BOTTOM",
+		parent = "Health",
+		xOffset = 0,
+		yOffset = -2,
+		font = "PT Sans Narrow",
+		fontOutline = "OUTLINE",
+		fontSize = 11
+	}
+end
 
 local TopAuras = {
 	barColor = { r = 0, g = .8, b = 0 },
@@ -1548,6 +1644,10 @@ P.unitframe = {
 			overhealabsorbs = {r = 1, g = 0, b = 0, a = 0.25},
 			maxOverflow = 0,
 		},
+		powerPrediction = {
+			enable = false,
+			color = {r = 1, g = 0.2, b = 0.2, a = 1},
+		},
 		classResources = {
 			comboPoints = {
 				[1] = {r = 0.69, g = 0.31, b = 0.31},
@@ -1572,6 +1672,11 @@ P.unitframe = {
 			targetGlow = {
 				enable = true,
 				class = true,
+				color = {r = 1, g = 1, b = 1, a = 1}
+			},
+			focusGlow = {
+				enable = false,
+				class = false,
 				color = {r = 1, g = 1, b = 1, a = 1}
 			},
 			mouseoverGlow = {
@@ -1604,6 +1709,7 @@ P.unitframe = {
 			colorOverride = "USE_DEFAULT",
 			disableMouseoverGlow = false,
 			disableTargetGlow = true,
+			disableFocusGlow = true,
 			health = {
 				text_format = "[healthcolor][health:current-percent]",
 				position = "LEFT",
@@ -1635,6 +1741,7 @@ P.unitframe = {
 				height = 10,
 				offset = 0,
 				position = "RIGHT",
+				powerPrediction = false,
 				hideonnpc = false,
 				xOffset = -2,
 				yOffset = 0,
@@ -1847,6 +1954,7 @@ P.unitframe = {
 			middleClickFocus = true,
 			disableMouseoverGlow = false,
 			disableTargetGlow = true,
+			disableFocusGlow = true,
 			health = {
 				text_format = "[healthcolor][health:current-percent]",
 				position = "RIGHT",
@@ -2057,6 +2165,7 @@ P.unitframe = {
 			height = 36,
 			disableMouseoverGlow = false,
 			disableTargetGlow = true,
+			disableFocusGlow = true,
 			health = {
 				text_format = "",
 				position = "RIGHT",
@@ -2186,6 +2295,7 @@ P.unitframe = {
 			height = 36,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = true,
 			health = {
 				text_format = "",
 				position = "RIGHT",
@@ -2317,6 +2427,7 @@ P.unitframe = {
 			},
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = true,
 			health = {
 				text_format = "",
 				position = "RIGHT",
@@ -2494,6 +2605,7 @@ P.unitframe = {
 			height = 26,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = true,
 			health = {
 				text_format = "",
 				position = "RIGHT",
@@ -2625,11 +2737,13 @@ P.unitframe = {
 			},
 			disableMouseoverGlow = false,
 			disableTargetGlow = true,
+			disableFocusGlow = true,
 			health = {
 				text_format = "",
 				position = "RIGHT",
 				yOffset = 0,
 				xOffset = -2,
+				colorHappiness = true,
 			},
 			fader = {
 				enable = true,
@@ -2793,6 +2907,7 @@ P.unitframe = {
 			height = 26,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = true,
 			health = {
 				text_format = "",
 				position = "RIGHT",
@@ -2914,6 +3029,7 @@ P.unitframe = {
 			spacing = 25,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			health = {
 				text_format = "[healthcolor][health:current]",
 				position = "LEFT",
@@ -3073,6 +3189,7 @@ P.unitframe = {
 			colorOverride = "USE_DEFAULT",
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			health = {
 				text_format = "[healthcolor][health:current]",
 				position = "LEFT",
@@ -3242,6 +3359,7 @@ P.unitframe = {
 			groupSpacing = 0,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			health = {
 				text_format = "[healthcolor][health:current-percent]",
 				position = "LEFT",
@@ -3515,6 +3633,7 @@ P.unitframe = {
 			groupSpacing = 0,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			health = {
 				text_format = "[healthcolor][health:deficit]",
 				position = "BOTTOM",
@@ -3728,6 +3847,7 @@ P.unitframe = {
 			groupSpacing = 0,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			health = {
 				text_format = "[healthcolor][health:deficit]",
 				position = "BOTTOM",
@@ -3931,6 +4051,7 @@ P.unitframe = {
 			groupSpacing = 0,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			health = {
 				text_format = "[healthcolor][health:deficit]",
 				position = "BOTTOM",
@@ -4074,6 +4195,7 @@ P.unitframe = {
 			height = 28,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			disableDebuffHighlight = true,
 			name = {
 				position = "CENTER",
@@ -4226,6 +4348,7 @@ P.unitframe = {
 			height = 28,
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
+			disableFocusGlow = false,
 			disableDebuffHighlight = true,
 			name = {
 				position = "CENTER",
@@ -4371,6 +4494,95 @@ P.unitframe = {
 		}
 	}
 }
+
+for _, unit in next, {"player", "target", "focus", "pet", "boss", "arena", "party"} do
+	local db = P.unitframe.units[unit].castbar
+	db.customColor = {
+		enable = false,
+		transparent = false,
+		invertColors = false,
+		useClassColor = false,
+		useCustomBackdrop = false,
+		useReactionColor = false,
+		color = {r = 0.31, g = 0.31, b = 0.31},
+		colorNoInterrupt = {r = 0.78, g = 0.25, b = 0.25},
+		colorInterrupted = {r = 0.30, g = 0.30, b = 0.30},
+		colorBackdrop = {r = 0.5, g = 0.5, b = 0.5, a = 1}
+	}
+	db.customTextFont = {
+		enable = false,
+		font = "PT Sans Narrow",
+		fontSize = 12,
+		fontStyle = "OUTLINE"
+	}
+	db.customTimeFont = CopyTable(db.customTextFont)
+	db.hideName = false
+	db.hideTime = false
+	db.nameLength = 0
+	db.reverse = false
+	db.smoothbars = false
+	db.textColor = {r = 0.84, g = 0.75, b = 0.65, a = 1}
+	db.xOffsetText = 4
+	db.xOffsetTime = -4
+	db.yOffsetText = 0
+	db.yOffsetTime = 0
+
+	if unit == "player" or unit == "pet" or unit == "boss" then
+		db.displayTarget = false
+		db.displayTargetClass = true
+	elseif unit == "arena" or unit == "party" then
+		db.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
+	end
+end
+P.unitframe.units.boss.castbar.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
+
+for _, unit in next, {"party", "raid", "raid40", "raidpet"} do
+	for i, classTag in next, {"DEATHKNIGHT", "DRUID", "HUNTER", "MAGE", "PALADIN", "PRIEST", "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR"} do
+		P.unitframe.units[unit]["CLASS"..i] = classTag
+	end
+end
+
+for _, db in next, P.unitframe.units do
+	if db.power then
+		db.power.autoHide = false
+		db.power.onlyHealer = false
+		db.power.notInCombat = false
+	end
+
+	for _, auraType in next, {"buffs", "debuffs"} do
+		local auras = db[auraType]
+		if auras then
+			auras.countPosition = "BOTTOMRIGHT"
+			auras.countXOffset = 1
+			auras.countYOffset = 1
+			auras.desaturate = true
+			auras.stackAuras = false
+			auras.growthX = "AUTO"
+			auras.growthY = "AUTO"
+			auras.spacing = 0
+			auras.tooltipAnchorType = "ANCHOR_BOTTOMRIGHT"
+			auras.tooltipAnchorX = 0
+			auras.tooltipAnchorY = 0
+			auras.strataAndLevel = {
+				useCustomStrata = false,
+				frameStrata = "LOW",
+				useCustomLevel = false,
+				frameLevel = 1
+			}
+			auras.sourceText = {
+				enable = false,
+				class = true,
+				xOffset = 0,
+				yOffset = 0,
+				length = 0, -- max 12, 0 is off
+				position = "TOP",
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
+				fontSize = 10
+			}
+		end
+	end
+end
 
 --Cooldown
 P.cooldown = {

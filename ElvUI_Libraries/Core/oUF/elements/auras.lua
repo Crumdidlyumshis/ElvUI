@@ -93,7 +93,8 @@ end
 local function onEnter(self)
 	if(not self:IsVisible()) then return end
 
-	GameTooltip:SetOwner(self, self:GetParent().tooltipAnchor)
+	local parent = self:GetParent()
+	GameTooltip:SetOwner(self, parent.tooltipAnchor, parent.tooltipAnchorX or 0, parent.tooltipAnchorY or 0)
 	self:UpdateTooltip()
 end
 
@@ -503,7 +504,7 @@ local function UpdateAuras(self, event, unit)
 end
 
 local function Update(self, event, unit)
-	if(self.unit ~= unit) then return end
+	if((self.isForced and event ~= 'ForceUpdate') or self.unit ~= unit) then return end -- ElvUI changed
 
 	UpdateAuras(self, event, unit)
 

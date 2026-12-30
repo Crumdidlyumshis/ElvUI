@@ -9,8 +9,8 @@ local InCombatLockdown = InCombatLockdown
 local RegisterStateDriver = RegisterStateDriver
 
 function UF:Construct_TankFrames()
-	self:SetScript("OnEnter", UnitFrame_OnEnter)
-	self:SetScript("OnLeave", UnitFrame_OnLeave)
+	self:SetScript("OnEnter", UF.UnitFrame_OnEnter)
+	self:SetScript("OnLeave", UF.UnitFrame_OnLeave)
 
 	self.RaisedElementParent = CreateFrame("Frame", nil, self)
 	self.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, self.RaisedElementParent)
@@ -22,6 +22,7 @@ function UF:Construct_TankFrames()
 	self.RaidTargetIndicator = UF:Construct_RaidIcon(self)
 	self.MouseGlow = UF:Construct_MouseGlow(self)
 	self.TargetGlow = UF:Construct_TargetGlow(self)
+	self.FocusGlow = UF:Construct_FocusGlow(self)
 	self.Fader = UF:Construct_Fader()
 	self.Cutaway = UF:Construct_Cutaway(self)
 
@@ -52,8 +53,9 @@ function UF:Update_TankHeader(header, db)
 	header:Hide()
 	header.db = db
 
-	RegisterStateDriver(header, "visibility", "show")
-	RegisterStateDriver(header, "visibility", "[@raid1,exists] show;hide")
+	if not header.isForced and db.enable then
+		RegisterStateDriver(header, "visibility", "[@raid1,exists] show;hide")
+	end
 
 	local width, height = header:GetSize()
 	header.dirtyWidth, header.dirtyHeight = width, max(height, db.height)

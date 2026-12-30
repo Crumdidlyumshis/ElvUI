@@ -22,9 +22,10 @@ Target Glow Style Option Variables
 function NP:Update_Glow(frame)
 	local showIndicator
 
-	if frame.isTarget then
+	local lowHealth = self.db.lowHealthThreshold > 0
+	if frame.isTarget and (self.db.colors.preferGlowColor or not lowHealth) then
 		showIndicator = 1
-	elseif self.db.lowHealthThreshold > 0 then
+	elseif lowHealth then
 		local health = frame.oldHealthBar:GetValue()
 		local _, maxHealth = frame.oldHealthBar:GetMinMaxValues()
 		local perc = health / maxHealth
@@ -35,6 +36,8 @@ function NP:Update_Glow(frame)
 			else
 				showIndicator = 3
 			end
+		elseif frame.isTarget then
+			showIndicator = 1
 		end
 	end
 
@@ -53,16 +56,8 @@ function NP:Update_Glow(frame)
 	end
 
 	if showIndicator and glowStyle ~= "none" then
-		local r, g, b
-
-		if showIndicator == 1 then
-			local color = self.db.colors.glowColor
-			r, g, b = color.r, color.g, color.b
-		elseif showIndicator == 2 then
-			r, g, b = 1, 0, 0
-		else
-			r, g, b = 1, 1, 0
-		end
+		local color = (showIndicator == 1 and self.db.colors.glowColor) or (showIndicator == 2 and self.db.colors.lowHealthHalf) or self.db.colors.lowHealthColor
+		local r, g, b = color.r, color.g, color.b
 
 		-- Indicators
 		frame.TopIndicator:SetVertexColor(r, g, b)

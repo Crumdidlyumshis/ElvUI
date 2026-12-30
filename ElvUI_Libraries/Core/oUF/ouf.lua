@@ -27,7 +27,7 @@ local function enableTargetUpdate(object)
 
 	local total = 0
 	object:SetScript('OnUpdate', function(self, elapsed)
-		if(not self.unit) then
+		if(not self.unit or self.isForced) then -- ElvUI changed: test frames would pick new random values every time
 			return
 		elseif(total > self.onUpdateFrequency) then
 			self:UpdateAllElements('OnUpdate')

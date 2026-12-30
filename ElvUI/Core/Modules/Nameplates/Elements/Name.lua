@@ -3,42 +3,23 @@ local NP = E:GetModule("NamePlates")
 local LSM = E.Libs.LSM
 
 --Lua functions
-local format = string.format
-local gmatch = gmatch
-local gsub = gsub
-local match = string.match
-local utf8lower = string.utf8lower
-local utf8sub = string.utf8sub
 --WoW API / Variables
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
-local UNKNOWN = UNKNOWN
-
-local function abbrev(name)
-	local letters, lastWord = "", match(name, ".+%s(.+)$")
-	if lastWord then
-		for word in gmatch(name, ".-%s") do
-			local firstLetter = utf8sub(gsub(word, "^[%s%p]*", ""), 1, 1)
-			if firstLetter ~= utf8lower(firstLetter) then
-				letters = format("%s%s. ", letters, firstLetter)
-			end
-		end
-		name = format("%s%s", letters, lastWord)
-	end
-	return name
-end
 
 function NP:Update_Name(frame, triggered)
 	if not triggered then
-		if not self.db.units[frame.UnitType].name.enable then return end
+		if not self.db.units[frame.UnitType].name.enable then
+			self:Update_TagText(frame, frame.Name)
+			return
+		end
 	end
 
 	local name = frame.Name
-	local nameText = frame.UnitName or UNKNOWN
-	name:SetText(self.db.units[frame.UnitType].name.abbrev and abbrev(nameText) or nameText)
+	self:Update_TagText(frame, name, self.db.units[frame.UnitType].name.format)
 
 	if not triggered then
 		name:ClearAllPoints()
-		if self.db.units[frame.UnitType].health.enable or (self.db.alwaysShowTargetHealth and frame.isTarget) then
+		if self:IsHealthShown(frame) then
 			name:SetJustifyH("LEFT")
 			name:SetPoint(E.InversePoints[self.db.units[frame.UnitType].name.position], self.db.units[frame.UnitType].name.parent == "Nameplate" and frame or frame[self.db.units[frame.UnitType].name.parent], self.db.units[frame.UnitType].name.position, self.db.units[frame.UnitType].name.xOffset, self.db.units[frame.UnitType].name.yOffset)
 			name:SetParent(frame.Health)
@@ -60,7 +41,7 @@ function NP:Update_Name(frame, triggered)
 
 	if useClassColor and (frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER") then
 		r, g, b = classColor.r, classColor.g, classColor.b
-	elseif triggered or (not self.db.units[frame.UnitType].health.enable and not frame.isTarget) then
+	elseif triggered or self.db.units[frame.UnitType].nameOnly or (not self.db.units[frame.UnitType].health.enable and not frame.isTarget) then
 		local reactionType = frame.UnitReaction
 		if reactionType then
 			local db = self.db.colors

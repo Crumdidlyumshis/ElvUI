@@ -27,6 +27,7 @@ function UF:Construct_PetFrame(frame)
 	frame.InfoPanel = self:Construct_InfoPanel(frame)
 	frame.MouseGlow = self:Construct_MouseGlow(frame)
 	frame.TargetGlow = self:Construct_TargetGlow(frame)
+	frame.FocusGlow = self:Construct_FocusGlow(frame)
 	frame.Fader = self:Construct_Fader()
 	frame.Cutaway = self:Construct_Cutaway(frame)
 
@@ -80,6 +81,7 @@ function UF:Update_PetFrame(frame, db)
 
 	--Health
 	UF:Configure_HealthBar(frame)
+	frame.Health:SetColorHappiness(E.myclass == "HUNTER" and db.health.colorHappiness or nil)
 
 	--Name
 	UF:UpdateNameSettings(frame)

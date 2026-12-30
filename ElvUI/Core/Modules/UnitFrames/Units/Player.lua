@@ -17,6 +17,7 @@ function UF:Construct_PlayerFrame(frame)
 	frame.Health.frequentUpdates = true
 	frame.Power = self:Construct_PowerBar(frame, true, true, "LEFT")
 	frame.Power.frequentUpdates = true
+	frame.PowerPrediction = self:Construct_PowerPrediction(frame) -- must be AFTER Power
 	frame.Name = self:Construct_NameText(frame)
 	frame.Portrait3D = self:Construct_Portrait(frame, "model")
 	frame.Portrait2D = self:Construct_Portrait(frame, "texture")
@@ -40,11 +41,12 @@ function UF:Construct_PlayerFrame(frame)
 
 	frame.MouseGlow = self:Construct_MouseGlow(frame)
 	frame.TargetGlow = self:Construct_TargetGlow(frame)
+	frame.FocusGlow = self:Construct_FocusGlow(frame)
 	frame.RaidTargetIndicator = self:Construct_RaidIcon(frame)
 	frame.RaidRoleFramesAnchor = self:Construct_RaidRoleFrames(frame)
 	frame.RestingIndicator = self:Construct_RestingIndicator(frame)
 	frame.CombatIndicator = self:Construct_CombatIndicator(frame)
-	frame.PvPText = self:Construct_PvPIndicator(frame)
+	frame.PvPText = self:Construct_PvPText(frame)
 	frame.DebuffHighlight = self:Construct_DebuffHighlight(frame)
 	frame.HealCommBar = self:Construct_HealComm(frame)
 	frame.AuraBars = self:Construct_AuraBarHeader(frame)
@@ -129,10 +131,11 @@ function UF:Update_PlayerFrame(frame, db)
 	UF:UpdateNameSettings(frame)
 
 	--PvP
-	UF:Configure_PVPIndicator(frame)
+	UF:Configure_PVPText(frame)
 
 	--Power
 	UF:Configure_Power(frame)
+	UF:Configure_PowerPrediction(frame)
 
 	--Portrait
 	UF:Configure_Portrait(frame)

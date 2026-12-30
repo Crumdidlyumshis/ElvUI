@@ -1,13 +1,58 @@
 local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
 local ElvUF = E.oUF
+local LC = E.Libs.Compat
 
-local random = random
+local min, random = min, random
 
 local CreateFrame = CreateFrame
+local UnitPowerType = UnitPowerType
+local UnitAffectingCombat = UnitAffectingCombat
+local UnitGroupRolesAssigned = LC.UnitGroupRolesAssigned
+
+function UF:PowerBar_PostVisibility(power, frame)
+	local wasShown = frame.POWERBAR_SHOWN
+	frame.POWERBAR_SHOWN = power:IsShown() and true or false
+
+	if frame.POWERBAR_SHOWN ~= wasShown then
+		UF:Configure_Power(frame, true)
+		UF:Configure_InfoPanel(frame, true)
+
+		if frame.Portrait then
+			UF:Configure_Portrait(frame, true)
+		end
+
+		if frame.HappinessIndicator then
+			UF:Configure_Happiness(frame)
+		end
+
+		if frame.HealCommBar then
+			UF:Configure_HealComm(frame)
+		end
+	end
+end
+
+function UF:PowerBar_SetStatusBarColor(r, g, b)
+	local frame = self.origParent or self:GetParent()
+	if frame and frame.PowerPrediction and frame.PowerPrediction.mainBar then
+		if UF and UF.db and UF.db.colors and UF.db.colors.powerPrediction and UF.db.colors.powerPrediction.enable then
+			local color = UF.db.colors.powerPrediction.color
+			frame.PowerPrediction.mainBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
+		else
+			frame.PowerPrediction.mainBar:SetStatusBarColor(min(r * 1.25, 1), min(g * 1.25, 1), min(b * 1.25, 1))
+		end
+	end
+end
+
+function UF:PowerBar_CombatUpdate() -- mana doesnt change when the combat starts or ends
+	if self.unit then
+		self.Power:ForceUpdate()
+	end
+end
 
 function UF:Construct_PowerBar(frame, bg, text, textPos)
 	local power = CreateFrame("StatusBar", nil, frame)
+	frame.POWERBAR_SHOWN = true -- we need this for autoHide
 	UF.statusbars[power] = true
 
 	power.RaisedElementParent = CreateFrame("Frame", nil, power)
@@ -50,7 +95,7 @@ function UF:Construct_PowerBar(frame, bg, text, textPos)
 	return power
 end
 
-function UF:Configure_Power(frame)
+function UF:Configure_Power(frame, healthUpdate)
 	if not frame.VARIABLES_SET then return end
 	local db = frame.db
 	local power = frame.Power
@@ -60,6 +105,19 @@ function UF:Configure_Power(frame)
 		if not frame:IsElementEnabled("Power") then
 			frame:EnableElement("Power")
 			power:Show()
+
+			if not frame.POWERBAR_SHOWN then
+				frame.POWERBAR_SHOWN = true
+				healthUpdate = true
+			end
+		end
+
+		if db.power.notInCombat then
+			E:RegisterEventForObject("PLAYER_REGEN_ENABLED", frame, UF.PowerBar_CombatUpdate)
+			E:RegisterEventForObject("PLAYER_REGEN_DISABLED", frame, UF.PowerBar_CombatUpdate)
+		else
+			E:UnregisterEventForObject("PLAYER_REGEN_ENABLED", frame, UF.PowerBar_CombatUpdate)
+			E:UnregisterEventForObject("PLAYER_REGEN_DISABLED", frame, UF.PowerBar_CombatUpdate)
 		end
 
 		E:SetSmoothing(power, self.db.smoothbars)
@@ -99,7 +157,7 @@ function UF:Configure_Power(frame)
 			if db.power then db.power.height = 3 end
 			heightChanged = true
 		end
-		if heightChanged then
+		if heightChanged or healthUpdate then
 			--Update health size
 			frame.BOTTOM_OFFSET = UF:GetHealthBottomOffset(frame)
 			UF:Configure_HealthBar(frame)
@@ -197,6 +255,8 @@ function UF:Configure_Power(frame)
 	elseif frame:IsElementEnabled("Power") then
 		frame:DisableElement("Power")
 		power:Hide()
+		E:UnregisterEventForObject("PLAYER_REGEN_ENABLED", frame, UF.PowerBar_CombatUpdate)
+		E:UnregisterEventForObject("PLAYER_REGEN_DISABLED", frame, UF.PowerBar_CombatUpdate)
 		frame:Tag(power.value, "")
 	end
 
@@ -212,8 +272,6 @@ function UF:PostUpdatePowerColor()
 
 	if parent.isForced then
 		local color = ElvUF.colors.power[tokens[random(0, 4)]]
-		self:SetValue(random(1, self.max))
-
 		if not self.colorClass then
 			self:SetStatusBarColor(color[1], color[2], color[3])
 
@@ -224,14 +282,60 @@ function UF:PostUpdatePowerColor()
 	end
 end
 
-function UF:PostUpdatePower(unit)
+local ignorePets = { raidpet = true, pet = true }
+local powerTypesFull = { MANA = true, FOCUS = true, ENERGY = true }
+function UF:UpdatePowerVisibility(parent, unit, cur, max)
+	local db = parent.db and parent.db.power
+	if not db then return end
+
+	local pastVisibility = parent.powerVisibility
+	local visibility = db.autoHide or db.notInCombat or (db.onlyHealer and not ignorePets[parent.unitframeType])
+	parent.powerVisibility = visibility -- so we can only call this when needed
+
+	local barShown = self:IsShown()
+	if visibility then
+		local _, powerType = UnitPowerType(unit)
+		local fullType = powerTypesFull[powerType]
+		local autoHide = not db.autoHide or ((fullType and cur ~= max) or (not fullType and cur ~= 0))
+		local onlyHealer = not db.onlyHealer or ignorePets[parent.unitframeType] or UnitGroupRolesAssigned(unit) == "HEALER"
+		local notInCombat = not db.notInCombat or UnitAffectingCombat("player")
+
+		local shouldShow = parent.isForced or (autoHide and onlyHealer and notInCombat)
+		if shouldShow and not barShown then
+			self:Show()
+
+			UF:PowerBar_PostVisibility(self, parent)
+		elseif not shouldShow and barShown then
+			self:Hide()
+
+			UF:PowerBar_PostVisibility(self, parent)
+		end
+	elseif (pastVisibility ~= visibility) and not barShown then
+		self:Show()
+
+		UF:PowerBar_PostVisibility(self, parent)
+	end
+end
+
+function UF:PostUpdatePower(unit, cur, max)
 	local parent = self.origParent or self:GetParent()
 	if parent.isForced then
-		self:SetValue(random(1, self.max))
+		cur = random(1, 100)
+		max = 100
+
+		self.cur = cur
+		self.max = max
+
+		self:SetMinMaxValues(0, max)
+		self:SetValue(cur)
 	end
 
 	if parent.db and parent.db.power and parent.db.power.hideonnpc then
 		UF:PostNamePosition(parent, unit)
+	end
+
+	if parent.USE_POWERBAR then
+		UF.UpdatePowerVisibility(self, parent, unit, cur, max)
 	end
 
 	--Force update to AdditionalPower in order to reposition text if necessary
