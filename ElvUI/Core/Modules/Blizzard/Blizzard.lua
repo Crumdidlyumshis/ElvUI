@@ -46,10 +46,10 @@ function BL:QuestXPPercent()
 	if not E.db.general.questXPPercent then return end
 
 	local unitXP, unitXPMax = UnitXP('player'), UnitXPMax('player')
-	local xp = GetRewardXP() or GetQuestLogRewardXP()
-	if xp and xp > 0 then
-		local text = _G.QuestInfoXPFrameReceiveText:GetText()
-		if text then _G.QuestInfoXPFrameReceiveText:SetFormattedText('%s (|cff4beb2c+%.2f%%|r)', text, (((unitXP + xp) / unitXPMax) - (unitXP / unitXPMax))*100) end
+	local xp = (_G.QuestInfoFrame.questLog and GetQuestLogRewardXP or GetRewardXP)()
+	if xp and xp > 0 and unitXPMax > 0 then
+		local text = _G.QuestInfoXPFramePoints:GetText()
+		if text then _G.QuestInfoXPFramePoints:SetFormattedText('%s (|cff4beb2c+%.2f%%|r)', text, (((unitXP + xp) / unitXPMax) - (unitXP / unitXPMax))*100) end
 	end
 end
 
@@ -130,6 +130,9 @@ function BL:Initialize()
 	BL:RegisterEvent('ADDON_LOADED')
 
 	BL:PositionVehicleFrame()
+
+	--Add (+X%) to quest rewards experience text
+	BL:SecureHook('QuestInfo_Display', 'QuestXPPercent')
 
 	if not BL:ObjectiveTracker_HasQuestTracker() then
 		BL:ObjectiveTracker_Setup()
