@@ -146,6 +146,9 @@ P.general = {
 			time = 3,
 		},
 		icons = {
+			addons = {
+				enable = true,
+			},
 			tracking = {
 				scale = 0.65,
 				position = "BOTTOMLEFT",
