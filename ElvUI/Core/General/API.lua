@@ -270,7 +270,7 @@ do
 	E.ClassInfoByID = classByID
 	E.ClassInfoByFile = classByFile
 
-	for index = 1, 10 do
+	for index = 1, 11 do
 		local info = GetClassInfo(index)
 		if info then
 			classByID[info.classID] = info
