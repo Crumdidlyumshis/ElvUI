@@ -336,7 +336,8 @@ function NP:Configure_CastBar(frame, configuring)
 	local db = self.db.units[frame.UnitType].castbar
 	local castBar = frame.CastBar
 
-	castBar:SetPoint("TOP", frame.Health, "BOTTOM", db.xOffset, db.yOffset)
+	castBar:ClearAllPoints()
+	castBar:SetPoint(E.InversePoints[db.anchorPoint], frame.PlateAnchor, db.anchorPoint, db.xOffset, db.yOffset)
 
 	if db.showIcon then
 		castBar.Icon:ClearAllPoints()

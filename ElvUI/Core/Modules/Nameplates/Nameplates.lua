@@ -619,6 +619,7 @@ function NP:OnCreated(frame)
 
 	NP:Construct_Tags(unitFrame)
 	unitFrame.Health = NP:Construct_HealthBar(unitFrame)
+	unitFrame.PlateAnchor = NP:Construct_PlateAnchor(unitFrame)
 	unitFrame.Health.Highlight = NP:Construct_Highlight(unitFrame)
 	unitFrame.CutawayHealth = NP:ConstructElement_CutawayHealth(unitFrame)
 	unitFrame.Level = NP:Construct_Level(unitFrame)

@@ -52,7 +52,7 @@ function NP:Configure_Portrait(frame)
 	portrait:ClearAllPoints()
 
 	if frame.Health:IsShown() then
-		portrait:Point(E.InversePoints[db.position], frame.Health, db.position, db.xOffset, db.yOffset)
+		portrait:Point(E.InversePoints[db.position], frame.PlateAnchor, db.position, db.xOffset, db.yOffset)
 	else
 		portrait:Point("RIGHT", frame.Name, "LEFT", -6, 0)
 	end

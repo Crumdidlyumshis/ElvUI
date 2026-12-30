@@ -17,25 +17,6 @@ local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 local CREATED, VISIBLE, HIDDEN = 2, 1, 0
 
-local positionValues = {
-	BOTTOMLEFT = "TOP",
-	BOTTOMRIGHT = "TOP",
-	LEFT = "RIGHT",
-	RIGHT = "LEFT",
-	TOPLEFT = "BOTTOM",
-	TOPRIGHT = "BOTTOM"
-}
-
-local positionValues2 = {
-	BOTTOMLEFT = "BOTTOM",
-	BOTTOMRIGHT = "BOTTOM",
-	LEFT = "LEFT",
-	RIGHT = "RIGHT",
-	TOPLEFT = "TOP",
-	TOPRIGHT = "TOP"
-}
-
-
 local RaidIconBit = {
 	["STAR"] = 0x00100000,
 	["CIRCLE"] = 0x00200000,
@@ -402,7 +383,7 @@ function NP:Configure_Auras(frame, auraType)
 	auras:SetWidth(db.perrow * db.size + ((db.perrow - 1) * db.spacing))
 	auras:SetHeight(db.numrows * ((db.keepSizeRatio and db.size) or db.height) + ((db.numrows - 1) * db.spacing))
 	auras:ClearAllPoints()
-	auras:SetPoint(positionValues[db.anchorPoint], db.attachTo == "BUFFS" and frame.Buffs or frame.Health, positionValues2[db.anchorPoint], db.xOffset, db.yOffset)
+	auras:SetPoint(E.InversePoints[db.anchorPoint], db.attachTo == "BUFFS" and frame.Buffs or frame.PlateAnchor, db.anchorPoint, db.xOffset, db.yOffset)
 end
 
 function NP:ConstructElement_Auras(frame, auraType)

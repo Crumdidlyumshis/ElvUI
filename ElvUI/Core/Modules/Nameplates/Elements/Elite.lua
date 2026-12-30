@@ -35,7 +35,11 @@ function NP:Configure_Elite(frame)
 	icon:SetParent(frame.Health:IsShown() and frame.Health or frame)
 	icon:Size(db.size)
 	icon:ClearAllPoints()
-	icon:Point(db.position, db.xOffset, db.yOffset)
+	if frame.Health:IsShown() then
+		icon:Point(E.InversePoints[db.position], frame.PlateAnchor, db.position, db.xOffset, db.yOffset)
+	else
+		icon:Point(db.position, db.xOffset, db.yOffset)
+	end
 end
 
 function NP:Construct_Elite(frame)

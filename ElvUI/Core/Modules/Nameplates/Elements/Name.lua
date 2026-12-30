@@ -21,7 +21,7 @@ function NP:Update_Name(frame, triggered)
 		name:ClearAllPoints()
 		if self:IsHealthShown(frame) then
 			name:SetJustifyH("LEFT")
-			name:SetPoint(E.InversePoints[self.db.units[frame.UnitType].name.position], self.db.units[frame.UnitType].name.parent == "Nameplate" and frame or frame[self.db.units[frame.UnitType].name.parent], self.db.units[frame.UnitType].name.position, self.db.units[frame.UnitType].name.xOffset, self.db.units[frame.UnitType].name.yOffset)
+			name:SetPoint(E.InversePoints[self.db.units[frame.UnitType].name.position], self:GetTextAnchor(frame, self.db.units[frame.UnitType].name.parent), self.db.units[frame.UnitType].name.position, self.db.units[frame.UnitType].name.xOffset, self.db.units[frame.UnitType].name.yOffset)
 			name:SetParent(frame.Health)
 		else
 			name:SetJustifyH("CENTER")

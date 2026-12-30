@@ -69,7 +69,7 @@ function NP:Configure_Power(frame)
 	local power = frame.Power
 
 	power:ClearAllPoints()
-	power:Point(E.InversePoints[db.anchorPoint], frame.Health, db.anchorPoint, db.xOffset, db.yOffset)
+	power:Point(E.InversePoints[db.anchorPoint], frame.PlateAnchor, db.anchorPoint, db.xOffset, db.yOffset)
 	power:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
 	self:Configure_PowerScale(frame, frame.currentScale or 1)
 
@@ -77,7 +77,7 @@ function NP:Configure_Power(frame)
 
 	if db.text.enable then
 		power.Text:ClearAllPoints()
-		power.Text:Point(E.InversePoints[db.text.position], db.text.parent == "Nameplate" and frame or frame[db.text.parent], db.text.position, db.text.xOffset, db.text.yOffset)
+		power.Text:Point(E.InversePoints[db.text.position], self:GetTextAnchor(frame, db.text.parent), db.text.position, db.text.xOffset, db.text.yOffset)
 		power.Text:FontTemplate(LSM:Fetch("font", db.text.font), db.text.fontSize, db.text.fontOutline)
 		self:Update_TagText(frame, power.Text, db.text.format)
 		power.Text:Show()

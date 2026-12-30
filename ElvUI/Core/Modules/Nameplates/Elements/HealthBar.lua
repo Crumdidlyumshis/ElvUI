@@ -143,7 +143,24 @@ function NP:Update_HealthBar(frame)
 	end
 end
 
+-- retail places everything on the nameplate, which has the health bar in its center
+function NP:Construct_PlateAnchor(frame)
+	local anchor = CreateFrame("Frame", nil, frame)
+	anchor:SetPoint("LEFT", frame.Health, "LEFT")
+	anchor:SetPoint("RIGHT", frame.Health, "RIGHT")
+	anchor:SetHeight(30)
+
+	return anchor
+end
+
+function NP:GetTextAnchor(frame, parent)
+	return parent == "Nameplate" and frame.PlateAnchor or frame[parent]
+end
+
 function NP:Configure_HealthBarScale(frame, scale, noPlayAnimation)
+	local friendly = frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC"
+	frame.PlateAnchor:SetHeight((friendly and self.db.plateSize.friendlyHeight or self.db.plateSize.enemyHeight) * scale)
+
 	if noPlayAnimation then
 		frame.Health:SetWidth(self.db.units[frame.UnitType].health.width * scale)
 		frame.Health:SetHeight(self.db.units[frame.UnitType].health.height * scale)
@@ -173,7 +190,7 @@ function NP:Configure_HealthBar(frame, configuring)
 
 		if db.text.enable then
 			healthBar.Text:ClearAllPoints()
-			healthBar.Text:Point(E.InversePoints[db.text.position], db.text.parent == "Nameplate" and frame or frame[db.text.parent], db.text.position, db.text.xOffset, db.text.yOffset)
+			healthBar.Text:Point(E.InversePoints[db.text.position], self:GetTextAnchor(frame, db.text.parent), db.text.position, db.text.xOffset, db.text.yOffset)
 			healthBar.Text:FontTemplate(LSM:Fetch("font", db.text.font), db.text.fontSize, db.text.fontOutline)
 			healthBar.Text:Show()
 		else

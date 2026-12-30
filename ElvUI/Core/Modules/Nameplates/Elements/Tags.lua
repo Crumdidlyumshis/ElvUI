@@ -267,7 +267,7 @@ function NP:Update_Title(frame)
 
 	title:ClearAllPoints()
 	if frame.Health:IsShown() then
-		title:SetPoint(E.InversePoints[db.position], db.parent == "Nameplate" and frame or frame[db.parent], db.position, db.xOffset, db.yOffset)
+		title:SetPoint(E.InversePoints[db.position], NP:GetTextAnchor(frame, db.parent), db.position, db.xOffset, db.yOffset)
 		title:SetParent(frame.Health)
 	else
 		title:SetPoint("TOP", frame.Name, "BOTTOM")
