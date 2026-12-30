@@ -7,7 +7,7 @@ local select = select
 --WoW API / Variables
 
 S:AddCallback("Skin_ArenaRegistrar", function()
-	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.arenaregistrar then return end
+	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.arenaRegistrar then return end
 
 	ArenaRegistrarFrame:StripTextures(true)
 	ArenaRegistrarFrame:CreateBackdrop("Transparent")

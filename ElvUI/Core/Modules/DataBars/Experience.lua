@@ -7,6 +7,7 @@ local min, type, format = min, type, format
 local pairs, error = pairs, error
 
 local CreateFrame = CreateFrame
+local hooksecurefunc = hooksecurefunc
 local GetXPExhaustion = GetXPExhaustion
 local GetQuestLogRewardXP = GetQuestLogRewardXP
 local SelectQuestLogEntry = SelectQuestLogEntry
@@ -14,6 +15,7 @@ local GetNumQuestLogEntries = GetNumQuestLogEntries
 local GetQuestLogSelection = GetQuestLogSelection
 local GetQuestLogTitle = GetQuestLogTitle
 local IsXPUserDisabled = IsXPUserDisabled
+local IsQuestWatched = IsQuestWatched
 local UnitXP, UnitXPMax = UnitXP, UnitXPMax
 local GameTooltip = GameTooltip
 local ToggleDropDownMenu = ToggleDropDownMenu
@@ -31,7 +33,7 @@ function DB:ExperienceBar_CheckQuests(_, completedOnly)
 		name, _, _, _, isHeader, _, isComplete, _, questID = GetQuestLogTitle(i)
 		if isHeader then
 			currentZoneCheck = bar.db.questCurrentZoneOnly and currentZone == name or not bar.db.questCurrentZoneOnly
-		elseif currentZoneCheck and (not completedOnly or isComplete == 1) then
+		elseif currentZoneCheck and (not bar.db.questTrackedOnly or IsQuestWatched(i)) and (not completedOnly or isComplete == 1) then
 			local previousQuest = GetQuestLogSelection() -- save previous quest
 
 			SelectQuestLogEntry(i)
@@ -147,6 +149,13 @@ function DB:ExperienceBar_QuestXP()
 		for _, func in pairs(DB.CustomQuestXPWatchers) do
 			func(QuestLogXP)
 		end
+	end
+end
+
+function DB:ExperienceBar_QuestWatch() -- tracking a quest has no event
+	local db = DB.db.experience
+	if db.enable and db.questTrackedOnly then
+		DB:ExperienceBar_QuestXP()
 	end
 end
 
@@ -267,5 +276,9 @@ function DB:ExperienceBar()
 	DB:RegisterEvent('UPDATE_EXPANSION_LEVEL', 'ExperienceBar_Toggle')
 	DB:RegisterEvent('DISABLE_XP_GAIN', 'ExperienceBar_Toggle')
 	DB:RegisterEvent('ENABLE_XP_GAIN', 'ExperienceBar_Toggle')
+
+	hooksecurefunc('AddQuestWatch', DB.ExperienceBar_QuestWatch)
+	hooksecurefunc('RemoveQuestWatch', DB.ExperienceBar_QuestWatch)
+
 	DB:ExperienceBar_Toggle()
 end
