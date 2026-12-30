@@ -6,9 +6,6 @@ local ACH = E.Libs.ACH
 
 local CopyTable = CopyTable
 
--- local DebuffColors = E.Libs.Dispel:GetDebuffTypeColor()
-local DebuffColors = DebuffTypeColor
-
 local SharedOptions = {
 	showDuration = ACH:Toggle(L["Duration Enable"], nil, 1),
 	smoothbars = ACH:Toggle(L["Smooth Bars"], L["Bars will transition smoothly."], 2),
@@ -81,7 +78,7 @@ do
 
 	local order = { none = 0, Magic = 1, Curse = 2, Disease = 3, Poison = 4, EnemyNPC = 11, BadDispel = 12, Bleed = 13, Stealable = 14 }
 	for key in next, P.general.debuffColors do -- Blizzards table is missing the ones we added
-		if DebuffColors[key] or key ~= 'Bleed' then -- nothing marks bleeds on 3.3.5a
+		if key ~= 'Bleed' then -- nothing marks bleeds on 3.3.5a
 			Auras.args.debuffColors.args[key] = ACH:Color(key == 'none' and 'None' or key, nil, order[key] or -1, nil, 120)
 		end
 	end
