@@ -18,7 +18,6 @@ local toggles = {
 	character = L["Character Frame"],
 	debug = L["Debug Tools"],
 	dressingroom = L["DRESSUP_FRAME"],
-	eventLog = L["Event Log"],
 	friends = format('%s & %s', L["Friends"], L["Guild"]),
 	gossip = L["Gossip Frame"],
 	guildregistrar = L["Guild Registrar"],

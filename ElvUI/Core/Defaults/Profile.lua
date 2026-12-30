@@ -24,7 +24,6 @@ P.general = {
 	enhancedPvpMessages = true,
 	objectiveFrameHeight = 480,
 	objectiveFrameAutoHide = true,
-	objectiveFrameAutoHideInKeystone = false,
 	bonusObjectivePosition = 'LEFT',
 	vehicleSeatIndicatorSize = 128,
 	resurrectSound = false,
