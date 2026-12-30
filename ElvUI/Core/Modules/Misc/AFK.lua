@@ -3,10 +3,10 @@ local AFK = E:GetModule('AFK')
 local CH = E:GetModule('Chat')
 
 local _G = _G
-local floor = floor
+local floor, random = floor, random
 local unpack = unpack
-local tostring, pcall = tostring, pcall
-local format, strsub, gsub = format, strsub, gsub
+local tostring, pcall, type = tostring, pcall, type
+local format, strsub, strlower, strmatch, gsub = format, strsub, strlower, strmatch, gsub
 
 local CloseAllWindows = CloseAllWindows
 local CreateFrame = CreateFrame
@@ -35,12 +35,38 @@ local CAMERA_SPEED = 0.035
 local DEFAULT_ANIMATION = 'dance'
 
 local animations = {
-	wave = { id = 67, facing = 6, wait = 40, duration = 2.3 }, -- start animation
+	-- without a duration it plays once, otherwise it repeats and stops at the end of the pass that reaches it
+	wave = { id = 67, facing = 6, wait = 40 }, -- start animation
 	dance = { id = 69, facing = 6, wait = 30, duration = 300 },
-	salute = { id = 113, facing = 6, wait = 30, duration = 5 },
+	salute = { id = 113, facing = 6, wait = 30 },
 	talk = { id = 60, facing = 6.2, wait = 15, duration = 10 },
-	shy = { id = 83, facing = 6.2, wait = 30, duration = 10 },
-	roar = { id = 74, facing = 6, wait = 30, duration = 5 }
+	shy = { id = 83, facing = 6.2, wait = 30 },
+	roar = { id = 74, facing = 6, wait = 30 }
+}
+
+-- Length (ms) of the animations from the models, there is no way to ask the client for these on 3.3.5a.
+-- Most dances are split into parts: { length, first roll, last roll }, the client rolls which one to play.
+local lengths = {
+	bloodelffemale = { wave = 2300, dance = { { 5867, 0, 10921 }, { 7234, 10922, 21843 }, { 4267, 21844, 32765 } }, salute = 2567, talk = { { 4000, 0, 16382 }, { 2067, 16383, 32765 } }, shy = 2566, roar = 1900 },
+	bloodelfmale = { wave = 1333, dance = { { 7300, 0, 10921 }, { 6400, 10922, 13651 }, { 7134, 13652, 19112 }, { 867, 19113, 30034 }, { 3833, 30035, 32764 } }, salute = 1833, talk = 2000, shy = 3866, roar = 1500 },
+	draeneifemale = { wave = 2867, dance = { { 3667, 0, 4679 }, { 6000, 10922, 18721 }, { 7334, 21844, 32763 } }, salute = 3333, talk = 3000, shy = 3166, roar = 2167 },
+	draeneimale = { wave = 2666, dance = { { 3166, 0, 10921 }, { 7333, 10922, 21843 }, { 3266, 21844, 32765 } }, salute = 2666, talk = 3334, shy = 3333, roar = 3500 },
+	dwarffemale = { wave = 2000, dance = { { 800, 0, 10921 }, { 1600, 10922, 21843 }, { 866, 21844, 32765 } }, salute = 1666, talk = 2000, shy = 4533, roar = 3300 },
+	dwarfmale = { wave = 2000, dance = { { 3000, 0, 8190 }, { 1000, 8191, 16381 }, { 1000, 16382, 24572 }, { 1133, 24573, 32763 } }, salute = 1667, talk = 2000, shy = 4534, roar = 3000 },
+	gnomefemale = { wave = 2833, dance = { { 5500, 0, 3388 }, { 2967, 3389, 14687 }, { 6666, 14688, 25986 }, { 4166, 25987, 32765 } }, salute = 1500, talk = 4000, shy = 6600, roar = 2334 },
+	gnomemale = { wave = 2833, dance = { { 5534, 0, 3275 }, { 2167, 3276, 9828 }, { 1000, 9829, 11466 }, { 2000, 11467, 13650 }, { 2000, 13651, 32766 } }, salute = 1500, talk = 4000, shy = 6166, roar = 2334 },
+	humanfemale = { wave = 2667, dance = { { 2133, 0, 10921 }, { 6333, 10922, 21843 }, { 1333, 21844, 32765 } }, salute = 2000, talk = 2667, shy = 2000, roar = 3000 },
+	humanmale = { wave = 2667, dance = { { 2133, 0, 6552 }, { 2667, 6553, 13105 }, { 934, 13106, 19658 }, { 1733, 19659, 26211 }, { 2667, 26212, 32764 } }, salute = 1533, talk = 2000, shy = 4533, roar = 3333 },
+	nightelffemale = { wave = 2000, dance = { { 4800, 0, 10921 }, { 6733, 10922, 21843 }, { 4800, 21844, 32765 } }, salute = 2067, talk = 2100, shy = 3167, roar = 2067 },
+	nightelfmale = { wave = 1334, dance = 8333, salute = 1733, talk = 2000, shy = 4000, roar = 2666 },
+	orcfemale = { wave = 1333, dance = { { 2667, 0, 10921 }, { 2000, 10922, 21843 }, { 1333, 21844, 32765 } }, salute = 1667, talk = 2000, shy = 4533, roar = 3300 },
+	orcmale = { wave = 1667, dance = { { 2134, 0, 7280 }, { 933, 13109, 14561 }, { 2000, 19662, 21842 }, { 2000, 22938, 29123 }, { 1666, 29491, 32763 } }, salute = 1833, talk = 2000, shy = 4533, roar = 3000 },
+	scourgefemale = { wave = 1500, dance = 4000, salute = 1666, talk = 2000, shy = 1334, roar = 2000 },
+	scourgemale = { wave = 2000, dance = { { 533, 0, 8190 }, { 1067, 8191, 16381 }, { 1067, 16382, 24572 }, { 1867, 24573, 32763 } }, salute = 1833, talk = 2667, shy = 3500, roar = 3400 },
+	taurenfemale = { wave = 2500, dance = 10667, salute = 2000, talk = 2934, shy = 4533, roar = 3300 },
+	taurenmale = { wave = 2500, dance = { { 1067, 0, 13652 }, { 1334, 13653, 27305 }, { 1333, 27306, 32766 } }, salute = 1833, talk = 2934, shy = 4534, roar = 2667 },
+	trollfemale = { wave = 2500, dance = { { 2133, 0, 8190 }, { 2533, 8191, 16381 }, { 2600, 16382, 24572 }, { 2666, 24573, 32763 } }, salute = 1833, talk = 2500, shy = 4000, roar = 2333 },
+	trollmale = { wave = 2667, dance = { { 5400, 0, 1091 }, { 2666, 1092, 19662 }, { 2667, 19663, 22938 }, { 2667, 22939, 26214 }, { 2666, 26215, 29490 }, { 2333, 29491, 32766 } }, salute = 2200, talk = 2500, shy = 4834, roar = 2667 }
 }
 
 local ignoreKeys = {
@@ -73,6 +99,77 @@ function AFK:GetAnimation(key)
 	return animations[animation], animation
 end
 
+do	-- SetSequenceTime plays a random part of an animation, every time it is called. It rolls with the same
+	-- generator as random, so follow the generator to know the next roll and only call it when that is our part.
+	local MULTIPLIER, INCREMENT, MODULUS, SHIFT = 214013, 2531011, 2^31, 2^16
+	local MAX_STEPS, MAX_ROLLS = 500, 2000
+	local state
+
+	local function NextState(value)
+		return (value * MULTIPLIER + INCREMENT) % MODULUS
+	end
+
+	local function Roll()
+		return floor(random() * 32767 + 0.5)
+	end
+
+	local function FindState()
+		local first, second = Roll(), Roll()
+
+		if state then -- something else could have rolled since last time
+			local value = state
+			for _ = 1, MAX_STEPS do
+				value = NextState(value)
+
+				if floor(value / SHIFT) == first then
+					local nextValue = NextState(value)
+					if floor(nextValue / SHIFT) == second then
+						return nextValue
+					end
+				end
+			end
+		end
+
+		local third = Roll()
+		for low = 0, SHIFT - 1 do
+			local value = NextState(first * SHIFT + low)
+			if floor(value / SHIFT) == second then
+				value = NextState(value)
+
+				if floor(value / SHIFT) == third then
+					return value
+				end
+			end
+		end
+	end
+
+	function AFK:RollPart(low, high)
+		state = FindState()
+		if not state then return end
+
+		for _ = 1, MAX_ROLLS do
+			local value = NextState(state)
+			local roll = floor(value / SHIFT)
+
+			state = value
+
+			if roll >= low and roll <= high then
+				return true -- the next roll is ours
+			end
+
+			random()
+		end
+	end
+end
+
+function AFK:GetLength(model)
+	local path = model:GetModel()
+	local name = type(path) == 'string' and strmatch(strlower(path), '([^\\/]+)%.%w+$')
+	local info = name and lengths[name]
+
+	return info and info[model.curAnimation]
+end
+
 function AFK:SetAnimation(key)
 	local options, animation = AFK:GetAnimation(key)
 
@@ -84,6 +181,7 @@ function AFK:SetAnimation(key)
 	model.isIdle = nil
 	model.animID = options.id
 	model.animTime = 0
+	model.animPart = nil
 
 	model:SetFacing(options.facing)
 end
@@ -288,14 +386,39 @@ end
 function AFK:Model_OnUpdate(elapsed)
 	if self.isIdle or not self.animID then return end
 
-	local timePassed = GetTime() - self.startTime
-	if timePassed >= self.duration then
-		self:SetSequenceTime(0, 0)
-		self.isIdle = true
+	local length = AFK:GetLength(self)
+	if not length then return end -- not a player model, shapeshifted for example
 
-		AFK.animTimer = AFK:ScheduleTimer('SetAnimation', self.idleDuration)
-	else -- there is no SetAnimation on 3.3.5a, so move the sequence along ourselves
-		self.animTime = self.animTime + (elapsed * 1000)
+	local parts = type(length) == 'table' and length
+	if parts and not self.animPart then
+		self.animPart = random(#parts)
+	end
+
+	local part = parts and parts[self.animPart]
+	local partLength = part and part[1] or length
+
+	self.animTime = self.animTime + (elapsed * 1000)
+
+	if self.animTime >= partLength then -- finished this pass
+		if (GetTime() - self.startTime) >= (self.duration or 0) then
+			self.isIdle = true -- the client returns to standing by itself
+
+			AFK.animTimer = AFK:ScheduleTimer('SetAnimation', self.idleDuration)
+
+			return
+		end
+
+		self.animTime = (self.animTime - partLength) % partLength
+
+		if parts then
+			self.animPart = random(#parts)
+			part = parts[self.animPart]
+			self.animTime = self.animTime % part[1]
+		end
+	end
+
+	-- the client puts a unit back to standing on every update, so move the sequence along ourselves
+	if not part or AFK:RollPart(part[2], part[3]) then
 		self:SetSequenceTime(self.animID, self.animTime)
 	end
 end
