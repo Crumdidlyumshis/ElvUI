@@ -4,7 +4,7 @@ local LSM = E.Libs.LSM
 
 --Lua functions
 local ipairs, max, select, unpack = ipairs, math.max, select, unpack
-local strmatch = strmatch
+local strmatch, tinsert = strmatch, tinsert
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
@@ -40,7 +40,40 @@ function UF:Construct_AuraBars(bar)
 	bar.bg = bar:CreateTexture(nil, "BORDER")
 	bar.bg:Show()
 
+	-- support cooldown override
+	if not bar.isRegisteredCooldown then
+		bar.CooldownOverride = "aurabars"
+		bar.isRegisteredCooldown = true
+
+		if not E.RegisteredCooldowns.aurabars then E.RegisteredCooldowns.aurabars = {} end
+		tinsert(E.RegisteredCooldowns.aurabars, bar)
+	end
+
+	E:Cooldown_Options(bar, E:GetCooldownDB("aurabars"), bar)
 	UF:AuraBars_UpdateBar(bar)
+end
+
+function UF.AuraBars_UpdateTime(bar, timeLeft)
+	if E:Cooldown_HideNumbers(bar) then
+		bar.timeText:SetText("")
+		return
+	end
+
+	local value, id, _, remainder = E:GetTimeInfo(timeLeft, bar.threshold, bar.hhmmThreshold, bar.mmssThreshold)
+	local style = E.TimeFormats[id]
+	if style then
+		local which = (bar.textColors and 2 or 1) + (id < 3 and bar.roundTime and 2 or 0)
+		if bar.textColors then
+			bar.timeText:SetFormattedText(style[which], value, bar.textColors[id], remainder)
+		else
+			bar.timeText:SetFormattedText(style[which], value, remainder)
+		end
+	end
+
+	local color = bar.timeColors[id]
+	if color then
+		bar.timeText:SetTextColor(color.r, color.g, color.b)
+	end
 end
 
 function UF:AuraBars_UpdateBar(bar)
@@ -71,6 +104,7 @@ function UF:Construct_AuraBarHeader(frame)
 	auraBar:OffsetFrameLevel(10, frame.RaisedElementParent) --Make them appear above any text element
 	auraBar:SetSize(1, 1)
 
+	auraBar.CustomTime = UF.AuraBars_UpdateTime
 	auraBar.PreUpdate = UF.PreUpdate_AuraBars
 	auraBar.PreSetPosition = UF.SortAuras
 	auraBar.PostCreateBar = UF.Construct_AuraBars

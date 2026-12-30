@@ -3,7 +3,7 @@ local AB = E:GetModule("ActionBars")
 local LSM = E.Libs.LSM
 
 local next, ipairs, pairs = next, ipairs, pairs
-local floor, tinsert = floor, tinsert
+local floor, tinsert, type = floor, tinsert, type
 
 local GetTime = GetTime
 local CreateFrame = CreateFrame
@@ -14,7 +14,16 @@ local IsAddOnLoaded = IsAddOnLoaded
 local ICON_SIZE = 36 --the normal size for an icon (don't change this)
 local FONT_SIZE = 20 --the base font size to use at a scale of 1
 local MIN_SCALE = 0.5 --the minimum scale we want to show cooldown counts at, anything below this will be hidden
-local MIN_DURATION = 1.5 --the minimum duration to show cooldown text for
+local MIN_DURATION = 1500 --the minimum duration to show cooldown text for (in milliseconds)
+
+function E:GetCooldownDB(module) -- the newer pages are stored inside of the global cooldown settings
+	local db = module and ((E.db[module] and E.db[module].cooldown) or E.db.cooldown[module])
+	return (type(db) == "table" and db) or E.db.cooldown
+end
+
+function E:Cooldown_HideNumbers(cd)
+	return cd.hideNumbers or (cd.duration and cd.minDuration and cd.duration <= cd.minDuration)
+end
 
 function E:Cooldown_TextThreshold(cd, timeLeft)
 	if cd.parent and cd.parent.textThreshold and cd.endTime then
@@ -50,7 +59,7 @@ function E:Cooldown_OnUpdate(elapsed)
 
 		if self.endCooldown and now >= self.endCooldown then
 			E:Cooldown_TimerStop(self)
-		elseif E:Cooldown_BelowScale(self) then
+		elseif E:Cooldown_BelowScale(self) or E:Cooldown_HideNumbers(self) then
 			self.text:SetText("")
 			if not forced then
 				self.nextUpdate = 500
@@ -148,6 +157,12 @@ function E:Cooldown_Options(timer, db, parent)
 	timer.targetAura = E.db.cooldown.targetAura and parent.targetAura
 	timer.hideBlizzard = db.hideBlizzard or E.db.cooldown.hideBlizzard
 	timer.roundTime = E.db.cooldown.roundTime
+	timer.hideNumbers = db.hideNumbers
+	timer.minDuration = (db.minDuration or MIN_DURATION) * 0.001
+
+	if db.reverseCooldown ~= nil and parent.SetReverse then
+		parent:SetReverse(db.reverseCooldown)
+	end
 
 	if db.reverse ~= nil then
 		local enabled = E:CooldownEnabled()
@@ -175,6 +190,13 @@ function E:Cooldown_Options(timer, db, parent)
 	end
 end
 
+function E:Cooldown_Position(timer, db, parent)
+	if parent.CooldownOverride == "unitframe" then return end -- uses the position from the aura settings
+
+	timer.text:ClearAllPoints()
+	timer.text:Point(db.position or "CENTER", db.offsetX or 0, db.offsetY or 0)
+end
+
 function E:CreateCooldownTimer(parent)
 	local timer = CreateFrame("Frame", nil, parent)
 	timer:Hide()
@@ -193,14 +215,13 @@ function E:CreateCooldownTimer(parent)
 	end
 
 	-- cooldown override settings
-	local db = (parent.CooldownOverride and E.db[parent.CooldownOverride]) or E.db
-	if db and db.cooldown then
-		E:Cooldown_Options(timer, db.cooldown, parent)
+	local db = E:GetCooldownDB(parent.CooldownOverride)
+	E:Cooldown_Options(timer, db, parent)
+	E:Cooldown_Position(timer, db, parent)
 
-		-- prevent LibActionBar from showing blizzard CD when the CD timer is created
-		if parent.CooldownOverride == "actionbar" then
-			AB:ToggleCountDownNumbers(nil, nil, parent)
-		end
+	-- prevent LibActionBar from showing blizzard CD when the CD timer is created
+	if parent.CooldownOverride == "actionbar" then
+		AB:ToggleCountDownNumbers(nil, nil, parent)
 	end
 
 	E:ToggleBlizzardCooldownText(parent, timer)
@@ -221,7 +242,8 @@ E.RegisteredCooldowns = {}
 function E:OnSetCooldown(start, duration, modRate)
 	if self.isHooked ~= 1 then return end
 
-	if not self.forceDisabled and (start and duration) and (duration > MIN_DURATION) then
+	local db = E:GetCooldownDB(self.CooldownOverride)
+	if not self.forceDisabled and (start and duration) and (duration > (db.minDuration or MIN_DURATION) * 0.001) then
 		local timer = self.timer or E:CreateCooldownTimer(self)
 		timer.start = start
 		timer.duration = duration
@@ -299,6 +321,11 @@ function E:RegisterCooldown(cooldown, module)
 
 		tinsert(E.RegisteredCooldowns[module], cooldown)
 		cooldown.isRegisteredCooldown = true
+
+		local db = E:GetCooldownDB(cooldown.CooldownOverride)
+		if db.reverseCooldown ~= nil and cooldown.SetReverse then
+			cooldown:SetReverse(db.reverseCooldown)
+		end
 	end
 end
 
@@ -320,17 +347,23 @@ function E:UpdateCooldownOverride(module)
 
 	local blizzText
 	for _, parent in ipairs(cooldowns) do
-		local db = (parent.CooldownOverride and E.db[parent.CooldownOverride]) or E.db
-		if db and db.cooldown then
+		local which = parent.CooldownOverride
+		local db = E:GetCooldownDB(which)
+		if db then
 			local timer = parent.isHooked and parent.isRegisteredCooldown and parent.timer
 			local cd = timer or parent
 
 			-- cooldown override settings
-			E:Cooldown_Options(cd, db.cooldown, parent)
+			E:Cooldown_Options(cd, db, parent)
 
 			-- update font on cooldowns
 			if timer and cd then -- has a parent, these are timers from RegisterCooldown
 				E:Cooldown_OnSizeChanged(cd, parent:GetWidth(), true)
+				E:Cooldown_Position(cd, db, parent)
+
+				if cd:IsShown() then
+					E:Cooldown_TimerUpdate(cd)
+				end
 
 				E:ToggleBlizzardCooldownText(parent, cd)
 				if (not blizzText) and parent.CooldownOverride == "actionbar" then
@@ -341,7 +374,7 @@ function E:UpdateCooldownOverride(module)
 					cd.text:FontTemplate(cd.customFont, cd.customFontSize, cd.customFontOutline)
 				elseif parent.CooldownOverride == "auras" then
 					-- parent.auraType defined in `A:UpdateHeader` and `A:CreateIcon`
-					local fontDB = parent.auraType and db[parent.auraType]
+					local fontDB = parent.auraType and E.db.auras[parent.auraType]
 					if fontDB and fontDB.timeFont then
 						cd.text:FontTemplate(LSM:Fetch("font", fontDB.timeFont), fontDB.timeFontSize, fontDB.timeFontOutline)
 					end
@@ -350,6 +383,8 @@ function E:UpdateCooldownOverride(module)
 				-- force update top aura cooldowns
 				if parent.CooldownOverride == "auras" then
 					E.Cooldown_OnUpdate(parent, -1)
+				elseif cd.nextUpdate then -- let the nameplate auras update next frame
+					cd.nextUpdate = 0
 				end
 			end
 		end
@@ -404,11 +439,11 @@ function E:UpdateCooldownSettings(module)
 
 	-- update the module timecolors if the config called it but ignore "global" and "all":
 	-- global is the main call from config, all is the core file calls
-	local isModule = module and (module ~= "global" and module ~= "all") and E.db[module] and E.db[module].cooldown
+	local isModule = module and (module ~= "global" and module ~= "all") and E:GetCooldownDB(module) ~= db
 	if isModule then
 		if not timeColors[module] then timeColors[module] = {} end
 		if not textColors[module] then textColors[module] = {} end
-		db, timeColors, textColors = E.db[module].cooldown, timeColors[module], textColors[module]
+		db, timeColors, textColors = E:GetCooldownDB(module), timeColors[module], textColors[module]
 	end
 
 	--> color for TIME that has X remaining <--
@@ -464,6 +499,8 @@ function E:UpdateCooldownSettings(module)
 		E:UpdateCooldownSettings("actionbar")
 		E:UpdateCooldownSettings("unitframe")
 		E:UpdateCooldownSettings("auras")
+		E:UpdateCooldownSettings("aurabars")
+		E:UpdateCooldownSettings("totemtracker")
 
 		if IsAddOnLoaded('WeakAuras') then
 			E:UpdateCooldownSettings('WeakAuras')

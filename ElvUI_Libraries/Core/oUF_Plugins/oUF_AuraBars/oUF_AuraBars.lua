@@ -73,7 +73,11 @@ local function UpdateValue(bar, start)
 		bar.spark:Hide()
 	end
 
-	bar.timeText:SetFormattedText(FormatTime(remain))
+	if element.CustomTime then
+		element.CustomTime(bar, remain)
+	else
+		bar.timeText:SetFormattedText(FormatTime(remain))
+	end
 end
 
 local function OnUpdate(bar, elapsed)

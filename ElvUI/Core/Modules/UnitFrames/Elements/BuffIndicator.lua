@@ -153,9 +153,10 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 					icon.cd:SetAllPoints(icon)
 					icon.cd.noOCC = true
 					icon.cd.noCooldownCount = true
-					icon.cd:SetReverse(true)
 					icon.cd:OffsetFrameLevel(nil, icon)
 				end
+
+				icon.cd:SetReverse(E.db.cooldown.auraindicator.reverseCooldown)
 
 				if icon.style == "coloredIcon" then
 					icon.icon:SetTexture(E.media.blankTex)

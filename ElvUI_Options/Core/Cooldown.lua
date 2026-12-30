@@ -1,6 +1,7 @@
 local E, _, V, P, G = unpack(ElvUI)
 local C, L = unpack(E.Config)
 local AB = E:GetModule('ActionBars')
+local UF = E:GetModule('UnitFrames')
 local ACH = E.Libs.ACH
 
 local IsAddOnLoaded = IsAddOnLoaded
@@ -8,12 +9,14 @@ local IsAddOnLoaded = IsAddOnLoaded
 -- GLOBALS: AceGUIWidgetLSMlists
 
 local function profile(db)
-	return (db == 'global' and E.db.cooldown) or E.db[db].cooldown
+	return (db == 'global' and E.db.cooldown) or (E.db[db] and E.db[db].cooldown) or E.db.cooldown[db]
 end
 
 local function private(db)
-	return (db == 'global' and P.cooldown) or P[db].cooldown
+	return (db == 'global' and P.cooldown) or (P[db] and P[db].cooldown) or P.cooldown[db]
 end
+
+local MIN_DURATION = { min = 0, softMax = 60, max = 3600, step = 0.001, bigStep = 1 }
 
 local function group(order, db, label)
 	local main = ACH:Group(label, nil, order, nil, function(info) local t = (profile(db))[info[#info]] local d = (private(db))[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b; end, function(info, r, g, b) local t = (profile(db))[info[#info]] t.r, t.g, t.b = r, g, b; E:UpdateCooldownSettings(db); end, nil, function() return db == 'WeakAuras' and not IsAddOnLoaded(db) end)
@@ -22,6 +25,20 @@ local function group(order, db, label)
 	local mainArgs = main.args
 	mainArgs.reverse = ACH:Toggle(L["Reverse Toggle"], L["Reverse Toggle will enable Cooldown Text on this module when the global setting is disabled and disable them when the global setting is enabled."], 1, nil, nil, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end)
 	mainArgs.hideBlizzard = ACH:Toggle(L["Force Hide Blizzard Text"], L["This option will force hide Blizzard's cooldown text if it is enabled at [Interface > ActionBars > Show Numbers on Cooldown]."], 2, nil, nil, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end, nil, function() if db == 'global' then return E.db.cooldown.enable else return (E.db.cooldown.enable and not profile(db).reverse) or (not E.db.cooldown.enable and profile(db).reverse) end end)
+
+	local general = ACH:Group(L["General"], nil, 4, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end)
+	general.args.minDuration = ACH:Range(L["Minimum Duration"], L["Minimum countdown duration (in seconds)."], 1, MIN_DURATION, nil, function(info) return (profile(db))[info[#info]] * 0.001 end, function(info, value) (profile(db))[info[#info]] = value * 1000; E:UpdateCooldownSettings(db); end)
+	general.args.reverseCooldown = ACH:Toggle(L["Reverse"], L["Reverse the cooldown animation."], 2, nil, nil, nil, nil, nil, nil, function() return (private(db)).reverseCooldown == nil end)
+	general.args.hideNumbers = ACH:Toggle(L["Hide Text"], L["The cooldown timer text."], 3)
+	general.inline = true
+	mainArgs.generalGroup = general
+
+	local position = ACH:Group(L["Text Position"], nil, 9, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end)
+	position.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
+	position.args.offsetX = ACH:Range(L["X-Offset"], nil, 2, { min = -50, max = 50, step = 1 })
+	position.args.offsetY = ACH:Range(L["Y-Offset"], nil, 3, { min = -50, max = 50, step = 1 })
+	position.inline = true
+	mainArgs.positionGroup = position
 
 	local seconds = ACH:Group(L["Text Threshold"], nil, 10, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end, function() return not (profile(db)).checkSeconds end)
 	seconds.inline = true
@@ -77,10 +94,17 @@ local function group(order, db, label)
 		-- keep these two in this order
 		E.Options.args.cooldown.args.hideBlizzard = mainArgs.hideBlizzard
 		mainArgs.hideBlizzard = nil
-	elseif db == 'auras' then
+	elseif db == 'auras' or db == 'aurabars' then
 		mainArgs.reverse = nil
 		mainArgs.hideBlizzard = nil
 		mainArgs.fontGroup = nil
+		mainArgs.positionGroup = nil
+	elseif db == 'nameplates' or db == 'unitframe' then -- the position is in the aura settings
+		mainArgs.positionGroup = nil
+	elseif db == 'auraindicator' then -- the text is in the buff indicator settings
+		main.args = { generalGroup = general }
+		general.args = { reverseCooldown = general.args.reverseCooldown }
+		general.args.reverseCooldown.set = function(info, value) E.db.cooldown.auraindicator[info[#info]] = value; UF:Update_AllFrames() end
 	elseif db == 'actionbar' then
 		local auraGroup = ACH:Group(L["Target Aura"], nil, 5)
 		auraGroup.args.targetAura = ACH:Toggle(L["Enable"], L["Display Target's Aura Duration, when there is no CD displaying."], 1, nil, nil, nil, function(info) return E.db.cooldown[info[#info]] end, function(info, value) E.db.cooldown[info[#info]] = value; E:UpdateCooldownSettings(db); end)
@@ -112,4 +136,7 @@ group( 7, 'actionbar',	L["ActionBars"])
 group( 8, 'bags',		L["Bags"])
 group( 9, 'nameplates',	L["Nameplates"])
 group(10, 'unitframe',	L["UnitFrames"])
+group(11, 'aurabars',	L["Aura Bars"])
+group(12, 'auraindicator',	L["Aura Indicator"])
+group(13, 'totemtracker',	L["Totem Tracker"])
 group(20, 'WeakAuras',	L["WeakAuras"])

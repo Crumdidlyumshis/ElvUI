@@ -173,7 +173,6 @@ function A:CreateIcon(button)
 		button.CooldownOverride = 'auras'
 		button.isRegisteredCooldown = true
 		button.forceEnabled = true
-		button.showSeconds = true
 
 		if not E.RegisteredCooldowns.auras then E.RegisteredCooldowns.auras = {} end
 		tinsert(E.RegisteredCooldowns.auras, button)

@@ -73,12 +73,18 @@ function NP:UpdateTime(elapsed)
 		return
 	end
 
+	if E:Cooldown_HideNumbers(self) then
+		self.text:SetText("")
+		self.nextUpdate = 1
+		return
+	end
+
 	local value, id, nextUpdate, remainder = E:GetTimeInfo(self.timeLeft, self.threshold, self.hhmmThreshold, self.mmssThreshold)
 	self.nextUpdate = nextUpdate
 
 	local style = E.TimeFormats[id]
 	if style then
-		local which = (self.textColors and 2 or 1) + (self.showSeconds and 0 or 2)
+		local which = (self.textColors and 2 or 1) + (id < 3 and self.roundTime and 2 or 0)
 		if self.textColors then
 			self.text:SetFormattedText(style[which], value, self.textColors[id], remainder)
 		else

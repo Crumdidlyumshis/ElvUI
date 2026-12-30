@@ -4854,6 +4854,12 @@ P.cooldown = {
 	hideBlizzard = false,
 	useIndicatorColor = false,
 
+	hideNumbers = false,
+	minDuration = 1500, -- ms
+	position = 'CENTER',
+	offsetX = 0,
+	offsetY = 0,
+
 	expiringColor = { r = 1, g = 0.2, b = 0.2 },
 	secondsColor = { r = 1, g = 1, b = 0.2 },
 	minutesColor = { r = 1, g = 1, b = 1 },
@@ -5354,8 +5360,23 @@ do -- cooldown stuff
 	P.unitframe.cooldown.reverse = false
 	P.bags.cooldown.reverse = false
 
+	-- cooldown animation (nameplates have this in the aura settings)
+	P.actionbar.cooldown.reverseCooldown = false
+	P.unitframe.cooldown.reverseCooldown = true
+	P.bags.cooldown.reverseCooldown = false
+
+	-- these are kept inside of the global table, as they have no table of their own
+	local aurabars, totemtracker = CopyTable(P.auras.cooldown), CopyTable(P.auras.cooldown)
+	P.cooldown.auraindicator = { reverseCooldown = true }
+	P.cooldown.aurabars = aurabars
+	P.cooldown.aurabars.override = true
+	P.cooldown.totemtracker = totemtracker
+	P.cooldown.totemtracker.reverse = false
+	P.cooldown.totemtracker.reverseCooldown = true
+
 	-- auras don't have override font settings
 	P.auras.cooldown.fonts = nil
+	P.cooldown.aurabars.fonts = nil
 
 	-- we gonna need this on by default :3
 	P.cooldown.enable = true
