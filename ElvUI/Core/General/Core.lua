@@ -1384,6 +1384,10 @@ function E:ConvertAuraSorting() -- the options saved Name, which never sorted an
 				db[auraType].sortMethod = 'NAME'
 			end
 		end
+
+		if db.aurabar and db.aurabar.sort == 'Name' then
+			db.aurabar.sort = 'NAME'
+		end
 	end
 end
 

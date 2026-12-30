@@ -82,6 +82,11 @@ function UF:Configure_AuraBars(frame)
 		auraBars.friendlyAuraType = db.aurabar.friendlyAuraType
 		auraBars.enemyAuraType = db.aurabar.enemyAuraType
 		auraBars.scaleTime = db.aurabar.uniformThreshold
+		auraBars.disableMouse = db.aurabar.clickThrough
+		auraBars.abbrevName = db.aurabar.abbrevName and E.TagFunctions.Abbrev
+		auraBars.tooltipAnchor = db.aurabar.tooltipAnchorType
+		auraBars.tooltipAnchorX = db.aurabar.tooltipAnchorX
+		auraBars.tooltipAnchorY = db.aurabar.tooltipAnchorY
 
 		local buffColor = self.db.colors.auraBarBuff
 		local debuffColor = self.db.colors.auraBarDebuff
@@ -232,13 +237,14 @@ function UF:AuraBarFilter(unit, name, _, _, _, debuffType, duration, _, unitCast
 
 	if not name then return nil end
 	local filterCheck, isUnit, isFriend, isPlayer, canDispell, allowDuration, noDuration
+	local auraType = UnitIsFriend("player", unit) and db.friendlyAuraType or db.enemyAuraType
 
 	if db.priority ~= "" then
 		noDuration = (not duration or duration == 0)
 		isFriend = unit and UnitIsFriend("player", unit) and not UnitCanAttack("player", unit)
 		isPlayer = (unitCaster == "player" or unitCaster == "vehicle")
 		isUnit = unit and unitCaster and UnitIsUnit(unit, unitCaster)
-		canDispell = (self.type == "Buffs" and isStealable) or (self.type == "Debuffs" and debuffType and E:IsDispellableByMe(debuffType))
+		canDispell = (auraType == "HELPFUL" and isStealable) or (auraType == "HARMFUL" and debuffType and E:IsDispellableByMe(debuffType))
 		allowDuration = noDuration or (duration and (duration > 0) and (db.maxDuration == 0 or duration <= db.maxDuration) and (db.minDuration == 0 or duration >= db.minDuration))
 		filterCheck = UF:CheckFilter(name, unitCaster, spellID, isFriend, isPlayer, isUnit, allowDuration, noDuration, canDispell, strsplit(",", db.priority))
 	else
