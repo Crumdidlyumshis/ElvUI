@@ -1567,6 +1567,7 @@ P.unitframe = {
 		forcehealthreaction = false,
 		powerclass = false,
 		colorhealthbyvalue = true,
+		healthbackdropbyvalue = false,
 		customhealthbackdrop = false,
 		custompowerbackdrop = false,
 		customcastbarbackdrop = false,
@@ -1595,6 +1596,22 @@ P.unitframe = {
 		castClassColor = false,
 		castReactionColor = false,
 		health = {r = 0.31, g = 0.31, b = 0.31},
+		healthBreak = {
+			enabled = false,
+			high = 0.7,
+			low = 0.3,
+			multiplier = 0,
+			onlyFriendly = false,
+			colorBackdrop = false,
+			good = {r = 0.2, g = 0.8, b = 0.2},
+			neutral = {r = 0.85, g = 0.85, b = 0.15},
+			bad = {r = 0.8, g = 0.2, b = 0.2},
+			threshold = {
+				bad = true,
+				neutral = true,
+				good = true
+			}
+		},
 		health_backdrop = {r = 0.8, g = 0.01, b = 0.01},
 		health_backdrop_dead = {r = 0.8, g = 0.01, b = 0.01},
 		castbar_backdrop = {r = 0.5, g = 0.5, b = 0.5},
