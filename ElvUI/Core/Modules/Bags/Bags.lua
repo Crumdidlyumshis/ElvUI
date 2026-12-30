@@ -775,6 +775,7 @@ function B:Layout(isBank)
 	local numContainerColumns = floor(containerWidth / (buttonSize + buttonSpacing))
 	local holderWidth = ((buttonSize + buttonSpacing) * numContainerColumns) - buttonSpacing
 	local bagSpacing = isBank and B.db.split.bankSpacing or B.db.split.bagSpacing
+	local professionSplit = B.db.split[isBank and 'alwaysProfessionBank' or 'alwaysProfessionBags']
 	local isSplit = B.db.split[isBank and 'bank' or 'player']
 	local reverseSlots = B.db.reverseSlots
 
@@ -841,7 +842,7 @@ function B:Layout(isBank)
 			end
 
 			local mainBag = bagID ~= BANK_CONTAINER or bagID ~= BACKPACK_CONTAINER
-			local doSplit = B.db.split['bag'..bagID]
+			local doSplit = B.db.split['bag'..bagID] or (professionSplit and B.ProfessionColors[bag.type])
 			local splitBag = isSplit and not not (mainBag and doSplit)
 
 			for slotID = 1, numSlots do

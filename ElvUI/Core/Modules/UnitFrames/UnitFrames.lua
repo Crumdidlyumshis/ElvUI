@@ -1404,8 +1404,8 @@ do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our 
 	local function UpdateFill(bar)
 		if not bar.reverseFill then return end
 
-		local _, maxValue = bar:GetMinMaxValues()
-		local progress = maxValue > 0 and max(0, min(1, bar:GetValue() / maxValue)) or 0
+		local minValue, maxValue = bar:GetMinMaxValues()
+		local progress = maxValue > minValue and max(0, min(1, (bar:GetValue() - minValue) / (maxValue - minValue))) or 0
 
 		if bar:GetOrientation() == "VERTICAL" then
 			bar.ReverseTexture:SetTexCoord(0, 1, 0, progress)
@@ -1454,6 +1454,7 @@ do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our 
 			bar.ReverseTexture:SetPoint("TOPRIGHT")
 			bar.ReverseTexture:SetPoint(bar:GetOrientation() == "VERTICAL" and "TOPLEFT" or "BOTTOMRIGHT")
 			bar.ReverseTexture:SetShown(reverse)
+			bar.ReverseTexture:SetDrawLayer(bar:GetStatusBarTexture():GetDrawLayer())
 			UpdateFill(bar)
 		end
 	end

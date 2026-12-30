@@ -334,7 +334,9 @@ function M:UpdateSlotPoints(which, config)
 	local itemLevelFont = LSM:Fetch('font', E.db.general.itemLevel.itemLevelFont)
 	local itemLevelFontSize = E.db.general.itemLevel.itemLevelFontSize or 12
 	local itemLevelFontOutline = E.db.general.itemLevel.itemLevelFontOutline or 'OUTLINE'
-	local showItemLevel = E.db.general.itemLevel.showItemLevel
+	local db = E.db.general.itemLevel
+	local showOnItem = db.showOnItem
+	local shouldOffset = not showOnItem and db.showItemLevel
 
 	if config and which == 'Inspect' and UnitExists('target') then
 		M:UpdateInspectInfo('FAKE_INSPECT_UPDATE', 'target') -- fake update when inspect is already shown
@@ -350,7 +352,12 @@ function M:UpdateSlotPoints(which, config)
 
 			slot.iLvlText:FontTemplate(itemLevelFont, itemLevelFontSize, itemLevelFontOutline)
 			slot.iLvlText:ClearAllPoints()
-			slot.iLvlText:Point('BOTTOM', slot, x, y)
+
+			if showOnItem then
+				slot.iLvlText:Point(db.textPosition, slot, db.textOffsetX, db.textOffsetY)
+			else
+				slot.iLvlText:Point('BOTTOM', slot, x, y)
+			end
 
 			if not slot.enchantText then
 				slot.enchantText = slot:CreateFontString(nil, 'OVERLAY')
@@ -359,7 +366,7 @@ function M:UpdateSlotPoints(which, config)
 			slot.enchantText:FontTemplate(itemLevelFont, itemLevelFontSize, itemLevelFontOutline)
 			slot.enchantText:ClearAllPoints()
 
-			local itemLeft, itemRight = i == 16, i == 17
+			local itemLeft, itemRight = i == 16, i == 18
 			if itemLeft or itemRight then
 				slot.enchantText:Point(itemLeft and 'BOTTOMRIGHT' or 'BOTTOMLEFT', slot, itemLeft and -40 or 40, 3)
 			elseif i == 17 then
@@ -370,7 +377,7 @@ function M:UpdateSlotPoints(which, config)
 
 			local weapon = i == 16 or i == 17 or i == 18
 			for u = 1, 10 do
-				local offset = (showItemLevel and 8 or 0) + ((u - (showItemLevel and 0 or 1)) * 16)
+				local offset = (shouldOffset and 8 or 0) + ((u - (shouldOffset and 0 or 1)) * 16)
 				local newX = (weapon and 0) or ((justify == 'BOTTOMLEFT' or itemRight) and x+offset) or x-offset
 				local newY = (weapon and offset+40) or y
 

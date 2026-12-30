@@ -189,11 +189,13 @@ function TT:RemoveTrashLines(tt)
 	local info = tt:GetTooltipData()
 	if not (info and info.lines[3]) then return end
 
+	local allowPVP = TT.db.allowTagPVP
+	local allowFaction = TT.db.allowTagFaction
 	for i, line in next, info.lines, 3 do
 		local text = line and line.leftText
 		if not text or text == '' then
 			break
-		elseif text == _G.PVP or text == _G.FACTION_ALLIANCE or text == _G.FACTION_HORDE then
+		elseif (not allowPVP and text == _G.PVP) or (not allowFaction and (text == _G.FACTION_ALLIANCE or text == _G.FACTION_HORDE)) then
 			local left = _G['GameTooltipTextLeft'..i]
 			left:SetText('')
 			left:Hide()
@@ -394,6 +396,20 @@ function TT:AddInspectInfo(tt, unit, numTries, r, g, b)
 	end
 end
 
+function TT:AddMountInfo(tt, unit)
+	local index = 1
+	local name, _, _, _, _, _, _, _, _, _, spellID = UnitAura(unit, index, 'HELPFUL')
+	while name do
+		if E.MountIDs[spellID] then
+			tt:AddDoubleLine(format('%s:', _G.MOUNT), name, nil, nil, nil, 1, 1, 1)
+			break
+		end
+
+		index = index + 1
+		name, _, _, _, _, _, _, _, _, _, spellID = UnitAura(unit, index, 'HELPFUL')
+	end
+end
+
 function TT:AddTargetInfo(tt, unit)
 	local unitTarget = unit..'target'
 	if unit ~= 'player' and UnitExists(unitTarget) then
@@ -478,6 +494,10 @@ function TT:GameTooltip_OnTooltipSetUnit(data)
 	end
 
 	if not InCombatLockdown() then
+		if not isShiftKeyDown and (isPlayerUnit and unit ~= 'player') and TT.db.showMount then
+			TT:AddMountInfo(self, unit)
+		end
+
 		if isShiftKeyDown and color and TT.db.inspectDataEnable and not self.ItemLevelShown then
 			TT:AddInspectInfo(self, unit, 0, color.r, color.g, color.b)
 		end

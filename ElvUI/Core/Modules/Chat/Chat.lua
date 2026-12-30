@@ -402,12 +402,16 @@ do
 			end
 		end
 
-		-- recalculate the character count correctly with hyperlinks in it, using gsub so it matches multiple without gmatch
-		charCount = 0
-		gsub(text, '(|c%x-|H.-|h).-|h|r', CH.CountLinkCharacters)
-		if charCount ~= 0 then len = len - charCount end
+		if CH.db.countCharacters then
+			-- recalculate the character count correctly with hyperlinks in it, using gsub so it matches multiple without gmatch
+			charCount = 0
+			gsub(text, '(|c%x-|H.-|h).-|h|r', CH.CountLinkCharacters)
+			if charCount ~= 0 then len = len - charCount end
 
-		self.characterCount:SetText(len > 0 and (255 - len) or '')
+			self.characterCount:SetText(len > 0 and (255 - len) or '')
+		else
+			self.characterCount:SetText('')
+		end
 
 		if repeatedText then
 			repeatedText = nil

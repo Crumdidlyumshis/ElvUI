@@ -1,5 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
 local DB = E:GetModule("DataBars")
+local UF = E:GetModule("UnitFrames")
 local LSM = E.Libs.LSM
 
 local unpack, select = unpack, select
@@ -122,6 +123,8 @@ function DB:UpdateAll()
 			bar:SetRotatesTexture(bar.db.orientation ~= "HORIZONTAL")
 		end
 
+		UF:SetReverseFill(bar, bar.db.reverseFill)
+
 		local orientation = bar:GetOrientation()
 		local rotatesTexture = bar:GetRotatesTexture()
 
@@ -130,6 +133,10 @@ function DB:UpdateAll()
 				SetStatusBarTexture(child, texture)
 				child:SetOrientation(orientation)
 				child:SetRotatesTexture(rotatesTexture)
+
+				if child ~= bar then
+					UF:SetReverseFill(child, bar.db.reverseFill)
+				end
 			end
 		end
 

@@ -108,6 +108,7 @@ P.general = {
 		showItemLevel = true,
 		showEnchants = true,
 		showGems = true,
+		showOnItem = true,
 		itemLevelRarity = true,
 		itemLevelFont = 'PT Sans Narrow',
 		itemLevelFontSize = 12,
@@ -115,6 +116,9 @@ P.general = {
 		totalLevelFont = 'PT Sans Narrow',
 		totalLevelFontSize = 18,
 		totalLevelFontOutline = 'OUTLINE',
+		textPosition = 'BOTTOM',
+		textOffsetX = 0,
+		textOffsetY = 2,
 	},
 	customGlow = {
 		style = 'Pixel Glow',
@@ -279,6 +283,7 @@ for _, databar in next, {"experience", "reputation", "threat", "petExperience"} 
 		hideInCombat = false,
 		orientation = "AUTOMATIC",
 		reverseFill = false,
+		reverseFill = false,
 		showBubbles = false,
 		frameStrata = "LOW",
 		frameLevel = 1
@@ -382,6 +387,8 @@ P.bags = {
 		bankSpacing = 5,
 		player = false,
 		bank = false,
+		alwaysProfessionBags = false,
+		alwaysProfessionBank = false,
 	},
 	shownBags = {},
 	autoToggle = {
@@ -1528,6 +1535,7 @@ P.chat = {
 	},
 	historySize = 100,
 	editboxHistorySize = 20,
+	countCharacters = true,
 	tabSelector = "ARROW1",
 	tabSelectedTextEnabled = true,
 	tabSelectedTextColor = { r = 1, g = 1, b = 1 },
@@ -1647,6 +1655,9 @@ P.tooltip = {
 	modifierID = "SHOW",
 	role = true,
 	gender = false,
+	showMount = true,
+	allowTagPVP = false,
+	allowTagFaction = false,
 	font = "PT Sans Narrow",
 	fontOutline = "SHADOW",
 	textFontSize = 12, -- is fontSize (has old name)

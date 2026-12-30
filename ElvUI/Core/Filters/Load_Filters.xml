@@ -2,4 +2,5 @@
 	<Script file="Filters.lua"/>
 	<Script file="UnitFrame.lua"/>
 	<Script file="NamePlate.lua"/>
+	<Script file="Mounts.lua"/>
 </Ui>

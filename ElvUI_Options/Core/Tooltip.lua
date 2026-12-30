@@ -24,6 +24,7 @@ General.guildRanks = ACH:Toggle(L["Guild Ranks"], L["Display guild ranks if a un
 General.alwaysShowRealm = ACH:Toggle(L["Always Show Realm"], nil, 4)
 General.role = ACH:Toggle(L["ROLE"], L["Display the unit role in the tooltip."], 5, nil, nil, nil, nil, nil, nil)
 General.gender = ACH:Toggle(L["Gender"], L["Displays the gender of players."], 6)
+General.showMount = ACH:Toggle(L["Current Mount"], L["Display current mount the unit is riding."], 6)
 General.showElvUIUsers = ACH:Toggle(L["Show ElvUI Users"], L["Show ElvUI users and their version of ElvUI."], 7)
 General.itemQuality = ACH:Toggle(L["Item Quality"], L["Color tooltip border based on Item Quality."], 8)
 General.inspectDataEnable = ACH:Toggle(L["Inspect Data"], L["Display the item level and current specialization of the unit on modifier press."], 9, nil, nil, nil, nil, nil, nil)
@@ -32,6 +33,8 @@ General.colorAlpha = ACH:Range(L["OPACITY"], nil, 11, { isPercent = true, min = 
 General.xOffset = ACH:Range(L["X-Offset"], nil, 13, { min = -200, max = 200, step = 1 })
 General.yOffset = ACH:Range(L["Y-Offset"], nil, 14, { min = -200, max = 200, step = 1 })
 General.anchorToBags = ACH:Select(L["Anchor to Bags"], L["Tooltip gets anchored to bags when they are shown."], 15, { TOPLEFT = L["TOPLEFT"], TOPRIGHT = L["TOPRIGHT"], DISABLED = L["Disabled"] }, nil, nil, nil, nil, function() return E.db.tooltip.cursorAnchor end, function() return not E.private.bags.enable end)
+General.allowTagPVP = ACH:Toggle(L["Allow Tag: PVP"], nil, 10)
+General.allowTagFaction = ACH:Toggle(L["Allow Tag: Faction"], nil, 10)
 
 General.modifierGroup = ACH:Group(L["Spell/Item IDs"], nil, -3)
 General.modifierGroup.args.modifierID = ACH:Select(L["Modifier for IDs"], nil, 1, modifierValues)
