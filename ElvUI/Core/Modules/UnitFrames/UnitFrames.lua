@@ -228,7 +228,7 @@ function UF:Construct_UF(frame, unit)
 
 	frame.RaisedElementParent = CreateFrame("Frame", nil, frame)
 	frame.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, frame.RaisedElementParent)
-	frame.RaisedElementParent:OffsetFrameLevel(125, frame)
+	frame.RaisedElementParent:OffsetFrameLevel(100, frame)
 
 	if not self.groupunits[unit] then
 		local stringTitle = E:StringTitle(unit)

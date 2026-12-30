@@ -13,7 +13,7 @@ local tinsert, tremove = table.insert, table.remove
 local CreateFramePool = LC.CreateFramePool
 local CreateTexturePool = LC.CreateTexturePool
 
-local texturePath = [[Interface\AddOns\ElvUI\Libraries\LibCustomGlow-1.0\]]
+local texturePath = [[Interface\AddOns\ElvUI_Libraries\Core\LibCustomGlow-1.0\]]
 
 local textureList = {
 	["empty"] = texturePath..[[AM_29]],

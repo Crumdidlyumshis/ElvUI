@@ -1064,13 +1064,13 @@ function UpdateAuraCooldowns(event, disable)
 
 	local index = 1
 	local name, _, _, _, _, duration, expiration = UnitAura("target", index, filter)
-	while name do
+	while name and not disable do
 		local buttons = AuraButtons.auras[name]
 		if buttons then
 			local start = (duration and duration > 0 and duration <= AURA_COOLDOWNS_DURATION) and (expiration - duration)
 			for _, button in next, buttons do
 				if start then
-					button.AuraCooldown:SetCooldown(start, duration, 1)
+					CooldownFrame_SetTimer(button.AuraCooldown, start, duration, 1)
 
 					currentAuras[button] = true
 					previousAuras[button] = nil
@@ -1083,7 +1083,7 @@ function UpdateAuraCooldowns(event, disable)
 	end
 
 	for button in next, previousAuras do
-		button.AuraCooldown:Clear()
+		button.AuraCooldown:Hide()
 	end
 end
 
@@ -1269,10 +1269,10 @@ function Update(self, which)
 
 	local isTypeAction = self._state_type == 'action'
 	if isTypeAction then
-		local actionType, actionID, subType = GetActionInfo(self._state_action)
+		local actionType, actionID, subType, globalID = GetActionInfo(self._state_action)
 		local actionSpell, actionMacro, actionFlyout = actionType == 'spell', actionType == 'macro', actionType == 'flyout'
 		local macroSpell = actionMacro and ((subType == 'spell' and actionID) or (subType ~= 'spell' and GetMacroSpell(actionID))) or nil
-		local spellID = (actionSpell and actionID) or macroSpell
+		local spellID = (actionSpell and globalID) or macroSpell
 		local spellName = spellID and GetSpellInfo(spellID) or nil
 
 		self.isFlyoutButton = actionFlyout
