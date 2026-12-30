@@ -1835,6 +1835,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2054,6 +2055,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2252,6 +2254,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2381,6 +2384,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2516,6 +2520,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2696,6 +2701,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2829,6 +2835,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			happiness = {
@@ -3003,6 +3010,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3116,6 +3124,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			infoPanel = {
@@ -3288,6 +3297,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3460,6 +3470,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3733,6 +3744,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3947,6 +3959,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -4135,6 +4148,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
