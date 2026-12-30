@@ -378,6 +378,11 @@ function NP:Update_CooldownOptions(button)
 	E:Cooldown_Options(button, self.db.cooldown, button)
 end
 
+function NP:Configure_AurasScale(frame, scale)
+	frame.Buffs:SetScale(scale)
+	frame.Debuffs:SetScale(scale)
+end
+
 function NP:Configure_Auras(frame, auraType)
 	local auras = frame[auraType]
 	local db = self.db.units[frame.UnitType][auras.type]
