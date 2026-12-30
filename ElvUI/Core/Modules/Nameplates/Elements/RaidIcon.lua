@@ -8,6 +8,8 @@ function NP:Update_RaidIcon(frame)
 	local db = self.db.units[frame.UnitType].raidTargetIndicator
 	local icon = frame.RaidIcon
 
+	icon:SetParent(frame.Health:IsShown() and frame.Health or frame)
+	icon:SetDrawLayer("OVERLAY")
 	icon:SetSize(db.size, db.size)
 
 	icon:ClearAllPoints()

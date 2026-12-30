@@ -563,6 +563,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		if not NameColorChanged or not IconOnlyChanged then
 			NP:Update_Name(frame, true)
 		end
+		NP:Update_RaidIcon(frame)
 	end
 	if IconChanged and (NP.Totems[frame.UnitName] or NP.UniqueUnits[frame.UnitName]) then
 		frame.StyleChanged = true
@@ -656,6 +657,7 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 		if NP.db.units[frame.UnitType].level.enable then
 			NP:Update_Level(frame)
 		end
+		NP:Update_RaidIcon(frame)
 	end
 	if IconChanged then
 		frame.IconChanged = nil
