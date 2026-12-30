@@ -1433,8 +1433,7 @@ function UF:Initialize()
 		ORD.MatchBySpellName = true
 	end
 
-	UF:UpdateRangeCheckSpells()
-	UF:RegisterEvent("LEARNED_SPELL_IN_TAB", "UpdateRangeCheckSpells")
+	UF:UpdateRangeSpells()
 end
 
 E:RegisterInitialModule(UF:GetName())

@@ -2,7 +2,8 @@ local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule('UnitFrames')
 local SpellRange = E.Libs.SpellRange
 
-local pairs, ipairs = pairs, ipairs
+local next = next
+local tonumber = tonumber
 local find = string.find
 
 local CheckInteractDistance = CheckInteractDistance
@@ -14,27 +15,38 @@ local UnitIsConnected = UnitIsConnected
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitIsUnit = UnitIsUnit
 
-local SRT = {}
-local function AddTable(tbl)
-	SRT[E.myclass][tbl] = {}
-end
+local list = {}
+UF.RangeSpells = list
 
-local function AddSpell(tbl, spellID)
-	SRT[E.myclass][tbl][#SRT[E.myclass][tbl] + 1] = spellID
-end
-
-function UF:UpdateRangeCheckSpells()
-	if not SRT[E.myclass] then SRT[E.myclass] = {} end
-
-	for tbl, spells in pairs(E.global.unitframe.rangeCheck[E.myclass]) do
-		AddTable(tbl) --Create the table holding spells, even if it ends up being an empty table
-		for spellID in pairs(spells) do
-			local enabled = spells[spellID]
-			if enabled then --We will allow value to be false to disable this spell from being used
-				AddSpell(tbl, spellID, enabled)
-			end
+function UF:UpdateRangeList(db)
+	local spells = {}
+	for spell, value in next, db do
+		if value then
+			spells[tonumber(spell) or spell] = true -- support spells by name
 		end
 	end
+
+	return spells
+end
+
+function UF:UpdateRangeSpells()
+	local db = E.global.unitframe.rangeCheck
+	if db then
+		list[1] = UF:UpdateRangeList(db.ENEMY[E.myclass])
+		list[2] = UF:UpdateRangeList(db.FRIENDLY[E.myclass])
+		list[3] = UF:UpdateRangeList(db.RESURRECT[E.myclass])
+		list[4] = UF:UpdateRangeList(db.PET[E.myclass])
+	end
+end
+
+function UF:UnitSpellRange(unit, spells)
+	for spell in next, spells do
+		if SpellRange.IsSpellInRange(spell, unit) == 1 then
+			return true
+		end
+	end
+
+	return false
 end
 
 local function getUnit(unit)
@@ -69,27 +81,11 @@ local function friendlyIsInRange(unit)
 		return true -- within 28 yards (arg2 as 1 is Compare Achievements distance)
 	end
 
-	if SRT[E.myclass] then
-		if SRT[E.myclass].resSpells and UnitIsDeadOrGhost(unit) and (#SRT[E.myclass].resSpells > 0) then -- dead with rez spells
-			for _, spellID in ipairs(SRT[E.myclass].resSpells) do
-				if SpellRange.IsSpellInRange(spellID, unit) == 1 then
-					return true -- within rez range
-				end
-			end
-
-			return false -- dead but no spells are in range
-		end
-
-		if SRT[E.myclass].friendlySpells and (#SRT[E.myclass].friendlySpells > 0) then -- you have some healy spell
-			for _, spellID in ipairs(SRT[E.myclass].friendlySpells) do
-				if SpellRange.IsSpellInRange(spellID, unit) == 1 then
-					return true -- within healy spell range
-				end
-			end
-		end
+	if UnitIsDeadOrGhost(unit) and next(list[3]) then -- dead with rez spells
+		return UF:UnitSpellRange(unit, list[3])
 	end
 
-	return false -- not within 28 yards and no spells in range
+	return UF:UnitSpellRange(unit, list[2]) -- you have some healy spell
 end
 
 local function petIsInRange(unit)
@@ -97,25 +93,7 @@ local function petIsInRange(unit)
 		return true -- within 8 yards (arg2 as 2 is Trade distance)
 	end
 
-	if SRT[E.myclass] then
-		if SRT[E.myclass].friendlySpells and (#SRT[E.myclass].friendlySpells > 0) then -- you have some healy spell
-			for _, spellID in ipairs(SRT[E.myclass].friendlySpells) do
-				if SpellRange.IsSpellInRange(spellID, unit) == 1 then
-					return true
-				end
-			end
-		end
-
-		if SRT[E.myclass].petSpells and (#SRT[E.myclass].petSpells > 0) then -- you have some pet spell
-			for _, spellID in ipairs(SRT[E.myclass].petSpells) do
-				if SpellRange.IsSpellInRange(spellID, unit) == 1 then
-					return true
-				end
-			end
-		end
-	end
-
-	return false -- not within 8 yards and no spells in range
+	return UF:UnitSpellRange(unit, list[2]) or UF:UnitSpellRange(unit, list[4])
 end
 
 local function enemyIsInRange(unit)
@@ -123,31 +101,7 @@ local function enemyIsInRange(unit)
 		return true -- within 8 yards (arg2 as 2 is Trade distance)
 	end
 
-	if SRT[E.myclass] then
-		if SRT[E.myclass].enemySpells and (#SRT[E.myclass].enemySpells > 0) then -- you have some damage spell
-			for _, spellID in ipairs(SRT[E.myclass].enemySpells) do
-				if SpellRange.IsSpellInRange(spellID, unit) == 1 then
-					return true
-				end
-			end
-		end
-	end
-
-	return false -- not within 8 yards and no spells in range
-end
-
-local function enemyIsInLongRange(unit)
-	if SRT[E.myclass] then
-		if SRT[E.myclass].longEnemySpells and (#SRT[E.myclass].longEnemySpells > 0) then -- you have some 30+ range damage spell
-			for _, spellID in ipairs(SRT[E.myclass].longEnemySpells) do
-				if SpellRange.IsSpellInRange(spellID, unit) == 1 then
-					return true
-				end
-			end
-		end
-	end
-
-	return false
+	return UF:UnitSpellRange(unit, list[1])
 end
 
 function UF:UpdateRange(unit)
@@ -162,7 +116,7 @@ function UF:UpdateRange(unit)
 		alpha = self.Fader.MinAlpha
 	elseif unit then
 		if UnitCanAttack('player', unit) then
-			alpha = ((enemyIsInRange(unit) or enemyIsInLongRange(unit)) and self.Fader.MaxAlpha) or self.Fader.MinAlpha
+			alpha = (enemyIsInRange(unit) and self.Fader.MaxAlpha) or self.Fader.MinAlpha
 		elseif UnitIsUnit(unit, 'pet') then
 			alpha = (petIsInRange(unit) and self.Fader.MaxAlpha) or self.Fader.MinAlpha
 		else

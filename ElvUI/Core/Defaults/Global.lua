@@ -131,148 +131,118 @@ G.unitframe = {
 		attachTextTo = 'Health'
 	},
 	rangeCheck = {
-		PRIEST = {
-			enemySpells = {
-				[585] = true, -- Smite (30 yards)
+		FRIENDLY = {
+			DEATHKNIGHT = {
+				['47541'] = 'Death Coil' -- (40 yards)
 			},
-			longEnemySpells = {
-				[589] = true, -- Shadow Word: Pain (30 yards)
+			DRUID = {
+				['5185'] = 'Healing Touch' -- (40 yards)
 			},
-			friendlySpells = {
-				[2050] = true, -- Lesser Heal (40 yards)
+			HUNTER = {},
+			MAGE = {
+				['475'] = 'Remove Curse' -- (40 yards)
 			},
-			resSpells = {
-				[2006] = true, -- Resurrection (40 yards)
+			PALADIN = {
+				['635'] = 'Holy Light' -- (40 yards)
 			},
-			petSpells = {},
+			PRIEST = {
+				['2050'] = 'Lesser Heal' -- (40 yards)
+			},
+			ROGUE = {
+				['57934'] = 'Tricks of the Trade' -- (20 yards)
+			},
+			SHAMAN = {
+				['331'] = 'Healing Wave' -- (40 yards)
+			},
+			WARLOCK = {
+				['5697'] = 'Unending Breath' -- (30 yards)
+			},
+			WARRIOR = {
+				['3411'] = 'Intervene' -- (25 yards)
+			}
 		},
-		DRUID = {
-			enemySpells = {
-				[33786] = true, -- Cyclone (20 yards)
+		ENEMY = {
+			DEATHKNIGHT = {
+				['49576'] = 'Death Grip' -- (30 yards)
 			},
-			longEnemySpells = {
-				[5176] = true, -- Wrath (30 yards)
+			DRUID = {
+				['33786'] = 'Cyclone', -- (20 yards)
+				['5176'] = 'Wrath' -- (30 yards)
 			},
-			friendlySpells = {
-				[5185] = true, -- Healing Touch (40 yards)
+			HUNTER = {
+				['75'] = 'Auto Shot' -- (35 yards)
 			},
-			resSpells = {
-				[50769] = true, -- Revive (30 yards)
-				[20484] = true, -- Rebirth (30 yards)
+			MAGE = {
+				['2136'] = 'Fire Blast', -- (20 yards)
+				['12826'] = 'Polymorph', -- (30 yards)
+				['133'] = 'Fireball', -- (35 yards)
+				['44614'] = 'Frostfire Bolt' -- (40 yards)
 			},
-			petSpells = {},
+			PALADIN = {
+				['20271'] = 'Judgement', -- (10 yards)
+				['879'] = 'Exorcism' -- (30 yards)
+			},
+			PRIEST = {
+				['585'] = 'Smite', -- (30 yards)
+				['589'] = 'Shadow Word: Pain' -- (30 yards)
+			},
+			ROGUE = {
+				['2094'] = 'Blind', -- (10 yards)
+				['26679'] = 'Deadly Throw' -- (30 yards)
+			},
+			SHAMAN = {
+				['51514'] = 'Hex', -- (20 yards)
+				['8042'] = 'Earth Shock', -- (25 yards)
+				['403'] = 'Lightning Bolt' -- (30 yards)
+			},
+			WARLOCK = {
+				['5782'] = 'Fear', -- (20 yards)
+				['686'] = 'Shadow Bolt' -- (30 yards)
+			},
+			WARRIOR = {
+				['5246'] = 'Intimidating Shout', -- (8 yards)
+				['100'] = 'Charge', -- (25 yards)
+				['355'] = 'Taunt' -- (30 yards)
+			}
 		},
-		PALADIN = {
-			enemySpells = {
-				[20271] = true, -- Judgement (10 yards)
+		RESURRECT = {
+			DEATHKNIGHT = {
+				['61999'] = 'Raise Ally' -- (30 yards)
 			},
-			longEnemySpells = {
-				[879] = true, -- Exorcism (30 yards)
+			DRUID = {
+				['50769'] = 'Revive', -- (30 yards)
+				['20484'] = 'Rebirth' -- (30 yards)
 			},
-			friendlySpells = {
-				[635] = true, -- Holy Light (40 yards)
+			HUNTER = {},
+			MAGE = {},
+			PALADIN = {
+				['7328'] = 'Redemption' -- (30 yards)
 			},
-			resSpells = {
-				[7328] = true, -- Redemption (30 yards)
+			PRIEST = {
+				['2006'] = 'Resurrection' -- (40 yards)
 			},
-			petSpells = {},
+			ROGUE = {},
+			SHAMAN = {
+				['2008'] = 'Ancestral Spirit' -- (30 yards)
+			},
+			WARLOCK = {},
+			WARRIOR = {}
 		},
-		SHAMAN = {
-			enemySpells = {
-				[51514] = true, -- Hex (20 yards)
-				[8042] = true, -- Earth Shock (25 yards)
+		PET = {
+			DEATHKNIGHT = {},
+			DRUID = {},
+			HUNTER = {
+				['136'] = 'Mend Pet' -- (45 yards)
 			},
-			longEnemySpells = {
-				[403] = true, -- Lightning Bolt (30 yards)
+			MAGE = {},
+			PALADIN = {},
+			PRIEST = {},
+			ROGUE = {},
+			SHAMAN = {},
+			WARLOCK = {
+				['755'] = 'Health Funnel' -- (45 yards)
 			},
-			friendlySpells = {
-				[331] = true, -- Healing Wave (40 yards)
-			},
-			resSpells = {
-				[2008] = true, -- Ancestral Spirit (30 yards)
-			},
-			petSpells = {},
-		},
-		WARLOCK = {
-			enemySpells = {
-				[5782] = true, -- Fear (20 yards)
-			},
-			longEnemySpells = {
-				[686] = true, -- Shadow Bolt (30 yards)
-			},
-			friendlySpells = {
-				[5697] = true, -- Unending Breath (30 yards)
-			},
-			resSpells = {},
-			petSpells = {
-				[755] = true, -- Health Funnel (45 yards)
-			},
-		},
-		MAGE = {
-			enemySpells = {
-				[2136] = true, -- Fire Blast (20 yards)
-				[12826] = true, -- Polymorph (30 yards)
-			},
-			longEnemySpells = {
-				[133] = true, -- Fireball (35 yards)
-				[44614] = true, -- Frostfire Bolt (40 yards)
-			},
-			friendlySpells = {
-				[475] = true, -- Remove Curse (40 yards)
-			},
-			resSpells = {},
-			petSpells = {},
-		},
-		HUNTER = {
-			enemySpells = {
-				[75] = true, -- Auto Shot (35 yards)
-			},
-			longEnemySpells = {},
-			friendlySpells = {},
-			resSpells = {},
-			petSpells = {
-				[136] = true, -- Mend Pet (45 yards)
-			},
-		},
-		DEATHKNIGHT = {
-			enemySpells = {
-				[49576] = true, -- Death Grip (30 yards)
-			},
-			longEnemySpells = {},
-			friendlySpells = {
-				[47541] = true, -- Death Coil (40 yards)
-			},
-			resSpells = {
-				[61999] = true, -- Raise Ally (30 yards)
-			},
-			petSpells = {},
-		},
-		ROGUE = {
-			enemySpells = {
-				[2094] = true, -- Blind (10 yards)
-			},
-			longEnemySpells = {
-				[26679] = true, -- Deadly Throw (30 yards)
-			},
-			friendlySpells = {
-				[57934] = true, -- Tricks of the Trade (20 yards)
-			},
-			resSpells = {},
-			petSpells = {},
-		},
-		WARRIOR = {
-			enemySpells = {
-				[5246] = true, -- Intimidating Shout (8 yards)
-				[100] = true, -- Charge (25 yards)
-			},
-			longEnemySpells = {
-				[355] = true, -- Taunt (30 yards)
-			},
-			friendlySpells = {
-				[3411] = true, -- Intervene (25 yards)
-			},
-			resSpells = {},
-			petSpells = {},
+			WARRIOR = {}
 		}
 	}
 }

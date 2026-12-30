@@ -1324,6 +1324,25 @@ do
 	end
 end
 
+do -- range spells are sorted by type now
+	local rangeTypes = { enemySpells = 'ENEMY', longEnemySpells = 'ENEMY', friendlySpells = 'FRIENDLY', resSpells = 'RESURRECT', petSpells = 'PET' }
+
+	function E:ConvertRangeSpells()
+		local db = E.global.unitframe.rangeCheck
+		for class in pairs(G.unitframe.rangeCheck.ENEMY) do
+			if db[class] then
+				for old, new in pairs(rangeTypes) do
+					for spellID, value in pairs(db[class][old] or {}) do
+						db[new][class][tostring(spellID)] = value
+					end
+				end
+
+				db[class] = nil
+			end
+		end
+	end
+end
+
 do -- nameplates use tags now
 	local healthFormats = {
 		CURRENT = "[health:current:shortvalue]",
@@ -1357,6 +1376,7 @@ end
 function E:DBConvertDev()
 	E:ConvertAuraIndicators()
 	E:ConvertNameplateFormats()
+	E:ConvertRangeSpells()
 
 	if not ElvCharacterDB.ConvertKeybindings then
 		E:ConvertActionBarKeybinds()
