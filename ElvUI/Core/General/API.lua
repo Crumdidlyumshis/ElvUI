@@ -6,6 +6,7 @@ local E, L, V, P, G = unpack(ElvUI)
 local TT = E:GetModule('Tooltip')
 local ElvUF = E.oUF
 local LC = E.Libs.Compat
+local LGT = LibStub('LibGroupTalents-1.0')
 
 local _G = _G
 local type, pairs, unpack = type, pairs, unpack
@@ -56,6 +57,7 @@ local UnitIsPlayer = UnitIsPlayer
 
 local GetSpecialization = LC.GetSpecialization
 local GetSpecializationInfo = LC.GetSpecializationInfo
+local GetUnitRole = LC.GetUnitRole
 
 local MAX_TALENT_TABS = MAX_TALENT_TABS
 local NONE = NONE
@@ -1073,9 +1075,9 @@ function E:GetThreatSituation(unit, feedbackUnit)
 	end
 end
 
-function E:PARTY_MEMBERS_CHANGED()
-	local isInGroup = IsInGroup()
-	E.IsInGroup = isInGroup
+function E:GROUP_ROSTER_UPDATE()
+	local isInRaid = IsInRaid()
+	E.IsInGroup = isInRaid or IsInGroup()
 
 	wipe(E.GroupRoles)
 
@@ -1084,11 +1086,11 @@ function E:PARTY_MEMBERS_CHANGED()
 	end
 
 	if E.IsInGroup then
-		local group = isInGroup and 'party'
-		for i = 1, GetNumSubgroupMembers() do
+		local group = isInRaid and 'raid' or 'party'
+		for i = 1, (isInRaid and GetNumGroupMembers()) or GetNumSubgroupMembers() do
 			local unit = group..i
 			local guid = UnitGUID(unit)
-			local role = guid and ((GetPartyAssignment('MAINTANK', unit) and 'TANK' or 'NONE') or UnitGroupRolesAssigned(unit))
+			local role = guid and ((GetPartyAssignment('MAINTANK', unit) and 'TANK') or GetUnitRole(unit))
 			if role then
 				E.GroupRoles[guid] = role
 				E.GroupUnitsByRole[role][guid] = unit
@@ -1097,41 +1099,26 @@ function E:PARTY_MEMBERS_CHANGED()
 	end
 end
 
-function E:RAID_ROSTER_UPDATE()
-	local isInRaid = IsInRaid()
-	E.IsInGroup = isInRaid
+function E:GroupRoleChanged() -- talents of group members are only known after they get inspected
+	E:GROUP_ROSTER_UPDATE()
 
-	wipe(E.GroupRoles)
-
-	for _, units in next, E.GroupUnitsByRole do
-		wipe(units)
-	end
-
-	if E.IsInGroup then
-		local group = isInRaid and 'raid'
-		for i = 1, GetNumGroupMembers() do
-			local unit = group..i
-			local guid = UnitGUID(unit)
-			local role = guid and ((GetPartyAssignment('MAINTANK', unit) and 'TANK' or 'NONE') or UnitGroupRolesAssigned(unit))
-			if role then
-				E.GroupRoles[guid] = role
-				E.GroupUnitsByRole[role][guid] = unit
-			end
-		end
+	if E.Chat.Initialized then
+		E.Chat:CheckLFGRoles()
 	end
 end
 
 function E:LoadAPI()
-	E:RegisterEvent('PARTY_MEMBERS_CHANGED')
-	E:RegisterEvent('RAID_ROSTER_UPDATE')
+	E:RegisterEvent('PARTY_MEMBERS_CHANGED', 'GROUP_ROSTER_UPDATE')
+	E:RegisterEvent('RAID_ROSTER_UPDATE', 'GROUP_ROSTER_UPDATE')
 	E:RegisterEvent('PLAYER_LEVEL_UP')
 	E:RegisterEvent('PLAYER_ENTERING_WORLD')
 	E:RegisterEvent('PLAYER_REGEN_ENABLED')
 	E:RegisterEvent('PLAYER_REGEN_DISABLED')
 	E:RegisterEvent('DISPLAY_SIZE_CHANGED', 'PixelScaleChanged') -- UI_SCALE_CHANGED doesnt exist on 3.3.5a
 
-	E:PARTY_MEMBERS_CHANGED()
-	E:RAID_ROSTER_UPDATE()
+	LGT.RegisterCallback(E, 'LibGroupTalents_RoleChange', 'GroupRoleChanged')
+
+	E:GROUP_ROSTER_UPDATE()
 	E:SetupGameMenu()
 	E:UpdateTexCoords() -- update cropIcon texCoords
 	E:PopulateSpecInfo()
