@@ -26,6 +26,7 @@ local _, ns = ...
 local oUF = ns.oUF
 
 local GetLootMethod = GetLootMethod
+local UnitAffectingCombat = UnitAffectingCombat
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
 local UnitIsUnit = UnitIsUnit
@@ -44,7 +45,7 @@ local function Update(self, event)
 	end
 
 	local isShown = false
-	if(UnitInParty(unit) or UnitInRaid(unit)) then
+	if((UnitInParty(unit) or UnitInRaid(unit)) and not (element.combatHide and UnitAffectingCombat(unit))) then
 		local method, partyIndex, raidIndex = GetLootMethod()
 		if(method == 'master') then
 			local mlUnit
@@ -102,6 +103,9 @@ local function Enable(self, unit)
 
 		self:RegisterEvent('PARTY_LOOT_METHOD_CHANGED', Path, true)
 		self:RegisterEvent('PARTY_MEMBERS_CHANGED', Path, true)
+		self:RegisterEvent('UNIT_FLAGS', Path)
+		self:RegisterEvent('PLAYER_REGEN_DISABLED', Path, true)
+		self:RegisterEvent('PLAYER_REGEN_ENABLED', Path, true)
 
 		if(element:IsObjectType('Texture') and not element:GetTexture()) then
 			element:SetTexture([[Interface\GroupFrame\UI-Group-MasterLooter]])
@@ -118,6 +122,9 @@ local function Disable(self)
 
 		self:UnregisterEvent('PARTY_LOOT_METHOD_CHANGED', Path)
 		self:UnregisterEvent('PARTY_MEMBERS_CHANGED', Path)
+		self:UnregisterEvent('UNIT_FLAGS', Path)
+		self:UnregisterEvent('PLAYER_REGEN_DISABLED', Path)
+		self:UnregisterEvent('PLAYER_REGEN_ENABLED', Path)
 	end
 end
 

@@ -1479,7 +1479,38 @@ function E:ConvertAuraSorting() -- the options saved Name, which never sorted an
 	end
 end
 
+local reactionNames = {
+	BAD = {first = 1, last = 3, color = {r = 0.78, g = 0.25, b = 0.25}},
+	NEUTRAL = {first = 4, last = 4, color = {r = 0.85, g = 0.77, b = 0.36}},
+	GOOD = {first = 5, last = 8, color = {r = 0.29, g = 0.69, b = 0.30}}
+}
+
+function E:ConvertUnitframeColors() -- same names as retail
+	local db = E.db.unitframe
+	local reaction = db.colors.reaction
+	for name, info in pairs(reactionNames) do
+		local old = reaction[name]
+		if old then
+			for id = info.first, info.last do
+				E:CopyTable(reaction[id], info.color) -- only the changed values are saved
+				E:CopyTable(reaction[id], old)
+			end
+
+			reaction[name] = nil
+		end
+	end
+
+	-- auraBlacklistModifier -> modifiers
+	local modifier = db.auraBlacklistModifier
+	if modifier then
+		db.modifiers.SHIFT = 'NONE'
+		if modifier ~= 'NONE' then db.modifiers[modifier] = 'Blacklist' end
+		db.auraBlacklistModifier = nil
+	end
+end
+
 function E:DBConvertDev()
+	E:ConvertUnitframeColors()
 	E:ConvertAuraIndicators()
 	E:ConvertNameplateFormats()
 	E:ConvertNameplateSize()

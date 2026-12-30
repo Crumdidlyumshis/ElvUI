@@ -62,13 +62,19 @@ function UF:Construct_Debuffs(frame)
 end
 
 function UF.Aura_OnClick(btn)
-	local mod = E.db.unitframe.auraBlacklistModifier
-	if mod == "NONE" or not ((mod == "SHIFT" and IsShiftKeyDown()) or (mod == "ALT" and IsAltKeyDown()) or (mod == "CTRL" and IsControlKeyDown())) then return end
-	local auraName = btn.name
+	local keyDown = IsShiftKeyDown() and "SHIFT" or IsAltKeyDown() and "ALT" or IsControlKeyDown() and "CTRL"
+	if not keyDown then return end
 
-	if auraName then
-		E:Print(format(L["The spell '%s' has been added to the Blacklist unitframe aura filter."], auraName))
-		E.global.unitframe.aurafilters.Blacklist.spells[btn.spellID] = {enable = true, priority = 0}
+	local listName = UF.db.modifiers[keyDown]
+	local spellName, spellID = btn.name, btn.spellID
+	local filter = listName ~= "NONE" and E.global.unitframe.aurafilters[listName] -- the filter could be deleted
+	if spellName and spellID and filter then
+		if not filter.spells[spellID] then
+			E:Print(format(L["The spell '%s' has been added to the '%s' unitframe aura filter."], spellName, listName))
+			filter.spells[spellID] = {enable = true, priority = 0}
+		else
+			filter.spells[spellID].enable = true
+		end
 
 		UF:Update_AllFrames()
 	end

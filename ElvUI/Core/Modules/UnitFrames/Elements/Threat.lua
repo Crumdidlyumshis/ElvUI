@@ -44,6 +44,9 @@ function UF:Configure_Threat(frame)
 			frame:EnableElement("ThreatIndicator")
 		end
 
+		local unit = frame.unitframeType
+		threat.feedbackUnit = db.threatPlayer and (unit == "target" or unit == "focus") and "player" or nil
+
 		if db.threatStyle == "GLOW" then
 			threat:SetFrameStrata("BACKGROUND")
 			threat.glow:SetFrameStrata("BACKGROUND")
@@ -101,7 +104,7 @@ function UF:UpdateThreat(unit, status, r, g, b)
 	local db = parent.db
 	if not db then return end
 
-	if status and status > 1 then
+	if status and status > (db.threatPrimary and 1 or 0) then
 		if db.threatStyle == "GLOW" then
 			self.glow:Show()
 			self.glow:SetBackdropBorderColor(r, g, b)

@@ -2,13 +2,14 @@ local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
 
 --Lua functions
-local match = string.match
+local find, match = string.find, string.match
 local select, tonumber = select, tonumber
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local GetNumRaidMembers = GetNumRaidMembers
 local GetRaidRosterInfo = GetRaidRosterInfo
 local IsPartyLeader = IsPartyLeader
+local UnitAffectingCombat = UnitAffectingCombat
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
 
@@ -35,7 +36,7 @@ local function UpdateOverride(self)
 
 	local isLeader = CheckLeader(self.unit)
 
-	if isLeader then
+	if isLeader and not (element.combatHide and UnitAffectingCombat(self.unit)) then
 		element:Show()
 	else
 		element:Hide()
@@ -51,17 +52,20 @@ function UF:Construct_RaidRoleFrames(frame)
 	frame.LeaderIndicator = anchor:CreateTexture(nil, "OVERLAY")
 	frame.AssistantIndicator = anchor:CreateTexture(nil, "OVERLAY")
 	frame.MasterLooterIndicator = anchor:CreateTexture(nil, "OVERLAY")
+	frame.RaidRoleIndicator = anchor:CreateTexture(nil, "OVERLAY")
 
-	anchor:Size(24, 12)
+	anchor:Size(36, 12)
 	frame.LeaderIndicator:Size(12)
 	frame.AssistantIndicator:Size(12)
-	frame.MasterLooterIndicator:Size(11)
+	frame.MasterLooterIndicator:Size(12)
+	frame.RaidRoleIndicator:Size(12)
 
 	frame.LeaderIndicator.Override = UpdateOverride
 
 	frame.LeaderIndicator.PostUpdate = UF.RaidRoleUpdate
 	frame.AssistantIndicator.PostUpdate = UF.RaidRoleUpdate
 	frame.MasterLooterIndicator.PostUpdate = UF.RaidRoleUpdate
+	frame.RaidRoleIndicator.PostUpdate = UF.RaidRoleUpdate
 
 	return anchor
 end
@@ -69,63 +73,76 @@ end
 function UF:Configure_RaidRoleIcons(frame)
 	local raidRoleFrameAnchor = frame.RaidRoleFramesAnchor
 
-	if frame.db.raidRoleIcons.enable then
+	local db = frame.db.raidRoleIcons
+	if db.enable then
 		raidRoleFrameAnchor:Show()
+
+		frame.LeaderIndicator.combatHide = db.combatHide
+		frame.AssistantIndicator.combatHide = db.combatHide
+		frame.MasterLooterIndicator.combatHide = db.combatHide
+		frame.RaidRoleIndicator.combatHide = db.combatHide
+
 		if not frame:IsElementEnabled("LeaderIndicator") then
 			frame:EnableElement("LeaderIndicator")
-			frame:EnableElement("MasterLooterIndicator")
 			frame:EnableElement("AssistantIndicator")
+			frame:EnableElement("MasterLooterIndicator")
+			frame:EnableElement("RaidRoleIndicator")
 		end
 
 		raidRoleFrameAnchor:ClearAllPoints()
-		if frame.db.raidRoleIcons.position == "TOPLEFT" then
-			raidRoleFrameAnchor:Point("LEFT", frame.Health, "TOPLEFT", 2, 0)
-		else
-			raidRoleFrameAnchor:Point("RIGHT", frame, "TOPRIGHT", -2, 0)
-		end
+		raidRoleFrameAnchor:Point(db.position, frame, db.xOffset, db.yOffset)
 	elseif frame:IsElementEnabled("LeaderIndicator") then
 		raidRoleFrameAnchor:Hide()
 		frame:DisableElement("LeaderIndicator")
-		frame:DisableElement("MasterLooterIndicator")
 		frame:DisableElement("AssistantIndicator")
+		frame:DisableElement("MasterLooterIndicator")
+		frame:DisableElement("RaidRoleIndicator")
 	end
 end
 
 function UF:RaidRoleUpdate()
 	local anchor = self:GetParent()
-	local frame = anchor:GetParent():GetParent()
-	local leader = frame.LeaderIndicator
-	local assistant = frame.AssistantIndicator
-	local masterLooter = frame.MasterLooterIndicator
+	local frame = anchor and anchor:GetParent():GetParent()
+	if not frame then return end
 
-	if not leader or not masterLooter or not assistant then return; end
+	local db = frame.db and frame.db.raidRoleIcons
+	if db then
+		local leader = frame.LeaderIndicator
+		local assistant = frame.AssistantIndicator
+		local masterLooter = frame.MasterLooterIndicator
+		local raidRole = frame.RaidRoleIndicator
 
-	local db = frame.db
-	local isLeader = leader:IsShown()
-	local isMasterLooter = masterLooter:IsShown()
-	local isAssist = assistant:IsShown()
+		local pos, x, y = db.position or "TOPLEFT", db.xOffset or 0, db.yOffset or 4
+		local size = 12 * (db.scale or 1)
 
-	leader:ClearAllPoints()
-	assistant:ClearAllPoints()
-	masterLooter:ClearAllPoints()
+		local right = find(pos, "RIGHT")
+		local pos1 = right and "RIGHT" or "LEFT"
+		local pos2 = right and "LEFT" or "RIGHT"
 
-	if db and db.raidRoleIcons then
-		if isLeader and db.raidRoleIcons.position == "TOPLEFT" then
-			leader:Point("LEFT", anchor, "LEFT")
-			masterLooter:Point("RIGHT", anchor, "RIGHT")
-		elseif isLeader and db.raidRoleIcons.position == "TOPRIGHT" then
-			leader:Point("RIGHT", anchor, "RIGHT")
-			masterLooter:Point("LEFT", anchor, "LEFT")
-		elseif isAssist and db.raidRoleIcons.position == "TOPLEFT" then
-			assistant:Point("LEFT", anchor, "LEFT")
-			masterLooter:Point("RIGHT", anchor, "RIGHT")
-		elseif isAssist and db.raidRoleIcons.position == "TOPRIGHT" then
-			assistant:Point("RIGHT", anchor, "RIGHT")
-			masterLooter:Point("LEFT", anchor, "LEFT")
-		elseif isMasterLooter and db.raidRoleIcons.position == "TOPLEFT" then
-			masterLooter:Point("LEFT", anchor, "LEFT")
-		else
-			masterLooter:Point("RIGHT", anchor, "RIGHT")
+		leader:Size(size)
+		leader:ClearAllPoints()
+		leader:Point(pos, anchor, x, y)
+
+		assistant:Size(size)
+		assistant:ClearAllPoints()
+		assistant:Point(pos, anchor, x, y)
+
+		local isMAMT = raidRole:IsShown()
+		if isMAMT then -- assist / tank
+			raidRole:Size(size)
+			raidRole:ClearAllPoints()
+			raidRole:Point(pos1, leader, pos2)
+		end
+
+		if masterLooter:IsShown() then
+			masterLooter:Size(size)
+			masterLooter:ClearAllPoints()
+
+			if isMAMT then
+				masterLooter:Point(pos1, raidRole, pos2)
+			else
+				masterLooter:Point(pos1, leader, pos2)
+			end
 		end
 	end
 end

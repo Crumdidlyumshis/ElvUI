@@ -10,6 +10,7 @@ local _G = _G
 local pairs, ipairs = pairs, ipairs
 local next, tinsert, tremove = next, tinsert, tremove
 local CreateFrame = CreateFrame
+local GetInstanceInfo = GetInstanceInfo
 local GetMouseFocus = GetMouseFocus
 local UnitAffectingCombat = UnitAffectingCombat
 local UnitCastingInfo = UnitCastingInfo
@@ -54,6 +55,19 @@ local function ToggleAlpha(self, element, endAlpha)
 	end
 end
 
+local function UpdateInstanceDifficulty(element)
+	local _, instanceType, difficulty, _, _, playerDifficulty, isDynamic = GetInstanceInfo()
+
+	local key = 'none'
+	if instanceType == 'party' then
+		key = difficulty == 2 and 'dungeonHeroic' or 'dungeonNormal'
+	elseif instanceType == 'raid' then
+		key = (difficulty > 2 or (isDynamic and playerDifficulty == 1)) and 'raidHeroic' or 'raidNormal'
+	end
+
+	element.InstancedCached = element.InstanceDifficulty and element.InstanceDifficulty[key] or false -- false means checked and not matching, nil means not checked yet
+end
+
 local function Update(self, _, unit)
 	local element = self.Fader
 	if self.isForced or (not element or not element.count or element.count <= 0) then
@@ -75,6 +89,11 @@ local function Update(self, _, unit)
 		return
 	end
 
+	-- Instance Difficulty is enabled and we haven't checked yet
+	if element.InstanceDifficulty and element.InstancedCached == nil then
+		UpdateInstanceDifficulty(element)
+	end
+
 	-- normal fader
 	local _, powerType
 	if element.Power then
@@ -82,6 +101,7 @@ local function Update(self, _, unit)
 	end
 
 	if
+		(element.InstanceDifficulty and element.InstancedCached) or
 		(element.Casting and (UnitCastingInfo(unit) or UnitChannelInfo(unit))) or
 		(element.Combat and UnitAffectingCombat(unit)) or
 		(element.PlayerTarget and UnitExists('target')) or
@@ -119,6 +139,12 @@ local function onRangeUpdate(frame, elapsed)
 
 		frame.timer = 0
 	end
+end
+
+local function OnInstanceDifficulty(self)
+	UpdateInstanceDifficulty(self.Fader)
+
+	self.Fader:ForceUpdate()
 end
 
 local function HoverScript(self)
@@ -254,6 +280,15 @@ local options = {
 		end,
 		events = {'UNIT_SPELLCAST_START','UNIT_SPELLCAST_FAILED','UNIT_SPELLCAST_STOP','UNIT_SPELLCAST_INTERRUPTED','UNIT_SPELLCAST_CHANNEL_START','UNIT_SPELLCAST_CHANNEL_STOP'}
 	},
+	InstanceDifficulty = {
+		enable = function(self)
+			self:RegisterEvent('ZONE_CHANGED', OnInstanceDifficulty, true)
+			self:RegisterEvent('ZONE_CHANGED_INDOORS', OnInstanceDifficulty, true)
+			self:RegisterEvent('ZONE_CHANGED_NEW_AREA', OnInstanceDifficulty, true)
+			self:RegisterEvent('PLAYER_DIFFICULTY_CHANGED', OnInstanceDifficulty, true)
+		end,
+		events = {'ZONE_CHANGED', 'ZONE_CHANGED_INDOORS', 'ZONE_CHANGED_NEW_AREA', 'PLAYER_DIFFICULTY_CHANGED'}
+	},
 	MinAlpha = {
 		countIgnored = true,
 		enable = function(self, state)
@@ -282,11 +317,15 @@ local function SetOption(element, opt, state)
 	local option = ((opt == 'UnitTarget' or opt == 'PlayerTarget') and 'Target') or opt
 	local oldState = element[opt]
 
+	if opt == 'InstanceDifficulty' then
+		element.InstancedCached = nil -- clear the cached value
+	end
+
 	if option and options[option] and (oldState ~= state) then
 		element[opt] = state
 
 		if state then
-			if type(state) == 'table' then
+			if type(state) == 'table' and opt ~= 'InstanceDifficulty' then
 				state.__faderelement = element
 				element.__owner.__faderobject = state
 			end
@@ -297,7 +336,7 @@ local function SetOption(element, opt, state)
 		else
 			if options[option].events and next(options[option].events) then
 				for _, event in ipairs(options[option].events) do
-					element.__owner:UnregisterEvent(event, Update)
+					element.__owner:UnregisterEvent(event, option == 'InstanceDifficulty' and OnInstanceDifficulty or Update)
 				end
 			end
 

@@ -200,7 +200,7 @@ function UF:Configure_HealthBar(frame)
 	end
 
 	--Transparency Settings
-	UF:ToggleTransparentStatusBar(UF.db.colors.transparentHealth, frame.Health, frame.Health.bg, true, nil)
+	UF:ToggleTransparentStatusBar(UF.db.colors.transparentHealth, frame.Health, frame.Health.bg, true, UF.db.colors.invertHealth)
 
 	--Prediction Texture; keep under ToggleTransparentStatusBar
 	UF:UpdatePredictionStatusBar(frame.HealthPrediction, frame.Health)
@@ -297,6 +297,19 @@ function UF:PostUpdateHealthColor(unit, r, g, b)
 			self.bg:SetVertexColor(newr * self.bg.multiplier, newg * self.bg.multiplier, newb * self.bg.multiplier)
 		else
 			self.bg:SetVertexColor(r * self.bg.multiplier, g * self.bg.multiplier, b * self.bg.multiplier)
+		end
+
+		if self.invertColors then
+			local bgr, bgg, bgb = self.bg:GetVertexColor()
+			if breakColor then
+				self.bg:SetVertexColor(breakColor.r, breakColor.g, breakColor.b)
+			elseif colors.colorhealthbyvalue and newb then
+				self.bg:SetVertexColor(newr, newg, newb)
+			else
+				self.bg:SetVertexColor(r, g, b)
+			end
+
+			self:SetStatusBarColor(bgr, bgg, bgb)
 		end
 	end
 end

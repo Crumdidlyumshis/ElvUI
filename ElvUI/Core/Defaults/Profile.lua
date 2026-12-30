@@ -1698,7 +1698,11 @@ P.unitframe = {
 	debuffHighlighting = "FILL",
 	targetOnMouseDown = false,
 	smartRaidFilter = true,
-	auraBlacklistModifier = "SHIFT",
+	modifiers = {
+		SHIFT = "Blacklist",
+		CTRL = "NONE",
+		ALT = "NONE",
+	},
 	thinBorders = false,
 	cooldown = {
 		override = true,
@@ -1759,6 +1763,7 @@ P.unitframe = {
 		transparentClasspower = false,
 		invertCastbar = false,
 		invertAurabars = false,
+		invertHealth = false,
 		invertPower = false,
 		invertClasspower = false,
 		castColor = {r = 0.31, g = 0.31, b = 0.31},
@@ -1806,9 +1811,14 @@ P.unitframe = {
 			{r = .33, g = .59, b = .33},
 		},
 		reaction = {
-			BAD = { r = 0.78, g = 0.25, b = 0.25 },
-			NEUTRAL = { r = 0.85, g = 0.77, b = 0.36 },
-			GOOD = { r = 0.29, g = 0.69, b = 0.30 },
+			[1] = {r = 0.80, g = 0.30, b = 0.21}, -- Hated
+			[2] = {r = 0.80, g = 0.30, b = 0.21}, -- Hostile
+			[3] = {r = 0.74, g = 0.27, b = 0.00}, -- Unfriendly
+			[4] = {r = 0.90, g = 0.70, b = 0.00}, -- Neutral
+			[5] = {r = 0.00, g = 0.60, b = 0.10}, -- Friendly
+			[6] = {r = 0.00, g = 0.60, b = 0.10}, -- Honored
+			[7] = {r = 0.00, g = 0.60, b = 0.10}, -- Revered
+			[8] = {r = 0.00, g = 0.74, b = 0.95}, -- Exhalted
 		},
 		threat = {
 			[ 0] = {r = 0.5, g = 0.5, b = 0.5}, -- low
@@ -5090,6 +5100,35 @@ P.actionbar.bar4.backdrop = true
 P.actionbar.bar5.enabled = true
 P.actionbar.bar5.buttons = 6
 P.actionbar.bar5.buttonsPerRow = 6
+
+for unit, db in next, P.unitframe.units do
+	if db.threatStyle then
+		db.threatPrimary = true
+	end
+
+	if unit == "target" or unit == "focus" then
+		db.threatPlayer = false
+	end
+
+	if db.raidRoleIcons then
+		db.raidRoleIcons.combatHide = false
+		db.raidRoleIcons.xOffset = 0
+		db.raidRoleIcons.yOffset = 4
+		db.raidRoleIcons.scale = 1
+	end
+
+	if db.fader then
+		db.fader.instanceDifficulties = {
+			none = false,
+			dungeonNormal = false,
+			dungeonHeroic = false,
+			raidNormal = false,
+			raidHeroic = false
+		}
+	end
+end
+
+P.unitframe.units.player.RestIcon.hideAtMaxLevel = false
 
 do -- cooldown stuff
 	P.actionbar.cooldown = CopyTable(P.cooldown)

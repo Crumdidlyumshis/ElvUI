@@ -26,6 +26,7 @@ local _, ns = ...
 local oUF = ns.oUF
 
 local UnitInParty = UnitInParty
+local UnitAffectingCombat = UnitAffectingCombat
 local UnitInRaid = UnitInRaid
 local UnitIsPartyLeader = UnitIsPartyLeader
 
@@ -43,7 +44,7 @@ local function Update(self, event)
 
 	local unit = self.unit
 	local isLeader = (UnitInParty(unit) or UnitInRaid(unit)) and UnitIsPartyLeader(unit)
-	if(isLeader) then
+	if(isLeader and not (element.combatHide and UnitAffectingCombat(unit))) then
 		element:Show()
 	else
 		element:Hide()
@@ -83,6 +84,9 @@ local function Enable(self)
 
 		self:RegisterEvent('PARTY_LEADER_CHANGED', Path, true)
 		self:RegisterEvent('PARTY_MEMBERS_CHANGED', Path, true)
+		self:RegisterEvent('UNIT_FLAGS', Path)
+		self:RegisterEvent('PLAYER_REGEN_DISABLED', Path, true)
+		self:RegisterEvent('PLAYER_REGEN_ENABLED', Path, true)
 		self:RegisterEvent('RAID_ROSTER_UPDATE', Path, true)
 
 		if(element:IsObjectType('Texture') and not element:GetTexture()) then
@@ -100,6 +104,9 @@ local function Disable(self)
 
 		self:UnregisterEvent('PARTY_LEADER_CHANGED', Path)
 		self:UnregisterEvent('PARTY_MEMBERS_CHANGED', Path)
+		self:UnregisterEvent('UNIT_FLAGS', Path)
+		self:UnregisterEvent('PLAYER_REGEN_DISABLED', Path)
+		self:UnregisterEvent('PLAYER_REGEN_ENABLED', Path)
 		self:UnregisterEvent('RAID_ROSTER_UPDATE', Path)
 	end
 end

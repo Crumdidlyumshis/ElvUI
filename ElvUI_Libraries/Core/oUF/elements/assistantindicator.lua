@@ -25,6 +25,7 @@ A default texture will be applied if the widget is a Texture and doesn't have a 
 local _, ns = ...
 local oUF = ns.oUF
 
+local UnitAffectingCombat = UnitAffectingCombat
 local UnitInRaid = UnitInRaid
 local UnitIsPartyLeader = UnitIsPartyLeader
 local UnitIsRaidOfficer = UnitIsRaidOfficer
@@ -43,7 +44,7 @@ local function Update(self, event)
 
 	local unit = self.unit
 	local isAssistant = UnitInRaid(unit) and UnitIsRaidOfficer(unit) and not UnitIsPartyLeader(unit)
-	if(isAssistant) then
+	if(isAssistant and not (element.combatHide and UnitAffectingCombat(unit))) then
 		element:Show()
 	else
 		element:Hide()
@@ -82,6 +83,9 @@ local function Enable(self)
 		element.ForceUpdate = ForceUpdate
 
 		self:RegisterEvent('PARTY_MEMBERS_CHANGED', Path, true)
+		self:RegisterEvent('UNIT_FLAGS', Path)
+		self:RegisterEvent('PLAYER_REGEN_DISABLED', Path, true)
+		self:RegisterEvent('PLAYER_REGEN_ENABLED', Path, true)
 
 		if(element:IsObjectType('Texture') and not element:GetTexture()) then
 			element:SetTexture([[Interface\GroupFrame\UI-Group-AssistantIcon]])
@@ -97,6 +101,9 @@ local function Disable(self)
 		element:Hide()
 
 		self:UnregisterEvent('PARTY_MEMBERS_CHANGED', Path)
+		self:UnregisterEvent('UNIT_FLAGS', Path)
+		self:UnregisterEvent('PLAYER_REGEN_DISABLED', Path)
+		self:UnregisterEvent('PLAYER_REGEN_ENABLED', Path)
 	end
 end
 

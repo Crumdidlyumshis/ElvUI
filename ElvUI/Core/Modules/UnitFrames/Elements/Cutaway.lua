@@ -1,5 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
+local LSM = E.Libs.LSM
 
 --Lua functions
 --WoW API / Variables
@@ -59,6 +60,8 @@ function UF:Configure_Cutaway(frame)
 		frame.Cutaway:UpdateConfigurationValues(db)
 		local health = frame.Cutaway.Health
 		if health and healthEnabled then
+			health:SetTexture(healthDB.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", UF.db.statusbar))
+
 			local point1, point2 = UF:GetPoints_Cutaway(frame.db.health)
 			local barTexture = frame.Health:GetStatusBarTexture()
 
@@ -72,6 +75,8 @@ function UF:Configure_Cutaway(frame)
 		local power = frame.Cutaway.Power
 		local powerUsable = powerEnabled and frame.USE_POWERBAR
 		if power and powerUsable then
+			power:SetTexture(powerDB.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", UF.db.statusbar))
+
 			local point1, point2 = UF:GetPoints_Cutaway(frame.db.power)
 			local barTexture = frame.Power:GetStatusBarTexture()
 

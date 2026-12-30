@@ -408,27 +408,15 @@ function UF:UpdateColors()
 	ElvUF.colors.runes[3] = E:SetColorTable(ElvUF.colors.ClassBars.DEATHKNIGHT[3], db.classResources.DEATHKNIGHT[3])
 	ElvUF.colors.runes[4] = E:SetColorTable(ElvUF.colors.ClassBars.DEATHKNIGHT[4], db.classResources.DEATHKNIGHT[4])
 
-	-- these are just holders.. to maintain and update tables
-	if not ElvUF.colors.reaction.good then ElvUF.colors.reaction.good = {} end
-	if not ElvUF.colors.reaction.bad then ElvUF.colors.reaction.bad = {} end
-	if not ElvUF.colors.reaction.neutral then ElvUF.colors.reaction.neutral = {} end
-	ElvUF.colors.reaction.good = E:SetColorTable(ElvUF.colors.reaction.good, db.reaction.GOOD)
-	ElvUF.colors.reaction.bad = E:SetColorTable(ElvUF.colors.reaction.bad, db.reaction.BAD)
-	ElvUF.colors.reaction.neutral = E:SetColorTable(ElvUF.colors.reaction.neutral, db.reaction.NEUTRAL)
+	for i = 1, 8 do
+		ElvUF.colors.reaction[i] = E:SetColorTable(ElvUF.colors.reaction[i], db.reaction[i])
+	end
 
 	if not ElvUF.colors.smoothHealth then ElvUF.colors.smoothHealth = {} end
 	ElvUF.colors.smoothHealth = E:SetColorTable(ElvUF.colors.smoothHealth, db.health)
 
 	if not ElvUF.colors.smooth then ElvUF.colors.smooth = {1, 0, 0,	1, 1, 0} end
 
-	ElvUF.colors.reaction[1] = ElvUF.colors.reaction.bad
-	ElvUF.colors.reaction[2] = ElvUF.colors.reaction.bad
-	ElvUF.colors.reaction[3] = ElvUF.colors.reaction.bad
-	ElvUF.colors.reaction[4] = ElvUF.colors.reaction.neutral
-	ElvUF.colors.reaction[5] = ElvUF.colors.reaction.good
-	ElvUF.colors.reaction[6] = ElvUF.colors.reaction.good
-	ElvUF.colors.reaction[7] = ElvUF.colors.reaction.good
-	ElvUF.colors.reaction[8] = ElvUF.colors.reaction.good
 	ElvUF.colors.smooth[7] = ElvUF.colors.smoothHealth[1]
 	ElvUF.colors.smooth[8] = ElvUF.colors.smoothHealth[2]
 	ElvUF.colors.smooth[9] = ElvUF.colors.smoothHealth[3]
@@ -489,6 +477,15 @@ function UF:Construct_Fader()
 	return {UpdateRange = UF.UpdateRange}
 end
 
+local function HandleDifficulties(db)
+	local difficulties = db.instanceDifficulties
+	for _, enabled in pairs(difficulties) do
+		if enabled then
+			return difficulties
+		end
+	end
+end
+
 function UF:Configure_Fader(frame)
 	if frame.db and frame.db.enable and (frame.db.fader and frame.db.fader.enable) then
 		if not frame:IsElementEnabled("Fader") then
@@ -513,6 +510,8 @@ function UF:Configure_Fader(frame)
 
 		frame.Fader:SetOption("Smooth", (frame.db.fader.smooth > 0 and frame.db.fader.smooth) or nil)
 		frame.Fader:SetOption("Delay", (frame.db.fader.delay > 0 and frame.db.fader.delay) or nil)
+
+		frame.Fader:SetOption("InstanceDifficulty", HandleDifficulties(frame.db.fader))
 
 		frame.Fader:ClearTimers()
 		frame.Fader.configTimer = E:ScheduleTimer(frame.Fader.ForceUpdate, 0.25, frame.Fader, true)

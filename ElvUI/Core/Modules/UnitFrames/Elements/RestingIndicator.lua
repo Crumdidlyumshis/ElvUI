@@ -11,7 +11,17 @@ local RestingTextures = {
 }
 
 function UF:Construct_RestingIndicator(frame)
-	return frame.RaisedElementParent.TextureParent:CreateTexture(nil, "OVERLAY")
+	local icon = frame.RaisedElementParent.TextureParent:CreateTexture(nil, "OVERLAY")
+	icon.PostUpdate = UF.RestingIndicator_PostUpdate
+
+	return icon
+end
+
+function UF:RestingIndicator_PostUpdate()
+	local db = self.__owner.db and self.__owner.db.RestIcon
+	if self:IsShown() and db and db.hideAtMaxLevel and E:XPIsLevelMax() then
+		self:Hide()
+	end
 end
 
 function UF:Configure_RestingIndicator(frame)
