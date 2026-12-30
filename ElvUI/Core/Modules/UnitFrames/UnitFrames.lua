@@ -1297,23 +1297,26 @@ function UF:UpdatePredictionStatusBar(prediction, parent)
 	UF:Update_StatusBar(prediction.otherBar, texture)
 end
 
-function UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation)
+function UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation, reverseFill)
 	backdropTex:ClearAllPoints()
 	if statusBarOrientation == "VERTICAL" then
 		backdropTex:SetPoint("TOPLEFT", statusBar)
 		backdropTex:SetPoint("BOTTOMRIGHT", statusBarTex, "TOPRIGHT")
+	elseif reverseFill then
+		backdropTex:SetPoint("TOPLEFT", statusBar)
+		backdropTex:SetPoint("BOTTOMRIGHT", statusBarTex, "BOTTOMLEFT")
 	else
 		backdropTex:SetPoint("TOPRIGHT", statusBar)
 		backdropTex:SetPoint("BOTTOMLEFT", statusBarTex, "BOTTOMRIGHT")
 	end
 end
 
-function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, adjustBackdropPoints, invertColors)
+function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, adjustBackdropPoints, invertColors, reverseFill)
 	statusBar.isTransparent = isTransparent
 	statusBar.invertColors = invertColors
 	statusBar.backdropTex = backdropTex
 
-	local statusBarTex = statusBar:GetStatusBarTexture()
+	local statusBarTex = (reverseFill and statusBar.ReverseTexture) or statusBar:GetStatusBarTexture()
 	local statusBarOrientation = statusBar:GetOrientation()
 
 	if not statusBar.hookedColor then
@@ -1333,7 +1336,7 @@ function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, ad
 
 		if statusBar.texture then statusBar.texture = statusBar:GetStatusBarTexture() end --Needed for Power element
 
-		UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation)
+		UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation, reverseFill)
 	else
 		if statusBar.backdrop then
 			statusBar.backdrop:SetTemplate(nil, nil, nil, not statusBar.PostCastStart and self.thinBorders, true)

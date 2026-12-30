@@ -4372,6 +4372,47 @@ P.unitframe = {
 	}
 }
 
+for _, unit in next, {"player", "target", "focus", "pet", "boss", "arena", "party"} do
+	local db = P.unitframe.units[unit].castbar
+	db.customColor = {
+		enable = false,
+		transparent = false,
+		invertColors = false,
+		useClassColor = false,
+		useCustomBackdrop = false,
+		useReactionColor = false,
+		color = {r = 0.31, g = 0.31, b = 0.31},
+		colorNoInterrupt = {r = 0.78, g = 0.25, b = 0.25},
+		colorInterrupted = {r = 0.30, g = 0.30, b = 0.30},
+		colorBackdrop = {r = 0.5, g = 0.5, b = 0.5, a = 1}
+	}
+	db.customTextFont = {
+		enable = false,
+		font = "PT Sans Narrow",
+		fontSize = 12,
+		fontStyle = "OUTLINE"
+	}
+	db.customTimeFont = CopyTable(db.customTextFont)
+	db.hideName = false
+	db.hideTime = false
+	db.nameLength = 0
+	db.reverse = false
+	db.smoothbars = false
+	db.textColor = {r = 0.84, g = 0.75, b = 0.65, a = 1}
+	db.xOffsetText = 4
+	db.xOffsetTime = -4
+	db.yOffsetText = 0
+	db.yOffsetTime = 0
+
+	if unit == "player" or unit == "pet" or unit == "boss" then
+		db.displayTarget = false
+		db.displayTargetClass = true
+	elseif unit == "arena" or unit == "party" then
+		db.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
+	end
+end
+P.unitframe.units.boss.castbar.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
+
 --Cooldown
 P.cooldown = {
 	threshold = 3,
