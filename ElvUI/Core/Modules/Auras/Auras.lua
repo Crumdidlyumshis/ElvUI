@@ -7,7 +7,9 @@ local _G = _G
 local unpack = unpack
 local floor = math.floor
 local tinsert = tinsert
+local wipe, sort = wipe, sort
 local strmatch = strmatch
+local ipairs = ipairs
 local tonumber = tonumber
 
 local UnitAura = UnitAura
@@ -437,6 +439,58 @@ function A:UpdateMasque(header)
 	end
 end
 
+-- SecureAuraHeader sorts these on retail
+local SORT_KEYS = { INDEX = 'index', NAME = 'name', TIME = 'expires' }
+local sortedAuras, auraCache = {}, {}
+local sortKey, sortReverse, separateOwn
+
+local function SortAuras(a, b)
+	if separateOwn ~= 0 and a.isPlayer ~= b.isPlayer then
+		return a.isPlayer == (separateOwn > 0)
+	end
+
+	local x, y = a[sortKey], b[sortKey]
+	if x == y then
+		return a.index < b.index
+	elseif sortReverse then
+		return x > y
+	else
+		return x < y
+	end
+end
+
+function A:GetSortedAuras(header)
+	wipe(sortedAuras)
+
+	local index = 1
+	local name, _, _, _, _, _, expiration, caster = UnitAura('player', index, header.filter)
+	while name do
+		local aura = auraCache[index]
+		if not aura then
+			aura = {}
+			auraCache[index] = aura
+		end
+
+		aura.index = index
+		aura.name = name
+		aura.expires = expiration or 0
+		aura.isPlayer = caster == 'player'
+		sortedAuras[index] = aura
+
+		index = index + 1
+		name, _, _, _, _, _, expiration, caster = UnitAura('player', index, header.filter)
+	end
+
+	local db = A.db[header.auraType]
+	sortKey = SORT_KEYS[db.sortMethod] or 'index'
+	sortReverse = db.sortDir == '-'
+	separateOwn = db.seperateOwn or 0
+
+	sort(sortedAuras, SortAuras)
+
+	return sortedAuras
+end
+
 function A:UpdateAllAuras(header)
     if not header or not header.buttons then return end
     if not A.db or not A.db[header.auraType] then return end
@@ -469,19 +523,13 @@ function A:UpdateAllAuras(header)
 		end
 	end
 
-	-- Scan all auras
-	local index = 1
-	while buttonIndex <= #header.buttons do
-		local name = UnitAura('player', index, header.filter)
-		if not name then break end
-
+	-- Show the auras in their sorted order
+	for _, aura in ipairs(A:GetSortedAuras(header)) do
 		local button = header.buttons[buttonIndex]
-		if button then
-			A:UpdateAura(button, index)
-			buttonIndex = buttonIndex + 1
-		end
+		if not button then break end
 
-		index = index + 1
+		A:UpdateAura(button, aura.index)
+		buttonIndex = buttonIndex + 1
 	end
 
 	-- Hide unused buttons
