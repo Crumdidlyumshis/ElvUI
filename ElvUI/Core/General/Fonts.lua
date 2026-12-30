@@ -4,7 +4,9 @@ local LSM = E.Libs.LSM
 local _G = _G
 local next = next
 local strsub = strsub
+local tinsert = tinsert
 local strmatch = strmatch
+local hooksecurefunc = hooksecurefunc
 
 local FontMap = {
 	worldzone		= { object = _G.ZoneTextFont },
@@ -16,6 +18,7 @@ local FontMap = {
 	questtitle		= { object = _G.QuestTitleFont },
 	questtext		= { object = _G.QuestFont },
 	questsmall		= { object = _G.QuestFontNormalSmall },
+	objective		= { objects = { _G.WatchFrameTitle } },
 	errortext		= { object = _G.ErrorFont, func = function(data, opt)
 		local x, y, w = 512, 60, 16 -- default sizes we scale from
 		local diff = (opt.size - w) / w -- calculate the difference
@@ -64,6 +67,28 @@ function E:SetFont(obj, font, size, style, sR, sG, sB, sA, sX, sY, r, g, b, a)
 	if a then
 		obj:SetAlpha(a)
 	end
+end
+
+do -- the objective lines dont have their own font object, so add each line as its created
+	local numLines = 0
+	local lineCache = _G.WatchFrame.lineCache
+	local function AddLines()
+		for i = numLines + 1, lineCache.numFrames do
+			local line = _G['WatchFrameLine'..i]
+			for _, object in next, { line.text, line.dash } do
+				tinsert(FontMap.objective.objects, object)
+
+				if E.initialized then
+					E:SetFontMap(object, E.db.general.fonts.objective, FontMap.objective, E.private.general.replaceBlizzFonts)
+				end
+			end
+		end
+
+		numLines = lineCache.numFrames
+	end
+
+	AddLines()
+	hooksecurefunc(lineCache, 'GetFrame', AddLines)
 end
 
 local lastFont = {}
@@ -118,6 +143,7 @@ function E:UpdateBlizzardFonts()
 	if replaceFonts then
 		E:MapFont(FontMap.questsmall,				NORMAL, (blizz and 12) or unscale or medium, 'NONE')
 		E:MapFont(FontMap.questtext,				NORMAL, (blizz and 13) or unscale or medium, 'NONE')
+		E:MapFont(FontMap.objective,				NORMAL, (blizz and 12) or unscale or size, 'SHADOW')
 		E:MapFont(FontMap.mailbody,					NORMAL, (blizz and 15) or unscale or big, 'NONE')
 		E:MapFont(FontMap.cooldown,					NORMAL, (blizz and 16) or unscale or big, 'SHADOW')
 		E:MapFont(FontMap.errortext,				NORMAL, (blizz and 16) or unscale or big, 'SHADOW')
