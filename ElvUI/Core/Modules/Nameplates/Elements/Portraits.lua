@@ -11,7 +11,7 @@ local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
 
 function NP:Update_Portrait(frame)
 	local portrait = frame.Portrait
-	if not self.db.units[frame.UnitType].portrait.enable or frame.IconOnlyChanged then
+	if not (self.db.units[frame.UnitType].portrait.enable or frame.PortraitChanged) or frame.IconOnlyChanged then
 		portrait:Hide()
 		return
 	end

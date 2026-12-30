@@ -161,6 +161,12 @@ function NP:Construct_Tags(frame)
 end
 
 function NP:Update_TagText(frame, element, tagFormat, wrap)
+	element.dbFormat, element.dbWrap = tagFormat, wrap
+
+	if tagFormat and frame.TagsChanged then -- set by Style Filters
+		tagFormat = frame.TagsChanged[element] or tagFormat
+	end
+
 	if not tagFormat then
 		if element.tagFormat then
 			frame:Untag(element)

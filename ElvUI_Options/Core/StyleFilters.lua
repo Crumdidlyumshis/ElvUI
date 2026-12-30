@@ -653,6 +653,7 @@ do
 	StyleFilters.actions.args.general = ACH:Group(L["General"], nil, 1)
 	StyleFilters.actions.args.general.args.hide = ACH:Toggle(L["Hide Frame"], nil, 1)
 	StyleFilters.actions.args.general.args.nameOnly = ACH:Toggle(L["Name Only"], nil, 2, nil, nil, nil, nil, nil, ActionHidePlate)
+	StyleFilters.actions.args.general.args.usePortrait = ACH:Toggle(L["Use Portrait"], nil, 2.5, nil, nil, nil, nil, nil, ActionHidePlate)
 	StyleFilters.actions.args.general.args.icon = ACH:Toggle(L["Icon"], nil, 3, nil, nil, nil, nil, nil, ActionIcon)
 	StyleFilters.actions.args.general.args.iconOnly = ACH:Toggle(L["Icon Only"], nil, 3, nil, nil, nil, nil, nil, ActionIcon)
 	StyleFilters.actions.args.general.args.spacer1 = ACH:Spacer(4, 'full')
@@ -665,9 +666,15 @@ end
 StyleFilters.actions.args.color = ACH:Group(L["COLOR"], nil, 10, nil, ActionSubGroup, ActionSubGroup, ActionHidePlate)
 StyleFilters.actions.args.color.args.health = ACH:Toggle(L["Health"], nil, 1)
 StyleFilters.actions.args.color.args.healthColor = ACH:Color(L["Health Color"], nil, 2, true, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.health end)
+StyleFilters.actions.args.color.args.healthClass = ACH:Toggle(L["Unit Class Color"], nil, 2.1, nil, nil, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.health end)
+StyleFilters.actions.args.color.args.spacer4 = ACH:Spacer(2.2, 'full')
+StyleFilters.actions.args.color.args.power = ACH:Toggle(L["Power"], nil, 2.3)
+StyleFilters.actions.args.color.args.powerColor = ACH:Color(L["Power Color"], nil, 2.4, true, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.power end)
+StyleFilters.actions.args.color.args.powerClass = ACH:Toggle(L["Unit Class Color"], nil, 2.5, nil, nil, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.power end)
 StyleFilters.actions.args.color.args.spacer1 = ACH:Spacer(3, 'full')
 StyleFilters.actions.args.color.args.border = ACH:Toggle(L["Border"], nil, 4)
 StyleFilters.actions.args.color.args.borderColor = ACH:Color(L["Border Color"], nil, 5, true, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.border end)
+StyleFilters.actions.args.color.args.borderClass = ACH:Toggle(L["Unit Class Color"], nil, 5.1, nil, nil, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.border end)
 StyleFilters.actions.args.color.args.spacer2 = ACH:Spacer(6, 'full')
 StyleFilters.actions.args.color.args.name = ACH:Toggle(L["Name"], nil, 7)
 StyleFilters.actions.args.color.args.nameColor = ACH:Color(L["Name Color"], nil, 8, true, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.hide or not actions.color.name end)
@@ -685,13 +692,33 @@ StyleFilters.actions.args.flash = ACH:Group(L["Flash"], nil, 30, nil, ActionSubG
 StyleFilters.actions.args.flash.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 StyleFilters.actions.args.flash.args.speed = ACH:Range(L["SPEED"], nil, 2, { min = 1, max = 10, step = 1 })
 StyleFilters.actions.args.flash.args.color = ACH:Color(L["COLOR"], nil, 3, true)
+StyleFilters.actions.args.flash.args.class = ACH:Toggle(L["Unit Class Color"], nil, 4)
 StyleFilters.actions.args.flash.inline = true
+
+StyleFilters.actions.args.glow = ACH:Group(L["Custom Glow"], nil, 40, nil, ActionSubGroup, ActionSubGroup, ActionHidePlate)
+StyleFilters.actions.args.glow.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+StyleFilters.actions.args.glow.args.style = ACH:Select(L["Style"], nil, 2, function() local tbl = {} for _, name in next, E.Libs.CustomGlow.glowList do if name ~= 'Action Button Glow' then tbl[name] = name end end return tbl end)
+StyleFilters.actions.args.glow.args.color = ACH:Color(L["COLOR"], nil, 3, true, nil, function() local _, actions = GetFilter(true) local d, t = StyleFallback.actions.glow.color, actions.glow.color return t[1], t[2], t[3], t[4], d[1], d[2], d[3], d[4] end, function(_, r, g, b, a) local _, actions = GetFilter(true) local t = actions.glow.color t[1], t[2], t[3], t[4] = r, g, b, a NP:ConfigureAll() end)
+StyleFilters.actions.args.glow.args.spacer1 = ACH:Spacer(4, 'full')
+StyleFilters.actions.args.glow.args.speed = ACH:Range(L["SPEED"], nil, 5, { min = -1, max = 1, softMin = -0.5, softMax = 0.5, step = .01, bigStep = .05 }, nil, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.glow.style == 'Proc Glow' end)
+StyleFilters.actions.args.glow.args.size = ACH:Range(L["Size"], nil, 6, { min = 1, max = 5, step = 1 }, nil, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.glow.style ~= 'Pixel Glow' end)
+StyleFilters.actions.args.glow.args.lines = ACH:Range(function() local _, actions = GetFilter(true) return actions.glow.style == 'Pixel Glow' and L["Lines"] or L["Particles"] end, nil, 7, { min = 1, max = 20, step = 1 }, nil, nil, nil, nil, function() local _, actions = GetFilter(true) return actions.glow.style ~= 'Pixel Glow' and actions.glow.style ~= 'Autocast Shine' end)
+StyleFilters.actions.args.glow.inline = true
 
 StyleFilters.actions.args.sound = ACH:Group(L["Sound"], nil, 50, nil, ActionSubGroup, ActionSubGroup, ActionHidePlate)
 StyleFilters.actions.args.sound.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 StyleFilters.actions.args.sound.args.overlap = ACH:Toggle(L["Overlap"], nil, 2)
 StyleFilters.actions.args.sound.args.soundFile = ACH:SharedMediaSound(L["Sound"], nil, 3, 'double')
 StyleFilters.actions.args.sound.inline = true
+
+StyleFilters.actions.args.text_format = ACH:Group(L["Text Format"], nil, 60, nil, function(info) local _, actions = GetFilter(true) return actions.tags[info[#info]] end, function(info, value) local _, actions = GetFilter(true) actions.tags[info[#info]] = value NP:ConfigureAll() end, ActionHidePlate)
+StyleFilters.actions.args.text_format.args.info = ACH:Description(L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 0, 'medium')
+StyleFilters.actions.args.text_format.args.name = ACH:Input(L["Name"], nil, 1, nil, 'full')
+StyleFilters.actions.args.text_format.args.level = ACH:Input(L["Level"], nil, 2, nil, 'full')
+StyleFilters.actions.args.text_format.args.title = ACH:Input(L["Title"], nil, 3, nil, 'full')
+StyleFilters.actions.args.text_format.args.health = ACH:Input(L["Health"], nil, 4, nil, 'full')
+StyleFilters.actions.args.text_format.args.power = ACH:Input(L["Power"], nil, 5, nil, 'full')
+StyleFilters.actions.args.text_format.inline = true
 
 -- Import / Export
 local function DecodeString(text)

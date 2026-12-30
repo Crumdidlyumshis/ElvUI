@@ -2,6 +2,7 @@ local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule("NamePlates")
 local LSM = E.Libs.LSM
 local LAI = E.Libs.LAI
+local LCG = E.Libs.CustomGlow
 
 --Lua functions
 local ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring = ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring
@@ -582,7 +583,19 @@ function NP:StyleFilterCooldownCheck(names, mustHaveAll)
 	end
 end
 
-function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged, CastbarColorChanged)
+local function UnitClassColor(frame)
+	return frame.UnitClass and E:ClassColor(frame.UnitClass) or nil
+end
+
+-- keep the glow while the filters are checked again, otherwise it would start over every time
+function NP:StyleFilterClearGlow(frame)
+	if frame.GlowActive then
+		LCG.HideOverlayGlow(frame.Health, frame.GlowStyle)
+		frame.GlowActive, frame.GlowStyle = nil, nil
+	end
+end
+
+function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged, CastbarColorChanged, PowerColorChanged, GlowChanged, PortraitChanged, TagsChanged)
 	if VisibilityChanged then
 		frame.StyleChanged = true
 		frame.VisibilityChanged = true
@@ -596,16 +609,23 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 	if HealthColorChanged then
 		frame.StyleChanged = true
 		frame.HealthColorChanged = true
-		frame.Health:SetStatusBarColor(actions.color.healthColor.r, actions.color.healthColor.g, actions.color.healthColor.b, actions.color.healthColor.a)
-		frame.CutawayHealth:SetStatusBarColor(actions.color.healthColor.r * 1.5, actions.color.healthColor.g * 1.5, actions.color.healthColor.b * 1.5, actions.color.healthColor.a)
+		local hc = (actions.color.healthClass and UnitClassColor(frame)) or actions.color.healthColor
+		frame.Health:SetStatusBarColor(hc.r, hc.g, hc.b, hc.a or 1)
+		frame.CutawayHealth:SetStatusBarColor(hc.r * 1.5, hc.g * 1.5, hc.b * 1.5, hc.a or 1)
+	end
+	if PowerColorChanged then
+		frame.StyleChanged = true
+		frame.PowerColorChanged = (actions.color.powerClass and UnitClassColor(frame)) or actions.color.powerColor -- we pass this to `Update_PowerColor`
+		NP:Update_Power(frame)
 	end
 	if BorderChanged then --Lets lock this to the values we want (needed for when the media border color changes)
 		frame.StyleChanged = true
 		frame.BorderChanged = true
-		frame.Health.bordertop:SetTexture(actions.color.borderColor.r, actions.color.borderColor.g, actions.color.borderColor.b, actions.color.borderColor.a)
-		frame.Health.borderbottom:SetTexture(actions.color.borderColor.r, actions.color.borderColor.g, actions.color.borderColor.b, actions.color.borderColor.a)
-		frame.Health.borderleft:SetTexture(actions.color.borderColor.r, actions.color.borderColor.g, actions.color.borderColor.b, actions.color.borderColor.a)
-		frame.Health.borderright:SetTexture(actions.color.borderColor.r, actions.color.borderColor.g, actions.color.borderColor.b, actions.color.borderColor.a)
+		local bc = (actions.color.borderClass and UnitClassColor(frame)) or actions.color.borderColor
+		frame.Health.bordertop:SetTexture(bc.r, bc.g, bc.b, bc.a or 1)
+		frame.Health.borderbottom:SetTexture(bc.r, bc.g, bc.b, bc.a or 1)
+		frame.Health.borderleft:SetTexture(bc.r, bc.g, bc.b, bc.a or 1)
+		frame.Health.borderright:SetTexture(bc.r, bc.g, bc.b, bc.a or 1)
 	end
 	if FlashingHealth then
 		frame.StyleChanged = true
@@ -613,8 +633,9 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		if not TextureChanged then
 			frame.FlashTexture:SetTexture(LSM:Fetch("statusbar", NP.db.statusbar))
 		end
-		frame.FlashTexture:SetVertexColor(actions.flash.color.r, actions.flash.color.g, actions.flash.color.b)
-		frame.FlashTexture:SetAlpha(actions.flash.color.a)
+		local fc = (actions.flash.class and UnitClassColor(frame)) or actions.flash.color
+		frame.FlashTexture:SetVertexColor(fc.r, fc.g, fc.b)
+		frame.FlashTexture:SetAlpha(fc.a or 1)
 		frame.FlashTexture:Show()
 		E:Flash(frame.FlashTexture, actions.flash.speed * 0.1, true)
 	end
@@ -626,6 +647,15 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		frame.Health:SetStatusBarTexture(tex)
 		if FlashingHealth then
 			frame.FlashTexture:SetTexture(tex)
+		end
+	end
+	if GlowChanged then
+		frame.StyleChanged = true
+		frame.GlowChanged = true
+		if frame.GlowActive ~= actions.glow then
+			NP:StyleFilterClearGlow(frame)
+			frame.GlowActive, frame.GlowStyle = actions.glow, actions.glow.style
+			LCG.ShowOverlayGlow(frame.Health, actions.glow)
 		end
 	end
 	if ScaleChanged then
@@ -711,6 +741,21 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		NP:Update_RaidIcon(frame)
 		NP:Configure_NameOnlyGlow(frame)
 	end
+	if PortraitChanged then
+		frame.StyleChanged = true
+		frame.PortraitChanged = true
+		NP:Update_Portrait(frame)
+	end
+	if TagsChanged then -- Keeps Tag changes after NameOnly
+		frame.StyleChanged = true
+		frame.TagsChanged = frame.TagsChanged or {}
+		for tag, element in pairs({name = frame.Name, level = frame.Level, title = frame.Title, health = frame.Health.Text, power = frame.Power.Text}) do
+			if actions.tags[tag] and actions.tags[tag] ~= "" then
+				frame.TagsChanged[element] = actions.tags[tag]
+				NP:Update_TagText(frame, element, element.dbFormat, element.dbWrap)
+			end
+		end
+	end
 end
 
 do
@@ -736,8 +781,25 @@ do
 	end
 end
 
-function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged, CastbarColorChanged)
+function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, FlashingHealth, TextureChanged, ScaleChanged, FrameLevelChanged, AlphaChanged, NameColorChanged, NameOnlyChanged, VisibilityChanged, IconChanged, IconOnlyChanged, CastbarColorChanged, PowerColorChanged, GlowChanged, PortraitChanged, TagsChanged)
 	frame.StyleChanged = nil
+	if TagsChanged then
+		frame.TagsChanged = nil
+		for element in pairs(TagsChanged) do
+			NP:Update_TagText(frame, element, element.dbFormat, element.dbWrap)
+		end
+	end
+	if PowerColorChanged then
+		frame.PowerColorChanged = nil
+		NP:Update_Power(frame)
+	end
+	if GlowChanged then
+		frame.GlowChanged = nil -- `StyleFilterClear` hides it
+	end
+	if PortraitChanged then
+		frame.PortraitChanged = nil
+		NP:Update_Portrait(frame)
+	end
 	if VisibilityChanged then
 		frame.VisibilityChanged = nil
 		NP:PlateFade(frame, NP.db.fadeIn and 1 or 0, 0, 1) -- fade those back in so it looks clean
@@ -1346,6 +1408,12 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	end
 end
 
+local function HasTags(tags)
+	for _, tag in pairs(tags) do
+		if tag ~= "" then return true end
+	end
+end
+
 function NP:StyleFilterPass(frame, actions)
 	local healthBarEnabled = NP:IsHealthShown(frame)
 	local healthBarShown = healthBarEnabled and frame.Health:IsShown()
@@ -1367,13 +1435,21 @@ function NP:StyleFilterPass(frame, actions)
 		(actions.hide), --VisibilityChanged
 		(actions.icon), --IconChanged
 		(actions.iconOnly), --IconOnlyChanged
-		(actions.color and actions.color.castbar) --CastbarColorChanged
+		(actions.color and actions.color.castbar), --CastbarColorChanged
+		(actions.color and actions.color.power), --PowerColorChanged
+		(healthBarShown and actions.glow and actions.glow.enable), --GlowChanged
+		(actions.usePortrait), --PortraitChanged
+		(actions.tags and HasTags(actions.tags)) --TagsChanged
 	)
 end
 
-function NP:StyleFilterClear(frame)
+function NP:StyleFilterClear(frame, keepGlow)
 	if frame and frame.StyleChanged then
-		NP:StyleFilterClearChanges(frame, frame.HealthColorChanged, frame.BorderChanged, frame.FlashingHealth, frame.TextureChanged, frame.ScaleChanged, frame.FrameLevelChanged, frame.AlphaChanged, frame.NameColorChanged, frame.NameOnlyChanged, frame.VisibilityChanged, frame.IconChanged, frame.IconOnlyChanged, frame.CastbarColorChanged)
+		NP:StyleFilterClearChanges(frame, frame.HealthColorChanged, frame.BorderChanged, frame.FlashingHealth, frame.TextureChanged, frame.ScaleChanged, frame.FrameLevelChanged, frame.AlphaChanged, frame.NameColorChanged, frame.NameOnlyChanged, frame.VisibilityChanged, frame.IconChanged, frame.IconOnlyChanged, frame.CastbarColorChanged, frame.PowerColorChanged, frame.GlowChanged, frame.PortraitChanged, frame.TagsChanged)
+	end
+
+	if frame and not keepGlow then
+		NP:StyleFilterClearGlow(frame)
 	end
 end
 
@@ -1669,7 +1745,7 @@ function NP:StyleFilterUpdate(frame, event)
 		end
 	end
 
-	NP:StyleFilterClear(frame)
+	NP:StyleFilterClear(frame, true)
 
 	if frame.StyleFilterSounds then
 		for file in pairs(frame.StyleFilterSounds) do
@@ -1684,6 +1760,10 @@ function NP:StyleFilterUpdate(frame, event)
 		if filter then
 			NP:StyleFilterConditionCheck(frame, filter, filter.triggers)
 		end
+	end
+
+	if not frame.GlowChanged then
+		NP:StyleFilterClearGlow(frame)
 	end
 
 	NP:StyleFilterAuraWait(frame, frame.StyleFilterAuraWaitTime)

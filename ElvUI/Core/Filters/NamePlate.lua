@@ -299,10 +299,15 @@ E.StyleFilterDefaults = {
 	actions = {
 		color = {
 			health = false,
+			healthClass = false,
+			power = false,
+			powerClass = false,
 			border = false,
+			borderClass = false,
 			name = false,
 			castbar = false,
 			healthColor = {r = 1, g = 1, b = 1, a = 1},
+			powerColor = {r = 1, g = 1, b = 1, a = 1},
 			borderColor = {r = 1, g = 1, b = 1, a = 1},
 			nameColor = {r = 1, g = 1, b = 1, a = 1},
 			castbarColor = {r = 1, g = 1, b = 1, a = 1}
@@ -313,8 +318,26 @@ E.StyleFilterDefaults = {
 		},
 		flash = {
 			enable = false,
+			class = false,
 			color = {r = 1, g = 1, b = 1, a = 1},
 			speed = 4
+		},
+		glow = {
+			enable = false,
+			useColor = true, -- not a real option
+			frameLevel = 5, -- not a real option
+			color = {0.09, 0.52, 0.82, 0.9}, -- lib uses old index table
+			style = "Pixel Glow",
+			speed = 0.3,
+			lines = 8,
+			size = 1
+		},
+		tags = {
+			name = "",
+			level = "",
+			title = "",
+			health = "",
+			power = ""
 		},
 		sound = {
 			enable = false,
@@ -323,6 +346,7 @@ E.StyleFilterDefaults = {
 		},
 		hide = false,
 		nameOnly = false,
+		usePortrait = false,
 		icon = false,
 		iconOnly = false,
 		scale = 1.0,

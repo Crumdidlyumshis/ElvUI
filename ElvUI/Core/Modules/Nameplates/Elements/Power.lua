@@ -16,14 +16,14 @@ local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 function NP:Update_PowerColor(frame, unit)
 	local db = self.db.units[frame.UnitType].power
 	local class = db.useClassColor and frame.UnitClass
-	local color = class and (CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] or RAID_CLASS_COLORS[class])
+	local color = frame.PowerColorChanged or (class and (CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] or RAID_CLASS_COLORS[class])) -- the first is set by Style Filters
 
 	if not color then
 		local powerType, powerToken = UnitPowerType(unit)
 		color = frame.colors.power[powerToken] or frame.colors.power[powerType] or frame.colors.power.MANA
 	end
 
-	frame.Power:SetStatusBarColor(color.r or color[1], color.g or color[2], color.b or color[3])
+	frame.Power:SetStatusBarColor(color.r or color[1], color.g or color[2], color.b or color[3], color.a or 1)
 end
 
 function NP:Update_Power(frame)
