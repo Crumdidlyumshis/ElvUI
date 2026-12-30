@@ -34,6 +34,7 @@ P.general = {
 	lockCameraDistanceMax = true,
 	cameraDistanceMax = 50,
 	afk = true,
+	afkAnimation = 'dance',
 	afkChat = true,
 	afkSpin = true,
 	cropIcon = 2,

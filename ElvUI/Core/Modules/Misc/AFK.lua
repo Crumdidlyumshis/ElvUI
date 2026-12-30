@@ -32,6 +32,17 @@ local DNDstr = _G.DND
 local AFKstr = _G.AFK
 
 local CAMERA_SPEED = 0.035
+local DEFAULT_ANIMATION = 'dance'
+
+local animations = {
+	wave = { id = 67, facing = 6, wait = 40, duration = 2.3 }, -- start animation
+	dance = { id = 69, facing = 6, wait = 30, duration = 300 },
+	salute = { id = 113, facing = 6, wait = 30, duration = 5 },
+	talk = { id = 60, facing = 6.2, wait = 15, duration = 10 },
+	shy = { id = 83, facing = 6.2, wait = 30, duration = 10 },
+	roar = { id = 74, facing = 6, wait = 30, duration = 5 }
+}
+
 local ignoreKeys = {
 	LALT = true,
 	LSHIFT = true,
@@ -55,25 +66,26 @@ AFK.AFKMode = afk
 afk.chat = chat
 afk.bottom = bottom
 
-local function StopAnimation(self)
-	self:SetSequenceTime(0, 0)
-	self:SetScript('OnUpdate', nil)
-	self:SetScript('OnAnimFinished', nil)
+function AFK:GetAnimation(key)
+	if not key then key = E.db.general.afkAnimation end -- check selected animation
+
+	local animation = animations[key] and key or DEFAULT_ANIMATION
+	return animations[animation], animation
 end
 
-local function UpdateAnimation(self, elapsed)
-	self.animTime = self.animTime + (elapsed * 1000)
-	self:SetSequenceTime(self.animID, self.animTime)
+function AFK:SetAnimation(key)
+	local options, animation = AFK:GetAnimation(key)
 
-	if self.animTime >= 3000 then
-		StopAnimation(self)
-	end
-end
+	local model = bottom.model
+	model.curAnimation = animation
+	model.duration = options.duration
+	model.idleDuration = options.wait
+	model.startTime = GetTime()
+	model.isIdle = nil
+	model.animID = options.id
+	model.animTime = 0
 
-local function OnAnimFinished(self)
-	if self.animTime > 500 then
-		StopAnimation(self)
-	end
+	model:SetFacing(options.facing)
 end
 
 function AFK:UpdateTimer()
@@ -105,17 +117,8 @@ function AFK:SetAFK(status)
 			bottom.guild:SetText(L["No Guild"])
 		end
 
-		local model = bottom.model
-		model.curAnimation = 'wave'
-		model.startTime = GetTime()
-		model.duration = 2.3
-		model.isIdle = nil
-		model.idleDuration = 40
-		model.animTime = 0
-		model.animID = 67
-		model:SetUnit('player')
-		model:SetScript('OnUpdate', UpdateAnimation)
-		model:SetScript('OnAnimFinished', OnAnimFinished)
+		bottom.model:SetUnit('player')
+		AFK:SetAnimation('wave')
 
 		AFK.startTime = GetTime()
 		AFK.timer = AFK:ScheduleRepeatingTimer('UpdateTimer', 1)
@@ -260,21 +263,6 @@ function AFK:Toggle()
 	end
 end
 
-function AFK:LoopAnimations()
-	local model = bottom.model
-	if model.curAnimation == 'wave' then
-		model.animID = 64
-		model.curAnimation = 'dance'
-		model.startTime = GetTime()
-		model.duration = 300
-		model.isIdle = false
-		model.idleDuration = 120
-		model.animTime = 0
-		model:SetScript('OnUpdate', UpdateAnimation)
-		model:SetScript('OnAnimFinished', OnAnimFinished)
-	end
-end
-
 function AFK:ResetChatPosition(force)
 	if force then
 		chat:SetUserPlaced(false)
@@ -297,15 +285,18 @@ function AFK:OnKeyDown(key)
 	end
 end
 
-function AFK:Model_OnUpdate()
-	if not self.isIdle then
-		local timePassed = GetTime() - self.startTime
-		if timePassed > self.duration then
-			self:SetSequenceTime(0, 0)
-			self.isIdle = true
+function AFK:Model_OnUpdate(elapsed)
+	if self.isIdle or not self.animID then return end
 
-			AFK.animTimer = AFK:ScheduleTimer('LoopAnimations', self.idleDuration)
-		end
+	local timePassed = GetTime() - self.startTime
+	if timePassed >= self.duration then
+		self:SetSequenceTime(0, 0)
+		self.isIdle = true
+
+		AFK.animTimer = AFK:ScheduleTimer('SetAnimation', self.idleDuration)
+	else -- there is no SetAnimation on 3.3.5a, so move the sequence along ourselves
+		self.animTime = self.animTime + (elapsed * 1000)
+		self:SetSequenceTime(self.animID, self.animTime)
 	end
 end
 
@@ -388,7 +379,6 @@ function AFK:Initialize()
 
 	local model = CreateFrame('PlayerModel', nil, modelHolder)
 	model:SetAllPoints()
-	model:SetFacing(6)
 	model:SetScript('OnUpdate', AFK.Model_OnUpdate)
 	bottom.model = model
 
