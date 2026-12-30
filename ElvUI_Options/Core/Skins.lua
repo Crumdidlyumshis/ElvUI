@@ -3,6 +3,7 @@ local C, L = unpack(E.Config)
 local BL = E:GetModule('Blizzard')
 local ACH = E.Libs.ACH
 
+local _G = _G
 local pairs = pairs
 local format = format
 
@@ -49,6 +50,14 @@ local toggles = {
 	worldmap = L["WORLD_MAP"],
 	arena = L["Arena"],
 	arenaRegistrar = L["Arena Registrar"],
+	alertframes = L["Alert Frames"],
+	barber = L["BARBERSHOP"],
+	calendar = L["Calendar Frame"],
+	gbank = L["Guild Bank"],
+	gmchat = L["GM Chat"],
+	lfd = _G.LOOKING_FOR_DUNGEON,
+	lfr = _G.LOOKING_FOR_RAID,
+	pvp = L["PvP Frames"],
 }
 
 local function ToggleSkins(value)
