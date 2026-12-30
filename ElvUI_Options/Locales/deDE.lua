@@ -33,6 +33,7 @@ L["Caster"] = true --No need to translate
 L["Classification Color"] = "Klassifizierungsfarbe"
 L["Classification Colors"] = "Klassifizierungsfarben"
 L["Clickable Width"] = "Klickbare Breite"
+L["Cooldown & Duration"] = "Abklingzeiten & Dauer"
 L["Dungeon (heroic)"] = "Dungeon (heroisch)"
 L["Dungeon (normal)"] = "Dungeon (normal)"
 L["Elite Boss"] = true --No need to translate

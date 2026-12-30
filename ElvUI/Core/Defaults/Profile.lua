@@ -4448,7 +4448,6 @@ P.unitframe = {
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
 			disableFocusGlow = false,
-			disableDebuffHighlight = true,
 			name = {
 				position = "CENTER",
 				text_format = "[namecolor][name:medium]",
@@ -4601,7 +4600,6 @@ P.unitframe = {
 			disableMouseoverGlow = false,
 			disableTargetGlow = false,
 			disableFocusGlow = false,
-			disableDebuffHighlight = true,
 			name = {
 				position = "CENTER",
 				text_format = "[namecolor][name:medium]",
@@ -5100,7 +5098,100 @@ P.actionbar.bar5.enabled = true
 P.actionbar.bar5.buttons = 6
 P.actionbar.bar5.buttonsPerRow = 6
 
+local UF_StrataAndLevel = {
+	useCustomStrata = false,
+	frameStrata = "LOW",
+	useCustomLevel = false,
+	frameLevel = 1
+}
+
+local UF_Auras = {
+	enable = false,
+	filter = "HELPFUL",
+	anchorPoint = "TOPLEFT",
+	attachTo = "FRAME",
+	clickThrough = false,
+	countPosition = "BOTTOMRIGHT",
+	countFont = "PT Sans Narrow",
+	countFontOutline = "OUTLINE",
+	countFontSize = 12,
+	countXOffset = 0,
+	countYOffset = 2,
+	durationPosition = "CENTER",
+	desaturate = true,
+	stackAuras = true,
+	growthX = "RIGHT",
+	growthY = "UP",
+	numrows = 1,
+	perrow = 8,
+	sortDirection = "DESCENDING",
+	sortMethod = "TIME_REMAINING",
+	xOffset = 0,
+	yOffset = 0,
+	minDuration = 0,
+	maxDuration = 0,
+	priority = "",
+	sizeOverride = 0,
+	keepSizeRatio = true,
+	height = 30,
+	spacing = 1,
+	tooltipAnchorType = "ANCHOR_BOTTOMRIGHT",
+	tooltipAnchorX = 5,
+	tooltipAnchorY = -5
+}
+
+local function UF_SubGroup(group)
+	group.threatStyle = "GLOW"
+	group.threatPrimary = true
+	group.disableMouseoverGlow = false
+	group.disableTargetGlow = true
+	group.disableFocusGlow = true
+	group.name.attachTextTo = "Health"
+end
+
 for unit, db in next, P.unitframe.units do
+	db.strataAndLevel = CopyTable(UF_StrataAndLevel)
+
+	if db.buffs then
+		db.auras = CopyTable(UF_Auras)
+		db.auras.strataAndLevel = CopyTable(UF_StrataAndLevel)
+		db.auras.sourceText = CopyTable(db.buffs.sourceText)
+	end
+
+	if db.power and not db.power.strataAndLevel then
+		db.power.strataAndLevel = CopyTable(UF_StrataAndLevel)
+	end
+
+	if not db.buffIndicator and (unit == "player" or unit == "target" or unit == "focus" or unit == "boss") then
+		db.buffIndicator = { enable = false, size = 8, fontSize = 10 }
+	end
+
+	if db.petsGroup then
+		db.petsGroup.buffIndicator = { enable = false, size = 8, fontSize = 10, petSpecific = false }
+		UF_SubGroup(db.petsGroup)
+	end
+
+	if db.targetsGroup then
+		UF_SubGroup(db.targetsGroup)
+	end
+
+	for _, info in next, { db, db.petsGroup } do
+		if info.buffIndicator then
+			info.buffIndicator.profileSpecific = false
+			info.buffIndicator.countFont = "PT Sans Narrow"
+			info.buffIndicator.countFontOutline = "OUTLINE"
+			info.buffIndicator.countFontSize = 12
+		end
+	end
+
+	if unit == "pet" or unit == "raidpet" then
+		db.buffIndicator.petSpecific = unit == "pet"
+	end
+
+	if unit == "player" or unit == "target" or unit == "focus" or unit == "boss" or unit == "party" or unit == "raid" or unit == "raid40" or unit == "raidpet" or unit == "tank" or unit == "assist" then
+		db.debuffHighlight = { enable = true }
+	end
+
 	if db.threatStyle then
 		db.threatPrimary = true
 	end
@@ -5170,6 +5261,14 @@ for unit, db in next, P.unitframe.units do
 		}
 	end
 end
+
+P.unitframe.units.target.auras.enable = true
+P.unitframe.units.target.auras.anchorPoint = "RIGHT"
+P.unitframe.units.target.auras.filter = "HARMFUL"
+P.unitframe.units.target.auras.perrow = 4
+P.unitframe.units.target.auras.priority = "Blacklist,CCDebuffs"
+P.unitframe.units.target.auras.sizeOverride = 48
+P.unitframe.units.target.auras.xOffset = 2
 
 P.unitframe.units.player.RestIcon.hideAtMaxLevel = false
 P.unitframe.units.player.classbar.smoothbars = false

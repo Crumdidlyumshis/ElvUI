@@ -33,6 +33,7 @@ L["Caster"] = true
 L["Classification Color"] = true
 L["Classification Colors"] = true
 L["Clickable Width"] = true
+L["Cooldown & Duration"] = "Восстановление и длительность"
 L["Dungeon (heroic)"] = true
 L["Dungeon (normal)"] = true
 L["Elite Boss"] = true

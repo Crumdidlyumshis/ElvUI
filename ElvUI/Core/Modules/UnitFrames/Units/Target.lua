@@ -16,6 +16,8 @@ function UF:Construct_TargetFrame(frame)
 	frame.Portrait2D = self:Construct_Portrait(frame, "texture")
 	frame.Buffs = self:Construct_Buffs(frame)
 	frame.Debuffs = self:Construct_Debuffs(frame)
+	frame.Auras = self:Construct_Auras(frame)
+	frame.AuraWatch = self:Construct_AuraWatch(frame)
 	frame.ThreatIndicator = self:Construct_Threat(frame)
 	frame.Castbar = self:Construct_Castbar(frame, L["Target Castbar"])
 	frame.Castbar.SafeZone = nil
@@ -90,6 +92,7 @@ function UF:Update_TargetFrame(frame, db)
 	frame.colors = ElvUF.colors
 	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
 	UF:RegisterForClicks(frame, db)
+	UF:Configure_StrataAndLevel(frame, db)
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	_G[frame:GetName().."Mover"]:Size(frame:GetSize())
 
@@ -112,8 +115,8 @@ function UF:Update_TargetFrame(frame, db)
 
 	--Auras
 	UF:EnableDisable_Auras(frame)
-	UF:Configure_Auras(frame, "Buffs")
-	UF:Configure_Auras(frame, "Debuffs")
+	UF:Configure_AllAuras(frame)
+	UF:UpdateAuraWatch(frame)
 
 	--Castbar
 	UF:Configure_Castbar(frame)

@@ -3,7 +3,7 @@ local UF = E:GetModule("UnitFrames")
 local LSM = E.Libs.LSM
 
 --Lua functions
-local assert, select, pairs, unpack = assert, select, pairs, unpack
+local assert, select, pairs = assert, select, pairs
 local max, tinsert, wipe = max, tinsert, wipe
 --WoW API / Variables
 local CreateFrame = CreateFrame
@@ -21,42 +21,18 @@ function UF:Construct_AuraWatch(frame)
 	return auras
 end
 
-local counterOffsets = {
-	["TOPLEFT"] = {6, 1},
-	["TOPRIGHT"] = {-6, 1},
-	["BOTTOMLEFT"] = {6, 1},
-	["BOTTOMRIGHT"] = {-6, 1},
-	["LEFT"] = {6, 1},
-	["RIGHT"] = {-6, 1},
-	["TOP"] = {0, 0},
-	["BOTTOM"] = {0, 0},
-	["CENTER"] = {0, 0}
-}
-
-local textCounterOffsets = {
-	["TOPLEFT"] = {"LEFT", "RIGHT", -2, 0},
-	["TOPRIGHT"] = {"RIGHT", "LEFT", 2, 0},
-	["BOTTOMLEFT"] = {"LEFT", "RIGHT", -2, 0},
-	["BOTTOMRIGHT"] = {"RIGHT", "LEFT", 2, 0},
-	["LEFT"] = {"LEFT", "RIGHT", -2, 0},
-	["RIGHT"] = {"RIGHT", "LEFT", 2, 0},
-	["TOP"] = {"RIGHT", "LEFT", 2, 0},
-	["BOTTOM"] = {"RIGHT", "LEFT", 2, 0},
-	["CENTER"] = {"RIGHT", "LEFT", 2, 0}
-}
-
-function UF:UpdateAuraWatchFromHeader(group, petOverride)
+function UF:UpdateAuraWatchFromHeader(group, isPet)
 	assert(self[group], "Invalid group specified.")
 	group = self[group]
 	for i = 1, group:GetNumChildren() do
 		local frame = select(i, group:GetChildren())
 		if frame and frame.Health then
-			UF:UpdateAuraWatch(frame, petOverride, group.db)
+			UF:UpdateAuraWatch(frame, isPet, group.db)
 		elseif frame then
 			for n = 1, frame:GetNumChildren() do
 				local child = select(n, frame:GetChildren())
 				if child and child.Health then
-					UF:UpdateAuraWatch(child, petOverride, group.db)
+					UF:UpdateAuraWatch(child, isPet, group.db)
 				end
 			end
 		end
@@ -64,19 +40,27 @@ function UF:UpdateAuraWatchFromHeader(group, petOverride)
 end
 
 local buffs = {}
-function UF:UpdateAuraWatch(frame, petOverride, db)
+function UF:UpdateAuraWatch(frame, isPet, db)
 	wipe(buffs)
 	local auras = frame.AuraWatch
 	db = db and db.buffIndicator or frame.db.buffIndicator
 
 	if not db.enable then
+		if frame:IsElementEnabled("AuraWatch") then
+			frame:DisableElement("AuraWatch")
+		end
+
 		auras:Hide()
 		return
 	else
+		if not frame:IsElementEnabled("AuraWatch") then
+			frame:EnableElement("AuraWatch")
+		end
+
 		auras:Show()
 	end
 
-	if frame.unit == "pet" and not petOverride then
+	if (frame.unitframeType == "pet" or isPet) and db.petSpecific then
 		local petWatch = E.global.unitframe.aurawatch.PET or {}
 		for _, value in pairs(petWatch) do
 			tinsert(buffs, value)
@@ -215,17 +199,11 @@ function UF:UpdateAuraWatch(frame, petOverride, db)
 				end
 
 				icon.count:ClearAllPoints()
-				if icon.displayText then
-					local point, anchorPoint, x, y = unpack(textCounterOffsets[buffs[i].point])
-					icon.count:Point(point, icon.text, anchorPoint, x, y)
-				else
-					icon.count:Point("CENTER", unpack(counterOffsets[buffs[i].point]))
-				end
-
-				icon.count:FontTemplate(unitframeFont, db.fontSize, E.db.unitframe.fontOutline)
+				icon.count:Point(buffs[i].countAnchor or "BOTTOMRIGHT", buffs[i].countX or 1, buffs[i].countY or 1)
+				icon.count:FontTemplate(LSM:Fetch("font", db.countFont), db.countFontSize, db.countFontOutline)
 				icon.text:FontTemplate(unitframeFont, db.fontSize, E.db.unitframe.fontOutline)
 				icon.text:ClearAllPoints()
-				icon.text:Point(buffs[i].point, icon, buffs[i].point)
+				icon.text:Point(buffs[i].cooldownAnchor or "CENTER", icon, buffs[i].cooldownAnchor or "CENTER", buffs[i].cooldownX or 1, buffs[i].cooldownY or 1)
 
 				if buffs[i].enabled then
 					auras.icons[buffs[i].id] = icon

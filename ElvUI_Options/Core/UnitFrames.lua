@@ -189,6 +189,7 @@ local function GetOptionsTable_AuraBars(updateFunc, groupName)
 end
 
 local auraKeys = {
+	auras = { name = L["Auras"], order = 3 },
 	buffs = { name = L["Buffs"], order = 1 },
 	debuffs = { name = L["Debuffs"], order = 2 },
 }
@@ -201,14 +202,14 @@ local function GetOptionsTable_Auras(auraType, updateFunc, groupName, numUnits)
 	config.args.keepSizeRatio = ACH:Toggle(L["Keep Size Ratio"], nil, 3)
 
 	config.args.generalGroup = ACH:Group(L["General"], nil, 10)
-	config.args.generalGroup.args.sizeOverride = ACH:Range(function() return E.db.unitframe.units[groupName][auraType].keepSizeRatio and L["Size Override"] or L["Icon Width"] end, L["If not set to 0 then override the size of the aura icon to this."], 4, { min = 0, max = 60, step = 1 })
-	config.args.generalGroup.args.height = ACH:Range(L["Icon Height"], nil, 5, { min = 6, max = 60, step = 1 }, nil, nil, nil, nil, function() return E.db.unitframe.units[groupName][auraType].keepSizeRatio end)
-	config.args.generalGroup.args.perrow = ACH:Range(L["Per Row"], nil, 6, { min = 1, max = 20, step = 1 })
+	config.args.generalGroup.args.sizeOverride = ACH:Range(function() return E.db.unitframe.units[groupName][auraType].keepSizeRatio and L["Size Override"] or L["Icon Width"] end, L["If not set to 0 then override the size of the aura icon to this."], 4, { min = 0, max = 80, step = 1 })
+	config.args.generalGroup.args.height = ACH:Range(L["Icon Height"], nil, 5, { min = 6, max = 80, step = 1 }, nil, nil, nil, nil, function() return E.db.unitframe.units[groupName][auraType].keepSizeRatio end)
+	config.args.generalGroup.args.perrow = ACH:Range(L["Per Row"], nil, 6, { min = 1, max = 40, step = 1 })
 	config.args.generalGroup.args.numrows = ACH:Range(L["Num Rows"], nil, 7, { min = 1, max = 10, step = 1 })
 	config.args.generalGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 8, offsetLong)
 	config.args.generalGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 9, offsetLong)
 	config.args.generalGroup.args.spacing = ACH:Range(L["Spacing"], nil, 10, spacingNormal)
-	config.args.generalGroup.args.attachTo = ACH:Select(L["Attach To"], L["What to attach the buff anchor frame to."], 11, { FRAME = L["Frame"], DEBUFFS = L["Debuffs"], HEALTH = L["Health"], POWER = L["Power"] }, nil, nil, nil, nil, function() local position = E.db.unitframe.units[groupName].smartAuraPosition return position == 'BUFFS_ON_DEBUFFS' or position == 'FLUID_BUFFS_ON_DEBUFFS' end)
+	config.args.generalGroup.args.attachTo = ACH:Select(L["Attach To"], L["What to attach the buff anchor frame to."], 11, { FRAME = L["Frame"], AURAS = L["Auras"], DEBUFFS = L["Debuffs"], HEALTH = L["Health"], POWER = L["Power"] }, nil, nil, nil, nil, function() local position = E.db.unitframe.units[groupName].smartAuraPosition return position == 'BUFFS_ON_DEBUFFS' or position == 'FLUID_BUFFS_ON_DEBUFFS' end)
 	config.args.generalGroup.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 12, C.Values.AllPoints)
 	config.args.generalGroup.args.growthX = ACH:Select(L["Growth X-Direction"], nil, 13, { AUTO = L["Automatic"], LEFT = L["Left"], RIGHT = L["Right"] }, nil, nil, nil, nil, function() local point = E.db.unitframe.units[groupName][auraType].anchorPoint return point == 'LEFT' or point == 'RIGHT' end)
 	config.args.generalGroup.args.growthY = ACH:Select(L["Growth Y-Direction"], nil, 14, { AUTO = L["Automatic"], UP = L["Up"], DOWN = L["Down"] }, nil, nil, nil, nil, function() local point = E.db.unitframe.units[groupName][auraType].anchorPoint return point == 'TOP' or point == 'BOTTOM' end)
@@ -253,26 +254,86 @@ local function GetOptionsTable_Auras(auraType, updateFunc, groupName, numUnits)
 
 	config.args.filtersGroup = GetOptionsTable_AuraFilters(auraType, updateFunc, groupName, numUnits)
 
-	if auraType == 'debuffs' then
+	if auraType ~= 'buffs' then
 		config.args.desaturate = ACH:Toggle(L["Desaturate Icon"], L["Set auras that are not from you to desaturated."], 4)
+	end
+
+	if auraType == 'auras' then
+		config.args.generalGroup.args.filter = ACH:Select(L["Filter Type"], nil, 1, { HELPFUL = L["Buffs"], HARMFUL = L["Debuffs"], ['HELPFUL|HARMFUL'] = L["Buffs"]..' + '..L["Debuffs"] })
+		config.args.generalGroup.args.attachTo.desc = nil
+		config.args.generalGroup.args.attachTo.disabled = nil
+		config.args.generalGroup.args.attachTo.values = { FRAME = L["Frame"], BUFFS = L["Buffs"], DEBUFFS = L["Debuffs"], HEALTH = L["Health"], POWER = L["Power"] }
+	elseif auraType == 'debuffs' then
 		config.args.generalGroup.args.attachTo.desc = L["What to attach the debuff anchor frame to."]
-		config.args.generalGroup.args.attachTo.values = { FRAME = L["Frame"], BUFFS = L["Buffs"], HEALTH = L["Health"], POWER = L["Power"] }
+		config.args.generalGroup.args.attachTo.values = { FRAME = L["Frame"], AURAS = L["Auras"], BUFFS = L["Buffs"], HEALTH = L["Health"], POWER = L["Power"] }
 		config.args.generalGroup.args.attachTo.disabled = function() local position = E.db.unitframe.units[groupName].smartAuraPosition return position == 'DEBUFFS_ON_BUFFS' or position == 'FLUID_DEBUFFS_ON_BUFFS' end
 	end
 
 	return config
 end
 
-local function GetOptionsTable_AuraWatch(updateFunc, groupName, numGroup)
-	local config = ACH:Group(L["Buff Indicator"], nil, 5, nil, function(info) return E.db.unitframe.units[groupName].buffIndicator[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].buffIndicator[info[#info]] = value updateFunc(UF, groupName, numGroup) end)
+local function ApplyToAll(db, info, value)
+	if not db then return end
+	for _, spell in pairs(db) do
+		if value ~= nil then
+			spell[info[#info]] = value
+		else
+			return spell[info[#info]]
+		end
+	end
+end
+
+local function AuraWatch_ApplyToAll(info, value, profile, pet)
+	if pet then
+		return ApplyToAll(E.global.unitframe.aurawatch.PET, info, value)
+	elseif profile then
+		return ApplyToAll(E.db.unitframe.filters.aurawatch, info, value)
+	else
+		return ApplyToAll(E.global.unitframe.aurawatch[E.myclass], info, value)
+	end
+end
+
+local function GetOptionsTable_AuraWatch(updateFunc, groupName, numGroup, subGroup)
+	local config = ACH:Group(L["Aura Indicator"], nil, 5, nil, function(info) return E.db.unitframe.units[groupName].buffIndicator[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].buffIndicator[info[#info]] = value updateFunc(UF, groupName, numGroup) end)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 
 	config.args.generalGroup = ACH:Group(L["General"], nil, 2)
-	config.args.generalGroup.args.configureButton = ACH:Execute(L["Configure Auras"], nil, 1, function() local configString = format('Aura Indicator (%s)', (petTypes[groupName] and 'Pet') or (E.db.unitframe.units[groupName].buffIndicator.profileSpecific and 'Profile') or 'Class') C:SetToFilterConfig(configString) end)
-	config.args.generalGroup.args.size = ACH:Range(L["Size"], L["Size of the indicator icon."], 2, { min = 4, max = 50, step = 1 })
-	config.args.generalGroup.args.fontSize = ACH:Range(L["Font Size"], nil, 3, { min = 7, max = 22, step = 1 })
-	config.args.generalGroup.args.profileSpecific = ACH:Toggle(L["Profile Specific"], L["Use the profile specific filter 'Buff Indicator (Profile)' instead of the global filter 'Buff Indicator'."], 4, nil, nil, nil, nil, nil, nil, petTypes[groupName])
-	config.args.generalGroup.inline = true
+	config.args.generalGroup.args.configureButton = ACH:Execute(L["Configure Auras"], nil, 1, function() local opt = ((subGroup and E.db.unitframe.units[groupName][subGroup]) or E.db.unitframe.units[groupName]) local db = opt.buffIndicator local configKey = (((petTypes[groupName] or subGroup == 'petsGroup') and db.petSpecific and 'Pet') or (db.profileSpecific and 'Profile') or 'Class') local configString = format('Aura Indicator (%s)', configKey) C:SetToFilterConfig(configString) end)
+	config.args.generalGroup.args.size = ACH:Range(L["Size"], nil, 2, { min = 6, max = 48, step = 1 })
+	config.args.generalGroup.args.profileSpecific = ACH:Toggle(L["Profile Specific"], L["Use the profile specific filter Aura Indicator (Profile) instead of the global filter Aura Indicator."], 3)
+	config.args.generalGroup.args.petSpecific = ACH:Toggle(L["Pet Specific"], L["Use the profile specific filter Aura Indicator (Pet) instead of the global filter Aura Indicator."], 4, nil, nil, nil, nil, nil, nil, function() return not (petTypes[groupName] or subGroup == 'petsGroup') end)
+
+	config.args.generalGroup.args.durationGroup = ACH:Group(L["Duration"], nil, 16)
+	config.args.generalGroup.args.durationGroup.args.fontSize = ACH:Range(L["Font Size"], nil, 1, { min = 7, max = 22, step = 1 })
+	config.args.generalGroup.args.durationGroup.inline = true
+
+	config.args.generalGroup.args.countGroup = ACH:Group(L["Count Text"], nil, 15)
+	config.args.generalGroup.args.countGroup.args.countFont = ACH:SharedMediaFont(L["Font"], nil, 1)
+	config.args.generalGroup.args.countGroup.args.countFontSize = ACH:Range(L["Font Size"], nil, 2, { min = 4, max = 24, step = 1 })
+	config.args.generalGroup.args.countGroup.args.countFontOutline = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 3)
+	config.args.generalGroup.args.countGroup.inline = true
+
+	if subGroup then
+		config.get = function(info) return E.db.unitframe.units[groupName][subGroup].buffIndicator[info[#info]] end
+		config.set = function(info, value) E.db.unitframe.units[groupName][subGroup].buffIndicator[info[#info]] = value updateFunc(UF, groupName, numGroup) end
+	else
+		config.args.applyToAll = ACH:Group(L["Apply To All"], nil, 50, nil, function(info) return AuraWatch_ApplyToAll(info, nil, E.db.unitframe.units[groupName].buffIndicator.profileSpecific, petTypes[groupName] and E.db.unitframe.units[groupName].buffIndicator.petSpecific) end, function(info, value) AuraWatch_ApplyToAll(info, value, E.db.unitframe.units[groupName].buffIndicator.profileSpecific, petTypes[groupName] and E.db.unitframe.units[groupName].buffIndicator.petSpecific) updateFunc(UF, groupName, numGroup) end)
+		config.args.applyToAll.args.header = ACH:Description(L["|cffFF3333Warning:|r Changing options in this section will apply to all Aura Indicator auras. To change only one Aura, please click \"Configure Auras\" and change that specific Auras settings. If \"Profile Specific\" is selected it will apply to that filter set."], 1)
+		config.args.applyToAll.args.style = ACH:Select(L["Style"], nil, 2, { timerOnly = L["Timer Only"], coloredIcon = L["Colored Icon"], texturedIcon = L["Textured Icon"] })
+		config.args.applyToAll.args.displayText = ACH:Toggle(L["Display Text"], nil, 4)
+
+		config.args.applyToAll.args.countGroup = ACH:Group(L["Count Text"], nil, 20)
+		config.args.applyToAll.args.countGroup.args.countAnchor = ACH:Select(L["Anchor Point"], nil, 1, C.Values.AllPoints)
+		config.args.applyToAll.args.countGroup.args.countX = ACH:Range(L["X-Offset"], nil, 2, { min = -75, max = 75, step = 1 })
+		config.args.applyToAll.args.countGroup.args.countY = ACH:Range(L["Y-Offset"], nil, 3, { min = -75, max = 75, step = 1 })
+		config.args.applyToAll.args.countGroup.inline = true
+
+		config.args.applyToAll.args.cooldownGroup = ACH:Group(L["Cooldown & Duration"], nil, 25)
+		config.args.applyToAll.args.cooldownGroup.args.cooldownAnchor = ACH:Select(L["Anchor Point"], nil, 1, C.Values.AllPoints)
+		config.args.applyToAll.args.cooldownGroup.args.cooldownX = ACH:Range(L["X-Offset"], nil, 2, { min = -75, max = 75, step = 1 })
+		config.args.applyToAll.args.cooldownGroup.args.cooldownY = ACH:Range(L["Y-Offset"], nil, 3, { min = -75, max = 75, step = 1 })
+		config.args.applyToAll.args.cooldownGroup.inline = true
+	end
 
 	return config
 end
@@ -755,7 +816,7 @@ local function GetOptionsTable_Name(updateFunc, groupName, numUnits, subGroup)
 	config.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
 	config.args.xOffset = ACH:Range(L["X-Offset"], L["Offset position for text."], 2, offsetLong)
 	config.args.yOffset = ACH:Range(L["Y-Offset"], L["Offset position for text."], 3, offsetLong)
-	config.args.attachTextTo = ACH:Select(L["Attach Text To"], nil, 4, attachToValues, nil, nil, nil, nil, nil, subGroup and groupName == 'party')
+	config.args.attachTextTo = ACH:Select(L["Attach Text To"], nil, 4, attachToValues)
 	config.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 5, nil, 'full')
 
 	config.args.text_reset = ACH:Execute(L["Reset Text"], L["Reset the Text Format to default."], 101, function() if subGroup then E.db.unitframe.units[groupName][subGroup].name.text_format = P.unitframe.units[groupName][subGroup].name.text_format else E.db.unitframe.units[groupName].name.text_format = P.unitframe.units[groupName].name.text_format end updateFunc(UF, groupName, numUnits) end)
@@ -830,9 +891,10 @@ local function GetOptionsTable_Power(hasDetatchOption, updateFunc, groupName, nu
 
 	if groupName == 'player' then
 		config.args.generalGroup.args.powerPrediction = ACH:Toggle(L["Power Prediction"], nil, 9)
+	end
+
 	config.args.generalGroup.args.reverseFill = ACH:Toggle(L["Reverse Fill"], nil, 10)
 	config.args.generalGroup.args.smoothbars = ACH:Toggle(L["Smooth Bars"], L["Bars will transition smoothly."], 11)
-	end
 
 	config.args.generalGroup.args.visibilityGroup = ACH:Group(L["Visibility"], nil, 30)
 	config.args.generalGroup.args.visibilityGroup.args.onlyHealer = ACH:Toggle(L["Only Healer"], nil, 1, nil, nil, nil, nil, nil, nil, groupName == 'raidpet' or groupName == 'pet')
@@ -842,15 +904,15 @@ local function GetOptionsTable_Power(hasDetatchOption, updateFunc, groupName, nu
 
 	config.args.configureButton = ACH:Execute(L["Coloring"], L["This opens the UnitFrames Color settings. These settings affect all unitframes."], 20, function() ACD:SelectGroup('ElvUI', 'unitframe', 'allColorsGroup', 'powerGroup') end)
 
+	config.args.strataAndLevel = GetOptionsTable_StrataAndFrameLevel(updateFunc, groupName, numUnits, 'power')
+	config.args.strataAndLevel.inline = nil
+
 	if hasDetatchOption then
 		config.args.generalGroup.args.detachGroup = ACH:Group(L["Detach From Frame"], nil, 40)
 		config.args.generalGroup.args.detachGroup.args.detachFromFrame = ACH:Toggle(L["Detach From Frame"], nil, 10)
 		config.args.generalGroup.args.detachGroup.args.detachedWidth = ACH:Range(L["Detached Width"], nil, 12, { min = 15, max = 1000, step = 1 }, nil, nil, nil, function() return not E.db.unitframe.units[groupName].power.detachFromFrame end)
 		config.args.generalGroup.args.detachGroup.args.parent = ACH:Select(L["Parent"], L["Choose UIPARENT to prevent it from hiding with the unitframe."], 13, { FRAME = 'FRAME', UIPARENT = 'UIPARENT' }, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].power.detachFromFrame end)
 		config.args.generalGroup.args.detachGroup.inline = true
-
-		config.args.strataAndLevel = GetOptionsTable_StrataAndFrameLevel(updateFunc, groupName, numUnits, 'power')
-		config.args.strataAndLevel.inline = nil
 	end
 
 	config.args.textGroup = ACH:Group(L["Text"], nil, 50)
@@ -1028,7 +1090,7 @@ local function GetOptionsTable_GeneralGroup(updateFunc, groupName, numUnits)
 
 	if groupName == 'arena' then
 		config.args.orientation.values = { LEFT = L["Left"], RIGHT = L["Right"] } -- no way to handle middle with trinket
-	elseif not isTankOrAssist then
+	else
 		config.args.threatGroup = ACH:Group(L["Threat"], nil, 60)
 		config.args.threatGroup.args.threatStyle = ACH:Select(L["Display Mode"], nil, 1, threatValues)
 		config.args.threatGroup.args.threatPrimary = ACH:Toggle(L["Primary Unit"], L["Requires the unit to be the primary target to display."], 2)
@@ -1105,10 +1167,6 @@ local function GetOptionsTable_GeneralGroup(updateFunc, groupName, numUnits)
 
 	if groupName == 'target' or groupName == 'boss' or groupName == 'arena' or isTankOrAssist then
 		config.args.middleClickFocus = ACH:Toggle(L["Middle Click - Set Focus"], L["Middle clicking the unit frame will cause your focus to match the unit."], 16, nil, nil, nil, nil, nil, function() return IsAddOnLoaded('Clique') end)
-	end
-
-	if isTankOrAssist then
-		config.args.disableDebuffHighlight = ACH:Toggle(L["Disable Debuff Highlight"], L["Forces Debuff Highlight to be disabled for these frames"], 5, nil, nil, nil, nil, nil, function() return E.db.unitframe.debuffHighlighting == 'NONE' end)
 	end
 
 	return config
@@ -1465,6 +1523,7 @@ local unitSettingsFunc = {
 	pvpIcon = GetOptionsTable_PVPIcon,
 	raidicon = GetOptionsTable_RaidIcon,
 	raidRoleIcons = GetOptionsTable_RaidRoleIcons,
+	strataAndLevel = GetOptionsTable_StrataAndFrameLevel,
 	rdebuffs = GetOptionsTable_RaidDebuff,
 	readycheckIcon = GetOptionsTable_ReadyCheckIcon,
 	RestIcon = GetOptionsTable_RestIconGroup,
@@ -1487,12 +1546,16 @@ local function GetUnitSettings(unitType, updateFunc, numUnits)
 	end
 
 	local defaults = P.unitframe.units[unitType]
+	if defaults.debuffHighlight then
+		config.auraGroup.args.debuffHighlightEnable = ACH:Toggle(L["Aura Highlight"], nil, 2, nil, nil, nil, function() return E.db.unitframe.units[unitType].debuffHighlight.enable end, function(_, value) E.db.unitframe.units[unitType].debuffHighlight.enable = value updateFunc(UF, unitType, numUnits) end)
+	end
+
 	for element in pairs(defaults) do
 		if element == 'health' then
 			config[element] = GetOptionsTable_Health(headers[unitType], updateFunc, unitType, numUnits)
 		elseif element == 'power' then
-			config[element] = GetOptionsTable_Power(unitType == 'player' or unitType == 'target', updateFunc, unitType, numUnits)
-		elseif element == 'buffs' or element == 'debuffs' then
+			config[element] = GetOptionsTable_Power(individual[unitType], updateFunc, unitType, numUnits)
+		elseif element == 'auras' or element == 'buffs' or element == 'debuffs' then
 			config.auraGroup.args[element] = GetOptionsTable_Auras(element, updateFunc, unitType, numUnits)
 		elseif element == 'petsGroup' or element == 'targetsGroup' then
 			local group = ACH:Group(element == 'petsGroup' and L["Party Pets"] or (unitType == 'party' and L["Party Targets"]) or (unitType == 'tank' and L["Tank Target"]) or L["Assist Target"], nil, -1, 'tab', function(info) return E.db.unitframe.units[unitType][element][info[#info]] end, function(info, value) E.db.unitframe.units[unitType][element][info[#info]] = value updateFunc(UF, unitType, numUnits) end)
@@ -1502,11 +1565,20 @@ local function GetUnitSettings(unitType, updateFunc, numUnits)
 			group.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 5, C.Values.Anchors)
 			group.args.xOffset = ACH:Range(L["X-Offset"], L["An X offset (in pixels) to be used when anchoring new frames."], 6, { min = -500, max = 500, step = 1 })
 			group.args.yOffset = ACH:Range(L["Y-Offset"], L["An Y offset (in pixels) to be used when anchoring new frames."], 7, { min = -500, max = 500, step = 1 })
+			group.args.disableMouseoverGlow = ACH:Toggle(L["Block Mouseover Glow"], L["Forces Mouseover Glow to be disabled for these frames"], 8)
+			group.args.disableTargetGlow = ACH:Toggle(L["Block Target Glow"], L["Forces Target Glow to be disabled for these frames"], 9)
+			group.args.disableFocusGlow = ACH:Toggle(L["Block Focus Glow"], L["Forces Focus Glow to be disabled for these frames"], 10)
+
+			group.args.threatGroup = ACH:Group(L["Threat"], nil, 20)
+			group.args.threatGroup.args.threatStyle = ACH:Select(L["Display Mode"], nil, 1, threatValues)
+			group.args.threatGroup.args.threatPrimary = ACH:Toggle(L["Primary Unit"], L["Requires the unit to be the primary target to display."], 2)
+
 			group.args.name = GetOptionsTable_Name(updateFunc, unitType, numUnits, element)
 
 			group.args.raidicon = GetOptionsTable_RaidIcon(updateFunc, unitType, numUnits, element)
 
 			if element == 'petsGroup' then
+				group.args.buffIndicator = GetOptionsTable_AuraWatch(updateFunc, unitType, numUnits, element)
 				group.args.healPrediction = GetOptionsTable_HealPrediction(updateFunc, unitType, numUnits, element)
 				group.args.colorPetByUnitClass = ACH:Toggle(L["Color by Unit Class"], nil, 2)
 			end
@@ -1696,7 +1768,7 @@ do -- let plugins which still use the old paths find the groups: unitframe.args.
 			local auras = unit.args.auraGroup.args
 			setmetatable(unit.args, { __index = auras })
 
-			for _, element in next, { 'buffs', 'debuffs', 'aurabar' } do
+			for _, element in next, { 'auras', 'buffs', 'debuffs', 'aurabar' } do
 				if auras[element] then
 					setmetatable(auras[element].args, filtersIndex)
 				end

@@ -27,6 +27,7 @@ function UF:Construct_RaidFrames()
 	self.Name = UF:Construct_NameText(self)
 	self.Buffs = UF:Construct_Buffs(self)
 	self.Debuffs = UF:Construct_Debuffs(self)
+	self.Auras = UF:Construct_Auras(self)
 	self.AuraWatch = UF:Construct_AuraWatch(self)
 	self.RaidDebuffs = UF:Construct_RaidDebuffs(self)
 	self.DebuffHighlight = UF:Construct_DebuffHighlight(self)
@@ -133,6 +134,7 @@ function UF:Update_RaidFrames(frame, db)
 	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
 	frame.colors = ElvUF.colors
 	UF:RegisterForClicks(frame, db)
+	UF:Configure_StrataAndLevel(frame, db)
 
 	do
 		if self.thinBorders then
@@ -197,8 +199,7 @@ function UF:Update_RaidFrames(frame, db)
 
 	--Auras
 	UF:EnableDisable_Auras(frame)
-	UF:Configure_Auras(frame, "Buffs")
-	UF:Configure_Auras(frame, "Debuffs")
+	UF:Configure_AllAuras(frame)
 
 	--RaidDebuffs
 	UF:Configure_RaidDebuffs(frame)

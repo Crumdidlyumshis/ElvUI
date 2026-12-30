@@ -33,6 +33,7 @@ L["Caster"] = true
 L["Classification Color"] = true
 L["Classification Colors"] = true
 L["Clickable Width"] = "Largeur cliquable"
+L["Cooldown & Duration"] = "Recharge et Durées"
 L["Dungeon (heroic)"] = "Donjon (Héroïque)"
 L["Dungeon (normal)"] = "Donjon (Normal)"
 L["Elite Boss"] = true

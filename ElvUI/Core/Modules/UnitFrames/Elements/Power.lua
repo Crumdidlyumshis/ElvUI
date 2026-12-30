@@ -3,7 +3,7 @@ local UF = E:GetModule("UnitFrames")
 local ElvUF = E.oUF
 local LC = E.Libs.Compat
 
-local min, random = min, random
+local gsub, min, random = gsub, min, random
 
 local CreateFrame = CreateFrame
 local UnitPowerType = UnitPowerType
@@ -175,11 +175,9 @@ function UF:Configure_Power(frame, healthUpdate)
 				power.Holder:Point("BOTTOM", frame, "BOTTOM", 0, -20)
 				power:ClearAllPoints()
 				power:Point("BOTTOMLEFT", power.Holder, "BOTTOMLEFT", frame.BORDER+frame.SPACING, frame.BORDER+frame.SPACING)
-				--Currently only Player and Target can detach power bars, so doing it this way is okay for now
-				if frame.unitframeType and frame.unitframeType == "player" then
-					E:CreateMover(power.Holder, "PlayerPowerBarMover", L["Player Powerbar"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,player,power")
-				elseif frame.unitframeType and frame.unitframeType == "target" then
-					E:CreateMover(power.Holder, "TargetPowerBarMover", L["Target Powerbar"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,target,power")
+				if frame.unitframeType then
+					local key = gsub(gsub(gsub(gsub(frame.unitframeType, "t(arget)", "T%1"), "p(layer)", "P%1"), "f(ocus)", "F%1"), "p(et)", "P%1")
+					E:CreateMover(power.Holder, key.."PowerBarMover", L[key.." Powerbar"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,"..frame.unitframeType..",power")
 				end
 			else
 				power.Holder:Size(frame.POWERBAR_WIDTH, frame.POWERBAR_HEIGHT)

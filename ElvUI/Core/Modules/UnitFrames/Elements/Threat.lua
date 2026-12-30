@@ -37,7 +37,7 @@ function UF:Configure_Threat(frame)
 	if not (frame.VARIABLES_SET and frame.ThreatIndicator) then return end
 
 	local threat = frame.ThreatIndicator
-	local db = frame.db
+	local db = frame.childDB or frame.db
 
 	if db.threatStyle ~= "NONE" and db.threatStyle ~= nil then
 		if not frame:IsElementEnabled("ThreatIndicator") then
@@ -101,7 +101,7 @@ function UF:UpdateThreat(unit, status, r, g, b)
 
 	if (parent.unit ~= unit) or not unit then return end
 
-	local db = parent.db
+	local db = parent.childDB or parent.db
 	if not db then return end
 
 	if status and status > (db.threatPrimary and 1 or 0) then

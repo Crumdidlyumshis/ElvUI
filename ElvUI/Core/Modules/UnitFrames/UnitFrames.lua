@@ -352,6 +352,8 @@ function UF:GetAuraAnchorFrame(frame, attachTo, isConflict)
 		if select(2, IsInInstance()) == "arena" then
 			return frame.Trinket
 		end
+	elseif attachTo == "AURAS" and frame.Auras then
+		return frame.Auras
 	elseif attachTo == "BUFFS" then
 		return frame.Buffs
 	elseif attachTo == "DEBUFFS" then
@@ -1332,6 +1334,30 @@ do
 		end
 
 		frame:RegisterForClicks(UF.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	end
+end
+
+function UF:Configure_StrataAndLevel(frame, db)
+	local opt = db.strataAndLevel
+	if not opt or frame.isChild or InCombatLockdown() then return end
+
+	if opt.useCustomStrata then
+		frame.customStrata = true
+		frame:SetFrameStrata(opt.frameStrata)
+	elseif frame.customStrata then
+		frame.customStrata = nil
+		frame:SetFrameStrata("LOW")
+	end
+
+	if opt.useCustomLevel then
+		if not frame.defaultLevel then
+			frame.defaultLevel = frame:GetFrameLevel()
+		end
+
+		frame:SetFrameLevel(opt.frameLevel)
+	elseif frame.defaultLevel then
+		frame:SetFrameLevel(frame.defaultLevel)
+		frame.defaultLevel = nil
 	end
 end
 

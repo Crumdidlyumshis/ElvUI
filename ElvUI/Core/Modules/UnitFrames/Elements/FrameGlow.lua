@@ -16,6 +16,11 @@ local UnitIsPlayer = UnitIsPlayer
 local UnitIsUnit = UnitIsUnit
 local UnitReaction = UnitReaction
 
+function UF:FrameGlow_IsBlocked(frame, option)
+	local db = frame.childDB or frame.db
+	return db and db[option]
+end
+
 function UF:FrameGlow_MouseOnUnit(frame)
 	if frame and frame:IsVisible() and UnitExists("mouseover") then
 		local unit = frame.unit or (frame.isForced and "player")
@@ -229,7 +234,7 @@ function UF:FrameGlow_ConfigureGlow(frame, unit, dbTexture)
 
 	local shouldHide
 	if frame.FrameGlow and frame.FrameGlow.texture then
-		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not (frame.db and frame.db.disableMouseoverGlow) then
+		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
 			frame.FrameGlow.texture:SetTexture(dbTexture)
 			UF:FrameGlow_SetGlowColor(frame.FrameGlow.texture, unit, "mouseoverGlow")
 		else
@@ -238,7 +243,7 @@ function UF:FrameGlow_ConfigureGlow(frame, unit, dbTexture)
 	end
 
 	if frame.MouseGlow then
-		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not (frame.db and frame.db.disableMouseoverGlow) then
+		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
 			UF:FrameGlow_SetGlowColor(frame.MouseGlow, unit, "mainGlow")
 		else
 			UF:FrameGlow_HideGlow(frame.MouseGlow)
@@ -287,11 +292,11 @@ function UF:FrameGlow_CheckUnit(frame, element, setting, color, glowEnabled, fra
 end
 
 function UF:FrameGlow_CheckTarget(frame, color)
-	UF:FrameGlow_CheckUnit(frame, frame.TargetGlow, "targetGlow", color, E.db.unitframe.colors.frameGlow.targetGlow.enable, frame.db and frame.db.disableTargetGlow)
+	UF:FrameGlow_CheckUnit(frame, frame.TargetGlow, "targetGlow", color, E.db.unitframe.colors.frameGlow.targetGlow.enable, UF:FrameGlow_IsBlocked(frame, "disableTargetGlow"))
 end
 
 function UF:FrameGlow_CheckFocus(frame, color)
-	UF:FrameGlow_CheckUnit(frame, frame.FocusGlow, "focusGlow", color, E.db.unitframe.colors.frameGlow.focusGlow.enable, frame.db and frame.db.disableFocusGlow)
+	UF:FrameGlow_CheckUnit(frame, frame.FocusGlow, "focusGlow", color, E.db.unitframe.colors.frameGlow.focusGlow.enable, UF:FrameGlow_IsBlocked(frame, "disableFocusGlow"))
 end
 
 function UF:FrameGlow_CheckMouseover(frame)
@@ -299,10 +304,10 @@ function UF:FrameGlow_CheckMouseover(frame)
 
 	local shouldShow
 	if UF:FrameGlow_MouseOnUnit(frame) then
-		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not (frame.db and frame.db.disableMouseoverGlow) then
+		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
 			shouldShow = "frame"
 		end
-		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not (frame.db and frame.db.disableMouseoverGlow) then
+		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
 			shouldShow = (shouldShow and "both") or "texture"
 		end
 	end

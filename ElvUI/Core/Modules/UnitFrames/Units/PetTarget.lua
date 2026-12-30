@@ -15,6 +15,7 @@ function UF:Construct_PetTargetFrame(frame)
 	frame.Buffs = self:Construct_Buffs(frame)
 	frame.ThreatIndicator = self:Construct_Threat(frame)
 	frame.Debuffs = self:Construct_Debuffs(frame)
+	frame.Auras = self:Construct_Auras(frame)
 	frame.MouseGlow = self:Construct_MouseGlow(frame)
 	frame.TargetGlow = self:Construct_TargetGlow(frame)
 	frame.FocusGlow = self:Construct_FocusGlow(frame)
@@ -63,6 +64,7 @@ function UF:Update_PetTargetFrame(frame, db)
 	frame.colors = ElvUF.colors
 	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
 	UF:RegisterForClicks(frame, db)
+	UF:Configure_StrataAndLevel(frame, db)
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	_G[frame:GetName().."Mover"]:Size(frame:GetSize())
 
@@ -85,8 +87,7 @@ function UF:Update_PetTargetFrame(frame, db)
 
 	--Auras
 	UF:EnableDisable_Auras(frame)
-	UF:Configure_Auras(frame, "Buffs")
-	UF:Configure_Auras(frame, "Debuffs")
+	UF:Configure_AllAuras(frame)
 
 	--Fader
 	UF:Configure_Fader(frame)

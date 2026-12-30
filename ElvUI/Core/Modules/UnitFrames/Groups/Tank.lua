@@ -29,6 +29,7 @@ function UF:Construct_TankFrames()
 	if not self.isChild then
 		self.Buffs = UF:Construct_Buffs(self)
 		self.Debuffs = UF:Construct_Debuffs(self)
+		self.Auras = UF:Construct_Auras(self)
 		self.AuraWatch = UF:Construct_AuraWatch(self)
 		self.RaidDebuffs = UF:Construct_RaidDebuffs(self)
 		self.DebuffHighlight = UF:Construct_DebuffHighlight(self)
@@ -81,6 +82,7 @@ function UF:Update_TankFrames(frame, db)
 
 	frame.colors = ElvUF.colors
 	UF:RegisterForClicks(frame, db)
+	UF:Configure_StrataAndLevel(frame, db)
 
 	do
 		frame.ORIENTATION = db.orientation --allow this value to change when unitframes position changes on screen?
@@ -170,8 +172,7 @@ function UF:Update_TankFrames(frame, db)
 	if not frame.isChild then
 		--Auras
 		UF:EnableDisable_Auras(frame)
-		UF:Configure_Auras(frame, "Buffs")
-		UF:Configure_Auras(frame, "Debuffs")
+		UF:Configure_AllAuras(frame)
 
 		--RaidDebuffs
 		UF:Configure_RaidDebuffs(frame)

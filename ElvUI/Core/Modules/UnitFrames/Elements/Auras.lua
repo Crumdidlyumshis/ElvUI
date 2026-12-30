@@ -27,6 +27,23 @@ UF.GrowthPoints = { UP = "BOTTOM", DOWN = "TOP", RIGHT = "LEFT", LEFT = "RIGHT" 
 UF.MatchGrowthY = { TOP = "UP", BOTTOM = "DOWN" }
 UF.MatchGrowthX = { LEFT = "LEFT", RIGHT = "RIGHT" }
 
+function UF:Construct_Auras(frame)
+	local auras = CreateFrame("Frame", frame:GetName().."Auras", frame)
+	auras.spacing = E.Spacing
+	auras.stacks = {}
+	auras.PreUpdate = self.PreUpdateAura
+	auras.PreSetPosition = (not frame:GetScript("OnUpdate")) and self.SortAuras or nil
+	auras.PostCreateIcon = self.Construct_AuraIcon
+	auras.PostUpdateIcon = self.PostUpdateAura
+	auras.CustomFilter = self.AuraFilter
+	auras.type = "auras"
+
+	auras:OffsetFrameLevel(nil, frame.RaisedElementParent)
+	auras:SetSize(1, 1)
+
+	return auras
+end
+
 function UF:Construct_Buffs(frame)
 	local buffs = CreateFrame("Frame", frame:GetName().."Buffs", frame)
 	buffs.spacing = E.Spacing
@@ -144,7 +161,7 @@ function UF:UpdateAuraSettings(auras, button)
 end
 
 function UF:EnableDisable_Auras(frame)
-	if frame.db.debuffs.enable or frame.db.buffs.enable then
+	if frame.db.debuffs.enable or frame.db.buffs.enable or frame.db.auras.enable then
 		if not frame:IsElementEnabled("Auras") then
 			frame:EnableElement("Auras")
 		end
@@ -174,11 +191,27 @@ function UF:UpdateAuraCooldownPosition(button)
 end
 
 function UF:Configure_AllAuras(frame)
+	if frame.Auras then frame.Auras:ClearAllPoints() end
 	if frame.Buffs then frame.Buffs:ClearAllPoints() end
 	if frame.Debuffs then frame.Debuffs:ClearAllPoints() end
 
+	UF:Configure_Auras(frame, 'Auras')
 	UF:Configure_Auras(frame, 'Buffs')
 	UF:Configure_Auras(frame, 'Debuffs')
+end
+
+local attachTypes = { AURAS = "auras", BUFFS = "buffs", DEBUFFS = "debuffs" }
+function UF:HasAuraConflict(db, auraType) -- would it end up attached to itself?
+	local attached = auraType
+	for _ = 1, 3 do
+		attached = attachTypes[db[attached].attachTo]
+
+		if not attached then
+			return false
+		elseif attached == auraType then
+			return true
+		end
+	end
 end
 
 function UF:GetAuraHeight(auras, rows)
@@ -197,6 +230,14 @@ function UF:Configure_Auras(frame, auraType)
 	local rows = auras.db.numrows
 	auras.forceShow = frame.forceShowAuras
 	auras.num = auras.db.perrow * rows
+
+	if auraType == "auras" then -- only use this for custom
+		local filter = auras.db.enable and auras.db.filter or ""
+		auras.numTotal = auras.num
+		auras.numBuffs = find(filter, "HELPFUL") and auras.num or 0
+		auras.numDebuffs = find(filter, "HARMFUL") and auras.num or 0
+	end
+
 	auras.height = not auras.db.keepSizeRatio and auras.db.height
 	auras.disableMouse = auras.db.clickThrough
 	auras.spacing = E.Spacing + auras.db.spacing
@@ -230,7 +271,7 @@ function UF:Configure_Auras(frame, auraType)
 		index = index + 1
 	end
 
-	local attachTo = self:GetAuraAnchorFrame(frame, auras.db.attachTo, db.debuffs.attachTo == "BUFFS" and db.buffs.attachTo == "DEBUFFS")
+	local attachTo = self:GetAuraAnchorFrame(frame, auras.db.attachTo, UF:HasAuraConflict(db, auraType))
 	local x, y = E:GetXYOffset(auras.db.anchorPoint, frame.SPACING) --Use frame.SPACING override since it may be different from E.Spacing due to forced thin borders
 
 	if auras.db.attachTo == "FRAME" then
@@ -520,7 +561,7 @@ function UF:AuraFilter(unit, button, name, _, icon, count, debuffType, duration,
 
 	if db.priority ~= "" then
 		local isUnit = unit and caster and UnitIsUnit(unit, caster)
-		local isDebuff = self.type == "debuffs" or (self.type == "aurabar" and button.isDebuff)
+		local isDebuff = self.type == "debuffs" or ((self.type == "aurabar" or self.type == "auras") and button.isDebuff)
 		local canDispell = (not isDebuff and isStealable) or (isDebuff and debuffType and E:IsDispellableByMe(debuffType))
 		filterCheck, spellPriority = UF:CheckFilter(name, caster, spellID, isFriend, isPlayer, isUnit, allowDuration, noDuration, canDispell, split(",", db.priority))
 		if spellPriority then button.priority = spellPriority end
