@@ -104,7 +104,12 @@ function UF:Configure_Castbar(frame)
 	local castbar = frame.Castbar
 	local db = frame.db
 
+	castbar.mergeCrafts = db.castbar.mergeCrafts
+
 	if db.castbar.enable then
+		local overlay = db.castbar.overlayOnFrame
+		local anchor = ((overlay == "Health") or (overlay == "Power" and frame.USE_POWERBAR) or (overlay == "InfoPanel" and frame.USE_INFO_PANEL)) and frame[overlay]
+
 		if not frame:IsElementEnabled("Castbar") then
 			frame:EnableElement("Castbar")
 		end
@@ -175,8 +180,10 @@ function UF:Configure_Castbar(frame)
 			if not db.castbar.iconAttached then
 				castbar.Icon.bg:Size(db.castbar.iconSize)
 			else
-				if db.castbar.insideInfoPanel and frame.USE_INFO_PANEL then
+				if anchor and overlay == "InfoPanel" then
 					castbar.Icon.bg:Size(db.infoPanel.height - frame.SPACING*2)
+				elseif anchor then
+					castbar.Icon.bg:Size(anchor:GetHeight() + frame.BORDER*2)
 				else
 					castbar.Icon.bg:Size(db.castbar.height - frame.SPACING*2)
 				end
@@ -202,22 +209,22 @@ function UF:Configure_Castbar(frame)
 		end
 
 		castbar:ClearAllPoints()
-		if db.castbar.insideInfoPanel and frame.USE_INFO_PANEL then
+		if anchor then
 			if not db.castbar.iconAttached then
-				castbar:SetInside(frame.InfoPanel, 0, 0)
+				castbar:SetInside(anchor, 0, 0)
 			else
 				local iconWidth = db.castbar.icon and (castbar.Icon.bg:GetWidth() - frame.BORDER) or 0
 				if frame.ORIENTATION == "RIGHT" then
-					castbar:Point("TOPLEFT", frame.InfoPanel, "TOPLEFT")
-					castbar:Point("BOTTOMRIGHT", frame.InfoPanel, "BOTTOMRIGHT", -iconWidth - frame.SPACING*3, 0)
+					castbar:Point("TOPLEFT", anchor, "TOPLEFT")
+					castbar:Point("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", -iconWidth - frame.SPACING*3, 0)
 				else
-					castbar:Point("TOPLEFT", frame.InfoPanel, "TOPLEFT", iconWidth + frame.SPACING*3, 0)
-					castbar:Point("BOTTOMRIGHT", frame.InfoPanel, "BOTTOMRIGHT")
+					castbar:Point("TOPLEFT", anchor, "TOPLEFT", iconWidth + frame.SPACING*3, 0)
+					castbar:Point("BOTTOMRIGHT", anchor, "BOTTOMRIGHT")
 				end
 			end
 
 			if db.castbar.spark then
-				castbar.Spark:Height(db.infoPanel and db.infoPanel.height * 2) -- Grab the height from the infopanel.
+				castbar.Spark:Height(anchor:GetHeight() * 2)
 			end
 
 			if castbar.Holder.mover then
@@ -434,7 +441,7 @@ function UF:PostCastStart(unit)
 	local spellName = self.spellName
 	local length = db.castbar.nameLength
 	local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
-	local target = db.castbar.displayTarget and ((parent.unitframeType == "player" and self.curTarget) or ((parent.unitframeType == "pet" or parent.unitframeType == "boss") and UnitName(unit.."target")))
+	local target = db.castbar.displayTarget and ((parent.unitframeType == "player" and self.curTarget) or (parent.unitframeType ~= "player" and UnitName(unit.."target")))
 	if target and target ~= "" and (parent.unitframeType == "player" or target ~= UnitName(unit)) then
 		local color = db.castbar.displayTargetClass and UF:GetCasterColor(target)
 		self.Text:SetFormattedText("%s: |c%s%s|r", name, color or "FFdddddd", target)

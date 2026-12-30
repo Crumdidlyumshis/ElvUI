@@ -1518,6 +1518,14 @@ function E:ConvertUnitframeColors() -- same names as retail
 	end
 
 	db.smoothbars = nil
+
+	-- insideInfoPanel -> overlayOnFrame
+	for _, unit in pairs(db.units) do
+		if unit.castbar and unit.castbar.insideInfoPanel ~= nil then
+			unit.castbar.overlayOnFrame = unit.castbar.insideInfoPanel and 'InfoPanel' or 'None'
+			unit.castbar.insideInfoPanel = nil
+		end
+	end
 end
 
 function E:DBConvertDev()

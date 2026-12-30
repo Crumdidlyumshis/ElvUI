@@ -149,7 +149,7 @@ local function CastStart(self, event, unit)
 		element.duration = endTime - GetTime()
 	end
 
-	if(mergeTradeskill and isTradeSkill and self.unit == 'player') then
+	if(mergeTradeskill and element.mergeCrafts ~= false and isTradeSkill and self.unit == 'player') then
 		element.duration = element.duration + (element.max * tradeskillCurrent)
 		element.max = element.max * tradeskillTotal
 		element.holdTime = 1

@@ -2067,7 +2067,7 @@ P.unitframe = {
 				displayTarget = false,
 				iconSize = 42,
 				iconAttached = true,
-				insideInfoPanel = true,
+				overlayOnFrame = "InfoPanel",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -2288,7 +2288,7 @@ P.unitframe = {
 				spark = true,
 				iconSize = 42,
 				iconAttached = true,
-				insideInfoPanel = true,
+				overlayOnFrame = "InfoPanel",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -2757,7 +2757,7 @@ P.unitframe = {
 				spark = true,
 				iconSize = 32,
 				iconAttached = true,
-				insideInfoPanel = true,
+				overlayOnFrame = "InfoPanel",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3112,7 +3112,7 @@ P.unitframe = {
 				spark = true,
 				iconSize = 26,
 				iconAttached = true,
-				insideInfoPanel = true,
+				overlayOnFrame = "InfoPanel",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3384,7 +3384,7 @@ P.unitframe = {
 				spark = true,
 				iconSize = 32,
 				iconAttached = true,
-				insideInfoPanel = true,
+				overlayOnFrame = "InfoPanel",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3545,7 +3545,7 @@ P.unitframe = {
 				spark = true,
 				iconSize = 32,
 				iconAttached = true,
-				insideInfoPanel = true,
+				overlayOnFrame = "InfoPanel",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3746,7 +3746,7 @@ P.unitframe = {
 				spark = true,
 				iconSize = 32,
 				iconAttached = true,
-				insideInfoPanel = true,
+				overlayOnFrame = "InfoPanel",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -5200,6 +5200,39 @@ for unit, db in next, P.unitframe.units do
 		db.threatPlayer = false
 	end
 
+	if unit == "tank" or unit == "assist" then
+		db.growthY = "DOWN"
+		db.verticalSpacing = 7
+		db.customTexts = {}
+		db.health = {
+			attachTextTo = "Health",
+			position = "RIGHT",
+			text_format = "",
+			xOffset = -2,
+			yOffset = 0
+		}
+	end
+
+	if unit == "tank" or unit == "assist" or unit == "boss" or unit == "arena" then
+		db.health.orientation = "HORIZONTAL"
+	end
+
+	if unit == "player" or unit == "target" then
+		db.resurrectIcon = CopyTable(P.unitframe.units.party.resurrectIcon)
+	elseif unit == "raid40" then
+		db.roleIcon = CopyTable(P.unitframe.units.raid.roleIcon)
+		db.roleIcon.enable = false
+	end
+
+	if db.castbar then
+		db.castbar.mergeCrafts = true
+
+		if db.castbar.displayTarget == nil then
+			db.castbar.displayTarget = false
+			db.castbar.displayTargetClass = true
+		end
+	end
+
 	if db.health then
 		db.health.reverseFill = false
 		db.health.smoothbars = false
@@ -5271,6 +5304,7 @@ P.unitframe.units.target.auras.sizeOverride = 48
 P.unitframe.units.target.auras.xOffset = 2
 
 P.unitframe.units.player.RestIcon.hideAtMaxLevel = false
+P.unitframe.units.player.power.EnergyManaRegen = false
 P.unitframe.units.player.classbar.smoothbars = false
 
 do -- cooldown stuff

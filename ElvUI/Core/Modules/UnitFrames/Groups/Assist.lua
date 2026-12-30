@@ -16,7 +16,7 @@ function UF:Construct_AssistFrames()
 	self.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, self.RaisedElementParent)
 	self.RaisedElementParent:OffsetFrameLevel(100, self)
 
-	self.Health = UF:Construct_HealthBar(self, true)
+	self.Health = UF:Construct_HealthBar(self, true, not self.isChild, "RIGHT")
 	self.Name = UF:Construct_NameText(self)
 	self.ThreatIndicator = UF:Construct_Threat(self)
 	self.RaidTargetIndicator = UF:Construct_RaidIcon(self)
@@ -34,6 +34,7 @@ function UF:Construct_AssistFrames()
 		self.RaidDebuffs = UF:Construct_RaidDebuffs(self)
 		self.DebuffHighlight = UF:Construct_DebuffHighlight(self)
 		self.HealCommBar = UF:Construct_HealComm(self)
+		self.customTexts = {}
 
 		self.unitframeType = "assist"
 	else
@@ -55,6 +56,11 @@ function UF:Update_AssistHeader(header, db)
 	header:Hide()
 	header.db = db
 
+	local up = db.growthY == "UP"
+	local corner = up and "BOTTOMLEFT" or "TOPLEFT"
+	header:SetAttribute("yOffset", up and db.verticalSpacing or -db.verticalSpacing)
+	header:SetAttribute("point", up and "BOTTOM" or "TOP")
+
 	if not header.isForced and db.enable then
 		RegisterStateDriver(header, "visibility", "[@raid1,exists] show;hide")
 	end
@@ -66,10 +72,15 @@ function UF:Update_AssistHeader(header, db)
 		header:ClearAllPoints()
 		header:Point("TOPLEFT", E.UIParent, "TOPLEFT", 4, -248)
 		E:CreateMover(header, header:GetName().."Mover", L["MA Frames"], nil, nil, nil, "ALL,RAID", nil, "unitframe,groupUnits,assist,generalGroup")
-		header.mover.positionOverride = "TOPLEFT"
 		header:SetAttribute("minHeight", header.dirtyHeight)
 		header:SetAttribute("minWidth", header.dirtyWidth)
 		header.positioned = true
+	end
+
+	if header.mover.positionOverride ~= corner then
+		header.mover.positionOverride = corner
+		header:ClearAllPoints()
+		header:Point(corner, header.mover)
 	end
 end
 
@@ -185,6 +196,9 @@ function UF:Update_AssistFrames(frame, db)
 
 		--Buff Indicator
 		UF:UpdateAuraWatch(frame)
+
+		--CustomTexts
+		UF:Configure_CustomTexts(frame)
 	end
 
 	frame:UpdateAllElements("ForceUpdate")

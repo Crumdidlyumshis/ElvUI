@@ -40,6 +40,7 @@ function UF:Construct_TargetFrame(frame)
 	frame.Fader = self:Construct_Fader()
 	frame.Cutaway = self:Construct_Cutaway(frame)
 	frame.CombatIndicator = self:Construct_CombatIndicator(frame)
+	frame.ResurrectIndicator = self:Construct_ResurrectionIcon(frame)
 	frame.RaidRoleFramesAnchor = self:Construct_RaidRoleFrames(frame)
 
 	frame.customTexts = {}
@@ -132,6 +133,9 @@ function UF:Update_TargetFrame(frame, db)
 
 	--Combat Icon
 	UF:Configure_CombatIndicator(frame)
+
+	--Resurrect Icon
+	UF:Configure_ResurrectionIcon(frame)
 
 	--Raid Roles
 	UF:Configure_RaidRoleIcons(frame)

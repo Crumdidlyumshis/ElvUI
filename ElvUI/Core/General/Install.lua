@@ -927,7 +927,7 @@ function E:LayoutNormal()
 		E.db.unitframe.units.player.aurabar.height = 26
 		E.db.unitframe.units.player.buffs.perrow = 7
 		E.db.unitframe.units.player.castbar.height = 40
-		E.db.unitframe.units.player.castbar.insideInfoPanel = false
+		E.db.unitframe.units.player.castbar.overlayOnFrame = 'None'
 		E.db.unitframe.units.player.castbar.width = 405
 		E.db.unitframe.units.player.classbar.height = 14
 		E.db.unitframe.units.player.debuffs.perrow = 7
@@ -943,7 +943,7 @@ function E:LayoutNormal()
 		E.db.unitframe.units.target.buffs.growthX = 'RIGHT'
 		E.db.unitframe.units.target.buffs.perrow = 7
 		E.db.unitframe.units.target.castbar.height = 40
-		E.db.unitframe.units.target.castbar.insideInfoPanel = false
+		E.db.unitframe.units.target.castbar.overlayOnFrame = 'None'
 		E.db.unitframe.units.target.castbar.width = 405
 		E.db.unitframe.units.target.debuffs.anchorPoint = 'TOPLEFT'
 		E.db.unitframe.units.target.debuffs.attachTo = 'FRAME'

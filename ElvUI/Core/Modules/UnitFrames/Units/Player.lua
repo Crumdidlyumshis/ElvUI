@@ -18,6 +18,7 @@ function UF:Construct_PlayerFrame(frame)
 	frame.Power = self:Construct_PowerBar(frame, true, true, "LEFT")
 	frame.Power.frequentUpdates = true
 	frame.PowerPrediction = self:Construct_PowerPrediction(frame) -- must be AFTER Power
+	frame.EnergyManaRegen = self:Construct_EnergyManaRegen(frame)
 	frame.Name = self:Construct_NameText(frame)
 	frame.Portrait3D = self:Construct_Portrait(frame, "model")
 	frame.Portrait2D = self:Construct_Portrait(frame, "texture")
@@ -47,6 +48,7 @@ function UF:Construct_PlayerFrame(frame)
 	frame.RaidTargetIndicator = self:Construct_RaidIcon(frame)
 	frame.RaidRoleFramesAnchor = self:Construct_RaidRoleFrames(frame)
 	frame.RestingIndicator = self:Construct_RestingIndicator(frame)
+	frame.ResurrectIndicator = self:Construct_ResurrectionIcon(frame)
 	frame.CombatIndicator = self:Construct_CombatIndicator(frame)
 	frame.PvPText = self:Construct_PvPText(frame)
 	frame.DebuffHighlight = self:Construct_DebuffHighlight(frame)
@@ -124,6 +126,9 @@ function UF:Update_PlayerFrame(frame, db)
 	--Combat Icon
 	UF:Configure_CombatIndicator(frame)
 
+	--Resurrect Icon
+	UF:Configure_ResurrectionIcon(frame)
+
 	--Resource Bars
 	UF:Configure_ClassBar(frame)
 
@@ -139,6 +144,7 @@ function UF:Update_PlayerFrame(frame, db)
 	--Power
 	UF:Configure_Power(frame)
 	UF:Configure_PowerPrediction(frame)
+	UF:Configure_EnergyManaRegen(frame)
 
 	--Portrait
 	UF:Configure_Portrait(frame)

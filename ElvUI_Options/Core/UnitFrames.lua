@@ -403,7 +403,8 @@ local function GetOptionsTable_Castbar(updateFunc, groupName, numUnits)
 	config.args.generalGroup.args.width = ACH:Range(L["Width"], nil, 8, { min = 50, softMax = 600, max = ceil(GetScreenWidth()), step = 1 })
 	config.args.generalGroup.args.height = ACH:Range(L["Height"], nil, 9, { min = 10, max = 85, step = 1 })
 	config.args.generalGroup.args.timeToHold = ACH:Range(L["Time To Hold"], L["How many seconds the castbar should stay visible after the cast failed or was interrupted."], 10, { min = 0, max = 10, step = 0.1 })
-	config.args.generalGroup.args.insideInfoPanel = ACH:Toggle(L["Inside Information Panel"], L["Display the castbar inside the information panel, the icon will be displayed outside the main unitframe."], 11, nil, nil, nil, nil, nil, function() local infoPanel = E.db.unitframe.units[groupName].infoPanel return not infoPanel or not infoPanel.enable end)
+	config.args.generalGroup.args.overlayOnFrame = ACH:Select(L["Attach To"], L["The object you want to attach to."], 11, { Health = L["Health"], Power = L["Power"], InfoPanel = L["Information Panel"], None = L["None"] })
+	config.args.generalGroup.args.mergeCrafts = ACH:Toggle(L["Merge Crafting"], nil, 13, nil, nil, nil, nil, nil, nil, groupName ~= 'player')
 	config.args.generalGroup.args.format = ACH:Select(L["Format"], nil, 12, { CURRENTMAX = L["Current / Max"], CURRENT = L["Current"], REMAINING = L["Remaining"], REMAININGMAX = L["Remaining / Max"] })
 
 	config.args.textGroup = ACH:Group(L["Text"], nil, 16, nil, function(info) return E.db.unitframe.units[groupName].castbar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].castbar[info[#info]] = value updateFunc(UF, groupName, numUnits) end)
@@ -468,7 +469,7 @@ local function GetOptionsTable_Castbar(updateFunc, groupName, numUnits)
 		config.args.generalGroup.args.ticks.args.tickColor = ACH:Color(L["COLOR"], nil, 2, true, nil, function() local c, d = E.db.unitframe.units[groupName].castbar.tickColor, P.unitframe.units[groupName].castbar.tickColor return c.r, c.g, c.b, c.a, d.r, d.g, d.b, d.a end, function(_, r, g, b, a) local c = E.db.unitframe.units[groupName].castbar.tickColor c.r, c.g, c.b, c.a = r, g, b, a updateFunc(UF, groupName, numUnits) end)
 		config.args.generalGroup.args.ticks.args.tickWidth = ACH:Range(L["Width"], nil, 3, { min = 1, max = 20, step = 1 })
 		config.args.generalGroup.args.ticks.inline = true
-	elseif groupName == 'pet' or groupName == 'boss' then
+	else
 		config.args.displayTarget = ACH:Toggle(L["Display Target"], L["Display the target of current cast."], 17)
 		config.args.displayTargetClass = ACH:Toggle(L["Target Class Color"], nil, 18)
 	end
@@ -506,7 +507,7 @@ local function GetOptionsTable_Cutaway(updateFunc, groupName, numGroup)
 end
 
 local function UpdateCustomTextGroup(unit)
-	if unit == 'party' or strfind(unit, 'raid') then
+	if unit == 'party' or unit == 'tank' or unit == 'assist' or strfind(unit, 'raid') then
 		UF:CreateAndUpdateHeaderGroup(unit)
 	elseif unit == 'boss' then
 		UF:CreateAndUpdateUFGroup('boss', C.Values.MAX_BOSS_FRAMES)
@@ -531,7 +532,7 @@ local function RemoveCustomTextGroup(unit, objectName)
 		for i = 1, 5 do
 			RemoveCustomText(UF[unit..i], objectName)
 		end
-	elseif unit == 'party' or strfind(unit, 'raid') then
+	elseif unit == 'party' or unit == 'tank' or unit == 'assist' or strfind(unit, 'raid') then
 		for i = 1, UF[unit]:GetNumChildren() do
 			local child = select(i, UF[unit]:GetChildren())
 			if child.Untag then
@@ -712,7 +713,7 @@ local function GetOptionsTable_Fader(updateFunc, groupName, numUnits)
 	local config = ACH:Group(L["Fader"], nil, nil, 'tab', function(info) return E.db.unitframe.units[groupName].fader[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].fader[info[#info]] = value updateFunc(UF, groupName, numUnits) end)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 	config.args.range = ACH:Toggle(L["Range"], nil, 2, nil, nil, nil, nil, nil, disabled, groupName == 'player')
-	config.args.unittarget = ACH:Toggle(L["Unit Target"], nil, 3, nil, nil, nil, nil, nil, ranged, groupName == 'player')
+	config.args.unittarget = ACH:Toggle(L["Unit Target"], nil, 3, nil, nil, nil, nil, nil, ranged)
 
 	config.args.rangeShortcut = ACH:Execute(L["Range"], nil, 5, function() ACD:SelectGroup('ElvUI', 'unitframe', 'rangeGroup') end, nil, nil, nil, nil, nil, nil, function() return groupName == 'player' or not E.db.unitframe.units[groupName].fader.range end)
 
@@ -788,6 +789,9 @@ local function GetOptionsTable_Health(isGroupFrame, updateFunc, groupName, numUn
 
 	if isGroupFrame then
 		config.args.frequentUpdates = ACH:Toggle(L["Frequent Updates"], L["Rapidly update the health, uses more memory and cpu. Only recommended for healing."], 8)
+	end
+
+	if isGroupFrame or groupName == 'tank' or groupName == 'assist' or groupName == 'boss' or groupName == 'arena' then
 		config.args.orientation = ACH:Select(L["Statusbar Fill Orientation"], L["Direction the health bar moves when gaining/losing health."], 9, { HORIZONTAL = L["Horizontal"], VERTICAL = L["Vertical"] })
 	end
 
@@ -891,6 +895,10 @@ local function GetOptionsTable_Power(hasDetatchOption, updateFunc, groupName, nu
 
 	if groupName == 'player' then
 		config.args.generalGroup.args.powerPrediction = ACH:Toggle(L["Power Prediction"], nil, 9)
+
+		if E.myclass ~= 'WARRIOR' and E.myclass ~= 'ROGUE' and E.myclass ~= 'DEATHKNIGHT' then
+			config.args.generalGroup.args.EnergyManaRegen = ACH:Toggle(L["Five Second Rule"], L["Shows a spark on the power bar for five seconds after you spend mana."], 21)
+		end
 	end
 
 	config.args.generalGroup.args.reverseFill = ACH:Toggle(L["Reverse Fill"], nil, 10)
@@ -1163,6 +1171,11 @@ local function GetOptionsTable_GeneralGroup(updateFunc, groupName, numUnits)
 			config.args.positionsGroup.args.spacing = ACH:Range(L["Spacing"], nil, 3, { min = 0, max = 400, step = 1 })
 			config.args.positionsGroup.args.growthDirection = ACH:Select(L["Growth Direction"], nil, 4, { UP = L["Bottom to Top"], DOWN = L["Top to Bottom"], LEFT = L["Right to Left"], RIGHT = L["Left to Right"] })
 		end
+	end
+
+	if isTankOrAssist then
+		config.args.growthY = ACH:Select(L["Growth Y-Direction"], nil, 2, { UP = L["Up"], DOWN = L["Down"] })
+		config.args.positionsGroup.args.verticalSpacing = ACH:Range(L["Vertical Spacing"], nil, 3, { min = -1, max = 50, step = 1 })
 	end
 
 	if groupName == 'target' or groupName == 'boss' or groupName == 'arena' or isTankOrAssist then
@@ -1541,9 +1554,7 @@ local function GetUnitSettings(unitType, updateFunc, numUnits)
 		config.auraGroup.args.smartAuraPosition = ACH:Select(L["Smart Aura Position"], L["Will show Buffs in the Debuff position when there are no Debuffs active, or vice versa."], 1, C.Values.SmartAuraPositions)
 	end
 
-	if unitType ~= 'assist' and unitType ~= 'tank' then
-		config.customTexts = GetOptionsTable_CustomText(updateFunc, unitType, numUnits)
-	end
+	config.customTexts = GetOptionsTable_CustomText(updateFunc, unitType, numUnits)
 
 	local defaults = P.unitframe.units[unitType]
 	if defaults.debuffHighlight then
