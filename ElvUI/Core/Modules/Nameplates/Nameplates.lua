@@ -1345,7 +1345,6 @@ function NP:Initialize()
 		end
 	end
 
-	NP:StyleFrame(ElvNP_Test, true)
 	NP:OnCreated(ElvNP_Test)
 	ElvNP_Test.UnitFrame.testUnit = "player"
 	ElvNP_Test.UnitFrame.CastBar:SetScript("OnUpdate", nil)
