@@ -1224,6 +1224,36 @@ P.nameplates = {
 
 for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAYER = "[guild:brackets]", FRIENDLY_NPC = "[npctitle]", ENEMY_NPC = "[npctitle]"} do
 	P.nameplates.units[unit].nameOnly = false
+	P.nameplates.units[unit].power = {
+		enable = false,
+		smoothbars = false,
+		useClassColor = false,
+		hideWhenEmpty = false,
+		width = 150,
+		height = 8,
+		xOffset = 0,
+		yOffset = -10,
+		anchorPoint = "CENTER",
+		text = {
+			enable = false,
+			format = "[power:percent]",
+			position = "CENTER",
+			parent = "Health",
+			xOffset = 0,
+			yOffset = -10,
+			font = "PT Sans Narrow",
+			fontOutline = "OUTLINE",
+			fontSize = 11
+		}
+	}
+	P.nameplates.units[unit].portrait = {
+		enable = false,
+		position = "RIGHT",
+		height = 28,
+		width = 28,
+		xOffset = 3,
+		yOffset = -5
+	}
 	P.nameplates.units[unit].title = {
 		enable = false,
 		format = titleFormat,

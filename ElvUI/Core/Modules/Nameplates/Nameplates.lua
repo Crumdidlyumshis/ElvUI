@@ -92,6 +92,7 @@ function NP:SetFrameScale(frame, scale, noPlayAnimation)
 		NP:Configure_HealthBarScale(frame, scale, noPlayAnimation)
 		NP:Configure_CastBarScale(frame, scale, noPlayAnimation)
 		NP:Configure_CPointsScale(frame, scale, noPlayAnimation)
+		NP:Configure_PowerScale(frame, scale)
 		NP:Configure_AurasScale(frame, scale)
 		frame.currentScale = scale
 	end
@@ -375,6 +376,8 @@ function NP:OnShow(isConfig, dontHideHighlight)
 		NP:Configure_Name(frame)
 		NP:Configure_Title(frame)
 
+		NP:Configure_Power(frame)
+
 		NP:Configure_Auras(frame, "Buffs")
 		NP:Configure_Auras(frame, "Debuffs")
 
@@ -463,6 +466,8 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	frame.Name.NameOnlyGlow:Hide()
 	frame.Elite:Hide()
 	frame.CPoints:Hide()
+	frame.Power:Hide()
+	frame.Portrait:Hide()
 	frame.IconFrame:Hide()
 	frame:Hide()
 	frame.isTarget = nil
@@ -550,6 +555,8 @@ function NP:UpdateElement_All(frame, noTargetFrame, filterIgnore)
 	NP:Update_Name(frame)
 	NP:Update_Level(frame)
 	NP:Update_Title(frame)
+	NP:Update_Power(frame)
+	NP:Update_Portrait(frame)
 
 	if not noTargetFrame then
 		NP:Update_Elite(frame)
@@ -609,7 +616,9 @@ function NP:OnCreated(frame)
 	unitFrame.Level = NP:Construct_Level(unitFrame)
 	unitFrame.Name = NP:Construct_Name(unitFrame)
 	unitFrame.Title = NP:Construct_Title(unitFrame)
-	unitFrame.TagElements = {unitFrame.Name, unitFrame.Level, unitFrame.Title, unitFrame.Health.Text}
+	unitFrame.Power = NP:Construct_Power(unitFrame)
+	unitFrame.Portrait = NP:Construct_Portrait(unitFrame)
+	unitFrame.TagElements = {unitFrame.Name, unitFrame.Level, unitFrame.Title, unitFrame.Health.Text, unitFrame.Power.Text}
 	unitFrame.CastBar = NP:Construct_CastBar(unitFrame)
 	unitFrame.Elite = NP:Construct_Elite(unitFrame)
 	unitFrame.Buffs = NP:ConstructElement_Auras(unitFrame, "Buffs")
@@ -733,6 +742,13 @@ function NP:PlateFade(nameplate, timeToFade, startAlpha, endAlpha)
 	end
 end
 
+-- when a nameplate gets or loses its unit
+function NP:Update_Unit(frame)
+	NP:Update_Tags(frame)
+	NP:Update_Power(frame)
+	NP:Update_Portrait(frame)
+end
+
 function NP:SetTargetFrame(frame)
 	if hasTarget and frame.alpha == 1 then
 		if not frame.isTarget then
@@ -749,7 +765,7 @@ function NP:SetTargetFrame(frame)
 				frame.guid = UnitGUID("target")
 
 				NP:RegisterEvents(frame)
-				NP:Update_Tags(frame)
+				NP:Update_Unit(frame)
 			end
 
 			NP:UpdateElement_Auras(frame)
@@ -791,7 +807,7 @@ function NP:SetTargetFrame(frame)
 				NP:Update_CastBar(frame)
 			end
 
-			NP:Update_Tags(frame)
+			NP:Update_Unit(frame)
 		end
 
 		if not NP.db.units[frame.UnitType].health.enable then
@@ -846,7 +862,7 @@ function NP:SetMouseoverFrame(frame)
 				frame.guid = UnitGUID("mouseover")
 
 				NP:Update_CastBar(frame, nil, frame.unit)
-				NP:Update_Tags(frame)
+				NP:Update_Unit(frame)
 			end
 
 			NP:UpdateElement_Auras(frame)
@@ -860,7 +876,7 @@ function NP:SetMouseoverFrame(frame)
 			frame.unit = nil
 
 			NP:Update_CastBar(frame)
-			NP:Update_Tags(frame)
+			NP:Update_Unit(frame)
 		end
 	end
 end
@@ -1126,22 +1142,30 @@ function NP:UNIT_HEALTH(_, unit)
 	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_HEALTH")
 end
 
-function NP:UNIT_MANA(_, unit)
+function NP:UNIT_MANA(event, unit)
+	NP:Update_UnitPower(event, unit)
+
 	if unit ~= "player" then return end
 	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_MANA")
 end
 
-function NP:UNIT_ENERGY(_, unit)
+function NP:UNIT_ENERGY(event, unit)
+	NP:Update_UnitPower(event, unit)
+
 	if unit ~= "player" then return end
 	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_ENERGY")
 end
 
-function NP:UNIT_FOCUS(_, unit)
+function NP:UNIT_FOCUS(event, unit)
+	NP:Update_UnitPower(event, unit)
+
 	if unit ~= "player" then return end
 	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_FOCUS")
 end
 
-function NP:UNIT_RAGE(_, unit)
+function NP:UNIT_RAGE(event, unit)
+	NP:Update_UnitPower(event, unit)
+
 	if unit ~= "player" then return end
 	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_RAGE")
 end
@@ -1300,6 +1324,7 @@ function NP:Initialize()
 
 	NP:StyleFrame(ElvNP_Test, true)
 	NP:OnCreated(ElvNP_Test)
+	ElvNP_Test.UnitFrame.testUnit = "player"
 	local castbar = ElvNP_Test.UnitFrame.CastBar
 	castbar:SetParent(ElvNP_Test.UnitFrame.Health)
 	castbar.Hide = castbar.Show
@@ -1328,6 +1353,9 @@ function NP:Initialize()
 	NP:RegisterEvent("UNIT_ENERGY")
 	NP:RegisterEvent("UNIT_FOCUS")
 	NP:RegisterEvent("UNIT_RAGE")
+	NP:RegisterEvent("UNIT_RUNIC_POWER", "Update_UnitPower")
+	NP:RegisterEvent("UNIT_DISPLAYPOWER", "Update_UnitPower")
+	NP:RegisterEvent("UNIT_PORTRAIT_UPDATE", "Update_UnitPortrait")
 
 	-- Arena & Arena Pets
 	NP:CacheArenaUnits()
