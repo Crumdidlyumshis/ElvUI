@@ -1575,6 +1575,8 @@ P.unitframe = {
 		useDeadBackdrop = false,
 		classbackdrop = false,
 		healthMultiplier = 0,
+		auraByType = true,
+		auraByDispels = true,
 		auraBarByType = true,
 		auraBarTurtle = true,
 		auraBarTurtleColor = {r = 0.56, g = 0.39, b = 0.61},

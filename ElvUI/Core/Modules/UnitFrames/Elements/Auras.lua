@@ -423,26 +423,34 @@ end
 local unstableAffliction = GetSpellInfo(30108)
 local vampiricTouch = GetSpellInfo(34914)
 function UF:PostUpdateAura(unit, button)
+	local colors, debuffColors, r, g, b = E.db.unitframe.colors, E.db.general.debuffColors
+
 	if button.isDebuff then
 		if not button.isFriend and not button.isPlayer then --[[and (not E.isDebuffWhiteList[name])]]
-			button:SetBackdropBorderColor(0.9, 0.1, 0.1)
+			if colors.auraByType then
+				r, g, b = debuffColors.EnemyNPC.r, debuffColors.EnemyNPC.g, debuffColors.EnemyNPC.b
+			end
+
 			button.icon:SetDesaturated((not self.db or self.db.desaturate) and (unit and not find(unit, "arena%d")) and true or false)
 		else
-			local color = (button.dtype and DebuffTypeColor[button.dtype]) or DebuffTypeColor.none
-			if button.name and (button.name == unstableAffliction or button.name == vampiricTouch) and E.myclass ~= "WARLOCK" then
-				button:SetBackdropBorderColor(0.05, 0.85, 0.94)
-			else
-				button:SetBackdropBorderColor(color.r * 0.6, color.g * 0.6, color.b * 0.6)
+			if colors.auraByDispels and button.name and (button.name == unstableAffliction or button.name == vampiricTouch) and E.myclass ~= "WARLOCK" then
+				r, g, b = debuffColors.BadDispel.r, debuffColors.BadDispel.g, debuffColors.BadDispel.b
+			elseif colors.auraByType then
+				local color = (button.dtype and DebuffTypeColor[button.dtype]) or DebuffTypeColor.none
+				r, g, b = color.r * 0.6, color.g * 0.6, color.b * 0.6
 			end
+
 			button.icon:SetDesaturated(false)
 		end
-	else
-		if button.isStealable and not button.isFriend then
-			button:SetBackdropBorderColor(0.93, 0.91, 0.55, 1.0)
-		else
-			button:SetBackdropBorderColor(unpack(E.media.unitframeBorderColor))
-		end
+	elseif colors.auraByDispels and button.isStealable and not button.isFriend then
+		r, g, b = debuffColors.Stealable.r, debuffColors.Stealable.g, debuffColors.Stealable.b
 	end
+
+	if not r then
+		r, g, b = unpack(E.media.unitframeBorderColor)
+	end
+
+	button:SetBackdropBorderColor(r, g, b)
 
 	if button.text then
 		local db = button.db and button.db.sourceText

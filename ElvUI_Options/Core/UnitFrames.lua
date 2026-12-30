@@ -1196,6 +1196,10 @@ Colors.castBars.args.castColor = ACH:Color(L["Interruptable"], nil, 9)
 Colors.castBars.args.castNoInterrupt = ACH:Color(L["Non-Interruptable"], nil, 10)
 Colors.castBars.args.castInterruptedColor = ACH:Color(L["Interrupted"], nil, 11)
 
+Colors.auras = ACH:Group(L["Auras"], nil, nil, nil, GetColor, SetColor)
+Colors.auras.args.auraByDispels = ACH:Toggle(L["Borders By Dispel"], nil, 1)
+Colors.auras.args.auraByType = ACH:Toggle(L["Borders By Type"], nil, 2)
+
 Colors.auraBars = ACH:Group(L["Aura Bars"], nil, nil, nil, GetColor, SetColor)
 Colors.auraBars.args.transparentAurabars = ACH:Toggle(L["Transparent"], L["Make textures transparent."], 1)
 Colors.auraBars.args.invertAurabars = ACH:Toggle(L["Invert Colors"], L["Invert foreground and background colors."], 2, nil, nil, nil, nil, nil, function() return not E.db.unitframe.colors.transparentAurabars end)
