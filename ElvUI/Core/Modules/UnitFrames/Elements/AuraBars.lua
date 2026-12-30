@@ -121,7 +121,6 @@ function UF:Configure_AuraBars(frame)
 		bars.spacing = bars.barSpacing + E:Scale(db.spacing)
 		bars.xOffset = bars.border + bars.height + bars.barSpacing
 		bars.yOffset = bars.border + E:Scale(1) -- 1 is connecting pixel
-		bars.detachedWidth = detached and db.detachedWidth or nil
 		bars.reverseFill = db.reverseFill
 		bars.forceShow = frame.forceShowAuras
 		bars.friendlyAuraType = db.friendlyAuraType
@@ -159,7 +158,7 @@ function UF:Configure_AuraBars(frame)
 			E:EnableMover(bars.Holder.mover.name)
 			bars.Holder:Size(db.detachedWidth, db.height)
 
-			bars:Width(db.detachedWidth)
+			bars.attachedTo, bars.widthOffset = bars.Holder, 0
 			bars:Point(bars.initialAnchor, bars.Holder, bars.initialAnchor, 0, below and 1 or -1)
 		else
 			E:DisableMover(bars.Holder.mover.name)
@@ -189,6 +188,7 @@ function UF:Configure_AuraBars(frame)
 			local offsetLeft = xOffset + ((db.attachTo == "FRAME" and ((anchorTo == "TOP" and frame.ORIENTATION ~= "LEFT") or (anchorTo == "BOTTOM" and frame.ORIENTATION == "LEFT"))) and frame.POWERBAR_OFFSET or 0)
 			local offsetRight = -xOffset - ((db.attachTo == "FRAME" and ((anchorTo == "TOP" and frame.ORIENTATION ~= "RIGHT") or (anchorTo == "BOTTOM" and frame.ORIENTATION == "RIGHT"))) and frame.POWERBAR_OFFSET or 0)
 
+			bars.attachedTo, bars.widthOffset = attachTo, E:Scale(offsetRight) - E:Scale(offsetLeft)
 			bars:Point(anchorPoint.."LEFT", attachTo, anchorTo.."LEFT", offsetLeft, yOffset)
 			bars:Point(anchorPoint.."RIGHT", attachTo, anchorTo.."RIGHT", offsetRight, yOffset)
 		end
@@ -205,7 +205,9 @@ end
 function UF:PreUpdate_AuraBars()
 	if not self.db then return end
 
-	self.width = max(1, (self.detachedWidth or self:GetWidth()) - self.xOffset - self.border)
+	local width = self.attachedTo:GetWidth() + self.widthOffset
+	self:SetWidth(width) -- other bars can be attached to these
+	self.width = max(1, width - self.xOffset - self.border)
 end
 
 function UF:PostUpdate_AuraBars()
