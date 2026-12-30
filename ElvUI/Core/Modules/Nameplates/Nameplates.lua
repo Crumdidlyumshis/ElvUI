@@ -777,7 +777,7 @@ function NP:SetTargetFrame(frame)
 		end
 
 		if not frame.isGroupUnit then
-			frame.unit = nil
+			frame.unit = frame.isMouseover and "mouseover" or nil
 
 			if frame.isEventsRegistered then
 				NP:UnregisterAllEvents(frame)
@@ -834,7 +834,7 @@ function NP:SetMouseoverFrame(frame)
 
 			NP:Update_Highlight(frame)
 
-			if not frame.isGroupUnit then
+			if not frame.isGroupUnit and not frame.isTarget then
 				frame.unit = "mouseover"
 				frame.guid = UnitGUID("mouseover")
 
@@ -849,7 +849,7 @@ function NP:SetMouseoverFrame(frame)
 
 		NP:Update_Highlight(frame)
 
-		if not frame.isGroupUnit then
+		if not frame.isGroupUnit and not frame.isTarget then
 			frame.unit = nil
 
 			NP:Update_CastBar(frame)
