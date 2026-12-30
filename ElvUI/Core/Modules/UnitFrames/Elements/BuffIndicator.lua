@@ -29,7 +29,8 @@ local counterOffsets = {
 	["LEFT"] = {6, 1},
 	["RIGHT"] = {-6, 1},
 	["TOP"] = {0, 0},
-	["BOTTOM"] = {0, 0}
+	["BOTTOM"] = {0, 0},
+	["CENTER"] = {0, 0}
 }
 
 local textCounterOffsets = {
@@ -40,7 +41,8 @@ local textCounterOffsets = {
 	["LEFT"] = {"LEFT", "RIGHT", -2, 0},
 	["RIGHT"] = {"RIGHT", "LEFT", 2, 0},
 	["TOP"] = {"RIGHT", "LEFT", 2, 0},
-	["BOTTOM"] = {"RIGHT", "LEFT", 2, 0}
+	["BOTTOM"] = {"RIGHT", "LEFT", 2, 0},
+	["CENTER"] = {"RIGHT", "LEFT", 2, 0}
 }
 
 function UF:UpdateAuraWatchFromHeader(group, petOverride)
