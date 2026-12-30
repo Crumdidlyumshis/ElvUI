@@ -223,9 +223,29 @@ function UF:ResetAuraPriority()
 	end
 end
 
+function UF:SetAlpha_MouseTags(mousetags, alpha)
+	if not mousetags then return end
+
+	for fs in next, mousetags do
+		fs:SetAlpha(alpha)
+	end
+end
+
+function UF:UnitFrame_OnEnter()
+	UnitFrame_OnEnter(self)
+
+	UF:SetAlpha_MouseTags(self.__mousetags, 1)
+end
+
+function UF:UnitFrame_OnLeave()
+	UnitFrame_OnLeave(self)
+
+	UF:SetAlpha_MouseTags(self.__mousetags, 0)
+end
+
 function UF:Construct_UF(frame, unit)
-	frame:SetScript("OnEnter", UnitFrame_OnEnter)
-	frame:SetScript("OnLeave", UnitFrame_OnLeave)
+	frame:SetScript("OnEnter", UF.UnitFrame_OnEnter)
+	frame:SetScript("OnLeave", UF.UnitFrame_OnLeave)
 
 	if self.thinBorders then
 		frame.SPACING = 0
