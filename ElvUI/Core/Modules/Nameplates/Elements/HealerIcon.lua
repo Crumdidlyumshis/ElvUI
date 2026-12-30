@@ -6,7 +6,7 @@ local NP = E:GetModule("NamePlates")
 
 function NP:Update_HealerIcon(frame)
 	local icon = frame.HealerIcon
-	if frame.UnitType == "ENEMY_PLAYER" and self.Healers[frame.UnitName] then
+	if self.db.units[frame.UnitType].markHealers and self.Healers[frame.UnitName] then
 		icon:ClearAllPoints()
 		if frame.Health:IsShown() then
 			icon:SetPoint("RIGHT", frame.Health, "LEFT", -6, 0)

@@ -41,6 +41,19 @@ function NP:ThreatRoles(frame)
 	return isTank, offTank and true or false, useSolo
 end
 
+-- rares and casters are only known when a nameplate had a unit once
+function NP:GetClassificationType(frame, db)
+	if not db.useClassificationColor or (db.useClassificationColorInInstance and not NP.InInstance) then return end
+	if frame.UnitType ~= "ENEMY_NPC" and frame.UnitType ~= "FRIENDLY_NPC" then return end
+
+	local classification = NP.ClassificationByName[frame.UnitName]
+	if classification then
+		return classification
+	elseif frame.BossIcon:IsShown() then
+		return "worldboss"
+	end
+end
+
 function NP:Update_HealthColor(frame)
 	if not frame.Health:IsShown() then return end
 
@@ -50,7 +63,11 @@ function NP:Update_HealthColor(frame)
 	local class = frame.UnitClass
 	local classColor = CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[class] or RAID_CLASS_COLORS[class]
 	local useClassColor = NP.db.units[frame.UnitType].health.useClassColor
-	if classColor and ((frame.UnitType == "FRIENDLY_PLAYER" and useClassColor) or (frame.UnitType == "ENEMY_PLAYER" and useClassColor)) then
+	local useClassification = NP:GetClassificationType(frame, NP.db.units[frame.UnitType].health)
+	if frame.UnitReaction == 1 then -- someone else tagged it
+		local color = self.db.colors.tapped
+		r, g, b = color.r, color.g, color.b
+	elseif classColor and ((frame.UnitType == "FRIENDLY_PLAYER" and useClassColor) or (frame.UnitType == "ENEMY_PLAYER" and useClassColor)) then
 		r, g, b = classColor.r, classColor.g, classColor.b
 	else
 		local db = self.db.colors
@@ -72,12 +89,20 @@ function NP:Update_HealthColor(frame)
 				scale = (isTank and not offTank) and threat.badScale or threat.goodScale
 			end
 
+			local goodColor = color == db.threat.goodColor or color == db.threat.soloColor
+			if goodColor and useClassification and threat.useThreatClassification then
+				color = db.classification[useClassification] or color
+			end
+
 			r, g, b = color.r, color.g, color.b
 		end
 
 		if (not status) or (status and not NP.db.threat.useThreatColor) then
 			local reactionType = frame.UnitReaction
-			if reactionType == 4 then
+			if useClassification then
+				local color = db.classification[useClassification]
+				r, g, b = color.r, color.g, color.b
+			elseif reactionType == 4 then
 				r, g, b = db.reactions.neutral.r, db.reactions.neutral.g, db.reactions.neutral.b
 			elseif reactionType and reactionType > 4 then
 				if frame.UnitType == "FRIENDLY_PLAYER" then
@@ -162,10 +187,9 @@ function NP:Configure_HealthBar(frame, configuring)
 	local db = self.db.units[frame.UnitType].health
 	local healthBar = frame.Health
 
+	healthBar:ClearAllPoints()
 	healthBar:SetPoint("CENTER")
-	healthBar:SetPoint("LEFT")
-	healthBar:SetPoint("RIGHT")
-	healthBar:Height(db.height)
+	healthBar:Size(db.width, db.height)
 
 	if configuring then
 		healthBar:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar), "BORDER")

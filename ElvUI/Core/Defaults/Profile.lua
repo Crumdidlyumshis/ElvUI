@@ -432,7 +432,7 @@ P.nameplates = {
 		friendly = false,
 		enemy = false,
 	},
-	plateSize ={
+	clickSize = {
 		friendlyWidth = 150,
 		friendlyHeight = 30,
 		enemyWidth = 150,
@@ -462,6 +462,12 @@ P.nameplates = {
 			fadeOutTime = 0.6,
 			forceBlankTexture = true,
 			lengthBeforeFade = 0.3
+		},
+		power = {
+			enabled = false,
+			fadeOutTime = 0.6,
+			forceBlankTexture = true,
+			lengthBeforeFade = 0.3
 		}
 	},
 
@@ -474,15 +480,25 @@ P.nameplates = {
 		glowColor = {r = 1, g = 1, b = 1, a = 1},
 		lowHealthColor = {r = 1, g = 1, b = 0.3, a = 1},
 		lowHealthHalf = {r = 1, g = 0.3, b = 0.3, a = 1},
-		castColor = {r = 1, g = 0.81, b = 0},
-		castNoInterruptColor = {r = 0.78, g = 0.25, b = 0.25},
-		castInterruptedColor = {r = 0.30, g = 0.30, b = 0.30},
+		tapped = {r = 0.6, g = 0.6, b = 0.6, a = 1},
+		castColor = {r = 0.4, g = 0.4, b = 0.4, a = 0.9},
+		castNoInterruptColor = {r = 0.78, g = 0.25, b = 0.25, a = 0.9},
+		castInterruptedColor = {r = 0.20, g = 0.20, b = 0.20, a = 0.9},
 		castbarDesaturate = true,
+		chargingRunes = true,
+		classification = {
+			worldboss = {r = 0.81, g = 0.69, b = 0, a = 1},
+			rareelite = {r = 0, g = 0.74, b = 0.61, a = 1},
+			rare = {r = 0.27, g = 0.72, b = 0, a = 1},
+			eliteBoss = {r = 0.85, g = 0.25, b = 0.65, a = 1},
+			eliteMini = {r = 0.47, g = 0.25, b = 0.76, a = 1},
+			caster = {r = 0, g = 0.50, b = 0.78, a = 1},
+		},
 		reactions = {
 			friendlyPlayer = {r = 0.31, g = 0.45, b = 0.63},
-			good = {r = .29, g = .68, b = .30},
-			neutral = {r = .85, g = .77, b = .36},
-			bad = {r = 0.78, g = 0.25, b = 0.25},
+			good = {r = 0, g = 0.60, b = 0.10},
+			neutral = {r = 0.90, g = 0.70, b = 0},
+			bad = {r = 0.80, g = 0.30, b = 0.21},
 		},
 		threat = {
 			goodColor = {r = 0.2, g = 0.86, b = 0.2},
@@ -494,18 +510,27 @@ P.nameplates = {
 			offTankColorBadTransition = {r = 0.4, g = 0.2, b = 0.8},
 			soloColor = {r = 0.2, g = 0.86, b = 0.6},
 		},
-		comboPoints = {
-			[1] = {r = .69, g = .31, b = .31},
-			[2] = {r = .69, g = .31, b = .31},
-			[3] = {r = .65, g = .63, b = .35},
-			[4] = {r = .65, g = .63, b = .35},
-			[5] = {r = .33, g = .59, b = .33}
+		power = {
+			ENERGY = {r = 1, g = 0.96, b = 0.41, a = 1},
+			FOCUS = {r = 1, g = 0.50, b = 0.25, a = 1},
+			MANA = {r = 0.31, g = 0.45, b = 0.63, a = 1},
+			RAGE = {r = 0.78, g = 0.25, b = 0.25, a = 1},
+			RUNIC_POWER = {r = 0, g = 0.82, b = 1, a = 1},
 		},
-		runes = {
-			[1] = {r = 1, g = 0, b = 0},
-			[2] = {r = 0, g = 1, b = 0},
-			[3] = {r = 0, g = 1, b = 1},
-			[4] = {r = .9, g = .1, b = 1}
+		classResources = {
+			comboPoints = {
+				[1] = {r = 0.75, g = 0.31, b = 0.31, a = 1},
+				[2] = {r = 0.78, g = 0.56, b = 0.31, a = 1},
+				[3] = {r = 0.81, g = 0.81, b = 0.31, a = 1},
+				[4] = {r = 0.56, g = 0.78, b = 0.31, a = 1},
+				[5] = {r = 0.43, g = 0.76, b = 0.31, a = 1}
+			},
+			DEATHKNIGHT = {
+				[1] = {r = 1, g = 0.25, b = 0.25, a = 1},
+				[2] = {r = 0.25, g = 1, b = 0.25, a = 1},
+				[3] = {r = 0.25, g = 1, b = 1, a = 1},
+				[4] = {r = 0.8, g = 0.4, b = 1, a = 1}
+			}
 		}
 	},
 	cooldown = {
@@ -547,7 +572,9 @@ P.nameplates = {
 		beingTankedByTank = true,
 		goodScale = 1,
 		badScale = 1,
+		indicator = false,
 		useSoloColor = false,
+		useThreatClassification = true,
 		useThreatColor = true
 	},
 	filters = {
@@ -574,32 +601,53 @@ P.nameplates = {
 			totems = false,
 		},
 	},
+	enviromentConditions = {
+		enemyEnabled = false,
+		enemy = {
+			party = true,
+			raid = true,
+			arena = true,
+			pvp = true,
+			resting = true,
+			world = true,
+		},
+		friendlyEnabled = false,
+		friendly = {
+			party = false,
+			raid = false,
+			arena = true,
+			pvp = false,
+			resting = true,
+			world = true,
+		},
+		stackingEnabled = false,
+		stackingNameplates = {
+			party = true,
+			raid = true,
+			arena = true,
+			pvp = true,
+			resting = false,
+			world = true,
+		},
+	},
 	units = {
 		TARGET = {
 			enable = true,
 			glowStyle = "style2",
 			arrow = "Arrow9",
-			arrowSize = 20,
-			arrowXOffset = 3,
-			arrowYOffset = 0,
-			comboPoints = {
+			arrowScale = 0.8,
+			arrowSpacing = 3,
+			classpower = {
 				enable = true,
-				width = 8,
-				height = 4,
-				spacing = 5,
+				classColor = false,
+				width = 150,
+				height = 7,
 				xOffset = 0,
-				yOffset = 0
-			},
-			runes = {
-				enable = true,
-				width = 16,
-				height = 4,
-				spacing = 3,
-				xOffset = 0,
-				yOffset = 0
+				yOffset = 30
 			},
 		},
 		FRIENDLY_PLAYER = {
+			markHealers = true,
 			health = {
 				smoothbars = false,
 				enable = true,
@@ -844,14 +892,6 @@ P.nameplates = {
 				font = "PT Sans Narrow",
 				fontSize = 11,
 				fontOutline = "OUTLINE"
-			},
-			comboPoints = {
-				enable = true,
-				width = 8,
-				height = 4,
-				spacing = 5,
-				xOffset = 0,
-				yOffset = 0
 			},
 			buffs = {
 				enable = true,
@@ -1192,14 +1232,6 @@ P.nameplates = {
 				fontSize = 11,
 				fontOutline = "OUTLINE"
 			},
-			comboPoints = {
-				enable = true,
-				width = 8,
-				height = 4,
-				spacing = 5,
-				xOffset = 0,
-				yOffset = 0
-			},
 			buffs = {
 				enable = true,
 				numAuras = 5,
@@ -1299,6 +1331,10 @@ P.nameplates = {
 }
 
 for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAYER = "[guild:brackets]", FRIENDLY_NPC = "[npctitle]", ENEMY_NPC = "[npctitle]"} do
+	P.nameplates.units[unit].enable = true
+	P.nameplates.units[unit].health.width = 150
+	P.nameplates.units[unit].health.useClassificationColor = false
+	P.nameplates.units[unit].health.useClassificationColorInInstance = false
 	P.nameplates.units[unit].nameOnly = unit == "FRIENDLY_NPC"
 	P.nameplates.units[unit].smartAuraPosition = 'DISABLED'
 	P.nameplates.units[unit].power = {
@@ -1325,11 +1361,20 @@ for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAY
 	}
 	P.nameplates.units[unit].portrait = {
 		enable = false,
+		classicon = true,
+		keepSizeRatio = true,
 		position = "RIGHT",
 		height = 28,
 		width = 28,
 		xOffset = 3,
 		yOffset = -5
+	}
+	P.nameplates.units[unit].pvpindicator = {
+		enable = false,
+		position = "RIGHT",
+		size = 36,
+		xOffset = 0,
+		yOffset = 0
 	}
 	P.nameplates.units[unit].title = {
 		enable = false,

@@ -18,18 +18,25 @@ function NP:Update_Portrait(frame)
 
 	-- players show their class, anything else needs a unit
 	local unit = frame.unit or frame.testUnit
-	local coords = frame.UnitClass and CLASS_ICON_TCOORDS[frame.UnitClass]
-	if coords then
-		local left, right, top, bottom = unpack(coords)
+	local db = self.db.units[frame.UnitType].portrait
+	local left, right, top, bottom
+	if db.classicon and frame.UnitClass and CLASS_ICON_TCOORDS[frame.UnitClass] then
+		left, right, top, bottom = unpack(CLASS_ICON_TCOORDS[frame.UnitClass])
+		left, right, top, bottom = left + 0.02, right - 0.02, top + 0.02, bottom - 0.02
 		portrait.texture:SetTexture([[Interface\Glues\CharacterCreate\UI-CharacterCreate-Classes]])
-		portrait.texture:SetTexCoord(left + 0.02, right - 0.02, top + 0.02, bottom - 0.02)
 	elseif unit and UnitExists(unit) then
 		SetPortraitTexture(portrait.texture, unit)
-		portrait.texture:SetTexCoord(0.18, 0.82, 0.18, 0.82)
+		left, right, top, bottom = 0.15, 0.85, 0.15, 0.85
 	else
 		portrait:Hide()
 		return
 	end
+
+	if not db.keepSizeRatio then
+		left, right, top, bottom = E:CropRatio(db.width, db.height, nil, left, right, top, bottom, true)
+	end
+
+	portrait.texture:SetTexCoord(left, right, top, bottom)
 
 	self:Configure_Portrait(frame)
 
@@ -48,7 +55,7 @@ function NP:Configure_Portrait(frame)
 	local db = self.db.units[frame.UnitType].portrait
 	local portrait = frame.Portrait
 
-	portrait:SetSize(db.width, db.height)
+	portrait:SetSize(db.width, db.keepSizeRatio and db.width or db.height)
 	portrait:ClearAllPoints()
 
 	if frame.Health:IsShown() then

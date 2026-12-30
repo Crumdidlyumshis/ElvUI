@@ -42,18 +42,23 @@ local HideUIPanel = HideUIPanel
 local InCombatLockdown = InCombatLockdown
 local IsInGroup = LC.IsInGroup
 local IsInRaid = LC.IsInRaid
+local IsInInstance = IsInInstance
 local IsLevelAtEffectiveMaxLevel = LC.IsLevelAtEffectiveMaxLevel
 local IsAddOnLoaded = IsAddOnLoaded
 local IsXPUserDisabled = IsXPUserDisabled
 local RequestBattlefieldScoreData = RequestBattlefieldScoreData
 local UIParent = UIParent
 local UnitAura = UnitAura
+local UnitClassification = UnitClassification
 local UnitFactionGroup = UnitFactionGroup
 local UnitGUID = UnitGUID
 local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local UnitHasVehicleUI = UnitHasVehicleUI
 local UnitInBattleground = UnitInBattleground
 local UnitIsPlayer = UnitIsPlayer
+local UnitLevel = UnitLevel
+local UnitPowerMax = UnitPowerMax
+local UnitPowerType = UnitPowerType
 
 local GetSpecialization = LC.GetSpecialization
 local GetSpecializationInfo = LC.GetSpecializationInfo
@@ -1006,23 +1011,56 @@ function E:GetClassCoords(classFile, crop, get)
 	end
 end
 
-function E:CropRatio(width, height, mult)
+function E:CropRatio(width, height, mult, left, right, top, bottom, factor)
 	if not mult then mult = 0.5 end
 
-	local left, right, top, bottom = E:GetTexCoords()
+	if not (left and right and top and bottom) then
+		left, right, top, bottom = E:GetTexCoords()
+	end
 
 	local ratio = width / height
 	if ratio > 1 then
-		local trimAmount = (1 - (1 / ratio)) * mult
-		top = top + trimAmount
-		bottom = bottom - trimAmount
+		local split = 1 / ratio
+		local range = factor and (right - left) or 1
+		local trim = range * (1 - split) * mult
+
+		top, bottom = top + trim, bottom - trim
 	else
-		local trimAmount = (1 - ratio) * mult
-		left = left + trimAmount
-		right = right - trimAmount
+		local split = 1 - ratio
+		local range = factor and (bottom - top) or 1
+		local trim = range * split * mult
+
+		left, right = left + trim, right - trim
 	end
 
 	return left, right, top, bottom
+end
+
+function E:GetClassificationType(unit)
+	if UnitIsPlayer(unit) then return end
+
+	local _, instanceType = IsInInstance()
+	local hasMana = UnitPowerType(unit) == 0 and UnitPowerMax(unit) > 0
+	if instanceType == 'party' and hasMana then
+		return 'caster' -- In dungeons, check caster first so elite casters aren't missed
+	end
+
+	local classification = UnitClassification(unit)
+	if classification == 'worldboss' or classification == 'rareelite' or classification == 'rare' then
+		return classification
+	elseif classification == 'elite' then
+		local unitLevel = UnitLevel(unit)
+		local maxLevel = MAX_PLAYER_LEVEL_TABLE[GetExpansionLevel()] or 80
+		if unitLevel == -1 or unitLevel >= (maxLevel + 2) then
+			return 'eliteBoss'
+		elseif unitLevel >= (maxLevel + 1) then
+			return 'eliteMini'
+		end
+	end
+
+	if hasMana then
+		return 'caster'
+	end
 end
 
 function E:ScanTooltip_UnitInfo(unit)

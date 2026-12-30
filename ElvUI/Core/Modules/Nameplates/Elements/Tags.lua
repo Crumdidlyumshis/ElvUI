@@ -33,6 +33,7 @@ local plate -- the nameplate which is updating its tags
 
 NP.GuildByName = {}
 NP.TitleByName = {}
+NP.ClassificationByName = {}
 NP.InfoByName = {}
 
 local function IsPlayerPlate()
@@ -239,6 +240,12 @@ function NP:CacheTitle(unit)
 	else
 		cache, text = NP.TitleByName, Tags.Env.GetTitleNPC(unit)
 		changed = CacheInfo(unit, name)
+
+		local classification = E:GetClassificationType(unit)
+		if NP.ClassificationByName[name] ~= classification then
+			NP.ClassificationByName[name] = classification
+			changed = true
+		end
 	end
 
 	if changed or cache[name] ~= text then
@@ -247,6 +254,7 @@ function NP:CacheTitle(unit)
 		for frame in pairs(NP.VisiblePlates) do
 			if frame.UnitName == name then
 				NP:Update_Tags(frame)
+				NP:Update_HealthColor(frame)
 				NP:StyleFilterUpdate(frame, "FAKE_UnitChanged")
 			end
 		end

@@ -656,7 +656,7 @@ do -- Module Copy
 
 		config.args.threat.name = L["Threat"]
 		config.args.clickThrough.name = L["Click Through"]
-		config.args.plateSize.name = L["Clickable Size"]
+		config.args.clickSize.name = L["Clickable Size"]
 		config.args.colors.name = L["Colors"]
 
 		-- Modify Tables

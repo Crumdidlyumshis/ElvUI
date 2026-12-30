@@ -20,6 +20,7 @@ local GetNumPartyMembers, GetNumRaidMembers = GetNumPartyMembers, GetNumRaidMemb
 local GetPlayerInfoByGUID = GetPlayerInfoByGUID
 local InCombatLockdown = InCombatLockdown
 local IsInInstance = IsInInstance
+local IsResting = IsResting
 local UnitClass = UnitClass
 local UnitExists = UnitExists
 local UnitFactionGroup = UnitFactionGroup
@@ -50,6 +51,7 @@ local RaidIconCoordinate = {
 
 NP.CreatedPlates = {}
 NP.VisiblePlates = {}
+NP.DisabledPlates = {}
 NP.Healers = {}
 
 NP.GUIDList = {}
@@ -371,7 +373,19 @@ function NP:OnShow(isConfig, dontHideHighlight)
 	NP:ScalePlate(frame, 1)
 	NP:UpdatePlateSize(frame)
 
-	if unitType ~= oldUnitType or isConfig then
+	if not NP.db.units[unitType].enable and frame ~= NP.TestFrame then
+		frame.NeedsConfigure = true
+		NP.DisabledPlates[frame] = self:IsShown() and reaction or nil
+		NP.VisiblePlates[frame] = nil
+		NP:SetSize(self)
+		frame:Hide()
+
+		return
+	end
+
+	if unitType ~= oldUnitType or isConfig or frame.NeedsConfigure then
+		frame.NeedsConfigure = nil
+
 		NP:Update_HealthBar(frame)
 
 		NP:Configure_CPoints(frame)
@@ -399,6 +413,7 @@ function NP:OnShow(isConfig, dontHideHighlight)
 	end
 
 	frame.CutawayHealth:Hide()
+	frame.CutawayPower:Hide()
 
 	NP:RegisterEvents(frame)
 	NP:UpdateElement_All(frame, nil, true)
@@ -423,6 +438,7 @@ end
 function NP:OnHide(isConfig, dontHideHighlight)
 	local frame = self.UnitFrame
 	NP.VisiblePlates[frame] = nil
+	NP.DisabledPlates[frame] = nil
 
 	frame.unit = nil
 	frame.isGroupUnit = nil
@@ -471,6 +487,8 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	if frame.Runes then frame.Runes:Hide() end
 	frame.Power:Hide()
 	frame.Portrait:Hide()
+	frame.PvPIndicator:Hide()
+	frame.ThreatIndicator:Hide()
 	frame.IconFrame:Hide()
 	frame:Hide()
 	frame.isTarget = nil
@@ -560,6 +578,8 @@ function NP:UpdateElement_All(frame, noTargetFrame, filterIgnore)
 	NP:Update_Title(frame)
 	NP:Update_Power(frame)
 	NP:Update_Portrait(frame)
+	NP:Update_PvPIndicator(frame)
+	NP:Update_ThreatIndicator(frame)
 
 	if not noTargetFrame then
 		NP:Update_Elite(frame)
@@ -578,9 +598,9 @@ end
 
 function NP:UpdatePlateSize(frame)
 	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then
-		frame.width, frame.height = NP.db.plateSize.friendlyWidth, NP.db.plateSize.friendlyHeight
+		frame.width, frame.height = NP.db.clickSize.friendlyWidth, NP.db.clickSize.friendlyHeight
 	else
-		frame.width, frame.height = NP.db.plateSize.enemyWidth, NP.db.plateSize.enemyHeight
+		frame.width, frame.height = NP.db.clickSize.enemyWidth, NP.db.clickSize.enemyHeight
 	end
 
 	frame:Size(frame.width, frame.height)
@@ -626,7 +646,10 @@ function NP:OnCreated(frame)
 	unitFrame.Name = NP:Construct_Name(unitFrame)
 	unitFrame.Title = NP:Construct_Title(unitFrame)
 	unitFrame.Power = NP:Construct_Power(unitFrame)
+	unitFrame.CutawayPower = NP:Construct_CutawayPower(unitFrame)
 	unitFrame.Portrait = NP:Construct_Portrait(unitFrame)
+	unitFrame.PvPIndicator = NP:Construct_PvPIndicator(unitFrame)
+	unitFrame.ThreatIndicator = NP:Construct_ThreatIndicator(unitFrame)
 	unitFrame.TagElements = {unitFrame.Name, unitFrame.Level, unitFrame.Title, unitFrame.Health.Text, unitFrame.Power.Text}
 	unitFrame.CastBar = NP:Construct_CastBar(unitFrame)
 	unitFrame.Elite = NP:Construct_Elite(unitFrame)
@@ -673,7 +696,10 @@ function NP:OnCreated(frame)
 	Health:HookScript("OnValueChanged", NP.Update_HealthOnValueChanged)
 
 	NP.CreatedPlates[frame] = true
-	NP.VisiblePlates[unitFrame] = 1
+
+	if not NP.DisabledPlates[unitFrame] then
+		NP.VisiblePlates[unitFrame] = 1
+	end
 end
 
 function NP:OnEvent(event, unit, ...)
@@ -757,6 +783,7 @@ function NP:Update_Unit(frame)
 	NP:Update_Tags(frame)
 	NP:Update_Power(frame)
 	NP:Update_Portrait(frame)
+	NP:Update_PvPIndicator(frame)
 	NP:StyleFilterUpdate(frame, "FAKE_UnitChanged")
 end
 
@@ -934,8 +961,16 @@ function NP:OnUpdate()
 			frame.ThreatStatus = status
 
 			NP:Update_HealthColor(frame)
+			NP:Update_ThreatIndicator(frame)
 			NP:Update_Tags(frame, "UNIT_THREAT")
 			NP:StyleFilterUpdate(frame, "UNIT_THREAT_SITUATION_UPDATE")
+		end
+	end
+
+	for frame, reaction in pairs(NP.DisabledPlates) do
+		if reaction ~= NP:GetUnitInfo(frame) then
+			NP:UpdateAllFrame(frame, nil, true)
+			break -- it changes this table
 		end
 	end
 end
@@ -1024,7 +1059,7 @@ end
 function NP:PLAYER_ENTERING_WORLD()
 	twipe(NP.Healers)
 	local inInstance, instanceType = IsInInstance()
-	if inInstance and (instanceType == "pvp") and NP.db.units.ENEMY_PLAYER.markHealers then
+	if inInstance and (instanceType == "pvp") and (NP.db.units.ENEMY_PLAYER.markHealers or NP.db.units.FRIENDLY_PLAYER.markHealers) then
 		NP:RegisterEvent("UPDATE_BATTLEFIELD_SCORE", "CheckBGHealers")
 		NP.CheckHealerTimer = NP:ScheduleRepeatingTimer("CheckBGHealers", 3)
 	else
@@ -1033,6 +1068,34 @@ function NP:PLAYER_ENTERING_WORLD()
 			NP:CancelTimer(NP.CheckHealerTimer)
 			NP.CheckHealerTimer = nil;
 		end
+	end
+
+	NP:EnviromentConditionals()
+end
+
+function NP:EnviromentConditionals()
+	local db = NP.db
+	local env = db and db.enviromentConditions
+
+	local inInstance, instanceType = IsInInstance()
+	local value = (inInstance and instanceType) or (IsResting() and 'resting') or 'world'
+	NP.InInstance, NP.InstanceType = inInstance, instanceType
+
+	-- Handle friendly nameplates if friendly combat toggle is not set
+	if env.friendlyEnabled and db.showFriendlyCombat == 'DISABLED' then
+		NP:ToggleCVar('nameplateShowFriends', env.friendly[value])
+	end
+
+	-- Handle enemy nameplates if enemy combat toggle is not set
+	if env.enemyEnabled and db.showEnemyCombat == 'DISABLED' then
+		NP:ToggleCVar('nameplateShowEnemies', env.enemy[value])
+	end
+
+	-- Handle stacking nameplates
+	if env.stackingEnabled then
+		NP:ToggleCVar('nameplateAllowOverlap', not env.stackingNameplates[value])
+	else
+		NP:ToggleCVar('nameplateAllowOverlap', db.motionType ~= 'STACKED')
 	end
 end
 
@@ -1095,10 +1158,14 @@ function NP:PLAYER_FOCUS_CHANGED()
 	end
 end
 
+function NP:ToggleCVar(cvar, enabled)
+	E:SetCVar(cvar, enabled and 1 or 0)
+end
+
 function NP:SetCVars()
 	E:SetCVar('ShowClassColorInNameplate', 1)
 	E:SetCVar('showVKeyCastbar', 0)
-	E:SetCVar('nameplateAllowOverlap', NP.db.motionType == 'STACKED' and 0 or 1)
+	NP:EnviromentConditionals()
 
 	-- the order of these is important !!
 	E:SetCVar('nameplateShowEnemyGuardians', NP.db.visibility.enemy.guardians and 1 or 0)
@@ -1198,6 +1265,7 @@ function NP:SPELL_UPDATE_COOLDOWN(...)
 end
 
 function NP:PLAYER_UPDATE_RESTING()
+	NP:EnviromentConditionals()
 	NP:ForEachVisiblePlate("StyleFilterUpdate", "PLAYER_UPDATE_RESTING")
 end
 
@@ -1362,6 +1430,7 @@ function NP:Initialize()
 	NP:RegisterEvent("PLAYER_TARGET_CHANGED")
 	NP:RegisterEvent("PLAYER_FOCUS_CHANGED")
 	NP:RegisterEvent("PLAYER_UPDATE_RESTING")
+	NP:RegisterEvent("ZONE_CHANGED_NEW_AREA", "EnviromentConditionals")
 	NP:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 	NP:RegisterEvent("RAID_TARGET_UPDATE")
 	NP:RegisterEvent("UPDATE_MOUSEOVER_UNIT")

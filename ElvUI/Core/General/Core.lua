@@ -1415,22 +1415,37 @@ function E:ConvertNameplateCutaway()
 	db.cutawayHealth, db.cutawayHealthLength, db.cutawayHealthFadeOutTime = nil, nil, nil
 end
 
-function E:ConvertNameplateWidth() -- the health bar is as wide as the nameplate now
-	local size, default = E.db.nameplates.plateSize, P.nameplates.plateSize
+function E:ConvertNameplateSize()
+	local db = E.db.nameplates
 
-	for _, unit in ipairs({'ENEMY_NPC','ENEMY_PLAYER','FRIENDLY_NPC','FRIENDLY_PLAYER'}) do
-		local health = E.db.nameplates.units[unit].health
-		if health.width then
-			local width = strfind(unit, 'ENEMY') and 'enemyWidth' or 'friendlyWidth'
-			if size[width] == default[width] then
-				size[width] = health.width
-			end
-
-			health.width = nil
-		end
+	-- plateSize -> clickSize
+	if db.plateSize then
+		E:CopyTable(db.clickSize, db.plateSize)
+		db.plateSize = nil
 	end
 
-	E.db.nameplates.plateScale = nil
+	db.plateScale = nil
+end
+
+function E:ConvertNameplateTarget()
+	local db = E.db.nameplates
+	local target = db.units.TARGET
+
+	-- comboPoints -> classpower
+	if target.comboPoints then
+		if target.comboPoints.enable == false then target.classpower.enable = false end
+		target.comboPoints = nil
+	end
+
+	if db.colors.comboPoints then
+		E:CopyTable(db.colors.classResources.comboPoints, db.colors.comboPoints)
+		db.colors.comboPoints = nil
+	end
+
+	-- arrowSize -> arrowScale, arrowXOffset -> arrowSpacing
+	if target.arrowSize then target.arrowScale = E:Round(target.arrowSize / 64, 2) end
+	if target.arrowXOffset then target.arrowSpacing = target.arrowXOffset end
+	target.arrowSize, target.arrowXOffset, target.arrowYOffset = nil, nil, nil
 end
 
 local auraBarSorting = {
@@ -1467,7 +1482,8 @@ end
 function E:DBConvertDev()
 	E:ConvertAuraIndicators()
 	E:ConvertNameplateFormats()
-	E:ConvertNameplateWidth()
+	E:ConvertNameplateSize()
+	E:ConvertNameplateTarget()
 	E:ConvertNameplateAuras()
 	E:ConvertNameplateCutaway()
 	E:ConvertNameplateSmoothing()

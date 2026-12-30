@@ -7,6 +7,7 @@ local pairs = pairs
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local UnitExists = UnitExists
+local UnitGUID = UnitGUID
 local UnitPower = UnitPower
 local UnitPowerMax = UnitPowerMax
 local UnitPowerType = UnitPowerType
@@ -20,7 +21,7 @@ function NP:Update_PowerColor(frame, unit)
 
 	if not color then
 		local powerType, powerToken = UnitPowerType(unit)
-		color = frame.colors.power[powerToken] or frame.colors.power[powerType] or frame.colors.power.MANA
+		color = self.db.colors.power[powerToken] or frame.colors.power[powerToken] or frame.colors.power[powerType] or frame.colors.power.MANA
 	end
 
 	frame.Power:SetStatusBarColor(color.r or color[1], color.g or color[2], color.b or color[3], color.a or 1)
@@ -43,10 +44,11 @@ function NP:Update_Power(frame)
 		return
 	end
 
+	self:Update_PowerColor(frame, unit)
+	self:Update_CutawayPower(frame, unit, cur, max)
+
 	power:SetMinMaxValues(0, max)
 	power:SetValue(cur)
-
-	self:Update_PowerColor(frame, unit)
 
 	power:Show()
 end
@@ -70,6 +72,8 @@ function NP:Configure_Power(frame)
 
 	E:SetSmoothing(power, db.smoothbars)
 
+	frame.CutawayPower:SetStatusBarTexture(self.db.cutaway.power.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", self.db.statusbar))
+
 	if db.text.enable then
 		power.Text:ClearAllPoints()
 		power.Text:Point(E.InversePoints[db.text.position], self:GetTextAnchor(frame, db.text.parent), db.text.position, db.text.xOffset, db.text.yOffset)
@@ -80,6 +84,46 @@ function NP:Configure_Power(frame)
 		self:Update_TagText(frame, power.Text)
 		power.Text:Hide()
 	end
+end
+
+local function CutawayPower_FadeOut(cutaway)
+	cutaway.isPlaying = nil
+	E:UIFrameFadeOut(cutaway, NP.db.cutaway.power.fadeOutTime, cutaway:GetAlpha(), 0)
+end
+
+function NP:Update_CutawayPower(frame, unit, cur, max)
+	local db, power, cutaway = self.db.cutaway.power, frame.Power, frame.CutawayPower
+	local guid = UnitGUID(unit)
+	local last = power:IsShown() and power.guid == guid and power.max == max and power.cur
+	power.guid, power.cur, power.max = guid, cur, max
+
+	if not db.enabled or not last then
+		if not cutaway.isPlaying or power.lastGUID ~= guid then cutaway:Hide() end
+	elseif last > cur and not cutaway.isPlaying then
+		E:UIFrameFadeRemoveFrame(cutaway)
+
+		local r, g, b = power:GetStatusBarColor()
+		cutaway:SetStatusBarColor(r * 1.5, g * 1.5, b * 1.5)
+		cutaway:SetMinMaxValues(0, max)
+		cutaway:SetValue(last)
+		cutaway:SetAlpha(1)
+		cutaway:Show()
+		cutaway.isPlaying = true
+
+		E:Delay(db.lengthBeforeFade, CutawayPower_FadeOut, cutaway)
+	end
+
+	power.lastGUID = guid
+end
+
+function NP:Construct_CutawayPower(parent)
+	local cutaway = CreateFrame("StatusBar", "$parentCutawayPower", parent.Power)
+	cutaway:SetAllPoints()
+	cutaway:SetStatusBarTexture(E.media.blankTex)
+	cutaway:OffsetFrameLevel(-1, parent.Power)
+	cutaway:Hide()
+
+	return cutaway
 end
 
 function NP:Construct_Power(parent)

@@ -126,8 +126,8 @@ function NP:Configure_Glow(frame)
 
 	if glowStyle ~= "none" then
 		local color = self.db.colors.glowColor
-		local arrowSize = NP.db.units.TARGET.arrowSize
-		local arrowXOffset, arrowYOffset = NP.db.units.TARGET.arrowXOffset, NP.db.units.TARGET.arrowYOffset
+		local arrowSize = 64 * NP.db.units.TARGET.arrowScale -- the size of the arrow textures
+		local spacing = NP.db.units.TARGET.arrowSpacing
 		local r, g, b, a = color.r, color.g, color.b, color.a
 
 		-- Indicators
@@ -149,25 +149,25 @@ function NP:Configure_Glow(frame)
 
 		if glowStyle == "style3" or glowStyle == "style5" or glowStyle == "style6" then
 			if frame.IconOnlyChanged then
-				frame.TopIndicator:SetPoint("BOTTOM", frame.IconFrame, "TOP", arrowXOffset, arrowYOffset)
+				frame.TopIndicator:SetPoint("BOTTOM", frame.IconFrame, "TOP", 0, spacing)
 			else
 				if healthIsShown then
-					frame.TopIndicator:SetPoint("BOTTOM", frame.Health, "TOP", arrowXOffset, arrowYOffset)
+					frame.TopIndicator:SetPoint("BOTTOM", frame.Health, "TOP", 0, spacing)
 				else
-					frame.TopIndicator:SetPoint("BOTTOM", frame.Name, "TOP", arrowXOffset, arrowYOffset)
+					frame.TopIndicator:SetPoint("BOTTOM", frame.Name, "TOP", 0, spacing)
 				end
 			end
 		elseif glowStyle == "style4" or glowStyle == "style7" or glowStyle == "style8" then
 			if frame.IconOnlyChanged then
-				frame.LeftIndicator:SetPoint("LEFT", frame.IconFrame, "RIGHT", arrowXOffset, arrowYOffset)
-				frame.RightIndicator:SetPoint("RIGHT", frame.IconFrame, "LEFT", -arrowXOffset, arrowYOffset)
+				frame.LeftIndicator:SetPoint("LEFT", frame.IconFrame, "RIGHT", spacing, 0)
+				frame.RightIndicator:SetPoint("RIGHT", frame.IconFrame, "LEFT", -spacing, 0)
 			else
 				if healthIsShown then
-					frame.LeftIndicator:SetPoint("LEFT", frame.Health, "RIGHT", arrowXOffset, arrowYOffset)
-					frame.RightIndicator:SetPoint("RIGHT", frame.Health, "LEFT", -arrowXOffset, arrowYOffset)
+					frame.LeftIndicator:SetPoint("LEFT", frame.Health, "RIGHT", spacing, 0)
+					frame.RightIndicator:SetPoint("RIGHT", frame.Health, "LEFT", -spacing, 0)
 				else
-					frame.LeftIndicator:SetPoint("LEFT", frame.Name, "RIGHT", arrowXOffset, arrowYOffset)
-					frame.RightIndicator:SetPoint("RIGHT", frame.Name, "LEFT", -arrowXOffset, arrowYOffset)
+					frame.LeftIndicator:SetPoint("LEFT", frame.Name, "RIGHT", spacing, 0)
+					frame.RightIndicator:SetPoint("RIGHT", frame.Name, "LEFT", -spacing, 0)
 				end
 			end
 		end

@@ -18,7 +18,7 @@ local runeMap = {1, 2, 5, 6, 3, 4} -- unholy is shown last, like on the unit fra
 
 function NP:Update_CPoints(frame)
 	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
-	if not self.db.units.TARGET.comboPoints.enable then return end
+	if not self.db.units.TARGET.classpower.enable then return end
 
 	local numPoints
 	if frame.isTarget and not self.db.units[frame.UnitType].nameOnly then
@@ -40,74 +40,108 @@ function NP:Update_CPoints(frame)
 	end
 end
 
-function NP:Configure_CPoints(frame)
-	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
-	local db = self.db.units.TARGET.comboPoints
-	if not db.enable then return end
+local function SetBarColor(bar, r, g, b)
+	bar:SetStatusBarColor(r, g, b)
+	bar.bg:SetVertexColor(r * 0.35, g * 0.35, b * 0.35)
+end
 
-	local comboBar = frame.CPoints
-	local healthShown = self:IsHealthShown(frame)
+function NP:Configure_ClassBar(frame, element, maxButtons)
+	local db = self.db.units.TARGET.classpower
+	local texture = LSM:Fetch("statusbar", self.db.statusbar)
 
-	comboBar:ClearAllPoints()
-	if healthShown then
-		comboBar:Point("CENTER", frame.Health, "BOTTOM", db.xOffset, db.yOffset)
-	else
-		comboBar:Point("CENTER", frame, "TOP", db.xOffset, db.yOffset)
-	end
+	element:ClearAllPoints()
+	element:Point("CENTER", frame, "CENTER", db.xOffset, db.yOffset)
+	element:Size(db.width, db.height)
 
-	for i = 1, MAX_COMBO_POINTS do
-		local comboPoint = comboBar[i]
-		comboPoint.backdrop:SetTexture(LSM:Fetch("statusbar", self.db.statusbar))
-		local color = self.db.colors.comboPoints[i]
-		comboPoint.backdrop:SetVertexColor(color.r, color.g, color.b)
+	local width = db.width / maxButtons
+	for i = 1, maxButtons do
+		local button = element[i]
+		button:SetStatusBarTexture(texture)
+		button.bg:SetTexture(texture)
+		button:ClearAllPoints()
 
-		comboPoint:Width(db.width)
-
-		comboPoint:ClearAllPoints()
 		if i == 1 then
-			comboPoint:SetPoint("TOPLEFT")
-			comboPoint:SetPoint("BOTTOMLEFT")
+			button:Point("LEFT", element, "LEFT", 0, 0)
+			button:Size(width, db.height)
 		else
-			comboPoint:SetPoint("TOPLEFT", comboBar[i - 1], "TOPRIGHT", db.spacing, 0)
-			comboPoint:SetPoint("BOTTOMLEFT", comboBar[i - 1], "BOTTOMRIGHT")
+			button:Point("LEFT", element[i - 1], "RIGHT", 1, 0)
+			button:Size(width - 1, db.height)
+
+			if i == maxButtons then
+				button:Point("RIGHT", element)
+			end
 		end
 	end
+end
 
-	comboBar:Size((db.width * MAX_COMBO_POINTS) + (db.spacing * (MAX_COMBO_POINTS - 1)), db.height)
+function NP:Construct_ClassBar(parent, name, maxButtons)
+	local element = CreateFrame("Frame", "$parent"..name, parent)
+	self:StyleFrame(element)
+	element:Hide()
+
+	for i = 1, maxButtons do
+		local button = CreateFrame("StatusBar", "$parentButton"..i, element)
+		button:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+		button.bg = element:CreateTexture(nil, "BORDER")
+		button.bg:SetAllPoints(button)
+
+		element[i] = button
+	end
+
+	return element
+end
+
+function NP:Configure_CPoints(frame)
+	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
+
+	local db = self.db.units.TARGET.classpower
+	if not db.enable then return end
+
+	self:Configure_ClassBar(frame, frame.CPoints, MAX_COMBO_POINTS)
+
+	for i = 1, MAX_COMBO_POINTS do
+		local color = db.classColor and E.myClassColor or self.db.colors.classResources.comboPoints[i]
+		SetBarColor(frame.CPoints[i], color.r, color.g, color.b)
+	end
 end
 
 function NP:Construct_CPoints(parent)
-	local comboBar = CreateFrame("Frame", "$parentComboPoints", parent)
-	comboBar:Hide()
+	return self:Construct_ClassBar(parent, "ComboPoints", MAX_COMBO_POINTS)
+end
 
-	for i = 1, MAX_COMBO_POINTS do
-		comboBar[i] = CreateFrame("Frame", "$parentComboPoint"..i, comboBar)
-		self:StyleFrame(comboBar[i])
-	end
+local function Rune_UpdateColor(rune, value, duration)
+	local color = NP.db.colors.classResources.DEATHKNIGHT[rune.runeType or 1]
+	local mult = value and NP.db.colors.chargingRunes and ((value * duration) / 255) + .35 or 1
 
-	return comboBar
+	SetBarColor(rune, color.r * mult, color.g * mult, color.b * mult)
 end
 
 local function Rune_OnUpdate(self)
-	self:SetValue(GetTime() - self.start)
+	local value = GetTime() - self.start
+	self:SetValue(value)
+
+	if NP.db.colors.chargingRunes then
+		Rune_UpdateColor(self, value, self.duration)
+	end
 end
 
 function NP:Update_Rune(frame, runeID)
 	local rune = frame.Runes[runeMap[runeID]]
 	if not rune then return end
 
-	local color = self.db.colors.runes[GetRuneType(runeID) or 1]
-	rune:SetStatusBarColor(color.r, color.g, color.b)
+	rune.runeType = GetRuneType(runeID) or 1
 
 	local start, duration, runeReady = GetRuneCooldown(runeID)
 	if runeReady or not start then
 		rune:SetScript("OnUpdate", nil)
 		rune:SetMinMaxValues(0, 1)
 		rune:SetValue(1)
+		Rune_UpdateColor(rune)
 	else
-		rune.start = start
+		rune.start, rune.duration = start, duration
 		rune:SetMinMaxValues(0, duration)
 		rune:SetValue(GetTime() - start)
+		Rune_UpdateColor(rune, GetTime() - start, duration)
 		rune:SetScript("OnUpdate", Rune_OnUpdate)
 	end
 end
@@ -116,7 +150,7 @@ function NP:Update_Runes(frame)
 	if not frame.Runes then return end
 
 	local isEnemy = frame.UnitType == "ENEMY_PLAYER" or frame.UnitType == "ENEMY_NPC"
-	if self.db.units.TARGET.runes.enable and isEnemy and not self.db.units[frame.UnitType].nameOnly and frame.isTarget and not UnitHasVehicleUI("player") then
+	if self.db.units.TARGET.classpower.enable and isEnemy and not self.db.units[frame.UnitType].nameOnly and frame.isTarget and not UnitHasVehicleUI("player") then
 		for runeID = 1, MAX_RUNES do
 			self:Update_Rune(frame, runeID)
 		end
@@ -144,36 +178,11 @@ end
 function NP:Configure_Runes(frame)
 	if not frame.Runes then return end
 
-	local db = self.db.units.TARGET.runes
-	frame.Runes:ClearAllPoints()
-	if self:IsHealthShown(frame) then
-		frame.Runes:Point("CENTER", frame.Health, "BOTTOM", db.xOffset, db.yOffset)
-	else
-		frame.Runes:Point("CENTER", frame, "TOP", db.xOffset, db.yOffset)
-	end
-
-	for i = 1, MAX_RUNES do
-		local rune = frame.Runes[i]
-		rune:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
-		rune:Size(db.width, db.height)
-		rune:ClearAllPoints()
-		rune:Point("LEFT", frame.Runes, "LEFT", (i - 1) * (db.width + db.spacing), 0)
-	end
-
-	frame.Runes:Size((db.width * MAX_RUNES) + (db.spacing * (MAX_RUNES - 1)), db.height)
+	self:Configure_ClassBar(frame, frame.Runes, MAX_RUNES)
 end
 
 function NP:Construct_Runes(parent)
 	if E.myclass ~= "DEATHKNIGHT" then return end
 
-	local runes = CreateFrame("Frame", "$parentRunes", parent)
-	runes:Hide()
-
-	for i = 1, MAX_RUNES do
-		runes[i] = CreateFrame("StatusBar", "$parentRune"..i, runes)
-		runes[i]:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
-		self:StyleFrame(runes[i])
-	end
-
-	return runes
+	return self:Construct_ClassBar(parent, "Runes", MAX_RUNES)
 end
