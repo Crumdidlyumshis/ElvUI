@@ -1300,6 +1300,9 @@ local TopAuras = {
 	verticalSpacing = 16,
 	wrapAfter = 12,
 	smoothbars = false,
+	tooltipAnchorType = 'ANCHOR_BOTTOMLEFT',
+	tooltipAnchorX = -5,
+	tooltipAnchorY = -5,
 }
 
 --Auras
