@@ -272,6 +272,20 @@ local function ToggleCastbar(castbar)
 	if not castbar.oldHide then
 		castbar.oldHide = castbar.Hide
 		castbar.Hide = castbar.Show
+
+		if not castbar.casting and not castbar.channeling then -- same as the nameplate test frame
+			castbar:SetMinMaxValues(0, 1)
+			castbar:SetValue(0.6)
+			castbar:SetStatusBarColor(UF.GetInterruptColor(castbar, castbar:GetParent().db, 'player'))
+			castbar.Text:SetWidth(0)
+			castbar.Text:SetText(L["Casting"])
+			castbar.Time:SetText('3.1')
+
+			if castbar.Icon then
+				castbar.Icon:SetTexture([[Interface\Icons\Spell_Holy_Penance]])
+			end
+		end
+
 		castbar:Show()
 	else
 		castbar.Hide = castbar.oldHide
@@ -1516,6 +1530,7 @@ for unit, locale in next, { tank = L["Tank"], assist = L["Assist"] } do
 	local group = ACH:Group(locale, nil, nil, nil, function(info) return E.db.unitframe.units[unit][info[#info]] end, function(info, value) E.db.unitframe.units[unit][info[#info]] = value UF:CreateAndUpdateHeaderGroup(unit) end)
 	group.args = GetUnitSettings(unit, UF.CreateAndUpdateHeaderGroup)
 	group.args.generalGroup = GetOptionsTable_GeneralGroup(UF.CreateAndUpdateHeaderGroup, unit)
+	group.args.displayFrames = ACH:Execute(L["Display Frames"], L["Force the frames to show, they will act as if they are the player frame."], 2, function() UF:HeaderConfig(UF[unit], UF[unit].forceShow ~= true or nil) end)
 	group.args.resetSettings = ACH:Execute(L["Restore Defaults"], nil, 3, function() E:StaticPopup_Show('RESET_UF_UNIT', locale, nil, { unit = unit }) end)
 
 	group.args.name.args.attachTextTo.values = { Health = L["Health"], Frame = L["Frame"] }

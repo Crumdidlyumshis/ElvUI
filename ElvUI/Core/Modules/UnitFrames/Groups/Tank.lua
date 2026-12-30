@@ -52,8 +52,9 @@ function UF:Update_TankHeader(header, db)
 	header:Hide()
 	header.db = db
 
-	RegisterStateDriver(header, "visibility", "show")
-	RegisterStateDriver(header, "visibility", "[@raid1,exists] show;hide")
+	if not header.isForced and db.enable then
+		RegisterStateDriver(header, "visibility", "[@raid1,exists] show;hide")
+	end
 
 	local width, height = header:GetSize()
 	header.dirtyWidth, header.dirtyHeight = width, max(height, db.height)

@@ -260,8 +260,6 @@ function UF:PostUpdatePowerColor()
 
 	if parent.isForced then
 		local color = ElvUF.colors.power[tokens[random(0, 4)]]
-		self:SetValue(random(1, self.max))
-
 		if not self.colorClass then
 			self:SetStatusBarColor(color[1], color[2], color[3])
 
@@ -310,7 +308,14 @@ end
 function UF:PostUpdatePower(unit, cur, max)
 	local parent = self.origParent or self:GetParent()
 	if parent.isForced then
-		self:SetValue(random(1, self.max))
+		cur = random(1, 100)
+		max = 100
+
+		self.cur = cur
+		self.max = max
+
+		self:SetMinMaxValues(0, max)
+		self:SetValue(cur)
 	end
 
 	if parent.db and parent.db.power and parent.db.power.hideonnpc then
