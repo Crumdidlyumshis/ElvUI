@@ -80,6 +80,7 @@ function UF:Update_PetFrame(frame, db)
 
 	--Health
 	UF:Configure_HealthBar(frame)
+	frame.Health:SetColorHappiness(E.myclass == "HUNTER" and db.health.colorHappiness or nil)
 
 	--Name
 	UF:UpdateNameSettings(frame)

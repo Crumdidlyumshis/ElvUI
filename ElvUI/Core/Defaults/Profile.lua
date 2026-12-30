@@ -2726,6 +2726,7 @@ P.unitframe = {
 				position = "RIGHT",
 				yOffset = 0,
 				xOffset = -2,
+				colorHappiness = true,
 			},
 			fader = {
 				enable = true,
