@@ -3,10 +3,18 @@ local NP = E:GetModule("NamePlates")
 local LSM = E.Libs.LSM
 
 --Lua functions
+local pairs = pairs
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local GetComboPoints = GetComboPoints
+local GetRuneCooldown = GetRuneCooldown
+local GetRuneType = GetRuneType
+local GetTime = GetTime
+local UnitHasVehicleUI = UnitHasVehicleUI
 local MAX_COMBO_POINTS = MAX_COMBO_POINTS
+
+local MAX_RUNES = 6
+local runeMap = {1, 2, 5, 6, 3, 4} -- unholy is shown last, like on the unit frames
 
 function NP:Update_CPoints(frame)
 	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
@@ -118,4 +126,106 @@ function NP:Construct_CPoints(parent)
 	end
 
 	return comboBar
+end
+
+local function Rune_OnUpdate(self)
+	self:SetValue(GetTime() - self.start)
+end
+
+function NP:Update_Rune(frame, runeID)
+	local rune = frame.Runes[runeMap[runeID]]
+	if not rune then return end
+
+	local color = self.db.colors.runes[GetRuneType(runeID) or 1]
+	rune:SetStatusBarColor(color.r, color.g, color.b)
+
+	local start, duration, runeReady = GetRuneCooldown(runeID)
+	if runeReady or not start or frame == NP.TestFrame then
+		rune:SetScript("OnUpdate", nil)
+		rune:SetMinMaxValues(0, 1)
+		rune:SetValue(1)
+	else
+		rune.start = start
+		rune:SetMinMaxValues(0, duration)
+		rune:SetValue(GetTime() - start)
+		rune:SetScript("OnUpdate", Rune_OnUpdate)
+	end
+end
+
+function NP:Update_Runes(frame)
+	if not frame.Runes then return end
+
+	local isEnemy = frame.UnitType == "ENEMY_PLAYER" or frame.UnitType == "ENEMY_NPC"
+	if self.db.units.TARGET.runes.enable and isEnemy and not self.db.units[frame.UnitType].nameOnly and (frame == NP.TestFrame or (frame.isTarget and not UnitHasVehicleUI("player"))) then
+		for runeID = 1, MAX_RUNES do
+			self:Update_Rune(frame, runeID)
+		end
+
+		frame.Runes:Show()
+	else
+		frame.Runes:Hide()
+	end
+end
+
+function NP:RUNE_POWER_UPDATE(_, runeID)
+	for frame in pairs(NP.VisiblePlates) do
+		if frame.Runes:IsShown() then
+			NP:Update_Rune(frame, runeID)
+		end
+	end
+end
+
+function NP:UpdateRuneVisibility(_, unit)
+	if unit == "player" then
+		NP:ForEachVisiblePlate("Update_Runes")
+	end
+end
+
+function NP:Configure_RunesScale(frame, scale)
+	if not frame.Runes then return end
+
+	local db = self.db.units.TARGET.runes
+	local spacing = db.spacing * scale
+
+	frame.Runes:SetSize((db.width * MAX_RUNES * scale) + (spacing * (MAX_RUNES - 1)), db.height * scale)
+
+	for i = 1, MAX_RUNES do
+		local rune = frame.Runes[i]
+		rune:SetSize(db.width * scale, db.height * scale)
+		rune:ClearAllPoints()
+		rune:SetPoint("LEFT", frame.Runes, "LEFT", (i - 1) * ((db.width * scale) + spacing), 0)
+	end
+end
+
+function NP:Configure_Runes(frame)
+	if not frame.Runes then return end
+
+	local db = self.db.units.TARGET.runes
+	frame.Runes:ClearAllPoints()
+	if self:IsHealthShown(frame) then
+		frame.Runes:Point("CENTER", frame.Health, "BOTTOM", db.xOffset, db.yOffset)
+	else
+		frame.Runes:Point("CENTER", frame, "TOP", db.xOffset, db.yOffset)
+	end
+
+	for i = 1, MAX_RUNES do
+		frame.Runes[i]:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+	end
+
+	self:Configure_RunesScale(frame, frame.currentScale or 1)
+end
+
+function NP:Construct_Runes(parent)
+	if E.myclass ~= "DEATHKNIGHT" then return end
+
+	local runes = CreateFrame("Frame", "$parentRunes", parent)
+	runes:Hide()
+
+	for i = 1, MAX_RUNES do
+		runes[i] = CreateFrame("StatusBar", "$parentRune"..i, runes)
+		runes[i]:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+		self:StyleFrame(runes[i])
+	end
+
+	return runes
 end

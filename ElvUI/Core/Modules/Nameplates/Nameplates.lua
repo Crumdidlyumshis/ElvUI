@@ -92,6 +92,7 @@ function NP:SetFrameScale(frame, scale, noPlayAnimation)
 		NP:Configure_HealthBarScale(frame, scale, noPlayAnimation)
 		NP:Configure_CastBarScale(frame, scale, noPlayAnimation)
 		NP:Configure_CPointsScale(frame, scale, noPlayAnimation)
+		NP:Configure_RunesScale(frame, scale)
 		NP:Configure_PowerScale(frame, scale)
 		NP:Configure_AurasScale(frame, scale)
 		frame.currentScale = scale
@@ -375,6 +376,7 @@ function NP:OnShow(isConfig, dontHideHighlight)
 		NP:Update_HealthBar(frame)
 
 		NP:Configure_CPoints(frame, true)
+		NP:Configure_Runes(frame)
 
 		NP:Configure_Level(frame)
 		NP:Configure_Name(frame)
@@ -470,6 +472,7 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	frame.Name.NameOnlyGlow:Hide()
 	frame.Elite:Hide()
 	frame.CPoints:Hide()
+	if frame.Runes then frame.Runes:Hide() end
 	frame.Power:Hide()
 	frame.Portrait:Hide()
 	frame.IconFrame:Hide()
@@ -629,6 +632,7 @@ function NP:OnCreated(frame)
 	unitFrame.Debuffs = NP:ConstructElement_Auras(unitFrame, "Debuffs")
 	unitFrame.HealerIcon = NP:Construct_HealerIcon(unitFrame)
 	unitFrame.CPoints = NP:Construct_CPoints(unitFrame)
+	unitFrame.Runes = NP:Construct_Runes(unitFrame)
 	unitFrame.IconFrame = NP:Construct_IconFrame(unitFrame)
 	NP:Construct_Glow(unitFrame)
 
@@ -757,6 +761,7 @@ end
 function NP:SetTargetFrame(frame)
 	if frame == NP.TestFrame then
 		NP:Update_CPoints(frame)
+		NP:Update_Runes(frame)
 		return
 	end
 
@@ -787,6 +792,7 @@ function NP:SetTargetFrame(frame)
 				NP:Configure_CastBar(frame)
 				NP:Configure_Elite(frame)
 				NP:Configure_CPoints(frame)
+				NP:Configure_Runes(frame)
 
 				NP:RegisterEvents(frame)
 
@@ -797,6 +803,7 @@ function NP:SetTargetFrame(frame)
 
 			NP:Update_Highlight(frame)
 			NP:Update_CPoints(frame)
+			NP:Update_Runes(frame)
 			NP:StyleFilterUpdate(frame, "PLAYER_TARGET_CHANGED")
 			NP:ForEachVisiblePlate("ResetNameplateFrameLevel") --keep this after `StyleFilterUpdate`
 		end
@@ -825,6 +832,7 @@ function NP:SetTargetFrame(frame)
 		end
 
 		NP:Update_CPoints(frame)
+		NP:Update_Runes(frame)
 
 		if not frame.AlphaChanged then
 			if hasTarget then
@@ -1363,6 +1371,13 @@ function NP:Initialize()
 	NP:RegisterEvent("UNIT_RUNIC_POWER")
 	NP:RegisterEvent("UNIT_DISPLAYPOWER")
 	NP:RegisterEvent("UNIT_PORTRAIT_UPDATE", "Update_UnitPortrait")
+
+	if E.myclass == "DEATHKNIGHT" then
+		NP:RegisterEvent("RUNE_POWER_UPDATE")
+		NP:RegisterEvent("RUNE_TYPE_UPDATE", "RUNE_POWER_UPDATE")
+		NP:RegisterEvent("UNIT_ENTERED_VEHICLE", "UpdateRuneVisibility")
+		NP:RegisterEvent("UNIT_EXITED_VEHICLE", "UpdateRuneVisibility")
+	end
 
 	-- Arena & Arena Pets
 	NP:CacheArenaUnits()

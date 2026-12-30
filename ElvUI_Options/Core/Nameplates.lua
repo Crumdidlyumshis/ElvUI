@@ -377,6 +377,13 @@ for i = 1, 5 do
 	NamePlates.colorsGroup.args.COMBO_POINTS.args[''..i] = ACH:Color(C.Values.Roman[i], nil, i)
 end
 
+NamePlates.colorsGroup.args.RUNES = ACH:Group(L["RUNES"], nil, 11, nil, function(info) local i = tonumber(info[#info]); local t, d = E.db.nameplates.colors.runes[i], P.nameplates.colors.runes[i] return t.r, t.g, t.b, t.a, d.r, d.g, d.b end, function(info, r, g, b) local t = E.db.nameplates.colors.runes[tonumber(info[#info])] t.r, t.g, t.b = r, g, b NP:ConfigureAll() end)
+NamePlates.colorsGroup.args.RUNES.inline = true
+
+for i, rune in next, { L["RUNE_BLOOD"], L["RUNE_UNHOLY"], L["RUNE_FROST"], L["RUNE_DEATH"] } do
+	NamePlates.colorsGroup.args.RUNES.args[''..i] = ACH:Color(rune, nil, i)
+end
+
 NamePlates.friendlyPlayerGroup = GetUnitSettings('FRIENDLY_PLAYER', L["FRIENDLY_PLAYER"])
 NamePlates.enemyPlayerGroup = GetUnitSettings('ENEMY_PLAYER', L["ENEMY_PLAYER"])
 NamePlates.friendlyNPCGroup = GetUnitSettings('FRIENDLY_NPC', L["FRIENDLY_NPC"])
@@ -412,6 +419,15 @@ NamePlates.targetGroup.args.classBarGroup.args.height = ACH:Range(L["Height"], n
 NamePlates.targetGroup.args.classBarGroup.args.spacing = ACH:Range(L["Spacing"], nil, 5, { min = 3, max = 20, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.comboPoints.enable end)
 NamePlates.targetGroup.args.classBarGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.comboPoints.enable end)
 NamePlates.targetGroup.args.classBarGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.comboPoints.enable end)
+
+NamePlates.targetGroup.args.runesGroup = ACH:Group(L["RUNES"], nil, 14, nil, function(info) return E.db.nameplates.units.TARGET.runes[info[#info]] end, function(info, value) E.db.nameplates.units.TARGET.runes[info[#info]] = value NP:ConfigureAll() end)
+NamePlates.targetGroup.args.runesGroup.inline = true
+NamePlates.targetGroup.args.runesGroup.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+NamePlates.targetGroup.args.runesGroup.args.width = ACH:Range(L["Width"], nil, 3, { min = 2, max = 40, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.runes.enable end)
+NamePlates.targetGroup.args.runesGroup.args.height = ACH:Range(L["Height"], nil, 4, { min = 2, max = 40, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.runes.enable end)
+NamePlates.targetGroup.args.runesGroup.args.spacing = ACH:Range(L["Spacing"], nil, 5, { min = 1, max = 20, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.runes.enable end)
+NamePlates.targetGroup.args.runesGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.runes.enable end)
+NamePlates.targetGroup.args.runesGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.runes.enable end)
 
 do -- let plugins which still use the old paths find the groups: nameplates.args.enemyNPCGroup.args.buffsGroup.args.anchorPoint
 	for _, unit in next, { 'friendlyPlayerGroup', 'enemyPlayerGroup', 'friendlyNPCGroup', 'enemyNPCGroup' } do

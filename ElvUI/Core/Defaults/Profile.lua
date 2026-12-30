@@ -491,6 +491,12 @@ P.nameplates = {
 			[3] = {r = .65, g = .63, b = .35},
 			[4] = {r = .65, g = .63, b = .35},
 			[5] = {r = .33, g = .59, b = .33}
+		},
+		runes = {
+			[1] = {r = 1, g = 0, b = 0},
+			[2] = {r = 0, g = 1, b = 0},
+			[3] = {r = 0, g = 1, b = 1},
+			[4] = {r = .9, g = .1, b = 1}
 		}
 	},
 	cooldown = {
@@ -568,6 +574,14 @@ P.nameplates = {
 				width = 8,
 				height = 4,
 				spacing = 5,
+				xOffset = 0,
+				yOffset = 0
+			},
+			runes = {
+				enable = true,
+				width = 16,
+				height = 4,
+				spacing = 3,
 				xOffset = 0,
 				yOffset = 0
 			},
