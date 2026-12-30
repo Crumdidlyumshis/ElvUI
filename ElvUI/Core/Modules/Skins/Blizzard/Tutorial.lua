@@ -5,7 +5,7 @@ local S = E:GetModule("Skins")
 --WoW API / Variables
 
 S:AddCallback("Skin_Tutorial", function()
-	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.tutorial then return end
+	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.tutorials then return end
 
 	TutorialFrameAlertButton:StripTextures()
 	TutorialFrameAlertButton:CreateBackdrop("Default", true)

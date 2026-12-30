@@ -72,7 +72,7 @@ V.skins = {
 		achievement = true,
 		alertframes = true,
 		arena = true,
-		arenaregistrar = true,
+		arenaRegistrar = true,
 		auctionhouse = true,
 		bags = true,
 		barber = true,
@@ -118,12 +118,10 @@ V.skins = {
 		trade = true,
 		tradeskill = true,
 		trainer = true,
-		tutorial = true,
+		tutorials = true,
 		watchframe = true,
 		worldState = true,
 		worldmap = true,
-		arenaRegistrar = true,
-		tutorials = true,
 	}
 }
 
