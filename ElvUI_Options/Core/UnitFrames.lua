@@ -202,7 +202,7 @@ local function GetOptionsTable_Auras(auraType, updateFunc, groupName, numUnits)
 	config.args.generalGroup.args.growthX = ACH:Select(L["Growth X-Direction"], nil, 13, { AUTO = L["Automatic"], LEFT = L["Left"], RIGHT = L["Right"] }, nil, nil, nil, nil, function() local point = E.db.unitframe.units[groupName][auraType].anchorPoint return point == 'LEFT' or point == 'RIGHT' end)
 	config.args.generalGroup.args.growthY = ACH:Select(L["Growth Y-Direction"], nil, 14, { AUTO = L["Automatic"], UP = L["Up"], DOWN = L["Down"] }, nil, nil, nil, nil, function() local point = E.db.unitframe.units[groupName][auraType].anchorPoint return point == 'TOP' or point == 'BOTTOM' end)
 	config.args.generalGroup.args.sortDirection = ACH:Select(L["Sort Direction"], L["Ascending or Descending order."], 15, { ASCENDING = L["Ascending"], DESCENDING = L["Descending"] })
-	config.args.generalGroup.args.sortMethod = ACH:Select(L["Sort By"], L["Method to sort by."], 16, { TIME_REMAINING = L["Time Remaining"], DURATION = L["Duration"], NAME = L["Name"], INDEX = L["Index"], PLAYER = L["PLAYER"] })
+	config.args.generalGroup.args.sortMethod = ACH:Select(L["Sort By"], L["Method to sort by."], 16, { TIME_REMAINING = L["Time Remaining"], DURATION = L["Duration"], NAME = L["Name"], INDEX = L["Index"], PLAYER = L["Player"] })
 	config.args.generalGroup.args.clickThrough = ACH:Toggle(L["Click Through"], L["Ignore mouse events."], 18)
 
 	config.args.tooltip = ACH:Group(L["Tooltip"], nil, 20)
@@ -481,7 +481,7 @@ local function CreateCustomTextGroup(unit, objectName)
 	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 7, { min = -400, max = 400, step = 1 })
 	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 8, { min = -400, max = 400, step = 1 })
 	config.args.attachTextTo = ACH:Select(L["Attach Text To"], nil, 9, attachToValues)
-	config.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 10, nil, 'full')
+	config.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 10, nil, 'full')
 
 	texts[objectName] = config
 
@@ -628,7 +628,7 @@ local function GetOptionsTable_Fader(updateFunc, groupName, numUnits)
 	config.args.rangeShortcut = ACH:Execute(L["Range"], nil, 5, function() ACD:SelectGroup('ElvUI', 'unitframe', 'rangeGroup') end, nil, nil, nil, nil, nil, nil, function() return groupName == 'player' or not E.db.unitframe.units[groupName].fader.range end)
 
 	config.args.hover = ACH:Toggle(L["Hover"], nil, 11, nil, nil, nil, nil, nil, ranged)
-	config.args.combat = ACH:Toggle(L["COMBAT"], nil, 12, nil, nil, nil, nil, nil, ranged)
+	config.args.combat = ACH:Toggle(L["Combat"], nil, 12, nil, nil, nil, nil, nil, ranged)
 	config.args.playertarget = ACH:Toggle(groupName == 'player' and L["Target"] or L["Player Target"], nil, 13, nil, nil, nil, nil, nil, ranged)
 	config.args.focus = ACH:Toggle(L["Focus"], nil, 14, nil, nil, nil, nil, nil, ranged)
 	config.args.health = ACH:Toggle(L["Health"], nil, 15, nil, nil, nil, nil, nil, ranged)
@@ -676,7 +676,7 @@ local function GetOptionsTable_Health(isGroupFrame, updateFunc, groupName, numUn
 	config.args.textGroup.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
 	config.args.textGroup.args.xOffset = ACH:Range(L["X-Offset"], L["Offset position for text."], 2, offsetLong)
 	config.args.textGroup.args.yOffset = ACH:Range(L["Y-Offset"], L["Offset position for text."], 3, offsetLong)
-	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 4, nil, 'full')
+	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 4, nil, 'full')
 
 	if isGroupFrame then
 		config.args.frequentUpdates = ACH:Toggle(L["Frequent Updates"], L["Rapidly update the health, uses more memory and cpu. Only recommended for healing."], 8)
@@ -701,7 +701,7 @@ local function GetOptionsTable_Name(updateFunc, groupName, numUnits, subGroup)
 	config.args.xOffset = ACH:Range(L["X-Offset"], L["Offset position for text."], 2, offsetLong)
 	config.args.yOffset = ACH:Range(L["Y-Offset"], L["Offset position for text."], 3, offsetLong)
 	config.args.attachTextTo = ACH:Select(L["Attach Text To"], nil, 4, attachToValues, nil, nil, nil, nil, nil, subGroup and groupName == 'party')
-	config.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 5, nil, 'full')
+	config.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 5, nil, 'full')
 
 	if subGroup then
 		config.get = function(info) return E.db.unitframe.units[groupName][subGroup].name[info[#info]] end
@@ -789,7 +789,7 @@ local function GetOptionsTable_Power(hasDetatchOption, updateFunc, groupName, nu
 	config.args.textGroup.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
 	config.args.textGroup.args.xOffset = ACH:Range(L["X-Offset"], L["Offset position for text."], 2, offsetLong)
 	config.args.textGroup.args.yOffset = ACH:Range(L["Y-Offset"], L["Offset position for text."], 3, offsetLong)
-	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 4, nil, 'full')
+	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 4, nil, 'full')
 
 	return config
 end
@@ -1377,7 +1377,7 @@ Player.generalGroup = GetOptionsTable_GeneralGroup(UF.CreateAndUpdateUF, 'player
 
 Player.pvpText = ACH:Group(L["PvP Text"], nil, nil, nil, function(info) return E.db.unitframe.units.player.pvp[info[#info]] end, function(info, value) E.db.unitframe.units.player.pvp[info[#info]] = value UF:CreateAndUpdateUF('player') end)
 Player.pvpText.args.position = ACH:Select(L["Position"], nil, 1, C.Values.AllPoints)
-Player.pvpText.args.text_format = ACH:Input(L["Text Format"], L["TEXT_FORMAT_DESC"], 100, nil, 'full')
+Player.pvpText.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 100, nil, 'full')
 
 IndividualUnits.pet = ACH:Group(L["Pet"], nil, 2, nil, function(info) return E.db.unitframe.units.pet[info[#info]] end, function(info, value) E.db.unitframe.units.pet[info[#info]] = value UF:CreateAndUpdateUF('pet') end)
 IndividualUnits.pet.args = GetUnitSettings('pet', UF.CreateAndUpdateUF)
@@ -1388,7 +1388,7 @@ Pet.resetSettings = ACH:Execute(L["Restore Defaults"], nil, 3, function() E:Stat
 Pet.copyFrom = ACH:Select(L["Copy From"], L["Select a unit to copy settings from."], 4, CopyFromFunc, true, nil, C.Blank, function(_, value) UF:MergeUnitSettings(value, 'pet') E:RefreshGUI() end)
 Pet.generalGroup = GetOptionsTable_GeneralGroup(UF.CreateAndUpdateUF, 'pet')
 
-Pet.happiness = ACH:Group(L["HAPPINESS"], nil, nil, nil, function(info) return E.db.unitframe.units.pet.happiness[info[#info]] end, function(info, value) E.db.unitframe.units.pet.happiness[info[#info]] = value UF:CreateAndUpdateUF('pet') end, E.myclass ~= 'HUNTER')
+Pet.happiness = ACH:Group(L["Happiness"], nil, nil, nil, function(info) return E.db.unitframe.units.pet.happiness[info[#info]] end, function(info, value) E.db.unitframe.units.pet.happiness[info[#info]] = value UF:CreateAndUpdateUF('pet') end, E.myclass ~= 'HUNTER')
 Pet.happiness.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 Pet.happiness.args.autoHide = ACH:Toggle(L["Auto-Hide"], nil, 2)
 Pet.happiness.args.width = ACH:Range(L["Size"], nil, 3, { min = 5, max = 40, step = 1 })

@@ -360,12 +360,12 @@ NamePlates.colorsGroup.args.castGroup = ACH:Group(L["Cast Bar"], nil, 3, nil, fu
 NamePlates.colorsGroup.args.castGroup.inline = true
 NamePlates.colorsGroup.args.castGroup.args.castColor = ACH:Color(L["Cast Color"], nil, 1)
 NamePlates.colorsGroup.args.castGroup.args.castNoInterruptColor = ACH:Color(L["Cast No Interrupt Color"], nil, 2)
-NamePlates.colorsGroup.args.castGroup.args.castInterruptedColor = ACH:Color(L["INTERRUPTED"], nil, 3)
+NamePlates.colorsGroup.args.castGroup.args.castInterruptedColor = ACH:Color(L["Interrupted"], nil, 3)
 NamePlates.colorsGroup.args.castGroup.args.castbarDesaturate = ACH:Toggle(L["Desaturated Icon"], L["Show the castbar icon desaturated if a spell is not interruptible."], 4, nil, nil, nil, function(info) return E.db.nameplates.colors[info[#info]] end, function(info, value) E.db.nameplates.colors[info[#info]] = value NP:ConfigureAll() end)
 
 NamePlates.colorsGroup.args.reactions = ACH:Group(L["Reaction Colors"], nil, 5, nil, function(info) local t, d = E.db.nameplates.colors.reactions[info[#info]], P.nameplates.colors.reactions[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b end, function(info, r, g, b) local t = E.db.nameplates.colors.reactions[info[#info]] t.r, t.g, t.b = r, g, b NP:ConfigureAll() end)
 NamePlates.colorsGroup.args.reactions.inline = true
-NamePlates.colorsGroup.args.reactions.args.bad = ACH:Color(L["ENEMY"], nil, 1)
+NamePlates.colorsGroup.args.reactions.args.bad = ACH:Color(L["Enemy"], nil, 1)
 NamePlates.colorsGroup.args.reactions.args.neutral = ACH:Color(L["Neutral"], nil, 2)
 NamePlates.colorsGroup.args.reactions.args.good = ACH:Color(L["FRIENDLY_NPC"], nil, 3)
 NamePlates.colorsGroup.args.reactions.args.friendlyPlayer = ACH:Color(L["FRIENDLY_PLAYER"], nil, 4)

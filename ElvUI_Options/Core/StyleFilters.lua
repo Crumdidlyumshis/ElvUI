@@ -542,7 +542,7 @@ do
 	StyleFilters.actions.args.general.args.spacer1 = ACH:Spacer(4, 'full')
 	StyleFilters.actions.args.general.args.scale = ACH:Range(L["Scale"], nil, 5, { min = .35, max = 1.5, step = .01 }, nil, ActionNumber(1), nil, ActionHidePlate)
 	StyleFilters.actions.args.general.args.alpha = ACH:Range(L["Alpha"], L["Change the alpha level of the frame."], 6, { min = -1, max = 100, step = 1 }, nil, ActionNumber(-1), nil, ActionHidePlate)
-	StyleFilters.actions.args.general.args.frameLevel = ACH:Range(L["Frame Level"], L["NAMEPLATE_FRAMELEVEL_DESC"], 7, { min = 0, max = 10, step = 1 }, nil, ActionNumber(0), nil, ActionHidePlate)
+	StyleFilters.actions.args.general.args.frameLevel = ACH:Range(L["Frame Level"], L["Nameplates with a higher frame level are shown above the others. Set to 0 to disable."], 7, { min = 0, max = 10, step = 1 }, nil, ActionNumber(0), nil, ActionHidePlate)
 	StyleFilters.actions.args.general.inline = true
 end
 
