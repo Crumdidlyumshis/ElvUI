@@ -6,6 +6,7 @@ local ACH = E.Libs.ACH
 
 local wipe, next, pairs = wipe, next, pairs
 local type, strsplit, tonumber = type, strsplit, tonumber
+local setmetatable = setmetatable
 
 local carryFilterFrom, carryFilterTo
 
@@ -332,3 +333,17 @@ NamePlates.targetGroup.args.classBarGroup.args.height = ACH:Range(L["Height"], n
 NamePlates.targetGroup.args.classBarGroup.args.spacing = ACH:Range(L["Spacing"], nil, 5, { min = 3, max = 20, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.comboPoints.enable end)
 NamePlates.targetGroup.args.classBarGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.comboPoints.enable end)
 NamePlates.targetGroup.args.classBarGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units.TARGET.comboPoints.enable end)
+
+do -- let plugins which still use the old paths find the groups: nameplates.args.enemyNPCGroup.args.buffsGroup.args.anchorPoint
+	for _, unit in next, { 'friendlyPlayerGroup', 'enemyPlayerGroup', 'friendlyNPCGroup', 'enemyNPCGroup' } do
+		local args = NamePlates[unit].args
+		local auras = args.aurasGroup.args
+		setmetatable(args, { __index = { buffsGroup = auras.buffs, debuffsGroup = auras.debuffs } })
+
+		for _, element in next, { 'buffs', 'debuffs' } do
+			setmetatable(auras[element].args, { __index = auras[element].args.generalGroup.args })
+		end
+	end
+
+	setmetatable(NamePlates.generalGroup.args, { __index = { colorsGroup = NamePlates.colorsGroup } })
+end
