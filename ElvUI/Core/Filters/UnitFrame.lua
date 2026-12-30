@@ -494,6 +494,7 @@ local function ClassBuff(id, point, color, anyUnit, onlyShowMissing, style, disp
 end
 
 G.unitframe.aurawatch = {
+	GLOBAL = {},
 	PRIEST = {
 		[6788] = ClassBuff(6788, "TOPLEFT", {1, 0, 0}, true),				-- Weakened Soul
 		[10060] = ClassBuff(10060, "RIGHT", {0.89, 0.09, 0.05}),			-- Power Infusion

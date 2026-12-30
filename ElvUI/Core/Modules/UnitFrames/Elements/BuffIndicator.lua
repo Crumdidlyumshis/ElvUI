@@ -86,6 +86,12 @@ function UF:UpdateAuraWatch(frame, petOverride, db)
 		for _, value in pairs(buffWatch) do
 			tinsert(buffs, value)
 		end
+
+		if not db.profileSpecific then
+			for _, value in pairs(E.global.unitframe.aurawatch.GLOBAL) do
+				tinsert(buffs, value)
+			end
+		end
 	end
 
 	--CLEAR CACHE
