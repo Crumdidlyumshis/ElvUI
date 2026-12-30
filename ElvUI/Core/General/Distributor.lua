@@ -126,7 +126,10 @@ D.GeneratedKeys = {
 			}
 		},
 		unitframe = {
-			units = {} -- required for the scope below for customTexts
+			units = {}, -- required for the scope below for customTexts
+			filters = {
+				aurawatch = true
+			}
 		}
 	},
 	private = {
@@ -646,6 +649,7 @@ function D:SetImportedProfile(dataType, dataKey, dataProfile, force)
 		E:StaggeredUpdateAll()
 	elseif dataType == 'filters' then
 		E:CopyTable(ElvDB.global.unitframe, dataProfile.unitframe)
+		E:ConvertAuraIndicators()
 		E:UpdateUnitFrames()
 	elseif dataType == 'styleFilters' then
 		E:CopyTable(ElvDB.global.nameplates, dataProfile.nameplates or dataProfile.nameplate)

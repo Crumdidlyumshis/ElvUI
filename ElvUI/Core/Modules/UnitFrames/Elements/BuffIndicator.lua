@@ -29,7 +29,8 @@ local counterOffsets = {
 	["LEFT"] = {6, 1},
 	["RIGHT"] = {-6, 1},
 	["TOP"] = {0, 0},
-	["BOTTOM"] = {0, 0}
+	["BOTTOM"] = {0, 0},
+	["CENTER"] = {0, 0}
 }
 
 local textCounterOffsets = {
@@ -40,7 +41,8 @@ local textCounterOffsets = {
 	["LEFT"] = {"LEFT", "RIGHT", -2, 0},
 	["RIGHT"] = {"RIGHT", "LEFT", 2, 0},
 	["TOP"] = {"RIGHT", "LEFT", 2, 0},
-	["BOTTOM"] = {"RIGHT", "LEFT", 2, 0}
+	["BOTTOM"] = {"RIGHT", "LEFT", 2, 0},
+	["CENTER"] = {"RIGHT", "LEFT", 2, 0}
 }
 
 function UF:UpdateAuraWatchFromHeader(group, petOverride)
@@ -75,31 +77,37 @@ function UF:UpdateAuraWatch(frame, petOverride, db)
 	end
 
 	if frame.unit == "pet" and not petOverride then
-		local petWatch = E.global.unitframe.buffwatch.PET or {}
+		local petWatch = E.global.unitframe.aurawatch.PET or {}
 		for _, value in pairs(petWatch) do
 			tinsert(buffs, value)
 		end
 	else
-		local buffWatch = not db.profileSpecific and (E.global.unitframe.buffwatch[E.myclass] or {}) or (E.db.unitframe.filters.buffwatch or {})
+		local buffWatch = not db.profileSpecific and (E.global.unitframe.aurawatch[E.myclass] or {}) or (E.db.unitframe.filters.aurawatch or {})
 		for _, value in pairs(buffWatch) do
 			tinsert(buffs, value)
+		end
+
+		if not db.profileSpecific then
+			for _, value in pairs(E.global.unitframe.aurawatch.GLOBAL) do
+				tinsert(buffs, value)
+			end
 		end
 	end
 
 	--CLEAR CACHE
 	if auras.icons then
-		for i = 1, #auras.icons do
+		for id, icon in pairs(auras.icons) do
 			local matchFound = false
 			for j = 1, #buffs do
-				if buffs[j].id and buffs[j].id == auras.icons[i] then
+				if buffs[j].id and buffs[j].id == id then
 					matchFound = true
 					break
 				end
 			end
 
 			if not matchFound then
-				auras.icons[i]:Hide()
-				auras.icons[i] = nil
+				icon:Hide()
+				auras.icons[id] = nil
 			end
 		end
 	end

@@ -1293,7 +1293,40 @@ do
 	end
 end
 
+do
+	-- retail exports only have the changed settings of a spell, and spells which are not in 3.3.5a
+	local function CompleteSpells(spells)
+		for spellID, spell in pairs(spells) do
+			if not GetSpellInfo(spell.id or spellID) then
+				spells[spellID] = nil
+			elseif not spell.id then
+				spells[spellID] = E:CopyTable(E.Filters.Aura(spellID), spell)
+			end
+		end
+	end
+
+	function E:ConvertAuraIndicators()
+		if E.db.unitframe.filters.buffwatch then
+			E:CopyTable(E.db.unitframe.filters.aurawatch, E.db.unitframe.filters.buffwatch)
+			E.db.unitframe.filters.buffwatch = nil
+		end
+
+		if E.global.unitframe.buffwatch then
+			E:CopyTable(E.global.unitframe.aurawatch, E.global.unitframe.buffwatch)
+			E.global.unitframe.buffwatch = nil
+		end
+
+		CompleteSpells(E.db.unitframe.filters.aurawatch)
+
+		for _, spells in pairs(E.global.unitframe.aurawatch) do
+			CompleteSpells(spells)
+		end
+	end
+end
+
 function E:DBConvertDev()
+	E:ConvertAuraIndicators()
+
 	if not ElvCharacterDB.ConvertKeybindings then
 		E:ConvertActionBarKeybinds()
 		ElvCharacterDB.ConvertKeybindings = true
