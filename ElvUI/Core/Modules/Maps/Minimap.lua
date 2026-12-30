@@ -524,6 +524,8 @@ function M:UpdateSettings()
 			M:RegisterEvent('ADDON_LOADED')
 		end
 	end
+
+	M:UpdateAddonButtons()
 end
 
 do
@@ -532,7 +534,7 @@ do
 	end
 
 	-- buttons created before we raised the Minimap can end up behind it
-	function M:RaiseMinimapButtons()
+	function M:UpdateMinimapButtons()
 		local strata, level = Minimap:GetFrameStrata(), Minimap:GetFrameLevel()
 
 		for _, frame in next, { Minimap, _G.MinimapBackdrop } do
@@ -548,10 +550,14 @@ do
 						if (buttonStrata == 'BACKGROUND' or buttonStrata == strata) and button:GetFrameLevel() <= level then
 							button:SetFrameLevel(level + 1)
 						end
+
+						M:AddAddonButton(button)
 					end
 				end
 			end
 		end
+
+		M:UpdateAddonButtons()
 	end
 end
 
@@ -605,7 +611,19 @@ function M:PLAYER_ENTERING_WORLD()
 
 	M:Update_ZoneText()
 
-	M:RaiseMinimapButtons()
+	M:UpdateMinimapButtons()
+
+	if not M.HookedAddonButtons then
+		M.HookedAddonButtons = true
+
+		local LDBIcon = LibStub('LibDBIcon-1.0', true)
+		if LDBIcon then -- buttons can be created at any time
+			hooksecurefunc(LDBIcon, 'Register', M.UpdateMinimapButtons)
+			hooksecurefunc(LDBIcon, 'Show', M.UpdateMinimapButtons)
+		end
+
+		E:Delay(3, M.UpdateMinimapButtons) -- some addons create them a bit later
+	end
 end
 
 function M:GetMinimapShape()
