@@ -1405,6 +1405,12 @@ Colors.debuffHighlight.args.Curse = ACH:Color(L["Curse Effect"], nil, 5, true)
 Colors.debuffHighlight.args.Disease = ACH:Color(L["Disease Effect"], nil, 6, true)
 Colors.debuffHighlight.args.Poison = ACH:Color(L["Poison Effect"], nil, 7, true)
 
+Colors.threatGroup = ACH:Group(L["Threat"], nil, nil, nil, function(info) local n = tonumber(info[#info]) local t, d = E.db.unitframe.colors.threat[n], P.unitframe.colors.threat[n] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a end, function(info, r, g, b) local n = tonumber(info[#info]) local t = E.db.unitframe.colors.threat[n] t.r, t.g, t.b = r, g, b UF:Update_AllFrames() end)
+Colors.threatGroup.args['0'] = ACH:Color(L["Low Threat"], nil, 1)
+Colors.threatGroup.args['1'] = ACH:Color(L["Gaining Threat"], nil, 2)
+Colors.threatGroup.args['2'] = ACH:Color(L["Losing Threat"], nil, 3)
+Colors.threatGroup.args['3'] = ACH:Color(L["Securely Tanking"], nil, 4)
+
 Colors.classResourceGroup = ACH:Group(L["Class Resources"], nil, nil, nil, GetColor, SetColor)
 Colors.classResourceGroup.args.customclasspowerbackdrop = ACH:Toggle(L["Custom Backdrop"], L["Use the custom backdrop color instead of a multiple of the main color."], 1)
 Colors.classResourceGroup.args.classpower_backdrop = ACH:Color(L["Custom Backdrop"], L["Use the custom backdrop color instead of a multiple of the main color."], 2, nil, nil, nil, nil, function() return not E.db.unitframe.colors.customclasspowerbackdrop end)
@@ -1430,6 +1436,8 @@ Colors.classResourceGroup.args.RUNES.inline = true
 for i, rune in ipairs({ L["RUNE_BLOOD"], L["RUNE_UNHOLY"], L["RUNE_FROST"], L["RUNE_DEATH"] }) do
 	Colors.classResourceGroup.args.RUNES.args[''..i] = ACH:Color(rune, nil, i)
 end
+
+Colors.classResourceGroup.args.RUNES.args.chargingRunes = ACH:Toggle(L["Faded Charging Rune"], nil, 11, nil, nil, nil, function(info) return E.db.unitframe.colors[info[#info]] end, function(info, value) E.db.unitframe.colors[info[#info]] = value UF:Update_AllFrames() end)
 
 UnitFrame.frameGlowGroup = ACH:Group(L["Frame Glow"], nil, 30, 'tree', nil, nil, function() return not E.UnitFrames.Initialized end)
 UnitFrame.frameGlowGroup.args.mainGlow = ACH:Group(L["Mouseover Glow"], nil, 1, nil, function(info) local t = E.db.unitframe.colors.frameGlow.mainGlow[info[#info]] if info.type == 'color' then local d = P.unitframe.colors.frameGlow.mainGlow[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a else return t end end, function(info, ...) if info.type == 'color' then local t = E.db.unitframe.colors.frameGlow.mainGlow[info[#info]] t.r, t.g, t.b, t.a = ... else E.db.unitframe.colors.frameGlow.mainGlow[info[#info]] = ... end UF:FrameGlow_UpdateFrames() end, function() return not E.db.unitframe.colors.frameGlow.mainGlow.enable end)

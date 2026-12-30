@@ -1847,6 +1847,7 @@ P.unitframe = {
 			enable = false,
 			color = {r = 1, g = 0.2, b = 0.2, a = 1},
 		},
+		chargingRunes = true,
 		classResources = {
 			comboPoints = {
 				[1] = {r = 0.69, g = 0.31, b = 0.31},
@@ -5188,7 +5189,7 @@ for unit, db in next, P.unitframe.units do
 		db.buffIndicator.petSpecific = unit == "pet"
 	end
 
-	if unit == "player" or unit == "target" or unit == "focus" or unit == "boss" or unit == "party" or unit == "raid" or unit == "raid40" or unit == "raidpet" or unit == "tank" or unit == "assist" then
+	if unit == "player" or unit == "target" or unit == "focus" or unit == "pet" or unit == "boss" or unit == "party" or unit == "raid" or unit == "raid40" or unit == "raidpet" or unit == "tank" or unit == "assist" then
 		db.debuffHighlight = { enable = true }
 	end
 

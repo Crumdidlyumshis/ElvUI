@@ -21,6 +21,7 @@ function UF:Construct_PetFrame(frame)
 	frame.ThreatIndicator = self:Construct_Threat(frame)
 	frame.HealCommBar = self:Construct_HealComm(frame)
 	frame.AuraWatch = self:Construct_AuraWatch(frame)
+	frame.DebuffHighlight = self:Construct_DebuffHighlight(frame)
 	frame.AuraBars = self:Construct_AuraBarHeader(frame)
 	if E.myclass == "HUNTER" then
 		frame.HappinessIndicator = self:Construct_Happiness(frame)
@@ -111,6 +112,9 @@ function UF:Update_PetFrame(frame, db)
 
 	--Raid Icon
 	UF:Configure_RaidIcon(frame)
+
+	--Debuff Highlight
+	UF:Configure_DebuffHighlight(frame)
 
 	--Castbar
 	UF:Configure_Castbar(frame)

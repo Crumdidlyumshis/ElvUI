@@ -4,9 +4,10 @@ local ElvUF = E.oUF
 
 local select = select
 local strfind, strsub, gsub = strfind, strsub, gsub
-local floor, max = floor, max
+local floor, min, max = floor, min, max
 
 local CreateFrame = CreateFrame
+local GetRuneType = GetRuneType
 
 function UF:Configure_ClassBar(frame)
 	if not frame.VARIABLES_SET then return end
@@ -263,8 +264,11 @@ function UF:Construct_DeathKnightResourceBar(frame)
 		runes[i].bg:SetTexture(E.media.blankTex)
 		runes[i].bg:SetParent(runes[i].backdrop)
 		runes[i].bg.multiplier = 0.35
+
+		runes[i]:SetScript("OnValueChanged", UF.Runes_UpdateChargedColor)
 	end
 
+	runes.PostUpdate = UF.Runes_PostUpdate
 	runes.PostUpdateType = UF.PostUpdateRuneType
 	runes.PostUpdateVisibility = UF.PostVisibilityRunes
 
@@ -274,7 +278,24 @@ function UF:Construct_DeathKnightResourceBar(frame)
 	return runes
 end
 
-function UF:PostUpdateRuneType(rune)
+function UF:Runes_UpdateChargedColor()
+	local color = self.color
+	if not color then return end
+
+	local _, duration = self:GetMinMaxValues()
+	local mult = (UF.db.colors.chargingRunes and duration > 1) and min(((self:GetValue() * duration) / 255) + 0.35, 1) or 1
+
+	self:SetStatusBarColor(color[1] * mult, color[2] * mult, color[3] * mult)
+end
+
+function UF:Runes_PostUpdate(rune)
+	UF.Runes_UpdateChargedColor(rune)
+end
+
+function UF:PostUpdateRuneType(rune, runeID, alt)
+	rune.color = ElvUF.colors.runes[GetRuneType(runeID) or alt]
+	UF.Runes_UpdateChargedColor(rune)
+
 	local custom_backdrop = UF.db.colors.customclasspowerbackdrop and UF.db.colors.classpower_backdrop
 
 	if custom_backdrop then
