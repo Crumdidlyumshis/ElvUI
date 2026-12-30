@@ -1,190 +1,213 @@
 local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
+local LSM = E.Libs.LSM
 
 --Lua functions
-local tostring, select = tostring, select
-local format, strmatch, strsplit = string.format, strmatch, strsplit
+local ipairs, max, select, unpack = ipairs, math.max, select, unpack
+local strmatch = strmatch
 --WoW API / Variables
 local CreateFrame = CreateFrame
-local IsShiftKeyDown = IsShiftKeyDown
-local IsAltKeyDown = IsAltKeyDown
-local IsControlKeyDown = IsControlKeyDown
-local UnitIsFriend = UnitIsFriend
-local UnitIsUnit = UnitIsUnit
-local UnitCanAttack = UnitCanAttack
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
-local function OnClick(self)
-	local mod = E.db.unitframe.auraBlacklistModifier
-	if mod == "NONE" or not ((mod == "SHIFT" and IsShiftKeyDown()) or (mod == "ALT" and IsAltKeyDown()) or (mod == "CTRL" and IsControlKeyDown())) then return end
-	local auraName = self:GetParent().aura.name
-
-	if auraName then
-		E:Print(format(L["The spell '%s' has been added to the Blacklist unitframe aura filter."], auraName))
-		E.global.unitframe.aurafilters.Blacklist.spells[auraName] = {enable = true, priority = 0}
-		UF:Update_AllFrames()
+local function OnMouseUp(bar, button)
+	if button == "RightButton" then
+		UF.Aura_OnClick(bar)
 	end
 end
 
-function UF:Construct_AuraBars()
-	local bar = self.statusBar
+function UF:Construct_AuraBars(bar)
+	bar:CreateBackdrop(nil, nil, nil, nil, true)
+	bar:SetScript("OnMouseUp", OnMouseUp)
 
-	self:SetTemplate(nil, nil, nil, UF.thinBorders, true)
-	local inset = UF.thinBorders and E.mult or nil
-	bar:SetInside(self, inset, inset)
+	bar.spark:SetTexture(E.media.blankTex)
+	bar.spark:SetVertexColor(0.9, 0.9, 0.9, 0.6)
+	bar.spark:Width(2)
+
+	bar.icon:CreateBackdrop(nil, nil, nil, nil, true)
+	bar.icon:SetTexCoord(unpack(E.TexCoords))
+
 	UF.statusbars[bar] = true
 	UF:Update_StatusBar(bar)
 
-	UF:Configure_FontString(bar.spelltime)
-	UF:Configure_FontString(bar.spellname)
-	UF:Update_FontString(bar.spelltime)
-	UF:Update_FontString(bar.spellname)
+	UF:Configure_FontString(bar.timeText)
+	UF:Configure_FontString(bar.nameText)
 
-	bar.spellname:ClearAllPoints()
-	bar.spellname:Point("LEFT", bar, "LEFT", 2, 0)
-	bar.spellname:Point("RIGHT", bar.spelltime, "LEFT", -4, 0)
-	bar.spellname:SetWordWrap(false)
-
-	bar.iconHolder:SetTemplate(nil, nil, nil, UF.thinBorders, true)
-	bar.icon:SetInside(bar.iconHolder, inset, inset)
-	bar.icon:SetDrawLayer("OVERLAY")
+	bar.nameText:SetJustifyH("LEFT")
+	bar.nameText:SetJustifyV("MIDDLE")
+	bar.nameText:Point("RIGHT", bar.timeText, "LEFT", -4, 0)
+	bar.nameText:SetWordWrap(false)
 
 	bar.bg = bar:CreateTexture(nil, "BORDER")
 	bar.bg:Show()
 
-	bar.iconHolder:RegisterForClicks("RightButtonUp")
-	bar.iconHolder:SetScript("OnClick", OnClick)
+	UF:AuraBars_UpdateBar(bar)
+end
+
+function UF:AuraBars_UpdateBar(bar)
+	local bars = bar:GetParent()
+	local reverse = not not bars.reverseFill
+	bar.db = bars.db
+
+	E:SetSmoothing(bar, bars.db and bars.db.smoothbars)
+
+	UF:Castbar_SetReverseFill(bar, reverse)
+	bar:SetStatusBarTexture(bar.isTransparent and "" or LSM:Fetch("statusbar", UF.db.statusbar))
+
+	bar.spark:ClearAllPoints()
+	bar.spark:Point(reverse and "LEFT" or "RIGHT", reverse and bar.ReverseTexture or bar:GetStatusBarTexture())
+	bar.spark:Point("BOTTOM")
+	bar.spark:Point("TOP")
+
+	bar.icon:ClearAllPoints()
+	bar.icon:Point("RIGHT", bar, "LEFT", -bars.barSpacing, 0)
+	bar:SetHitRectInsets(-(bars.height + bars.barSpacing), 0, 0, 0) -- the icon shows the tooltip too
+
+	UF:Update_FontString(bar.timeText)
+	UF:Update_FontString(bar.nameText)
 end
 
 function UF:Construct_AuraBarHeader(frame)
-	local auraBar = CreateFrame("Frame", nil, frame)
+	local auraBar = CreateFrame("Frame", frame:GetName().."AuraBars", frame)
 	auraBar:OffsetFrameLevel(10, frame.RaisedElementParent) --Make them appear above any text element
+	auraBar:SetSize(1, 1)
+
+	auraBar.PreUpdate = UF.PreUpdate_AuraBars
+	auraBar.PreSetPosition = UF.SortAuras
 	auraBar.PostCreateBar = UF.Construct_AuraBars
-	auraBar.gap = (-frame.BORDER + frame.SPACING*3)
-	auraBar.spacing = (-frame.BORDER + frame.SPACING*3)
-	auraBar.spark = true
-	auraBar.filter = UF.AuraBarFilter
-	auraBar.PostUpdate = UF.ColorizeAuraBars
+	auraBar.PostUpdateBar = UF.PostUpdateBar_AuraBars
+	auraBar.PostUpdate = UF.PostUpdate_AuraBars
+	auraBar.CustomFilter = UF.AuraFilter
+
+	auraBar.sparkEnabled = true
+	auraBar.type = "aurabar"
 
 	return auraBar
+end
+
+local moverNames = {
+	player = {"ElvUF_PlayerAuraMover", L["Player Aura Bars"]},
+	target = {"ElvUF_TargetAuraMover", L["Target Aura Bars"]},
+	pet = {"ElvUF_PetAuraMover", L["Pet Aura Bars"]},
+	focus = {"ElvUF_FocusAuraMover", L["Focus Aura Bars"]}
+}
+
+local function GetColor(color)
+	if E:CheckClassColor(color.r, color.g, color.b) then
+		return E.myclass == "PRIEST" and E.PriestColors or (CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[E.myclass] or RAID_CLASS_COLORS[E.myclass])
+	end
+
+	return color
 end
 
 function UF:Configure_AuraBars(frame)
 	if not frame.VARIABLES_SET then return end
 
-	local auraBars = frame.AuraBars
-	local db = frame.db
-	if db.aurabar.enable then
+	local bars = frame.AuraBars
+	local db = frame.db.aurabar
+	bars.db = db
+
+	if db.enable then
+		local below = db.anchorPoint == "BELOW"
+		local detached = db.attachTo == "DETACHED"
+
+		--The height and width of the options include the borders
+		bars.border = E:Scale(frame.BORDER)
+		bars.height = max(1, E:Scale(db.height) - (bars.border * 2))
+		bars.maxBars = db.maxBars
+		bars.growth = below and "DOWN" or "UP"
+		bars.initialAnchor = below and "TOPLEFT" or "BOTTOMLEFT"
+		bars.barSpacing = bars.border + E:Scale(frame.SPACING*3)
+		bars.spacing = bars.barSpacing + E:Scale(db.spacing)
+		bars.xOffset = bars.border + bars.height + bars.barSpacing
+		bars.yOffset = bars.border + E:Scale(1) -- 1 is connecting pixel
+		bars.detachedWidth = detached and db.detachedWidth or nil
+		bars.reverseFill = db.reverseFill
+		bars.forceShow = frame.forceShowAuras
+		bars.friendlyAuraType = db.friendlyAuraType
+		bars.enemyAuraType = db.enemyAuraType
+		bars.scaleTime = db.uniformThreshold
+		bars.disableMouse = db.clickThrough
+		bars.tooltipAnchor = db.tooltipAnchorType
+		bars.tooltipAnchorX = db.tooltipAnchorX
+		bars.tooltipAnchorY = db.tooltipAnchorY
+		bars.buffColor = GetColor(UF.db.colors.auraBarBuff)
+		bars.debuffColor = GetColor(UF.db.colors.auraBarDebuff)
+
 		if not frame:IsElementEnabled("AuraBars") then
 			frame:EnableElement("AuraBars")
 		end
-		auraBars:Show()
-		auraBars.friendlyAuraType = db.aurabar.friendlyAuraType
-		auraBars.enemyAuraType = db.aurabar.enemyAuraType
-		auraBars.scaleTime = db.aurabar.uniformThreshold
-		auraBars.disableMouse = db.aurabar.clickThrough
-		auraBars.abbrevName = db.aurabar.abbrevName and E.TagFunctions.Abbrev
-		auraBars.tooltipAnchor = db.aurabar.tooltipAnchorType
-		auraBars.tooltipAnchorX = db.aurabar.tooltipAnchorX
-		auraBars.tooltipAnchorY = db.aurabar.tooltipAnchorY
 
-		local buffColor = self.db.colors.auraBarBuff
-		local debuffColor = self.db.colors.auraBarDebuff
-		local attachTo = frame
-
-		if E:CheckClassColor(buffColor.r, buffColor.g, buffColor.b) then
-			buffColor = E.myclass == "PRIEST" and E.PriestColors or (CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[E.myclass] or RAID_CLASS_COLORS[E.myclass])
+		for _, bar in ipairs(bars) do
+			UF:AuraBars_UpdateBar(bar)
 		end
 
-		if E:CheckClassColor(debuffColor.r, debuffColor.g, debuffColor.b) then
-			debuffColor = E.myclass == "PRIEST" and E.PriestColors or (CUSTOM_CLASS_COLORS and CUSTOM_CLASS_COLORS[E.myclass] or RAID_CLASS_COLORS[E.myclass])
+		if not bars.Holder then
+			local holder = CreateFrame("Frame", nil, bars)
+			holder:Point("BOTTOM", frame, "TOP", 0, 0)
+			holder:Size(db.detachedWidth, db.height)
+			bars.Holder = holder
+
+			local mover = moverNames[frame.unitframeType]
+			E:CreateMover(holder, mover[1], mover[2], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,"..frame.unitframeType..",auraGroup,aurabar")
 		end
 
-		if db.aurabar.attachTo == "BUFFS" then
-			attachTo = frame.Buffs
-		elseif db.aurabar.attachTo == "DEBUFFS" then
-			attachTo = frame.Debuffs
-		elseif db.aurabar.attachTo == "PLAYER_AURABARS" and ElvUF_Player then
-			attachTo = ElvUF_Player.AuraBars
-		end
+		bars:ClearAllPoints()
+		bars:Show()
 
-		local anchorPoint, anchorTo = "BOTTOM", "TOP"
-		if db.aurabar.anchorPoint == "BELOW" then
-			anchorPoint, anchorTo = "TOP", "BOTTOM"
-		end
+		if detached then
+			E:EnableMover(bars.Holder.mover.name)
+			bars.Holder:Size(db.detachedWidth, db.height)
 
-		local yOffset
-		local spacing = (((db.aurabar.attachTo == "FRAME" and 3) or (db.aurabar.attachTo == "PLAYER_AURABARS" and 4) or 2) * frame.SPACING)
-		local border = (((db.aurabar.attachTo == "FRAME" or db.aurabar.attachTo == "PLAYER_AURABARS") and 2 or 1) * frame.BORDER)
-
-		if db.aurabar.anchorPoint == "BELOW" then
-			yOffset = -spacing + border - (not db.aurabar.yOffset and 0 or db.aurabar.yOffset)
+			bars:Width(db.detachedWidth)
+			bars:Point(bars.initialAnchor, bars.Holder, bars.initialAnchor, 0, below and 1 or -1)
 		else
-			yOffset = spacing - border + (not db.aurabar.yOffset and 0 or db.aurabar.yOffset)
+			E:DisableMover(bars.Holder.mover.name)
+
+			local attachTo = frame
+			if db.attachTo == "BUFFS" then
+				attachTo = frame.Buffs
+			elseif db.attachTo == "DEBUFFS" then
+				attachTo = frame.Debuffs
+			elseif db.attachTo == "PLAYER_AURABARS" and ElvUF_Player then
+				attachTo = ElvUF_Player.AuraBars
+			end
+
+			local anchorPoint, anchorTo = "BOTTOM", "TOP"
+			if below then
+				anchorPoint, anchorTo = "TOP", "BOTTOM"
+			end
+
+			local spacing = (((db.attachTo == "FRAME" and 3) or (db.attachTo == "PLAYER_AURABARS" and 4) or 2) * frame.SPACING)
+			local border = (((db.attachTo == "FRAME" or db.attachTo == "PLAYER_AURABARS") and 2 or 1) * frame.BORDER)
+			local yOffset = spacing - border + db.yOffset
+			if below then
+				yOffset = -yOffset
+			end
+
+			local xOffset = (db.attachTo == "FRAME" and frame.SPACING or 0)
+			local offsetLeft = xOffset + ((db.attachTo == "FRAME" and ((anchorTo == "TOP" and frame.ORIENTATION ~= "LEFT") or (anchorTo == "BOTTOM" and frame.ORIENTATION == "LEFT"))) and frame.POWERBAR_OFFSET or 0)
+			local offsetRight = -xOffset - ((db.attachTo == "FRAME" and ((anchorTo == "TOP" and frame.ORIENTATION ~= "RIGHT") or (anchorTo == "BOTTOM" and frame.ORIENTATION == "RIGHT"))) and frame.POWERBAR_OFFSET or 0)
+
+			bars:Point(anchorPoint.."LEFT", attachTo, anchorTo.."LEFT", offsetLeft, yOffset)
+			bars:Point(anchorPoint.."RIGHT", attachTo, anchorTo.."RIGHT", offsetRight, yOffset)
 		end
+	elseif frame:IsElementEnabled("AuraBars") then
+		frame:DisableElement("AuraBars")
+		bars:Hide()
 
-		local xOffset = (db.aurabar.attachTo == "FRAME" and frame.SPACING or 0)
-		local offsetLeft = xOffset + ((db.aurabar.attachTo == "FRAME" and ((anchorTo == "TOP" and frame.ORIENTATION ~= "LEFT") or (anchorTo == "BOTTOM" and frame.ORIENTATION == "LEFT"))) and frame.POWERBAR_OFFSET or 0)
-		local offsetRight = -xOffset - ((db.aurabar.attachTo == "FRAME" and ((anchorTo == "TOP" and frame.ORIENTATION ~= "RIGHT") or (anchorTo == "BOTTOM" and frame.ORIENTATION == "RIGHT"))) and frame.POWERBAR_OFFSET or 0)
-
-		auraBars.auraBarHeight = db.aurabar.height
-		auraBars:ClearAllPoints()
-		auraBars:Point(anchorPoint.."LEFT", attachTo, anchorTo.."LEFT", offsetLeft, yOffset)
-		auraBars:Point(anchorPoint.."RIGHT", attachTo, anchorTo.."RIGHT", offsetRight, yOffset)
-		auraBars.buffColor = {buffColor.r, buffColor.g, buffColor.b}
-		if UF.db.colors.auraBarByType then
-			auraBars.debuffColor = nil
-			auraBars.defaultDebuffColor = {debuffColor.r, debuffColor.g, debuffColor.b}
-		else
-			auraBars.debuffColor = {debuffColor.r, debuffColor.g, debuffColor.b}
-			auraBars.defaultDebuffColor = nil
-		end
-		auraBars.down = db.aurabar.anchorPoint == "BELOW"
-
-		if db.aurabar.sort == "TIME_REMAINING" then
-			auraBars.sort = true --default function
-		elseif db.aurabar.sort == "TIME_REMAINING_REVERSE" then
-			auraBars.sort = self.SortAuraBarReverse
-		elseif db.aurabar.sort == "TIME_DURATION" then
-			auraBars.sort = self.SortAuraBarDuration
-		elseif db.aurabar.sort == "TIME_DURATION_REVERSE" then
-			auraBars.sort = self.SortAuraBarDurationReverse
-		elseif db.aurabar.sort == "NAME" then
-			auraBars.sort = self.SortAuraBarName
-		else
-			auraBars.sort = nil
-		end
-
-		auraBars.maxBars = db.aurabar.maxBars
-		auraBars.forceShow = frame.forceShowAuras
-		auraBars.spacing = ((-frame.BORDER + frame.SPACING*3) + db.aurabar.spacing)
-		auraBars:SetAnchors()
-	else
-		if frame:IsElementEnabled("AuraBars") then
-			frame:DisableElement("AuraBars")
-			auraBars:Hide()
+		if bars.Holder then
+			E:DisableMover(bars.Holder.mover.name)
 		end
 	end
 end
 
-local huge = math.huge
-function UF.SortAuraBarReverse(a, b)
-	local compa, compb = a.noTime and huge or a.expirationTime, b.noTime and huge or b.expirationTime
-	return compa < compb
+function UF:PreUpdate_AuraBars()
+	self.width = max(1, (self.detachedWidth or self:GetWidth()) - self.xOffset - self.border)
 end
 
-function UF.SortAuraBarDuration(a, b)
-	local compa, compb = a.noTime and huge or a.duration, b.noTime and huge or b.duration
-	return compa > compb
-end
-
-function UF.SortAuraBarDurationReverse(a, b)
-	local compa, compb = a.noTime and huge or a.duration, b.noTime and huge or b.duration
-	return compa < compb
-end
-
-function UF.SortAuraBarName(a, b)
-	return a.name > b.name
+function UF:PostUpdate_AuraBars()
+	local visible = self.visibleAuras -- other bars can be attached to these, so keep the height of what is shown
+	self:Height(visible > 0 and (self.yOffset + self.border + (visible * self.height) + ((visible - 1) * self.spacing)) or 1)
 end
 
 function UF:CheckFilter(name, caster, spellID, isFriend, isPlayer, isUnit, allowDuration, noDuration, canDispell, ...)
@@ -202,7 +225,7 @@ function UF:CheckFilter(name, caster, spellID, isFriend, isPlayer, isUnit, allow
 				local spell = spellList and (spellList[spellID] or spellList[name])
 
 				if filterType and (filterType == "Whitelist") and (spell and spell.enable) and allowDuration then
-					return true, spell.priority -- this is the only difference from auarbars code
+					return true, spell.priority
 				elseif filterType and (filterType == "Blacklist") and (spell and spell.enable) then
 					return false
 				end
@@ -231,65 +254,44 @@ function UF:CheckFilter(name, caster, spellID, isFriend, isPlayer, isUnit, allow
 	end
 end
 
-function UF:AuraBarFilter(unit, name, _, _, _, debuffType, duration, _, unitCaster, isStealable, _, spellID)
-	if not self.db then return end
-	local db = self.db.aurabar
+function UF:PostUpdateBar_AuraBars(_, bar, _, _, _, _, debuffType) -- unit, bar, index, position, duration, expiration, debuffType, isStealable
+	local spellID, spellName = bar.spellID, bar.spell
+	local auraColors = E.global.unitframe.AuraBarColors
+	local custom = auraColors[spellID] or auraColors[spellName]
+	local colors = custom and custom.enable and custom.color
 
-	if not name then return nil end
-	local filterCheck, isUnit, isFriend, isPlayer, canDispell, allowDuration, noDuration
-	local auraType = UnitIsFriend("player", unit) and db.friendlyAuraType or db.enemyAuraType
-
-	if db.priority ~= "" then
-		noDuration = (not duration or duration == 0)
-		isFriend = unit and UnitIsFriend("player", unit) and not UnitCanAttack("player", unit)
-		isPlayer = (unitCaster == "player" or unitCaster == "vehicle")
-		isUnit = unit and unitCaster and UnitIsUnit(unit, unitCaster)
-		canDispell = (auraType == "HELPFUL" and isStealable) or (auraType == "HARMFUL" and debuffType and E:IsDispellableByMe(debuffType))
-		allowDuration = noDuration or (duration and (duration > 0) and (db.maxDuration == 0 or duration <= db.maxDuration) and (db.minDuration == 0 or duration >= db.minDuration))
-		filterCheck = UF:CheckFilter(name, unitCaster, spellID, isFriend, isPlayer, isUnit, allowDuration, noDuration, canDispell, strsplit(",", db.priority))
-	else
-		filterCheck = true -- Allow all auras to be shown when the filter list is empty
+	if not colors and UF.db.colors.auraBarTurtle and (E.global.unitframe.aurafilters.TurtleBuffs.spells[spellID] or E.global.unitframe.aurafilters.TurtleBuffs.spells[spellName]) then
+		colors = UF.db.colors.auraBarTurtleColor
 	end
 
-	return filterCheck
-end
-
-function UF:ColorizeAuraBars()
-	local bars = self.bars
-	for index = 1, #bars do
-		local frame = bars[index]
-		if not frame:IsVisible() then break end
-
-		local sb = frame.statusBar
-		local spellName = sb.aura.name
-		local spellID = sb.aura.spellID
-		local colors = E.global.unitframe.AuraBarColors[spellID] or E.global.unitframe.AuraBarColors[tostring(spellID)] or E.global.unitframe.AuraBarColors[spellName]
-
-		sb.custom_backdrop = UF.db.colors.customaurabarbackdrop and UF.db.colors.aurabar_backdrop
-		if E.db.unitframe.colors.auraBarTurtle and (E.global.unitframe.aurafilters.TurtleBuffs.spells[spellID] or E.global.unitframe.aurafilters.TurtleBuffs.spells[spellName]) and not colors then
-			colors = E.db.unitframe.colors.auraBarTurtleColor
-		end
-
-		if sb.bg then
-			if (UF.db.colors.transparentAurabars and not sb.isTransparent) or (sb.isTransparent and (not UF.db.colors.transparentAurabars or sb.invertColors ~= UF.db.colors.invertAurabars)) then
-				UF:ToggleTransparentStatusBar(UF.db.colors.transparentAurabars, sb, sb.bg, nil, UF.db.colors.invertAurabars)
-			else
-				local sbTexture = sb:GetStatusBarTexture()
-				if not sb.bg:GetTexture() then UF:Update_StatusBar(sb.bg, sbTexture:GetTexture()) end
-
-				UF:SetStatusBarBackdropPoints(sb, sbTexture, sb.bg)
-			end
-		end
-
-		if colors then
-			sb:SetStatusBarColor(colors.r, colors.g, colors.b)
-
-			if not sb.hookedColor then
-				UF.UpdateBackdropTextureColor(sb, colors.r, colors.g, colors.b)
-			end
+	if not colors then
+		if bar.filter == "HARMFUL" then
+			colors = (UF.db.colors.auraBarByType and debuffType ~= "none" and DebuffTypeColor[debuffType]) or self.debuffColor
 		else
-			local r, g, b = sb:GetStatusBarColor()
-			UF.UpdateBackdropTextureColor(sb, r, g, b)
+			colors = self.buffColor
 		end
+	end
+
+	local text = (self.db and self.db.abbrevName and E.TagFunctions.Abbrev(spellName)) or spellName
+	if bar.count > 1 then
+		bar.nameText:SetFormattedText("[%d] %s", bar.count, text)
+	else
+		bar.nameText:SetText(text)
+	end
+
+	bar.custom_backdrop = UF.db.colors.customaurabarbackdrop and UF.db.colors.aurabar_backdrop
+
+	if (UF.db.colors.transparentAurabars and not bar.isTransparent) or (bar.isTransparent and (not UF.db.colors.transparentAurabars or bar.invertColors ~= UF.db.colors.invertAurabars)) then
+		UF:ToggleTransparentStatusBar(UF.db.colors.transparentAurabars, bar, bar.bg, nil, UF.db.colors.invertAurabars, self.reverseFill)
+	elseif not bar.bg:GetTexture() then
+		UF:Update_StatusBar(bar.bg, UF.db.colors.transparentAurabars and E.media.blankTex or LSM:Fetch("statusbar", UF.db.statusbar))
+	end
+
+	UF:SetStatusBarBackdropPoints(bar, self.reverseFill and bar.ReverseTexture or bar:GetStatusBarTexture(), bar.bg, nil, self.reverseFill)
+
+	bar:SetStatusBarColor(colors.r, colors.g, colors.b)
+
+	if not bar.hookedColor then
+		UF.UpdateBackdropTextureColor(bar, colors.r, colors.g, colors.b)
 	end
 end
