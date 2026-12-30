@@ -1375,6 +1375,10 @@ end
 
 function E:ConvertAuraSorting() -- the options saved Name, which never sorted anything
 	for _, db in pairs(E.db.unitframe.units) do
+		if db.groupBy == 'Name' then
+			db.groupBy = 'NAME'
+		end
+
 		for _, auraType in ipairs({'buffs','debuffs'}) do
 			if db[auraType] and db[auraType].sortMethod == 'Name' then
 				db[auraType].sortMethod = 'NAME'

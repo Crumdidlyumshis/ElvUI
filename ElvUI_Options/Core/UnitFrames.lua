@@ -766,6 +766,12 @@ local function GetOptionsTable_Power(hasDetatchOption, updateFunc, groupName, nu
 	config.args.generalGroup.args.height = ACH:Range(L["Height"], nil, 7, { min = minBarHeight, max = 50, step = 1 })
 	config.args.generalGroup.args.offset = ACH:Range(L["Offset"], L["Offset of the powerbar to the healthbar, set to 0 to disable."], 8, { min = 0, max = 20, step = 1 })
 
+	config.args.generalGroup.args.visibilityGroup = ACH:Group(L["Visibility"], nil, 30)
+	config.args.generalGroup.args.visibilityGroup.args.onlyHealer = ACH:Toggle(L["Only Healer"], nil, 1, nil, nil, nil, nil, nil, nil, groupName == 'raidpet' or groupName == 'pet')
+	config.args.generalGroup.args.visibilityGroup.args.autoHide = ACH:Toggle(L["Auto-Hide"], nil, 2)
+	config.args.generalGroup.args.visibilityGroup.args.notInCombat = ACH:Toggle(L["Hide Out of Combat"], nil, 3)
+	config.args.generalGroup.args.visibilityGroup.inline = true
+
 	config.args.configureButton = ACH:Execute(L["Coloring"], L["This opens the UnitFrames Color settings. These settings affect all unitframes."], 20, function() ACD:SelectGroup('ElvUI', 'unitframe', 'allColorsGroup', 'powerGroup') end)
 
 	if hasDetatchOption then
@@ -974,11 +980,30 @@ local function GetOptionsTable_GeneralGroup(updateFunc, groupName, numUnits)
 		config.args.sortingGroup.args.raidWideSorting = ACH:Toggle(L["Raid-Wide Sorting"], L["Enabling this allows raid-wide sorting however you will not be able to distinguish between groups."], 1)
 		config.args.sortingGroup.args.invertGroupingOrder = ACH:Toggle(L["Invert Grouping Order"], L["Enabling this inverts the grouping order when the raid is not full, this will reverse the direction it starts from."], 2, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].raidWideSorting end)
 		config.args.sortingGroup.args.startFromCenter = ACH:Toggle(L["Start Near Center"], L["The initial group will start near the center and grow out."], 3, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].raidWideSorting end)
-		config.args.sortingGroup.args.groupBy = ACH:Select(L["Group By"], L["Set the order that the group will sort."], 4, { CLASS = L["CLASS"], Name = L["Name"], MTMA = L["Main Tanks / Main Assist"], GROUP = L["GROUP"] })
+		config.args.sortingGroup.args.groupBy = ACH:Select(L["Group By"], L["Set the order that the group will sort."], 4, { CLASS = L["CLASS"], NAME = L["Name"], MTMA = L["Main Tanks / Main Assist"], GROUP = L["GROUP"], INDEX = L["Index"] })
 		config.args.sortingGroup.args.sortDir = ACH:Select(L["Sort Direction"], L["Defines the sort order of the selected sort method."], 5, { ASC = L["Ascending"], DESC = L["Descending"] })
+		config.args.sortingGroup.args.sortMethod = ACH:Select(L["Sort Method"], nil, 6, { NAME = L["Name"], INDEX = L["Index"] }, nil, nil, function() local db = E.db.unitframe.units[groupName] return db.sortMethod or (db.groupBy == 'GROUP' and 'INDEX' or 'NAME') end, nil, nil, function() local groupBy = E.db.unitframe.units[groupName].groupBy return groupBy == 'INDEX' or groupBy == 'NAME' or groupBy == 'PETNAME' end)
+
+		local function SetClassOrder(info, value) -- the class gets swapped, so none of them can go missing
+			local db = E.db.unitframe.units[groupName]
+			for i = 1, C.Values.NUM_CLASSES do
+				if db['CLASS'..i] == value then
+					db['CLASS'..i] = db[info[#info]]
+				end
+			end
+
+			HeaderUpdate(info, value)
+		end
+
+		config.args.sortingGroup.args.classSetup = ACH:Group(L["Class Order"], nil, 500, nil, nil, nil, nil, function() return E.db.unitframe.units[groupName].groupBy ~= 'CLASS' end)
+		config.args.sortingGroup.args.classSetup.inline = true
+
+		for i = 1, C.Values.NUM_CLASSES do
+			config.args.sortingGroup.args.classSetup.args['CLASS'..i] = ACH:Select(' ', nil, i, C.ClassTable, nil, nil, nil, SetClassOrder)
+		end
 
 		if groupName == 'raidpet' then
-			config.args.sortingGroup.args.groupBy.values = { Name = L["Owners Name"], PETNAME = L["Pet Name"], GROUP = L["GROUP"] }
+			config.args.sortingGroup.args.groupBy.values = { NAME = L["Owners Name"], PETNAME = L["Pet Name"], GROUP = L["GROUP"] }
 		end
 	else
 		config.args.positionsGroup.inline = true -- inline for others

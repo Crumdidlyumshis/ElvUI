@@ -7,6 +7,7 @@ local _G = _G
 local select, pairs, type, unpack, assert, tostring = select, pairs, type, unpack, assert, tostring
 local tremove, tinsert = table.remove, table.insert
 local find, gsub, format = string.find, string.gsub, string.format
+local strjoin = strjoin
 
 local hooksecurefunc = hooksecurefunc
 local CreateFrame = CreateFrame
@@ -54,15 +55,22 @@ UF.instanceMapIDs = {
 	[483] = 15,
 }
 
+local function GetSorting(header, sortMethod)
+	local db = UF.db.units[header.groupName]
+	return (db and db.sortMethod) or sortMethod, db
+end
+
 UF.headerGroupBy = {
 	["CLASS"] = function(header)
-		header:SetAttribute("groupingOrder", "DEATHKNIGHT,DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARLOCK,WARRIOR")
-		header:SetAttribute("sortMethod", "NAME")
+		local sortMethod, db = GetSorting(header, "NAME")
+		local groupingOrder = db and db.CLASS1 and strjoin(",", db.CLASS1, db.CLASS2, db.CLASS3, db.CLASS4, db.CLASS5, db.CLASS6, db.CLASS7, db.CLASS8, db.CLASS9, db.CLASS10)
+		header:SetAttribute("groupingOrder", groupingOrder or "DEATHKNIGHT,DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARLOCK,WARRIOR")
+		header:SetAttribute("sortMethod", sortMethod)
 		header:SetAttribute("groupBy", "CLASS")
 	end,
 	["MTMA"] = function(header)
 		header:SetAttribute("groupingOrder", "MAINTANK,MAINASSIST,NONE")
-		header:SetAttribute("sortMethod", "NAME")
+		header:SetAttribute("sortMethod", (GetSorting(header, "NAME")))
 		header:SetAttribute("groupBy", "ROLE")
 	end,
 	["NAME"] = function(header)
@@ -72,7 +80,7 @@ UF.headerGroupBy = {
 	end,
 	["GROUP"] = function(header)
 		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
-		header:SetAttribute("sortMethod", "INDEX")
+		header:SetAttribute("sortMethod", (GetSorting(header, "INDEX")))
 		header:SetAttribute("groupBy", "GROUP")
 	end,
 	["PETNAME"] = function(header)
@@ -80,6 +88,11 @@ UF.headerGroupBy = {
 		header:SetAttribute("sortMethod", "NAME")
 		header:SetAttribute("groupBy", nil)
 		header:SetAttribute("filterOnPet", true) --This is the line that matters. Without this, it sorts based on the owners name
+	end,
+	["INDEX"] = function(header)
+		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
+		header:SetAttribute("sortMethod", "INDEX")
+		header:SetAttribute("groupBy", nil)
 	end,
 }
 

@@ -4509,7 +4509,19 @@ for _, unit in next, {"player", "target", "focus", "pet", "boss", "arena", "part
 end
 P.unitframe.units.boss.castbar.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
 
+for _, unit in next, {"party", "raid", "raid40", "raidpet"} do
+	for i, classTag in next, {"DEATHKNIGHT", "DRUID", "HUNTER", "MAGE", "PALADIN", "PRIEST", "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR"} do
+		P.unitframe.units[unit]["CLASS"..i] = classTag
+	end
+end
+
 for _, db in next, P.unitframe.units do
+	if db.power then
+		db.power.autoHide = false
+		db.power.onlyHealer = false
+		db.power.notInCombat = false
+	end
+
 	for _, auraType in next, {"buffs", "debuffs"} do
 		local auras = db[auraType]
 		if auras then

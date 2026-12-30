@@ -1228,6 +1228,7 @@ L["On Me"] = true
 L["On Pet"] = true
 L["On screen positions for different elements."] = true
 L["Only Free Slots"] = true
+L["Only Healer"] = true
 L["Only highlight the aura that originated from you and not others."] = true
 L["Only load nameplates for units within this range."] = true
 L["Only Low"] = true
