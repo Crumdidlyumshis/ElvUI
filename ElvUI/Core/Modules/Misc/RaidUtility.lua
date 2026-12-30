@@ -23,7 +23,6 @@ local SendChatMessage = SendChatMessage
 local SecureHandlerSetFrameRef = SecureHandlerSetFrameRef
 local SecureHandler_OnClick = SecureHandler_OnClick
 local ToggleFriendsFrame = ToggleFriendsFrame
-local UnitGroupRolesAssigned = UnitGroupRolesAssigned
 local SetDungeonDifficulty = SetDungeonDifficulty
 local SetRaidDifficulty = SetRaidDifficulty
 local SetRaidTarget = SetRaidTarget
@@ -35,6 +34,7 @@ local UnitName = UnitName
 local IsInGroup = LC.IsInGroup
 local IsInRaid = LC.IsInRaid
 local GetNumGroupMembers = LC.GetNumGroupMembers
+local UnitGroupRolesAssigned = LC.UnitGroupRolesAssigned
 local UnitIsGroupLeader = LC.UnitIsGroupLeader
 local UnitIsGroupAssistant = LC.UnitIsGroupAssistant
 
@@ -317,8 +317,10 @@ function RU:CreateRoleIcons()
 	RoleIcons:Size(PANEL_WIDTH * 0.4, BUTTON_HEIGHT + 8)
 	RoleIcons:SetTemplate('Transparent')
 	RoleIcons:RegisterEvent('PLAYER_ENTERING_WORLD')
+	RoleIcons:RegisterEvent('PARTY_MEMBERS_CHANGED')
 	RoleIcons:RegisterEvent('RAID_ROSTER_UPDATE')
 	RoleIcons:SetScript('OnEvent', RU.OnEvent_RoleIcons)
+	RoleIcons:SetScript('OnShow', RU.UpdateRoleCount)
 	RoleIcons.icons = {}
 
 	for i, data in next, roles do
@@ -621,9 +623,13 @@ function RU:RoleIcons_AddNames(tbl, name, unitClass)
 	tinsert(tbl, format('|cff%02x%02x%02x%s', color.r * 255, color.g * 255, color.b * 255, gsub(name, '%-.+', '*')))
 end
 
+function RU:GetUnitRole(unit)
+	return (GetPartyAssignment('MAINTANK', unit) and 'TANK') or UnitGroupRolesAssigned(unit)
+end
+
 function RU:RoleIcons_AddPartyUnit(unit, iconRole)
 	local name = UnitExists(unit) and UnitName(unit)
-	local unitRole = name and UnitGroupRolesAssigned(unit)
+	local unitRole = name and RU:GetUnitRole(unit)
 	if unitRole == iconRole then
 		local _, unitClass = UnitClass(unit)
 		RU:RoleIcons_AddNames(roleRoster[0], name, unitClass)
@@ -633,6 +639,8 @@ end
 -- Credits oRA3 for the RoleIcons
 function RU:OnEnter_Role()
 	wipe(roleRoster)
+
+	RU:UpdateRoleCount() -- talents can be known later than the roster
 
 	for i = 0, NUM_RAID_GROUPS do -- use 0 for party
 		roleRoster[i] = {}
@@ -647,9 +655,7 @@ function RU:OnEnter_Role()
 	for i = 1, GetNumGroupMembers() do
 		if isRaid then
 			local name, _, group, _, _, unitClass = GetRaidRosterInfo(i)
-			local tankCount, healCount, damageCount = RU:GetRoleCount()
-			local unitRole = (tankCount > 0 and 'TANK') or (healCount > 0 and 'HEALER') or (damageCount > 0 and 'DAMAGER')
-
+			local unitRole = name and RU:GetUnitRole('raid'..i)
 			if name and unitRole == iconRole then
 				RU:RoleIcons_AddNames(roleRoster[group], name, unitClass)
 			end
@@ -704,29 +710,33 @@ function RU:PositionSections()
 	RU:ReanchorSection(_G.RaidUtilityRoleIcons, bottom, _G.RaidUtilityTargetIcons)
 end
 
+function RU:UpdateRoleCount()
+	wipe(roleCount)
+
+	-- lets populate the counter
+	local isRaid = IsInRaid()
+	for i = 1, GetNumGroupMembers() do
+		local role = RU:GetUnitRole((isRaid and 'raid' or 'party')..i)
+		roleCount[role] = (roleCount[role] or 0) + 1
+	end
+
+	-- we only need to add this when not in a raid
+	if IsInGroup() and not isRaid then
+		local myrole = RU:GetUnitRole('player')
+		roleCount[myrole] = (roleCount[myrole] or 0) + 1
+	end
+
+	-- update the text
+	for role, icon in next, _G.RaidUtilityRoleIcons.icons do
+		icon.count:SetText(roleCount[role] or 0)
+	end
+end
+
 function RU:OnEvent_RoleIcons(event)
 	RU:PositionSections()
 
 	if event ~= 'PLAYER_ENTERING_WORLD' then
-		wipe(roleCount)
-
-		-- lets populate the counter
-		for _, role in next, E.GroupRoles do
-			if role ~= 'NONE' then
-				roleCount[role] = (roleCount[role] or 0) + 1
-			end
-		end
-
-		-- we only need to add this when not in a raid
-		local myrole = IsInGroup() and not IsInRaid() and E.myrole
-		if myrole and myrole ~= 'NONE' then
-			roleCount[myrole] = (roleCount[myrole] or 0) + 1
-		end
-
-		-- update the text
-		for role, icon in next, _G.RaidUtilityRoleIcons.icons do
-			icon.count:SetText(roleCount[role] or 0)
-		end
+		RU:UpdateRoleCount()
 	end
 end
 
