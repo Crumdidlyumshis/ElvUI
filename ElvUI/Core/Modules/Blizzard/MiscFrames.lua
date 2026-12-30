@@ -12,6 +12,10 @@ local KnowledgeBaseFrame_OnEvent = KnowledgeBaseFrame_OnEvent
 
 local MINIMAPPING_FADE_TIMER = MINIMAPPING_FADE_TIMER
 
+function BL:UpdateDurabilityScale()
+	_G.DurabilityFrame:SetScale(E.db.general.durabilityScale or 0.6)
+end
+
 function BL:HandleMiscFrames()
     -- disable the annoying one line popup about the knowledge base being disabled
 	KBArticle_BeginLoading = E.noop
@@ -54,7 +58,7 @@ function BL:HandleMiscFrames()
 
 	-- durability frame
 	_G.DurabilityFrame:SetFrameStrata('HIGH')
-	_G.DurabilityFrame:SetScale(0.6)
+	BL:UpdateDurabilityScale()
 
 	_G.DurabilityWeapon:Point('RIGHT', _G.DurabilityWrists, 'LEFT', 6, 0)
 	_G.DurabilityShield:Point('LEFT', _G.DurabilityWrists, 'RIGHT', -6, 10)
