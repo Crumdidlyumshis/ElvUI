@@ -90,18 +90,18 @@ function UF:UpdateAuraWatch(frame, petOverride, db)
 
 	--CLEAR CACHE
 	if auras.icons then
-		for i = 1, #auras.icons do
+		for id, icon in pairs(auras.icons) do
 			local matchFound = false
 			for j = 1, #buffs do
-				if buffs[j].id and buffs[j].id == auras.icons[i] then
+				if buffs[j].id and buffs[j].id == id then
 					matchFound = true
 					break
 				end
 			end
 
 			if not matchFound then
-				auras.icons[i]:Hide()
-				auras.icons[i] = nil
+				icon:Hide()
+				auras.icons[id] = nil
 			end
 		end
 	end
