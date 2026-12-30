@@ -17,6 +17,7 @@ function UF:Construct_PlayerFrame(frame)
 	frame.Health.frequentUpdates = true
 	frame.Power = self:Construct_PowerBar(frame, true, true, "LEFT")
 	frame.Power.frequentUpdates = true
+	frame.PowerPrediction = self:Construct_PowerPrediction(frame) -- must be AFTER Power
 	frame.Name = self:Construct_NameText(frame)
 	frame.Portrait3D = self:Construct_Portrait(frame, "model")
 	frame.Portrait2D = self:Construct_Portrait(frame, "texture")
@@ -133,6 +134,7 @@ function UF:Update_PlayerFrame(frame, db)
 
 	--Power
 	UF:Configure_Power(frame)
+	UF:Configure_PowerPrediction(frame)
 
 	--Portrait
 	UF:Configure_Portrait(frame)

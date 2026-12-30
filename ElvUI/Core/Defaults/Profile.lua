@@ -1644,6 +1644,10 @@ P.unitframe = {
 			overhealabsorbs = {r = 1, g = 0, b = 0, a = 0.25},
 			maxOverflow = 0,
 		},
+		powerPrediction = {
+			enable = false,
+			color = {r = 1, g = 0.2, b = 0.2, a = 1},
+		},
 		classResources = {
 			comboPoints = {
 				[1] = {r = 0.69, g = 0.31, b = 0.31},
@@ -1731,6 +1735,7 @@ P.unitframe = {
 				height = 10,
 				offset = 0,
 				position = "RIGHT",
+				powerPrediction = false,
 				hideonnpc = false,
 				xOffset = -2,
 				yOffset = 0,

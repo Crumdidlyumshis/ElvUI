@@ -3,7 +3,7 @@ local UF = E:GetModule("UnitFrames")
 local ElvUF = E.oUF
 local LC = E.Libs.Compat
 
-local random = random
+local min, random = min, random
 
 local CreateFrame = CreateFrame
 local UnitPowerType = UnitPowerType
@@ -28,6 +28,18 @@ function UF:PowerBar_PostVisibility(power, frame)
 
 		if frame.HealCommBar then
 			UF:Configure_HealComm(frame)
+		end
+	end
+end
+
+function UF:PowerBar_SetStatusBarColor(r, g, b)
+	local frame = self.origParent or self:GetParent()
+	if frame and frame.PowerPrediction and frame.PowerPrediction.mainBar then
+		if UF and UF.db and UF.db.colors and UF.db.colors.powerPrediction and UF.db.colors.powerPrediction.enable then
+			local color = UF.db.colors.powerPrediction.color
+			frame.PowerPrediction.mainBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
+		else
+			frame.PowerPrediction.mainBar:SetStatusBarColor(min(r * 1.25, 1), min(g * 1.25, 1), min(b * 1.25, 1))
 		end
 	end
 end
