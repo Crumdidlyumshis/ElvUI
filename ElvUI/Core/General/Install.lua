@@ -918,7 +918,10 @@ function E:LayoutNormal()
 		-- E.db.nameplates.units.ENEMY_PLAYER.portrait.xOffset = 0
 		-- E.db.nameplates.units.ENEMY_PLAYER.portrait.yOffset = 0
 		--UnitFrames
-		E.db.unitframe.smoothbars = true
+		for _, unit in pairs(E.db.unitframe.units) do
+			if unit.health then unit.health.smoothbars = true end
+			if unit.power then unit.power.smoothbars = true end
+		end
 		E.db.unitframe.thinBorders = true
 		--Player
 		E.db.unitframe.units.player.aurabar.height = 26

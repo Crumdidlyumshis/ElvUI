@@ -36,6 +36,10 @@ function UF:Construct_PartyFrames()
 			self.childType = "target"
 		end
 
+		if self.childType == "pet" then
+			self.HealCommBar = UF:Construct_HealComm(self)
+		end
+
 		self.unitframeType = "party"..self.childType
 	else
 		self.Health = UF:Construct_HealthBar(self, true, true, "RIGHT")
@@ -55,6 +59,7 @@ function UF:Construct_PartyFrames()
 		self.ResurrectIndicator = UF:Construct_ResurrectionIcon(self)
 		self.GroupRoleIndicator = UF:Construct_RoleIcon(self)
 		self.RaidRoleFramesAnchor = UF:Construct_RaidRoleFrames(self)
+		self.CombatIndicator = UF:Construct_CombatIndicator(self)
 		self.MouseGlow = UF:Construct_MouseGlow(self)
 		self.TargetGlow = UF:Construct_TargetGlow(self)
 		self.FocusGlow = UF:Construct_FocusGlow(self)
@@ -135,9 +140,9 @@ function UF:Update_PartyFrames(frame, db)
 		frame.db = db
 	end
 
-	frame.Portrait = frame.Portrait or (db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D)
+	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
 	frame.colors = ElvUF.colors
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	UF:RegisterForClicks(frame, db)
 
 	do
 		if self.thinBorders then
@@ -226,7 +231,11 @@ function UF:Update_PartyFrames(frame, db)
 		frame.Health.colorPetByUnitClass = frame.childType == "pet" and childDB.colorPetByUnitClass
 		UF:Configure_HealthBar(frame)
 
-		UF:Configure_RaidIcon(frame)
+		UF:Configure_RaidIcon(frame, childDB)
+
+		if frame.childType == "pet" then
+			UF:Configure_HealComm(frame, childDB.healPrediction)
+		end
 
 		--Name
 		UF:UpdateNameSettings(frame, frame.childType)
@@ -270,6 +279,8 @@ function UF:Update_PartyFrames(frame, db)
 		UF:Configure_GPS(frame)
 
 		UF:Configure_RaidRoleIcons(frame)
+
+		UF:Configure_CombatIndicator(frame)
 
 		UF:UpdateAuraWatch(frame)
 

@@ -33,6 +33,7 @@ function UF:Construct_FocusFrame(frame)
 	frame.DebuffHighlight = self:Construct_DebuffHighlight(frame)
 	frame.Fader = self:Construct_Fader()
 	frame.Cutaway = self:Construct_Cutaway(frame)
+	frame.CombatIndicator = self:Construct_CombatIndicator(frame)
 
 	frame.customTexts = {}
 	frame:Point("BOTTOM", E.UIParent, "BOTTOM", 342, 59)
@@ -71,8 +72,8 @@ function UF:Update_FocusFrame(frame, db)
 		frame.VARIABLES_SET = true
 	end
 
-	frame.Portrait = frame.Portrait or (db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D)
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	UF:RegisterForClicks(frame, db)
 	frame.colors = ElvUF.colors
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	_G[frame:GetName().."Mover"]:Size(frame:GetSize())
@@ -111,6 +112,9 @@ function UF:Update_FocusFrame(frame, db)
 
 	--Cutaway
 	UF:Configure_Cutaway(frame)
+
+	--Combat Icon
+	UF:Configure_CombatIndicator(frame)
 
 	--OverHealing
 	UF:Configure_HealComm(frame)

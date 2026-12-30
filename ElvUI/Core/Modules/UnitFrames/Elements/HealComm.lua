@@ -67,8 +67,46 @@ function UF:Construct_HealComm(frame)
 	return healPrediction
 end
 
-function UF:Configure_HealComm(frame)
-	if frame.db.healPrediction and frame.db.healPrediction.enable then
+local healPoints = { -- previous texture, reversed uses the opposite side
+	HORIZONTAL = {
+		TOP = {"TOPLEFT", "TOPRIGHT"},
+		BOTTOM = {"BOTTOMLEFT", "BOTTOMRIGHT"},
+		CENTER = {"LEFT", "RIGHT"}
+	},
+	VERTICAL = { -- height is really the width here
+		TOP = {"BOTTOMLEFT", "TOPLEFT"},
+		BOTTOM = {"BOTTOMRIGHT", "TOPRIGHT"},
+		CENTER = {"BOTTOM", "TOP"}
+	}
+}
+
+function UF:SetSize_HealComm(frame, db)
+	local health = frame.Health
+	local pred = frame.HealCommBar
+	local width, height = health:GetSize()
+
+	-- fallback just incase, can happen on profile switching
+	if not width or width <= 0 then width = health.WIDTH end
+	if not height or height <= 0 then height = health.HEIGHT end
+
+	local barSize = db.height or -1
+	if health:GetOrientation() == "HORIZONTAL" then
+		if barSize == -1 or barSize > height then barSize = height end
+
+		pred.myBar:SetSize(width, barSize)
+		pred.otherBar:SetSize(width, barSize)
+	else
+		if barSize == -1 or barSize > width then barSize = width end
+
+		pred.myBar:SetSize(barSize, height)
+		pred.otherBar:SetSize(barSize, height)
+	end
+end
+
+function UF:Configure_HealComm(frame, db) -- db is only used by the party pets
+	if not db then db = frame.db.healPrediction end
+
+	if db and db.enable then
 		local healPrediction = frame.HealCommBar
 		local myBar = healPrediction.myBar
 		local otherBar = healPrediction.otherBar
@@ -83,47 +121,21 @@ function UF:Configure_HealComm(frame)
 			frame:EnableElement("HealComm4")
 		end
 
-		if frame.db.health then
-			local health = frame.Health
-			local orientation = frame.db.health.orientation or health:GetOrientation()
+		local health = frame.Health
+		local orientation = health:GetOrientation()
 
-			myBar:SetOrientation(orientation)
-			otherBar:SetOrientation(orientation)
+		myBar:SetOrientation(orientation)
+		otherBar:SetOrientation(orientation)
 
-			if orientation == "HORIZONTAL" then
-				local width = health:GetWidth()
-				width = (width > 0 and width) or health.WIDTH
-				local healthTexture = health:GetStatusBarTexture()
+		UF:SetReverseFill(myBar, health.reverseFill)
+		UF:SetReverseFill(otherBar, health.reverseFill)
 
-				myBar:Size(width, 0)
-				myBar:ClearAllPoints()
-				myBar:Point("TOP", health, "TOP")
-				myBar:Point("BOTTOM", health, "BOTTOM")
-				myBar:Point("LEFT", healthTexture, "RIGHT")
+		local points = healPoints[orientation][db.anchorPoint] or healPoints[orientation].BOTTOM
+		healPrediction.point1 = health.reverseFill and points[2] or points[1]
+		healPrediction.point2 = health.reverseFill and points[1] or points[2]
 
-				otherBar:Size(width, 0)
-				otherBar:ClearAllPoints()
-				otherBar:Point("TOP", health, "TOP")
-				otherBar:Point("BOTTOM", health, "BOTTOM")
-				otherBar:Point("LEFT", myBar:GetStatusBarTexture(), "RIGHT")
-			else
-				local height = health:GetHeight()
-				height = (height > 0 and height) or health.HEIGHT
-				local healthTexture = health:GetStatusBarTexture()
-
-				myBar:Size(0, height)
-				myBar:ClearAllPoints()
-				myBar:Point("LEFT", health, "LEFT")
-				myBar:Point("RIGHT", health, "RIGHT")
-				myBar:Point("BOTTOM", healthTexture, "TOP")
-
-				otherBar:Size(0, height)
-				otherBar:ClearAllPoints()
-				otherBar:Point("LEFT", health, "LEFT")
-				otherBar:Point("RIGHT", health, "RIGHT")
-				otherBar:Point("BOTTOM", myBar:GetStatusBarTexture(), "TOP")
-			end
-		end
+		UF:SetSize_HealComm(frame, db)
+		UF.UpdateHealComm(healPrediction, nil, myBar:GetValue(), otherBar:GetValue())
 
 		myBar:SetStatusBarColor(c.personal.r, c.personal.g, c.personal.b, c.personal.a)
 		otherBar:SetStatusBarColor(c.others.r, c.others.g, c.others.b, c.others.a)
@@ -132,36 +144,21 @@ function UF:Configure_HealComm(frame)
 	end
 end
 
-local function UpdateFillBar(frame, previousTexture, bar, amount)
+local function UpdateFillBar(pred, previousTexture, bar, amount)
 	if amount == 0 then
 		bar:Hide()
 		return previousTexture
 	end
 
-	local orientation = frame:GetOrientation()
 	bar:ClearAllPoints()
-	if orientation == "HORIZONTAL" then
-		bar:SetPoint("TOPLEFT", previousTexture, "TOPRIGHT")
-		bar:SetPoint("BOTTOMLEFT", previousTexture, "BOTTOMRIGHT")
-	else
-		bar:SetPoint("BOTTOMRIGHT", previousTexture, "TOPRIGHT")
-		bar:SetPoint("BOTTOMLEFT", previousTexture, "TOPLEFT")
-	end
+	bar:SetPoint(pred.point1, previousTexture, pred.point2)
 
-	local totalWidth, totalHeight = frame:GetSize()
-	if orientation == "HORIZONTAL" then
-		bar:Width(totalWidth)
-	else
-		bar:Height(totalHeight)
-	end
-
-	return bar:GetStatusBarTexture()
+	return UF:GetFillTexture(bar)
 end
 
 function UF:UpdateHealComm(_, myIncomingHeal, allIncomingHeal)
-	local health = self.health
-	local previousTexture = health:GetStatusBarTexture()
+	if not self.point1 then return end
 
-	previousTexture = UpdateFillBar(health, previousTexture, self.myBar, myIncomingHeal)
-	UpdateFillBar(health, previousTexture, self.otherBar, allIncomingHeal)
+	local previousTexture = UpdateFillBar(self, UF:GetFillTexture(self.health), self.myBar, myIncomingHeal)
+	UpdateFillBar(self, previousTexture, self.otherBar, allIncomingHeal)
 end

@@ -30,6 +30,7 @@ function UF:Construct_PetFrame(frame)
 	frame.FocusGlow = self:Construct_FocusGlow(frame)
 	frame.Fader = self:Construct_Fader()
 	frame.Cutaway = self:Construct_Cutaway(frame)
+	frame.RaidTargetIndicator = self:Construct_RaidIcon(frame)
 
 	frame.customTexts = {}
 	frame:Point("BOTTOM", E.UIParent, "BOTTOM", -342, 100)
@@ -72,8 +73,8 @@ function UF:Update_PetFrame(frame, db)
 	end
 
 	frame.colors = ElvUF.colors
-	frame.Portrait = frame.Portrait or (db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D)
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	UF:RegisterForClicks(frame, db)
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	_G[frame:GetName().."Mover"]:Size(frame:GetSize())
 
@@ -106,6 +107,9 @@ function UF:Update_PetFrame(frame, db)
 
 	--Cutaway
 	UF:Configure_Cutaway(frame)
+
+	--Raid Icon
+	UF:Configure_RaidIcon(frame)
 
 	--Castbar
 	UF:Configure_Castbar(frame)

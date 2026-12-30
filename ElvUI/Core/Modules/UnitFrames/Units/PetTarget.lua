@@ -20,6 +20,8 @@ function UF:Construct_PetTargetFrame(frame)
 	frame.FocusGlow = self:Construct_FocusGlow(frame)
 	frame.Fader = self:Construct_Fader()
 	frame.Cutaway = self:Construct_Cutaway(frame)
+	frame.HealCommBar = self:Construct_HealComm(frame)
+	frame.RaidTargetIndicator = self:Construct_RaidIcon(frame)
 
 	frame.customTexts = {}
 	frame:Point("BOTTOM", ElvUF_Pet, "TOP", 0, 7)
@@ -59,8 +61,8 @@ function UF:Update_PetTargetFrame(frame, db)
 	end
 
 	frame.colors = ElvUF.colors
-	frame.Portrait = frame.Portrait or (db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D)
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	UF:RegisterForClicks(frame, db)
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	_G[frame:GetName().."Mover"]:Size(frame:GetSize())
 
@@ -91,6 +93,12 @@ function UF:Update_PetTargetFrame(frame, db)
 
 	--Cutaway
 	UF:Configure_Cutaway(frame)
+
+	--OverHealing
+	UF:Configure_HealComm(frame)
+
+	--Raid Icon
+	UF:Configure_RaidIcon(frame)
 
 	--CustomTexts
 	UF:Configure_CustomTexts(frame)

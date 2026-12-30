@@ -32,6 +32,7 @@ function UF:Construct_BossFrames(frame)
 	frame.RaidTargetIndicator = self:Construct_RaidIcon(frame)
 	frame.Fader = self:Construct_Fader()
 	frame.Cutaway = self:Construct_Cutaway(frame)
+	frame.HealCommBar = self:Construct_HealComm(frame)
 	frame.MouseGlow = self:Construct_MouseGlow(frame)
 	frame.TargetGlow = self:Construct_TargetGlow(frame)
 	frame.FocusGlow = self:Construct_FocusGlow(frame)
@@ -76,8 +77,8 @@ function UF:Update_BossFrames(frame, db)
 	end
 
 	frame.colors = ElvUF.colors
-	frame.Portrait = frame.Portrait or (db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D)
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	UF:RegisterForClicks(frame, db)
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	UF:Configure_InfoPanel(frame)
 	--Health
@@ -112,6 +113,9 @@ function UF:Update_BossFrames(frame, db)
 
 	--Cutaway
 	UF:Configure_Cutaway(frame)
+
+	--OverHealing
+	UF:Configure_HealComm(frame)
 
 	frame:ClearAllPoints()
 	if frame.index == 1 then

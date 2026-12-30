@@ -120,7 +120,8 @@ function UF:Configure_Power(frame, healthUpdate)
 			E:UnregisterEventForObject("PLAYER_REGEN_DISABLED", frame, UF.PowerBar_CombatUpdate)
 		end
 
-		E:SetSmoothing(power, self.db.smoothbars)
+		E:SetSmoothing(power, db.power.smoothbars)
+		UF:SetReverseFill(power, db.power.reverseFill)
 
 		--Text
 		local attachPoint = self:GetObjectAnchorPoint(frame, db.power.attachTextTo)
@@ -263,7 +264,7 @@ function UF:Configure_Power(frame, healthUpdate)
 	power.custom_backdrop = UF.db.colors.custompowerbackdrop and UF.db.colors.power_backdrop
 
 	--Transparency Settings
-	UF:ToggleTransparentStatusBar(UF.db.colors.transparentPower, power, power.BG, nil, UF.db.colors.invertPower)
+	UF:ToggleTransparentStatusBar(UF.db.colors.transparentPower, power, power.BG, nil, UF.db.colors.invertPower, power.reverseFill)
 end
 
 local tokens = {[0] = "MANA", "RAGE", "FOCUS", "ENERGY", "RUNIC_POWER"}

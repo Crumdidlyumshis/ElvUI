@@ -29,6 +29,10 @@ function UF:Construct_Cutaway(frame)
 end
 
 local cutawayPoints = {
+	[-4] = {"TOPLEFT", "BOTTOMLEFT"},
+	[-3] = {"TOPRIGHT", "BOTTOMRIGHT"},
+	[-2] = {"BOTTOMRIGHT", "BOTTOMLEFT"},
+	[-1] = {"TOPRIGHT", "TOPLEFT"},
 	[1] = {"TOPLEFT", "TOPRIGHT"},
 	[2] = {"BOTTOMLEFT", "BOTTOMRIGHT"},
 	[3] = {"BOTTOMLEFT", "TOPLEFT"},
@@ -37,14 +41,14 @@ local cutawayPoints = {
 
 local DEFAULT_INDEX, VERT_INDEX = 1, 3
 function UF:GetPoints_Cutaway(db)
-	local index
-	if db and db.orientation == "VERTICAL" then
-		index = VERT_INDEX
-	else
-		index = DEFAULT_INDEX
-	end
+	local vertical = db and db.orientation == "VERTICAL"
+	local reversed = db and db.reverseFill
 
-	return cutawayPoints[index], cutawayPoints[index + 1]
+	local index = (vertical and VERT_INDEX) or DEFAULT_INDEX
+	local p1 = (reversed and -index) or index
+	local p2 = p1 + ((reversed and -1) or 1)
+
+	return cutawayPoints[p1], cutawayPoints[p2]
 end
 
 function UF:Configure_Cutaway(frame)
@@ -63,7 +67,7 @@ function UF:Configure_Cutaway(frame)
 			health:SetTexture(healthDB.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", UF.db.statusbar))
 
 			local point1, point2 = UF:GetPoints_Cutaway(frame.db.health)
-			local barTexture = frame.Health:GetStatusBarTexture()
+			local barTexture = UF:GetFillTexture(frame.Health)
 
 			health:ClearAllPoints()
 			health:SetPoint(point1[1], barTexture, point1[2])
@@ -78,7 +82,7 @@ function UF:Configure_Cutaway(frame)
 			power:SetTexture(powerDB.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", UF.db.statusbar))
 
 			local point1, point2 = UF:GetPoints_Cutaway(frame.db.power)
-			local barTexture = frame.Power:GetStatusBarTexture()
+			local barTexture = UF:GetFillTexture(frame.Power)
 
 			power:ClearAllPoints()
 			power:SetPoint(point1[1], barTexture, point1[2])

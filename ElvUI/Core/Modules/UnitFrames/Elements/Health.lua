@@ -65,7 +65,7 @@ function UF:Configure_HealthBar(frame)
 	local db = frame.db
 	local health = frame.Health
 
-	E:SetSmoothing(health, self.db.smoothbars)
+	E:SetSmoothing(health, db.health and db.health.smoothbars)
 
 	--Text
 	if db.health and health.value then
@@ -191,6 +191,8 @@ function UF:Configure_HealthBar(frame)
 			health:SetOrientation(db.health.orientation)
 		end
 
+		UF:SetReverseFill(health, db.health.reverseFill)
+
 		--Party/Raid Frames can toggle frequent updates
 		if db.health.frequentUpdates == nil then
 			db.health.frequentUpdates = true
@@ -200,13 +202,14 @@ function UF:Configure_HealthBar(frame)
 	end
 
 	--Transparency Settings
-	UF:ToggleTransparentStatusBar(UF.db.colors.transparentHealth, frame.Health, frame.Health.bg, true, UF.db.colors.invertHealth)
+	UF:ToggleTransparentStatusBar(UF.db.colors.transparentHealth, frame.Health, frame.Health.bg, true, UF.db.colors.invertHealth, health.reverseFill)
 
 	--Prediction Texture; keep under ToggleTransparentStatusBar
 	UF:UpdatePredictionStatusBar(frame.HealthPrediction, frame.Health)
 
 	--Highlight Texture
 	UF:Configure_FrameGlow(frame)
+	UF:FrameGlow_Position(frame)
 
 	if frame:IsElementEnabled("Health") then
 		frame.Health:ForceUpdate()

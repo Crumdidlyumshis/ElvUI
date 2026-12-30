@@ -59,8 +59,9 @@ function UF:Configure_PowerPrediction(frame)
 		mainBar:ClearAllPoints()
 		mainBar:OffsetFrameLevel(1, power)
 		mainBar:SetStatusBarTexture(UF.db.colors.transparentPower and E.media.blankTex or LSM:Fetch('statusbar', UF.db.statusbar))
-		mainBar:Point('TOPRIGHT', power:GetStatusBarTexture())
-		mainBar:Point('BOTTOMRIGHT', power:GetStatusBarTexture())
+		local powerTexture = UF:GetFillTexture(power)
+		mainBar:Point(power.reverseFill and 'TOPLEFT' or 'TOPRIGHT', powerTexture)
+		mainBar:Point(power.reverseFill and 'BOTTOMLEFT' or 'BOTTOMRIGHT', powerTexture)
 	elseif frame:IsElementEnabled('PowerPrediction') then
 		frame:DisableElement('PowerPrediction')
 	end

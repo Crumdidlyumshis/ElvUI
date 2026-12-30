@@ -43,6 +43,7 @@ function UF:Construct_Raid40Frames()
 	self.GPS = UF:Construct_GPS(self)
 	self.Fader = UF:Construct_Fader()
 	self.Cutaway = UF:Construct_Cutaway(self)
+	self.CombatIndicator = UF:Construct_CombatIndicator(self)
 	self.customTexts = {}
 
 	self.unitframeType = "raid40"
@@ -131,9 +132,9 @@ function UF:Update_Raid40Frames(frame, db)
 		frame.db = db
 	end
 
-	frame.Portrait = frame.Portrait or (db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D)
+	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
 	frame.colors = ElvUF.colors
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	UF:RegisterForClicks(frame, db)
 
 	do
 		if self.thinBorders then
@@ -228,6 +229,9 @@ function UF:Update_Raid40Frames(frame, db)
 
 	--Cutaway
 	UF:Configure_Cutaway(frame)
+
+	--Combat Icon
+	UF:Configure_CombatIndicator(frame)
 
 	--Buff Indicators
 	UF:UpdateAuraWatch(frame)

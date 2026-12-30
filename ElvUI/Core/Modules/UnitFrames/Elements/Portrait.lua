@@ -4,6 +4,9 @@ local UF = E:GetModule("UnitFrames")
 local rad = math.rad
 
 local CreateFrame = CreateFrame
+local UnitClass = UnitClass
+
+local classIcon = [[Interface\WorldStateFrame\Icons-Classes]]
 
 function UF:Construct_Portrait(frame, type)
 	local portrait
@@ -21,6 +24,7 @@ function UF:Construct_Portrait(frame, type)
 		portrait:CreateBackdrop("Default", nil, nil, self.thinBorders, true)
 	end
 
+	portrait.__owner = frame -- set this for both, oUF will only set it when active
 	portrait.PostUpdate = self.PortraitUpdate
 
 	return portrait
@@ -35,9 +39,10 @@ function UF:Configure_Portrait(frame, dontHide)
 		frame.Portrait:ClearAllPoints()
 		frame.Portrait.backdrop:Hide()
 	end
-	frame.Portrait = db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D
+	frame.Portrait = db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D
 
 	local portrait = frame.Portrait
+	portrait.db = db.portrait
 	if frame.USE_PORTRAIT then
 		if not frame:IsElementEnabled("Portrait") then
 			frame:EnableElement("Portrait")
@@ -65,14 +70,7 @@ function UF:Configure_Portrait(frame, dontHide)
 			if db.portrait.fullOverlay then
 				portrait:SetAllPoints(frame.Health)
 			else
-				local statusBarTex = frame.Health:GetStatusBarTexture()
-				if frame.Health:GetOrientation() == "VERTICAL" then
-					portrait:SetPoint("BOTTOMLEFT", frame.Health)
-					portrait:SetPoint("TOPRIGHT", statusBarTex, "TOPRIGHT")
-				else
-					portrait:SetPoint("TOPLEFT", frame.Health)
-					portrait:SetPoint("BOTTOMRIGHT", statusBarTex, "BOTTOMRIGHT")
-				end
+				portrait:SetAllPoints(UF:GetFillTexture(frame.Health))
 			end
 		else
 			portrait:ClearAllPoints()
@@ -108,6 +106,23 @@ function UF:Configure_Portrait(frame, dontHide)
 
 			portrait:SetInside(portrait.backdrop, frame.BORDER)
 		end
+
+		if db.portrait.style == "Class" then
+			portrait:SetTexture(classIcon)
+			portrait.customTexture = classIcon
+		elseif db.portrait.style == "2D" then
+			local left, right, top, bottom = 0.15, 0.85, 0.15, 0.85
+
+			if not db.portrait.keepSizeRatio then
+				local width, height = portrait:GetSize()
+				if width > 0 then
+					left, right, top, bottom = E:CropRatio(width, height, nil, left, right, top, bottom, true)
+				end
+			end
+
+			portrait:SetTexCoord(left, right, top, bottom)
+			portrait.customTexture = nil
+		end
 	else
 		if frame:IsElementEnabled("Portrait") then
 			frame:DisableElement("Portrait")
@@ -117,18 +132,33 @@ function UF:Configure_Portrait(frame, dontHide)
 	end
 end
 
-function UF:PortraitUpdate()
-	local db = self:GetParent().db
+function UF:PortraitUpdate(unit)
+	local db = self.db
 	if not db then return end
 
-	local portrait = db.portrait
 	if self.SetFacing then -- 3D only
-		self:SetFacing(self.state and rad(portrait.rotation or 0) or 0)
+		self:SetFacing(self.state and rad(db.rotation or 0) or 0)
+
+		if self.state then
+			self:SetPosition(0, db.xOffset or 0, db.yOffset or 0)
+		end
+	elseif self.customTexture then
+		local _, classToken = UnitClass(unit)
+		local left, right, top, bottom = E:GetClassCoords(classToken, true)
+
+		if not db.keepSizeRatio then
+			local width, height = self:GetSize()
+			if width > 0 then
+				left, right, top, bottom = E:CropRatio(width, height, nil, left, right, top, bottom, true)
+			end
+		end
+
+		self:SetTexCoord(left, right, top, bottom)
 	end
 
-	if portrait.enable and self:GetParent().USE_PORTRAIT_OVERLAY then
+	if db.enable and self.__owner.USE_PORTRAIT_OVERLAY then
 		self:SetAlpha(0)
-		self:SetAlpha(db.portrait.overlayAlpha)
+		self:SetAlpha(db.overlayAlpha)
 	else
 		self:SetAlpha(1)
 	end

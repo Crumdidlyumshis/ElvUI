@@ -50,7 +50,7 @@ function UF:AuraBars_UpdateBar(bar)
 
 	E:SetSmoothing(bar, bars.db and bars.db.smoothbars)
 
-	UF:Castbar_SetReverseFill(bar, reverse)
+	UF:SetReverseFill(bar, reverse)
 	bar:SetStatusBarTexture(bar.isTransparent and "" or LSM:Fetch("statusbar", UF.db.statusbar))
 
 	bar.spark:ClearAllPoints()

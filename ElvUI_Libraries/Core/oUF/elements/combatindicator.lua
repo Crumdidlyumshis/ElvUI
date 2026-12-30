@@ -27,7 +27,8 @@ local oUF = ns.oUF
 
 local UnitAffectingCombat = UnitAffectingCombat
 
-local function Update(self, event)
+local function Update(self, event, unit)
+	if(unit and self.unit ~= unit) then return end
 	local element = self.CombatIndicator
 
 	--[[ Callback: CombatIndicator:PreUpdate()
@@ -39,7 +40,7 @@ local function Update(self, event)
 		element:PreUpdate()
 	end
 
-	local inCombat = UnitAffectingCombat('player')
+	local inCombat = self.unit and UnitAffectingCombat(self.unit)
 	if(inCombat) then
 		element:Show()
 	else
@@ -73,12 +74,16 @@ end
 
 local function Enable(self, unit)
 	local element = self.CombatIndicator
-	if(element and unit == 'player') then
+	if(element) then
 		element.__owner = self
 		element.ForceUpdate = ForceUpdate
 
-		self:RegisterEvent('PLAYER_REGEN_DISABLED', Path, true)
-		self:RegisterEvent('PLAYER_REGEN_ENABLED', Path, true)
+		if(unit == 'player') then
+			self:RegisterEvent('PLAYER_REGEN_DISABLED', Path, true)
+			self:RegisterEvent('PLAYER_REGEN_ENABLED', Path, true)
+		end
+
+		self:RegisterEvent('UNIT_FLAGS', Path)
 
 		if(element:IsObjectType('Texture') and not element:GetTexture()) then
 			element:SetTexture([[Interface\CharacterFrame\UI-StateIcon]])
@@ -94,6 +99,7 @@ local function Disable(self)
 	if(element) then
 		element:Hide()
 
+		self:UnregisterEvent('UNIT_FLAGS', Path)
 		self:UnregisterEvent('PLAYER_REGEN_DISABLED', Path)
 		self:UnregisterEvent('PLAYER_REGEN_ENABLED', Path)
 	end

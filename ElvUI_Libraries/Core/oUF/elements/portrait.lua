@@ -72,7 +72,7 @@ local function Update(self, event, unit)
 			else
 				element:SetCamera(0)
 			end
-		else
+		elseif(not element.customTexture) then
 			SetPortraitTexture(element, unit)
 		end
 

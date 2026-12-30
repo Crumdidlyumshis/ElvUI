@@ -1689,7 +1689,6 @@ P.tooltip = {
 
 --UnitFrame
 P.unitframe = {
-	smoothbars = false,
 	targetSound = false,
 	statusbar = "ElvUI Norm",
 	font = "Homespun",
@@ -5110,6 +5109,50 @@ for unit, db in next, P.unitframe.units do
 		db.threatPlayer = false
 	end
 
+	if db.health then
+		db.health.reverseFill = false
+		db.health.smoothbars = false
+	end
+
+	if db.power then
+		db.power.reverseFill = false
+		db.power.smoothbars = false
+	end
+
+	if db.portrait then
+		db.portrait.keepSizeRatio = true
+		db.portrait.xOffset = 0
+		db.portrait.yOffset = 0
+	end
+
+	if not db.healPrediction then
+		db.healPrediction = { enable = false }
+	end
+
+	db.healPrediction.anchorPoint = "BOTTOM"
+	db.healPrediction.height = -1
+
+	if db.petsGroup then
+		db.petsGroup.healPrediction = CopyTable(db.healPrediction)
+		db.petsGroup.healPrediction.enable = false
+		db.petsGroup.raidicon = CopyTable(db.targetsGroup.raidicon)
+	end
+
+	if unit == "target" or unit == "boss" or unit == "arena" or unit == "tank" or unit == "assist" then
+		db.middleClickFocus = unit == "target"
+	end
+
+	if unit == "target" then
+		db.raidRoleIcons = CopyTable(P.unitframe.units.player.raidRoleIcons)
+	elseif unit == "pet" or unit == "pettarget" then
+		db.raidicon = CopyTable(P.unitframe.units.target.raidicon)
+	end
+
+	if unit == "target" or unit == "focus" or unit == "party" or unit == "raid" or unit == "raid40" then
+		db.CombatIcon = CopyTable(P.unitframe.units.player.CombatIcon)
+		db.CombatIcon.enable = unit == "target" or unit == "focus"
+	end
+
 	if db.raidRoleIcons then
 		db.raidRoleIcons.combatHide = false
 		db.raidRoleIcons.xOffset = 0
@@ -5129,6 +5172,7 @@ for unit, db in next, P.unitframe.units do
 end
 
 P.unitframe.units.player.RestIcon.hideAtMaxLevel = false
+P.unitframe.units.player.classbar.smoothbars = false
 
 do -- cooldown stuff
 	P.actionbar.cooldown = CopyTable(P.cooldown)

@@ -12,6 +12,7 @@ local IsPartyLeader = IsPartyLeader
 local UnitAffectingCombat = UnitAffectingCombat
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
+local UnitIsPartyLeader = UnitIsPartyLeader
 
 local function CheckLeader(unit)
 	if unit == "player" then
@@ -23,6 +24,8 @@ local function CheckLeader(unit)
 			return GetPartyLeaderIndex() == index
 		elseif gtype == "raid" and GetNumRaidMembers() > 0 then
 			return select(2, GetRaidRosterInfo(index)) == 2
+		elseif not gtype then -- target
+			return UnitIsPartyLeader(unit)
 		end
 	end
 end

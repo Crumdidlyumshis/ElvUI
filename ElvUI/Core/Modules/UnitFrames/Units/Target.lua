@@ -6,8 +6,6 @@ local ElvUF = E.oUF
 local _G = _G
 local tinsert = tinsert
 
-local IsAddOnLoaded = IsAddOnLoaded
-
 function UF:Construct_TargetFrame(frame)
 	frame.Health = self:Construct_HealthBar(frame, true, true, "RIGHT")
 	frame.Health.frequentUpdates = true
@@ -39,6 +37,8 @@ function UF:Construct_TargetFrame(frame)
 	frame.PvPIndicator = self:Construct_PvPIcon(frame)
 	frame.Fader = self:Construct_Fader()
 	frame.Cutaway = self:Construct_Cutaway(frame)
+	frame.CombatIndicator = self:Construct_CombatIndicator(frame)
+	frame.RaidRoleFramesAnchor = self:Construct_RaidRoleFrames(frame)
 
 	frame.customTexts = {}
 	frame:Point("BOTTOM", E.UIParent, "BOTTOM", 342, 139)
@@ -88,18 +88,10 @@ function UF:Update_TargetFrame(frame, db)
 	end
 
 	frame.colors = ElvUF.colors
-	frame.Portrait = frame.Portrait or (db.portrait.style == "2D" and frame.Portrait2D or frame.Portrait3D)
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	UF:RegisterForClicks(frame, db)
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	_G[frame:GetName().."Mover"]:Size(frame:GetSize())
-
-	if not IsAddOnLoaded("Clique") then
-		if db.middleClickFocus then
-			frame:SetAttribute("type3", "focus")
-		elseif frame:GetAttribute("type3") == "focus" then
-			frame:SetAttribute("type3", nil)
-		end
-	end
 
 	UF:Configure_InfoPanel(frame)
 
@@ -134,6 +126,12 @@ function UF:Update_TargetFrame(frame, db)
 
 	--Cutaway
 	UF:Configure_Cutaway(frame)
+
+	--Combat Icon
+	UF:Configure_CombatIndicator(frame)
+
+	--Raid Roles
+	UF:Configure_RaidRoleIcons(frame)
 
 	--Debuff Highlight
 	UF:Configure_DebuffHighlight(frame)

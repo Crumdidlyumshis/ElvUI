@@ -336,8 +336,7 @@ end
 function UF:FrameGlow_Position(frame)
 	if frame.FrameGlow and frame.FrameGlow.texture then
 		frame.FrameGlow.texture:ClearAllPoints()
-		frame.FrameGlow.texture:Point("TOPLEFT", frame.Health, "TOPLEFT")
-		frame.FrameGlow.texture:Point("BOTTOMRIGHT", frame.Health:GetStatusBarTexture(), "BOTTOMRIGHT")
+		frame.FrameGlow.texture:SetAllPoints(UF:GetFillTexture(frame.Health))
 	end
 end
 

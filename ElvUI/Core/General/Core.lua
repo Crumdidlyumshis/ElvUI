@@ -1507,6 +1507,17 @@ function E:ConvertUnitframeColors() -- same names as retail
 		if modifier ~= 'NONE' then db.modifiers[modifier] = 'Blacklist' end
 		db.auraBlacklistModifier = nil
 	end
+
+	-- smoothbars is per bar now
+	if db.smoothbars then
+		for _, unit in pairs(db.units) do
+			if unit.health then unit.health.smoothbars = true end
+			if unit.power then unit.power.smoothbars = true end
+			if unit.classbar then unit.classbar.smoothbars = true end
+		end
+	end
+
+	db.smoothbars = nil
 end
 
 function E:DBConvertDev()

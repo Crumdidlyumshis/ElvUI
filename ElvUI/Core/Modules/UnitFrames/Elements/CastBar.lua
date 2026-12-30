@@ -29,57 +29,6 @@ local INVERT_ANCHORPOINT = {
 
 local ticks = {}
 
-do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our own texture instead
-	local function UpdateFill(castbar)
-		if not castbar.reverseFill then return end
-
-		local _, maxValue = castbar:GetMinMaxValues()
-		local progress = maxValue > 0 and max(0, min(1, castbar:GetValue() / maxValue)) or 0
-
-		castbar.ReverseTexture:SetTexCoord(1 - progress, 1, 0, 1)
-		castbar.ReverseTexture:SetWidth(max(castbar:GetWidth() * progress, 0.001))
-	end
-
-	local function UpdateTexture(castbar, texture)
-		castbar.ReverseTexture:SetTexture(texture)
-
-		if castbar.reverseFill then
-			castbar:GetStatusBarTexture():SetAlpha(0)
-		end
-	end
-
-	local function UpdateColor(castbar, r, g, b, a)
-		castbar.ReverseTexture:SetVertexColor(r, g, b, a or 1)
-
-		if castbar.reverseFill then
-			castbar:GetStatusBarTexture():SetAlpha(0)
-		end
-	end
-
-	function UF:Castbar_SetReverseFill(castbar, reverse)
-		if reverse and not castbar.ReverseTexture then
-			castbar.ReverseTexture = castbar:CreateTexture(nil, "ARTWORK")
-			castbar.ReverseTexture:SetPoint("TOPRIGHT")
-			castbar.ReverseTexture:SetPoint("BOTTOMRIGHT")
-
-			hooksecurefunc(castbar, "SetStatusBarTexture", UpdateTexture)
-			hooksecurefunc(castbar, "SetStatusBarColor", UpdateColor)
-
-			castbar:HookScript("OnValueChanged", UpdateFill)
-			castbar:HookScript("OnMinMaxChanged", UpdateFill)
-			castbar:HookScript("OnSizeChanged", UpdateFill)
-		end
-
-		castbar.reverseFill = reverse
-		castbar:GetStatusBarTexture():SetAlpha(reverse and 0 or 1)
-
-		if castbar.ReverseTexture then
-			castbar.ReverseTexture:SetShown(reverse)
-			UpdateFill(castbar)
-		end
-	end
-end
-
 function UF:Construct_Castbar(frame, moverName)
 	local castbar = CreateFrame("StatusBar", nil, frame)
 	castbar:OffsetFrameLevel(30, frame.RaisedElementParent) --Make it appear above everything else
@@ -182,7 +131,7 @@ function UF:Configure_Castbar(frame)
 		castbar.timeToHold = db.castbar.timeToHold
 
 		E:SetSmoothing(castbar, db.castbar.smoothbars)
-		UF:Castbar_SetReverseFill(castbar, db.castbar.reverse)
+		UF:SetReverseFill(castbar, db.castbar.reverse)
 
 		--Latency
 		if frame.unitframeType == "player" and db.castbar.latency then

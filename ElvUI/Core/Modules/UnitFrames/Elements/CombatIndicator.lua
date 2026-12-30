@@ -1,8 +1,7 @@
 local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
 
---Lua functions
---WoW API / Variables
+local UnitAffectingCombat = UnitAffectingCombat
 
 local CombatTextures = {
 	["COMBAT"] = E.Media.Textures.Combat,
@@ -16,6 +15,33 @@ local CombatTextures = {
 
 function UF:Construct_CombatIndicator(frame)
 	return frame.RaisedElementParent.TextureParent:CreateTexture(nil, "OVERLAY")
+end
+
+local TestingTimer, TestingFrame
+local function TestingFunc()
+	if TestingFrame and not UnitAffectingCombat("player") then
+		TestingFrame:Hide()
+	end
+end
+
+function UF:TestingDisplay_CombatIndicator(frame)
+	local Icon = frame.CombatIndicator
+	if not Icon then return end
+
+	if TestingTimer then
+		UF:CancelTimer(TestingTimer)
+	end
+
+	local db = frame.db and frame.db.CombatIcon
+	if not db or not db.enable then
+		Icon:Hide()
+		return
+	end
+
+	Icon:Show()
+
+	TestingFrame = Icon
+	TestingTimer = UF:ScheduleTimer(TestingFunc, 10)
 end
 
 function UF:Configure_CombatIndicator(frame)

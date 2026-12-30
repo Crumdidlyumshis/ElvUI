@@ -32,6 +32,7 @@ function UF:Construct_AssistFrames()
 		self.AuraWatch = UF:Construct_AuraWatch(self)
 		self.RaidDebuffs = UF:Construct_RaidDebuffs(self)
 		self.DebuffHighlight = UF:Construct_DebuffHighlight(self)
+		self.HealCommBar = UF:Construct_HealComm(self)
 
 		self.unitframeType = "assist"
 	else
@@ -79,7 +80,7 @@ function UF:Update_AssistFrames(frame, db)
 	end
 
 	frame.colors = ElvUF.colors
-	frame:RegisterForClicks(self.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	UF:RegisterForClicks(frame, db)
 
 	do
 		frame.ORIENTATION = db.orientation --allow this value to change when unitframes position changes on screen?
@@ -164,7 +165,7 @@ function UF:Update_AssistFrames(frame, db)
 	--Cutaway
 	UF:Configure_Cutaway(frame)
 
-	UF:Configure_RaidIcon(frame)
+	UF:Configure_RaidIcon(frame, frame.isChild and db.targetsGroup)
 
 	if not frame.isChild then
 		--Auras
@@ -177,6 +178,9 @@ function UF:Update_AssistFrames(frame, db)
 
 		--Debuff Highlight
 		UF:Configure_DebuffHighlight(frame)
+
+		--OverHealing
+		UF:Configure_HealComm(frame)
 
 		--Buff Indicator
 		UF:UpdateAuraWatch(frame)

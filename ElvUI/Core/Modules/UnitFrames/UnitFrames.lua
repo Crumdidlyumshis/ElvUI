@@ -6,6 +6,7 @@ local ElvUF = E.oUF
 local _G = _G
 local next, select, pairs, type, unpack, assert, tostring = next, select, pairs, type, unpack, assert, tostring
 local tremove, tinsert = table.remove, table.insert
+local max, min = math.max, math.min
 local find, gsub, format = string.find, string.gsub, string.format
 local strjoin = strjoin
 
@@ -1317,6 +1318,23 @@ function UF:MergeUnitSettings(fromUnit, toUnit, isGroupUnit)
 	self:Update_AllFrames()
 end
 
+do
+	local focusUnits = { arena=1, boss=1, tank=1, assist=1, target=1 }
+	function UF:RegisterForClicks(frame, db)
+		if focusUnits[frame.unitframeType] and not frame.isChild and db and not InCombatLockdown() then
+			if db.middleClickFocus and not IsAddOnLoaded("Clique") then
+				if frame:GetAttribute("type3") ~= "focus" then
+					frame:SetAttribute("type3", "focus")
+				end
+			elseif frame:GetAttribute("type3") == "focus" then
+				frame:SetAttribute("type3", nil)
+			end
+		end
+
+		frame:RegisterForClicks(UF.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+	end
+end
+
 function UF:UpdateBackdropTextureColor(r, g, b)
 	local m = 0.35
 	local n = self.isTransparent and (m * 2) or m
@@ -1356,9 +1374,75 @@ function UF:UpdatePredictionStatusBar(prediction, parent)
 	UF:Update_StatusBar(prediction.otherBar, texture)
 end
 
+do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our own texture instead
+	local function UpdateFill(bar)
+		if not bar.reverseFill then return end
+
+		local _, maxValue = bar:GetMinMaxValues()
+		local progress = maxValue > 0 and max(0, min(1, bar:GetValue() / maxValue)) or 0
+
+		if bar:GetOrientation() == "VERTICAL" then
+			bar.ReverseTexture:SetTexCoord(0, 1, 0, progress)
+			bar.ReverseTexture:SetHeight(max(bar:GetHeight() * progress, 0.001))
+		else
+			bar.ReverseTexture:SetTexCoord(1 - progress, 1, 0, 1)
+			bar.ReverseTexture:SetWidth(max(bar:GetWidth() * progress, 0.001))
+		end
+	end
+
+	local function UpdateTexture(bar, texture)
+		bar.ReverseTexture:SetTexture(texture)
+
+		if bar.reverseFill then
+			bar:GetStatusBarTexture():SetAlpha(0)
+		end
+	end
+
+	local function UpdateColor(bar, r, g, b, a)
+		bar.ReverseTexture:SetVertexColor(r, g, b, a or 1)
+
+		if bar.reverseFill then
+			bar:GetStatusBarTexture():SetAlpha(0)
+		end
+	end
+
+	function UF:SetReverseFill(bar, reverse)
+		if reverse and not bar.ReverseTexture then
+			bar.ReverseTexture = bar:CreateTexture(nil, "ARTWORK")
+			bar.ReverseTexture:SetTexture(bar:GetStatusBarTexture():GetTexture())
+			bar.ReverseTexture:SetVertexColor(bar:GetStatusBarColor())
+
+			hooksecurefunc(bar, "SetStatusBarTexture", UpdateTexture)
+			hooksecurefunc(bar, "SetStatusBarColor", UpdateColor)
+
+			bar:HookScript("OnValueChanged", UpdateFill)
+			bar:HookScript("OnMinMaxChanged", UpdateFill)
+			bar:HookScript("OnSizeChanged", UpdateFill)
+		end
+
+		bar.reverseFill = reverse
+		bar:GetStatusBarTexture():SetAlpha(reverse and 0 or 1)
+
+		if bar.ReverseTexture then
+			bar.ReverseTexture:ClearAllPoints()
+			bar.ReverseTexture:SetPoint("TOPRIGHT")
+			bar.ReverseTexture:SetPoint(bar:GetOrientation() == "VERTICAL" and "TOPLEFT" or "BOTTOMRIGHT")
+			bar.ReverseTexture:SetShown(reverse)
+			UpdateFill(bar)
+		end
+	end
+
+	function UF:GetFillTexture(bar) -- the texture which shows the value
+		return (bar.reverseFill and bar.ReverseTexture) or bar:GetStatusBarTexture()
+	end
+end
+
 function UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation, reverseFill)
 	backdropTex:ClearAllPoints()
-	if statusBarOrientation == "VERTICAL" then
+	if statusBarOrientation == "VERTICAL" and reverseFill then
+		backdropTex:SetPoint("BOTTOMRIGHT", statusBar)
+		backdropTex:SetPoint("TOPLEFT", statusBarTex, "BOTTOMLEFT")
+	elseif statusBarOrientation == "VERTICAL" then
 		backdropTex:SetPoint("TOPLEFT", statusBar)
 		backdropTex:SetPoint("BOTTOMRIGHT", statusBarTex, "TOPRIGHT")
 	elseif reverseFill then

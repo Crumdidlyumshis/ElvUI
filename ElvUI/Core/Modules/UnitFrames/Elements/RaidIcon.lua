@@ -14,9 +14,9 @@ function UF:Construct_RaidIcon(frame)
 	return tex
 end
 
-function UF:Configure_RaidIcon(frame)
+function UF:Configure_RaidIcon(frame, childDB)
 	local RI = frame.RaidTargetIndicator
-	local db = frame.db
+	local db = childDB or frame.db
 
 	if db.raidicon.enable then
 		frame:EnableElement("RaidTargetIndicator")

@@ -115,6 +115,8 @@ function UF:Configure_ClassBar(frame)
 		else
 			bars:SetOrientation("HORIZONTAL")
 		end
+
+		E:SetSmoothing(bars, db.classbar.smoothbars)
 	end
 
 	if frame.USE_MINI_CLASSBAR and not frame.CLASSBAR_DETACHED then
