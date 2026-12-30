@@ -11,13 +11,17 @@ local format, gmatch, gsub, strfind = format, gmatch, gsub, strfind
 --WoW API / Variables
 local GetGuildInfo = GetGuildInfo
 local UnitClass = UnitClass
+local UnitClassification = UnitClassification
+local UnitCreatureType = UnitCreatureType
 local UnitExists = UnitExists
+local UnitFactionGroup = UnitFactionGroup
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
 local UnitIsPlayer = UnitIsPlayer
 local UnitName = UnitName
 local UnitPower = UnitPower
 local UnitPowerMax = UnitPowerMax
+local UnitReaction = UnitReaction
 local UNKNOWN = UNKNOWN
 
 --[[
@@ -29,6 +33,7 @@ local plate -- the nameplate which is updating its tags
 
 NP.GuildByName = {}
 NP.TitleByName = {}
+NP.InfoByName = {}
 
 local function IsPlayerPlate()
 	return plate.UnitType == "FRIENDLY_PLAYER" or plate.UnitType == "ENEMY_PLAYER"
@@ -56,9 +61,7 @@ local plateFuncs = {
 	UnitIsPlayer = IsPlayerPlate,
 	UnitIsConnected = function() return 1 end,
 	UnitReaction = function() return plate.UnitReaction end,
-	UnitClassification = function()
-		return (plate.BossIcon:IsShown() and "worldboss") or (plate.EliteIcon:IsShown() and "elite") or "normal"
-	end,
+	UnitClassification = function() return NP:UnitClassification(plate) end,
 	GetGuildInfo = function() return IsPlayerPlate() and NP.GuildByName[plate.UnitName] or nil end,
 	GetTitleNPC = function(_, custom)
 		local title = not IsPlayerPlate() and NP.TitleByName[plate.UnitName]
@@ -190,24 +193,55 @@ function NP:Update_Tags(frame, event)
 	end
 end
 
+-- without a unit the nameplate only shows a skull or the elite border, anything else is known from the last unit with that name
+function NP:UnitClassification(frame)
+	local isPlayer = frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER"
+	local info = not isPlayer and NP.InfoByName[frame.UnitName]
+	local cached = info and info.classification
+	if frame.BossIcon:IsShown() then
+		return cached or "worldboss"
+	elseif frame.EliteIcon:IsShown() then
+		return (cached and cached ~= "normal" and cached ~= "trivial" and cached) or "elite"
+	end
+
+	return ((cached == "rare" or cached == "trivial") and cached) or "normal"
+end
+
+local function CacheInfo(unit, name)
+	local info = NP.InfoByName[name]
+	if not info then
+		info = {}
+		NP.InfoByName[name] = info
+	end
+
+	local classification, creatureType = UnitClassification(unit), E.CreatureTypes[UnitCreatureType(unit) or ""]
+	local faction, reputation = UnitFactionGroup(unit) or "Neutral", UnitReaction(unit, "player")
+	local changed = info.classification ~= classification or info.creatureType ~= creatureType or info.faction ~= faction or info.reputation ~= reputation
+	info.classification, info.creatureType, info.faction, info.reputation = classification, creatureType, faction, reputation
+
+	return changed
+end
+
 -- guilds and titles are only known from units, remember them for the nameplates without one
 function NP:CacheTitle(unit)
 	local name = UnitName(unit)
 	if not name or name == UNKNOWN then return end
 
-	local cache, text
+	local cache, text, changed
 	if UnitIsPlayer(unit) then
 		cache, text = NP.GuildByName, GetGuildInfo(unit)
 	else
 		cache, text = NP.TitleByName, Tags.Env.GetTitleNPC(unit)
+		changed = CacheInfo(unit, name)
 	end
 
-	if cache[name] ~= text then
+	if changed or cache[name] ~= text then
 		cache[name] = text
 
 		for frame in pairs(NP.VisiblePlates) do
 			if frame.UnitName == name then
 				NP:Update_Tags(frame)
+				NP:StyleFilterUpdate(frame, "FAKE_UnitChanged")
 			end
 		end
 	end

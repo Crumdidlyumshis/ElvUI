@@ -751,6 +751,7 @@ function NP:Update_Unit(frame)
 	NP:Update_Tags(frame)
 	NP:Update_Power(frame)
 	NP:Update_Portrait(frame)
+	NP:StyleFilterUpdate(frame, "FAKE_UnitChanged")
 end
 
 function NP:SetTargetFrame(frame)
@@ -1153,30 +1154,32 @@ end
 
 function NP:UNIT_MANA(event, unit)
 	NP:Update_UnitPower(event, unit)
-
-	if unit ~= "player" then return end
-	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_MANA")
+	NP:StyleFilterUnitUpdate(event, unit)
 end
 
 function NP:UNIT_ENERGY(event, unit)
 	NP:Update_UnitPower(event, unit)
-
-	if unit ~= "player" then return end
-	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_ENERGY")
+	NP:StyleFilterUnitUpdate(event, unit)
 end
 
 function NP:UNIT_FOCUS(event, unit)
 	NP:Update_UnitPower(event, unit)
-
-	if unit ~= "player" then return end
-	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_FOCUS")
+	NP:StyleFilterUnitUpdate(event, unit)
 end
 
 function NP:UNIT_RAGE(event, unit)
 	NP:Update_UnitPower(event, unit)
+	NP:StyleFilterUnitUpdate(event, unit)
+end
 
-	if unit ~= "player" then return end
-	NP:ForEachVisiblePlate("StyleFilterUpdate", "UNIT_RAGE")
+function NP:UNIT_RUNIC_POWER(event, unit)
+	NP:Update_UnitPower(event, unit)
+	NP:StyleFilterUnitUpdate(event, unit)
+end
+
+function NP:UNIT_DISPLAYPOWER(event, unit)
+	NP:Update_UnitPower(event, unit)
+	NP:StyleFilterUnitUpdate(event, unit)
 end
 
 function NP:SPELL_UPDATE_COOLDOWN(...)
@@ -1357,8 +1360,8 @@ function NP:Initialize()
 	NP:RegisterEvent("UNIT_ENERGY")
 	NP:RegisterEvent("UNIT_FOCUS")
 	NP:RegisterEvent("UNIT_RAGE")
-	NP:RegisterEvent("UNIT_RUNIC_POWER", "Update_UnitPower")
-	NP:RegisterEvent("UNIT_DISPLAYPOWER", "Update_UnitPower")
+	NP:RegisterEvent("UNIT_RUNIC_POWER")
+	NP:RegisterEvent("UNIT_DISPLAYPOWER")
 	NP:RegisterEvent("UNIT_PORTRAIT_UPDATE", "Update_UnitPortrait")
 
 	-- Arena & Arena Pets

@@ -7,12 +7,15 @@ local LAI = E.Libs.LAI
 local ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring = ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring
 local tinsert, sort, twipe = table.insert, table.sort, table.wipe
 local huge, min = math.huge, math.min
-local match = string.match
+local gsub, match = string.gsub, string.match
 --WoW API / Variables
 local GetInstanceInfo = GetInstanceInfo
 local GetInventoryItemID = GetInventoryItemID
 local GetMinimapZoneText = GetMinimapZoneText
+local GetNumQuestLeaderBoards = GetNumQuestLeaderBoards
+local GetNumQuestLogEntries = GetNumQuestLogEntries
 local GetQuestGreenRange = GetQuestGreenRange
+local GetQuestLogLeaderBoard = GetQuestLogLeaderBoard
 local GetRealZoneText = GetRealZoneText
 local GetSpellCooldown = GetSpellCooldown
 local GetSpellInfo = GetSpellInfo
@@ -22,19 +25,38 @@ local IsResting = IsResting
 local IsSpellKnown = IsSpellKnown
 local PlaySoundFile = PlaySoundFile
 local UnitAffectingCombat = UnitAffectingCombat
+local UnitAura = UnitAura
+local UnitCanAttack = UnitCanAttack
+local UnitClassification = UnitClassification
+local UnitCreatureType = UnitCreatureType
 local UnitExists = UnitExists
+local UnitFactionGroup = UnitFactionGroup
+local UnitGUID = UnitGUID
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
 local UnitInParty = UnitInParty
 local UnitInRaid = UnitInRaid
 local UnitInVehicle = UnitInVehicle
+local UnitIsCharmed = UnitIsCharmed
+local UnitIsConnected = UnitIsConnected
 local UnitIsInMyGuild = UnitIsInMyGuild
+local UnitIsPlayer = UnitIsPlayer
+local UnitIsPossessed = UnitIsPossessed
+local UnitIsPVP = UnitIsPVP
+local UnitIsUnit = UnitIsUnit
+local UnitName = UnitName
+local UnitPlayerControlled = UnitPlayerControlled
 local UnitPower = UnitPower
 local UnitPowerMax = UnitPowerMax
+local UnitReaction = UnitReaction
 
+local QUEST_MONSTERS_KILLED = QUEST_MONSTERS_KILLED
+
+NP.StyleFilterStackPattern = '([^\n]+)\n?(%d*)$'
 NP.TriggerConditions = {
 	reactions = {'hated', 'hostile', 'unfriendly', 'neutral', 'friendly', 'honored', 'revered', 'exalted'},
 	raidTargets = {'star', 'circle', 'diamond', 'triangle', 'moon', 'square', 'cross', 'skull'},
+	offTankThreat = {[0] = -3, -2, -1}, -- exclude status 3
 	tankThreat = {[0] = 3, 2, 1, 0},
 	frameTypes = {
 		FRIENDLY_PLAYER = "friendlyPlayer",
@@ -61,8 +83,8 @@ NP.TriggerConditions = {
 	},
 	threat = {
 		[-3] = 'offTank',
-		[-2] = 'offTankBadTransition',
-		[-1] = 'offTankGoodTransition',
+		[-2] = 'offTankGoodTransition', -- status 1
+		[-1] = 'offTankBadTransition', -- status 2
 		[0] = 'good',
 		[1] = 'badTransition',
 		[2] = 'goodTransition',
@@ -452,8 +474,42 @@ function NP:StyleFilterAuraWait(frame, updateIn)
 	end
 end
 
-function NP:StyleFilterAuraCheck(frame, names, filter, mustHaveAll, missing, minTimeLeft, maxTimeLeft)
+-- the auras of the player and pet are read from the unit, the others are the ones we know about
+function NP:StyleFilterAuraData(frame, index, filter, unit)
+	if unit then
+		local name, _, _, count, debuffType, _, expiration, caster, _, _, spellID = UnitAura(unit, index, filter)
+		return name, count, debuffType, expiration, caster and UnitGUID(caster), spellID
+	end
+
+	local isAura, name, _, count, debuffType, _, expiration, sourceGUID, spellID = LAI:GUIDAura(frame.guid, index, filter)
+	if isAura then
+		return name, count, debuffType, expiration, sourceGUID, spellID
+	end
+end
+
+function NP:StyleFilterDispelCheck(frame, filter)
+	local index, now = 1, GetTime()
+	local name, _, debuffType, expiration = NP:StyleFilterAuraData(frame, index, filter)
+	while name do
+		if not expiration or expiration == 0 or expiration > now then
+			if filter == "HELPFUL" then
+				if debuffType == "Magic" then
+					return true
+				end
+			elseif E:IsDispellableByMe(debuffType) then
+				return true
+			end
+		end
+
+		index = index + 1
+		name, _, debuffType, expiration = NP:StyleFilterAuraData(frame, index, filter)
+	end
+end
+
+function NP:StyleFilterAuraCheck(frame, names, filter, mustHaveAll, missing, minTimeLeft, maxTimeLeft, fromMe, fromPet, onMe, onPet)
 	local total, count, now = 0, 0, GetTime()
+	local unit = (onMe and "player") or (onPet and "pet") or nil
+	local myGUID, vehicleGUID, petGUID = UnitGUID("player"), UnitGUID("vehicle"), UnitGUID("pet")
 	local hasMinTime = minTimeLeft and minTimeLeft ~= 0
 	local hasMaxTime = maxTimeLeft and maxTimeLeft ~= 0
 
@@ -461,11 +517,16 @@ function NP:StyleFilterAuraCheck(frame, names, filter, mustHaveAll, missing, min
 		if value == true then --only if they are turned on
 			total = total + 1 --keep track of the names
 
-			local spell, index, matched = tonumber(name), 1
-			local isAura, auraName, _, _, _, _, expiration, _, spellID = LAI:GUIDAura(frame.guid, index, filter)
-			while isAura do -- check the auras of the unit, not the icons, those can be filtered or turned off
+			local spellName, stacks = match(name, NP.StyleFilterStackPattern)
+			local spell, index, matched = tonumber(spellName), 1
+			stacks = tonumber(stacks) -- send stacks to nil or int
+
+			local auraName, auraCount, _, expiration, sourceGUID, spellID = NP:StyleFilterAuraData(frame, index, filter, unit)
+			while auraName do -- check the auras of the unit, not the icons, those can be filtered or turned off
 				local timeLeft = (expiration and expiration > 0 and expiration - now) or huge -- without a duration it never runs out
-				if timeLeft > 0 and (auraName == name or (spell and spellID == spell)) then
+				local isMe, isPet = sourceGUID and (sourceGUID == myGUID or sourceGUID == vehicleGUID), sourceGUID and sourceGUID == petGUID
+				local fromAllow = (fromMe and isMe) or (fromPet and isPet) or (not fromMe and not fromPet)
+				if timeLeft > 0 and fromAllow and (auraName == spellName or (spell and spellID == spell)) and (not stacks or (auraCount and auraCount >= stacks)) then
 					if (not hasMinTime or timeLeft > minTimeLeft) and (not hasMaxTime or timeLeft < maxTimeLeft) then
 						matched = true
 					end
@@ -478,7 +539,7 @@ function NP:StyleFilterAuraCheck(frame, names, filter, mustHaveAll, missing, min
 				end
 
 				index = index + 1
-				isAura, auraName, _, _, _, _, expiration, _, spellID = LAI:GUIDAura(frame.guid, index, filter)
+				auraName, auraCount, _, expiration, sourceGUID, spellID = NP:StyleFilterAuraData(frame, index, filter, unit)
 			end
 
 			if matched then
@@ -788,8 +849,45 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 	end
 end
 
+do -- quests only name the units which have to be killed
+	NP.QuestUnits = {}
+
+	local pattern = "^%s*"..gsub(gsub(gsub(QUEST_MONSTERS_KILLED, "%%%d?%$?s", "\1"), "%%%d?%$?d", "\2"), "([%(%)%.%%%+%-%*%?%[%^%$])", "%%%1")
+	pattern = gsub(gsub(pattern, "\1", "(.-)"), "\2", "%%d+")
+
+	function NP:CacheQuestUnits()
+		twipe(NP.QuestUnits)
+
+		for questIndex = 1, (GetNumQuestLogEntries()) do
+			for i = 1, GetNumQuestLeaderBoards(questIndex) do
+				local text, objective, finished = GetQuestLogLeaderBoard(i, questIndex)
+				local name = text and objective == "monster" and not finished and match(text, pattern)
+				if name then
+					NP.QuestUnits[name] = true
+				end
+			end
+		end
+	end
+end
+
+-- only the target, mouseover, focus, group members and arena opponents have a unit
+function NP:StyleFilterUnit(frame)
+	return frame.unit and UnitExists(frame.unit) and frame.unit or nil
+end
+
+function NP:StyleFilterThreatUpdate(frame, unit)
+	local isTank = E.myrole == "TANK"
+	local targetUnit = isTank and unit and unit.."target"
+	local offTank = targetUnit and UnitExists(targetUnit) and not UnitIsUnit(targetUnit, "player") and E.GroupRoles[UnitGUID(targetUnit)] == "TANK"
+
+	return frame.ThreatStatus, isTank, offTank
+end
+
 function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	local passed -- skip StyleFilterPass when triggers are empty
+	local unit = NP:StyleFilterUnit(frame)
+	local isPlayer = frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER"
+	local info = not isPlayer and NP.InfoByName[frame.UnitName] or nil
 
 	-- Name
 	if trigger.names and next(trigger.names) then
@@ -814,7 +912,10 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Power
 	if trigger.powerThreshold then
-		local power, maxPower = UnitPower("player"), UnitPowerMax("player")
+		local powerUnit = (trigger.powerUsePlayer and "player") or unit
+		if not powerUnit then return end
+
+		local power, maxPower = UnitPower(powerUnit), UnitPowerMax(powerUnit)
 		local percPower = (maxPower and (maxPower > 0) and power/maxPower) or 0
 		local underPowerThreshold = trigger.underPowerThreshold and (trigger.underPowerThreshold ~= 0) and (trigger.underPowerThreshold > percPower)
 		local overPowerThreshold = trigger.overPowerThreshold and (trigger.overPowerThreshold ~= 0) and (trigger.overPowerThreshold < percPower)
@@ -923,6 +1024,121 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 		end
 	end
 
+	-- Unit Combat
+	if trigger.inCombatUnit or trigger.outOfCombatUnit then
+		local inCombat = unit and UnitAffectingCombat(unit)
+		if unit and ((trigger.inCombatUnit and inCombat) or (trigger.outOfCombatUnit and not inCombat)) then passed = true else return end
+	end
+
+	-- Unit Target
+	if trigger.targetMe or trigger.notTargetMe then
+		local targetMe = unit and UnitIsUnit(unit.."target", "player")
+		if unit and ((trigger.targetMe and targetMe) or (trigger.notTargetMe and not targetMe)) then passed = true else return end
+	end
+
+	-- Unit Focus
+	if trigger.isFocus or trigger.notFocus then
+		local isFocus = unit and UnitIsUnit(unit, "focus")
+		if (trigger.isFocus and isFocus) or (trigger.notFocus and not isFocus) then passed = true else return end
+	end
+
+	-- Unit Pet; without a unit we know it by the name
+	if trigger.isPet or trigger.isNotPet then
+		local isPet = (unit and UnitIsUnit(unit, "pet")) or (not unit and frame.UnitType == "FRIENDLY_NPC" and frame.UnitName == UnitName("pet"))
+		if (trigger.isPet and isPet) or (trigger.isNotPet and not isPet) then passed = true else return end
+	end
+
+	-- Unit Player Controlled or Another Players Pet
+	if trigger.isPlayerControlled or trigger.isNotPlayerControlled then
+		local playerControlled = unit and UnitPlayerControlled(unit) and not UnitIsPlayer(unit)
+		if unit and ((trigger.isPlayerControlled and playerControlled) or (trigger.isNotPlayerControlled and not playerControlled)) then passed = true else return end
+	end
+
+	if trigger.isOthersPet or trigger.notOthersPet then
+		local othersPet = unit and UnitPlayerControlled(unit) and not UnitIsPlayer(unit) and not UnitIsUnit(unit, "pet")
+		if unit and ((trigger.isOthersPet and othersPet) or (trigger.notOthersPet and not othersPet)) then passed = true else return end
+	end
+
+	-- Unit Possessed
+	if trigger.isPossessed or trigger.notPossessed then
+		local possessed = unit and UnitIsPossessed(unit)
+		if unit and ((trigger.isPossessed and possessed) or (trigger.notPossessed and not possessed)) then passed = true else return end
+	end
+
+	-- Unit Charmed
+	if trigger.isCharmed or trigger.notCharmed then
+		local charmed = unit and UnitIsCharmed(unit)
+		if unit and ((trigger.isCharmed and charmed) or (trigger.notCharmed and not charmed)) then passed = true else return end
+	end
+
+	-- Unit Connected
+	if trigger.isConnected or trigger.notConnected then
+		local connected = unit and UnitIsConnected(unit)
+		if unit and ((trigger.isConnected and connected) or (trigger.notConnected and not connected)) then passed = true else return end
+	end
+
+	-- Unit PvP
+	if trigger.isPvP or trigger.isNotPvP then
+		local isPvP = unit and UnitIsPVP(unit)
+		if unit and ((trigger.isPvP and isPvP) or (trigger.isNotPvP and not isPvP)) then passed = true else return end
+	end
+
+	-- Unit Vehicle
+	if trigger.inVehicleUnit or trigger.outOfVehicleUnit then
+		local inVehicle = unit and UnitInVehicle(unit)
+		if unit and ((trigger.inVehicleUnit and inVehicle) or (trigger.outOfVehicleUnit and not inVehicle)) then passed = true else return end
+	end
+
+	-- Player Can Attack
+	if trigger.playerCanAttack or trigger.playerCanNotAttack then
+		local canAttack
+		if unit then
+			canAttack = UnitCanAttack("player", unit)
+		else
+			canAttack = frame.UnitReaction and frame.UnitReaction <= 4
+		end
+
+		if (trigger.playerCanAttack and canAttack) or (trigger.playerCanNotAttack and not canAttack) then passed = true else return end
+	end
+
+	-- NPC Title
+	if trigger.hasTitleNPC or trigger.noTitleNPC then
+		local npcTitle = not isPlayer and NP.TitleByName[frame.UnitName]
+		if (trigger.hasTitleNPC and npcTitle) or (trigger.noTitleNPC and not npcTitle and (isPlayer or info)) then passed = true else return end
+	end
+
+	-- Classification
+	if trigger.classification and (trigger.classification.worldboss or trigger.classification.rareelite or trigger.classification.elite or trigger.classification.rare or trigger.classification.normal or trigger.classification.trivial) then
+		if trigger.classification[(unit and UnitClassification(unit)) or NP:UnitClassification(frame)] then passed = true else return end
+	end
+
+	-- Faction; players without a unit are on our side when they are friendly
+	if trigger.faction and (trigger.faction.Alliance or trigger.faction.Horde or trigger.faction.Neutral) then
+		local faction
+		if unit then
+			faction = UnitFactionGroup(unit) or "Neutral"
+		elseif isPlayer then
+			local myFaction = UnitFactionGroup("player")
+			faction = (frame.UnitType == "FRIENDLY_PLAYER" and myFaction) or (myFaction == "Alliance" and "Horde") or "Alliance"
+		else
+			faction = info and info.faction
+		end
+
+		if faction and trigger.faction[faction] then passed = true else return end
+	end
+
+	-- Creature Type
+	if trigger.creatureType and trigger.creatureType.enable then
+		local creatureType = (unit and E.CreatureTypes[UnitCreatureType(unit) or ""]) or (isPlayer and "Humanoid") or (info and info.creatureType)
+		if creatureType and trigger.creatureType[creatureType] then passed = true else return end
+	end
+
+	-- Quest Unit
+	if trigger.isQuest or trigger.notQuest then
+		local isQuest = not isPlayer and NP.QuestUnits[frame.UnitName]
+		if (trigger.isQuest and isQuest) or (trigger.notQuest and not isQuest) then passed = true else return end
+	end
+
 	-- Tap Denied
 	if trigger.isTapDenied or trigger.isNotTapDenied then
 		local tapDenied = frame.UnitReaction == 1
@@ -938,9 +1154,11 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Threat
 	if trigger.threat and trigger.threat.enable then
-		if trigger.threat.good or trigger.threat.goodTransition or trigger.threat.badTransition or trigger.threat.bad then
-			local status = frame.ThreatStatus
-			local value = (E.myrole == "TANK" and NP.TriggerConditions.tankThreat[status]) or status
+		local checkOffTank = trigger.threat.offTank or trigger.threat.offTankGoodTransition or trigger.threat.offTankBadTransition
+		local checkThreat = trigger.threat.good or trigger.threat.goodTransition or trigger.threat.badTransition or trigger.threat.bad
+		if checkOffTank or checkThreat then
+			local status, isTank, offTank = NP:StyleFilterThreatUpdate(frame, unit)
+			local value = (checkOffTank and offTank and NP.TriggerConditions.offTankThreat[status]) or checkThreat and ((isTank and NP.TriggerConditions.tankThreat[status]) or status) or nil
 			if value and trigger.threat[NP.TriggerConditions.threat[value]] then passed = true else return end
 		end
 	end
@@ -965,6 +1183,12 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	-- Player Target
 	if trigger.isTarget or trigger.notTarget then
 		if (trigger.isTarget and frame.isTarget) or (trigger.notTarget and not frame.isTarget) then passed = true else return end
+	end
+
+	-- Unit Role
+	if trigger.unitRole and (trigger.unitRole.tank or trigger.unitRole.healer or trigger.unitRole.damager) then
+		local role = unit and E.GroupRoles[UnitGUID(unit)]
+		if role and trigger.unitRole[NP.TriggerConditions.roles[role]] then passed = true else return end
 	end
 
 	-- Group Role
@@ -1013,10 +1237,13 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 		if trigger.nameplateType[NP.TriggerConditions.frameTypes[frame.UnitType]] then passed = true else return end
 	end
 
-	-- Reaction Type
+	-- Reaction (or Reputation) Type
 	if trigger.reactionType and trigger.reactionType.enable then
 		local reaction = frame.UnitReaction
-		if ((reaction == 1 or reaction == 2 or reaction == 3) and trigger.reactionType.hostile) or (reaction == 4 and trigger.reactionType.neutral) or (reaction == 5 and trigger.reactionType.friendly) then passed = true else return end
+		if trigger.reactionType.reputation then
+			reaction = (unit and UnitReaction(unit, "player")) or (info and info.reputation)
+			if reaction and trigger.reactionType[NP.TriggerConditions.reactions[reaction]] then passed = true else return end
+		elseif ((reaction == 1 or reaction == 2 or reaction == 3) and trigger.reactionType.hostile) or (reaction == 4 and trigger.reactionType.neutral) or (reaction == 5 and trigger.reactionType.friendly) then passed = true else return end
 	end
 
 	-- Raid Target
@@ -1063,17 +1290,29 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 		end
 	end
 
+	-- Has Stealable
+	if trigger.buffs and (trigger.buffs.hasStealable or trigger.buffs.hasNoStealable) then
+		local isStealable = NP:StyleFilterDispelCheck(frame, "HELPFUL")
+		if (trigger.buffs.hasStealable and isStealable) or (trigger.buffs.hasNoStealable and not isStealable) then passed = true else return end
+	end
+
 	-- Buffs
 	if frame.Buffs and trigger.buffs and trigger.buffs.names and next(trigger.buffs.names) then
-		local buff = NP:StyleFilterAuraCheck(frame, trigger.buffs.names, "HELPFUL", trigger.buffs.mustHaveAll, trigger.buffs.missing, trigger.buffs.minTimeLeft, trigger.buffs.maxTimeLeft)
+		local buff = NP:StyleFilterAuraCheck(frame, trigger.buffs.names, "HELPFUL", trigger.buffs.mustHaveAll, trigger.buffs.missing, trigger.buffs.minTimeLeft, trigger.buffs.maxTimeLeft, trigger.buffs.fromMe, trigger.buffs.fromPet, trigger.buffs.onMe, trigger.buffs.onPet)
 		if buff ~= nil then -- ignore if none are selected
 			if buff then passed = true else return end
 		end
 	end
 
+	-- Has Dispellable
+	if trigger.debuffs and (trigger.debuffs.hasDispellable or trigger.debuffs.hasNoDispellable) then
+		local canDispel = NP:StyleFilterDispelCheck(frame, "HARMFUL")
+		if (trigger.debuffs.hasDispellable and canDispel) or (trigger.debuffs.hasNoDispellable and not canDispel) then passed = true else return end
+	end
+
 	-- Debuffs
 	if frame.Debuffs and trigger.debuffs and trigger.debuffs.names and next(trigger.debuffs.names) then
-		local debuff = NP:StyleFilterAuraCheck(frame, trigger.debuffs.names, "HARMFUL", trigger.debuffs.mustHaveAll, trigger.debuffs.missing, trigger.debuffs.minTimeLeft, trigger.debuffs.maxTimeLeft)
+		local debuff = NP:StyleFilterAuraCheck(frame, trigger.debuffs.names, "HARMFUL", trigger.debuffs.mustHaveAll, trigger.debuffs.missing, trigger.debuffs.minTimeLeft, trigger.debuffs.maxTimeLeft, trigger.debuffs.fromMe, trigger.debuffs.fromPet, trigger.debuffs.onMe, trigger.debuffs.onPet)
 		if debuff ~= nil then -- ignore if none are selected
 			if debuff then passed = true else return end
 		end
@@ -1156,13 +1395,21 @@ do -- events which are only used by Style Filters
 	local watchEvents = {
 		"ACTIVE_TALENT_GROUP_CHANGED",
 		"MODIFIER_STATE_CHANGED",
+		"PARTY_MEMBER_DISABLE",
+		"PARTY_MEMBER_ENABLE",
 		"PARTY_MEMBERS_CHANGED",
 		"PLAYER_EQUIPMENT_CHANGED",
+		"PLAYER_FOCUS_CHANGED",
 		"PLAYER_TALENT_UPDATE",
+		"QUEST_LOG_UPDATE",
 		"RAID_ROSTER_UPDATE",
 		"SPELLS_CHANGED",
 		"UNIT_ENTERED_VEHICLE",
 		"UNIT_EXITED_VEHICLE",
+		"UNIT_FACTION",
+		"UNIT_FLAGS",
+		"UNIT_PET",
+		"UNIT_TARGET",
 		"ZONE_CHANGED",
 		"ZONE_CHANGED_INDOORS",
 		"ZONE_CHANGED_NEW_AREA"
@@ -1170,8 +1417,14 @@ do -- events which are only used by Style Filters
 
 	local watcher = CreateFrame("Frame")
 	watcher:SetScript("OnEvent", function(_, event, unit)
-		if (event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITED_VEHICLE") and unit ~= "player" then
+		if event == "UNIT_AURA" then -- for auras on the player and pet
+			if unit ~= "player" and unit ~= "pet" then return end
+			event = "FAKE_PlayerAura"
+		elseif match(event, "^UNIT_") then
+			NP:StyleFilterUnitUpdate(event, unit)
 			return
+		elseif event == "QUEST_LOG_UPDATE" then
+			NP:CacheQuestUnits()
 		elseif event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
 			E:CheckRole() -- make sure the spec is updated before we check it
 		end
@@ -1186,6 +1439,26 @@ do -- events which are only used by Style Filters
 			else
 				watcher:UnregisterEvent(event)
 			end
+		end
+
+		if NP.StyleFilterTriggerEvents.FAKE_PlayerAura then
+			watcher:RegisterEvent("UNIT_AURA")
+		else
+			watcher:UnregisterEvent("UNIT_AURA")
+		end
+
+		if NP.StyleFilterTriggerEvents.QUEST_LOG_UPDATE then
+			NP:CacheQuestUnits()
+		end
+	end
+end
+
+function NP:StyleFilterUnitUpdate(event, unit)
+	if not NP.StyleFilterTriggerEvents[event] then return end
+
+	for frame in pairs(NP.VisiblePlates) do
+		if unit == "player" or (frame.unit and UnitIsUnit(frame.unit, unit)) then
+			NP:StyleFilterUpdate(frame, event)
 		end
 	end
 end
@@ -1259,7 +1532,7 @@ function NP:StyleFilterConfigure()
 					NP.StyleFilterTriggerEvents.PLAYER_TALENT_UPDATE = 1
 				end
 
-				if t.inVehicle or t.outOfVehicle then
+				if t.inVehicle or t.outOfVehicle or t.inVehicleUnit or t.outOfVehicleUnit then
 					NP.StyleFilterTriggerEvents.UNIT_ENTERED_VEHICLE = 1
 					NP.StyleFilterTriggerEvents.UNIT_EXITED_VEHICLE = 1
 				end
@@ -1272,11 +1545,49 @@ function NP:StyleFilterConfigure()
 					NP.StyleFilterTriggerEvents.PLAYER_EQUIPMENT_CHANGED = 1
 				end
 
+				-- the nameplate got or lost its unit
+				local class, faction, role = t.classification, t.faction, t.unitRole
+				if (t.inCombatUnit or t.outOfCombatUnit or t.targetMe or t.notTargetMe or t.isFocus or t.notFocus or t.isPet or t.isNotPet)
+				or (t.isPlayerControlled or t.isNotPlayerControlled or t.isOthersPet or t.notOthersPet or t.isPossessed or t.notPossessed or t.isCharmed or t.notCharmed)
+				or (t.isConnected or t.notConnected or t.isPvP or t.isNotPvP or t.inVehicleUnit or t.outOfVehicleUnit or t.playerCanAttack or t.playerCanNotAttack)
+				or (t.hasTitleNPC or t.noTitleNPC or (t.powerThreshold and not t.powerUsePlayer) or (t.threat and t.threat.enable) or (t.creatureType and t.creatureType.enable))
+				or (t.reactionType and t.reactionType.enable and t.reactionType.reputation) or (role and (role.tank or role.healer or role.damager))
+				or (faction and (faction.Alliance or faction.Horde or faction.Neutral))
+				or (class and (class.worldboss or class.rareelite or class.elite or class.rare or class.normal or class.trivial)) then
+					NP.StyleFilterTriggerEvents.FAKE_UnitChanged = 1
+				end
+
+				if t.inCombatUnit or t.outOfCombatUnit or t.isPossessed or t.notPossessed or t.isCharmed or t.notCharmed or t.isPvP or t.isNotPvP or t.playerCanAttack or t.playerCanNotAttack then
+					NP.StyleFilterTriggerEvents.UNIT_FLAGS = 1
+					NP.StyleFilterTriggerEvents.UNIT_FACTION = 1
+				end
+
+				if t.targetMe or t.notTargetMe or (t.threat and t.threat.enable and (t.threat.offTank or t.threat.offTankGoodTransition or t.threat.offTankBadTransition)) then
+					NP.StyleFilterTriggerEvents.UNIT_TARGET = 1
+				end
+
+				if t.isFocus or t.notFocus then
+					NP.StyleFilterTriggerEvents.PLAYER_FOCUS_CHANGED = 1
+				end
+
+				if t.isPet or t.isNotPet then
+					NP.StyleFilterTriggerEvents.UNIT_PET = 1
+				end
+
+				if t.isConnected or t.notConnected then
+					NP.StyleFilterTriggerEvents.PARTY_MEMBER_DISABLE = 1
+					NP.StyleFilterTriggerEvents.PARTY_MEMBER_ENABLE = 1
+				end
+
+				if t.isQuest or t.notQuest then
+					NP.StyleFilterTriggerEvents.QUEST_LOG_UPDATE = 1
+				end
+
 				if t.known and t.known.spells and next(t.known.spells) then
 					NP.StyleFilterTriggerEvents.SPELLS_CHANGED = 1
 				end
 
-				if t.inParty or t.notInParty or t.inRaid or t.notInRaid then
+				if t.inParty or t.notInParty or t.inRaid or t.notInRaid or (role and (role.tank or role.healer or role.damager)) then
 					NP.StyleFilterTriggerEvents.PARTY_MEMBERS_CHANGED = 1
 					NP.StyleFilterTriggerEvents.RAID_ROSTER_UPDATE = 1
 				end
@@ -1301,6 +1612,14 @@ function NP:StyleFilterConfigure()
 							NP.StyleFilterTriggerEvents.SPELL_UPDATE_COOLDOWN = 1
 							break
 				end end end
+
+				if (t.buffs and (t.buffs.hasStealable or t.buffs.hasNoStealable)) or (t.debuffs and (t.debuffs.hasDispellable or t.debuffs.hasNoDispellable)) then
+					NP.StyleFilterTriggerEvents.UNIT_AURA = true
+				end
+
+				if (t.buffs and (t.buffs.onMe or t.buffs.onPet)) or (t.debuffs and (t.debuffs.onMe or t.debuffs.onPet)) then
+					NP.StyleFilterTriggerEvents.FAKE_PlayerAura = true
+				end
 
 				if t.buffs and t.buffs.names and next(t.buffs.names) then
 					for _, value in pairs(t.buffs.names) do
@@ -1342,7 +1661,7 @@ function NP:StyleFilterUpdate(frame, event)
 		elseif GetTime() > (frame.StyleFilterWaitTime + 0.1) then
 			frame.StyleFilterWaitTime = nil
 		else
-			if event == "UNIT_AURA" then -- but don't miss the last change
+			if event == "UNIT_AURA" or event == "FAKE_PlayerAura" then -- but don't miss the last change
 				NP:StyleFilterAuraWait(frame, 0)
 			end
 
