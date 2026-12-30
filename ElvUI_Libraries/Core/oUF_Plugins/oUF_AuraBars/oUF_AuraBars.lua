@@ -33,7 +33,8 @@ end
 local function OnEnter(self)
 	if not self:IsVisible() then return end
 
-	GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
+	local element = self:GetParent():GetParent():GetParent()
+	GameTooltip:SetOwner(self, element.tooltipAnchor or "ANCHOR_BOTTOMRIGHT", element.tooltipAnchorX or 0, element.tooltipAnchorY or 0)
 	self:UpdateTooltip()
 end
 
@@ -317,7 +318,10 @@ local function Update(self, event, unit)
 
 		bar.icon:SetTexture(bar.aura.icon)
 
-		bar.spellname:SetText(bar.aura.count > 1 and format("%s [%d]", bar.aura.name, bar.aura.count) or bar.aura.name)
+		bar.iconHolder:EnableMouse(not element.disableMouse)
+
+		local spellName = element.abbrevName and element.abbrevName(bar.aura.name) or bar.aura.name
+		bar.spellname:SetText(bar.aura.count > 1 and format("[%d] %s", bar.aura.count, spellName) or spellName)
 		bar.spelltime:SetText(not bar.noTime and formatTime(bar.aura.expirationTime - currentTime))
 
 		-- Colour bars

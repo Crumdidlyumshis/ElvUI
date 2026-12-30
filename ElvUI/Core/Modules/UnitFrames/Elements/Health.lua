@@ -11,6 +11,7 @@ local UnitReaction = UnitReaction
 local UnitIsPlayer = UnitIsPlayer
 local UnitClass = UnitClass
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
+local UnitIsFriend = UnitIsFriend
 
 function UF.HealthClipFrame_OnUpdate(clipFrame)
 	UF.HealthClipFrame_HealComm(clipFrame.__frame)
@@ -228,17 +229,35 @@ function UF:PostUpdateHealthColor(unit, r, g, b)
 	local parent = self:GetParent()
 	local colors = E.db.unitframe.colors
 
-	local newr, newg, newb -- fallback for bg if custom settings arent used
-	if not b then r, g, b = colors.health.r, colors.health.g, colors.health.b end
-	if (((colors.healthclass and colors.colorhealthbyvalue) or (colors.colorhealthbyvalue and parent.isForced)) and not (UnitIsTapped(unit) and not UnitIsTappedByPlayer(unit))) then
-		local cur, max = self.cur or 1, self.max or 100
-		if parent.isForced then
-			cur = parent.forcedHealth or cur
-			max = (cur > max and cur * 2) or max
-		end
+	local isTapped = UnitIsTapped(unit) and not UnitIsTappedByPlayer(unit)
+	local healthBreak = not isTapped and colors.healthBreak
 
+	local cur, max = self.cur or 1, self.max or 100
+	if parent.isForced then
+		cur = parent.forcedHealth or cur
+		max = (cur > max and cur * 2) or max
+	end
+
+	local newr, newg, newb, breakColor -- fallback for bg if custom settings arent used
+	if not b then r, g, b = colors.health.r, colors.health.g, colors.health.b end
+	if ((colors.healthclass and colors.colorhealthbyvalue) or (colors.colorhealthbyvalue and parent.isForced)) and not isTapped then
 		newr, newg, newb = ElvUF:ColorGradient(cur, max, 1, 0, 0, 1, 1, 0, r, g, b)
 		self:SetStatusBarColor(newr, newg, newb)
+	elseif healthBreak and healthBreak.enabled and not self.disconnected and (not healthBreak.onlyFriendly or UnitIsFriend("player", unit)) then
+		local breakPoint = max > 0 and (cur / max) or 1
+		local threshold = healthBreak.threshold
+
+		if threshold.bad and breakPoint <= healthBreak.low then
+			breakColor = healthBreak.bad
+		elseif threshold.good and breakPoint >= healthBreak.high and breakPoint ~= 1 then
+			breakColor = healthBreak.good
+		elseif threshold.neutral and breakPoint >= healthBreak.low and breakPoint < healthBreak.high then
+			breakColor = healthBreak.neutral
+		end
+
+		if breakColor then
+			self:SetStatusBarColor(breakColor.r, breakColor.g, breakColor.b)
+		end
 	end
 
 	if self.bg then
@@ -246,6 +265,19 @@ function UF:PostUpdateHealthColor(unit, r, g, b)
 
 		if colors.useDeadBackdrop and UnitIsDeadOrGhost(unit) then
 			self.bg:SetVertexColor(colors.health_backdrop_dead.r, colors.health_backdrop_dead.g, colors.health_backdrop_dead.b)
+		elseif breakColor and healthBreak.colorBackdrop then
+			local mult = (healthBreak.multiplier > 0 and healthBreak.multiplier) or 0.35
+			self.bg:SetVertexColor(breakColor.r * mult, breakColor.g * mult, breakColor.b * mult)
+		elseif colors.healthbackdropbyvalue then
+			if colors.customhealthbackdrop then
+				self.bg:SetVertexColor(ElvUF:ColorGradient(cur, max, 1, 0, 0, 1, 1, 0, colors.health_backdrop.r, colors.health_backdrop.g, colors.health_backdrop.b))
+			else
+				if not newb then
+					newr, newg, newb = ElvUF:ColorGradient(cur, max, 1, 0, 0, 1, 1, 0, r, g, b)
+				end
+
+				self.bg:SetVertexColor(newr * self.bg.multiplier, newg * self.bg.multiplier, newb * self.bg.multiplier)
+			end
 		elseif colors.customhealthbackdrop then
 			self.bg:SetVertexColor(colors.health_backdrop.r, colors.health_backdrop.g, colors.health_backdrop.b)
 		elseif colors.classbackdrop then

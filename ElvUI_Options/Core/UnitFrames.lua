@@ -154,14 +154,21 @@ local function GetOptionsTable_AuraBars(updateFunc, groupName)
 	local config = ACH:Group(L["Aura Bars"], nil, 3, nil, function(info) return E.db.unitframe.units[groupName].aurabar[info[#info]] end, function(info, value) E.db.unitframe.units[groupName].aurabar[info[#info]] = value updateFunc(UF, groupName) end)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 0)
 
+	config.args.tooltip = ACH:Group(L["Tooltip"], nil, 5)
+	config.args.tooltip.args.tooltipAnchorType = ACH:Select(L["Anchor Type"], nil, 1, C.Values.TooltipAnchors)
+	config.args.tooltip.args.tooltipAnchorX = ACH:Range(L["Anchor Offset X"], nil, 2, { min = -300, max = 300, step = 1 })
+	config.args.tooltip.args.tooltipAnchorY = ACH:Range(L["Anchor Offset Y"], nil, 3, { min = -300, max = 300, step = 1 })
+
 	config.args.generalGroup = ACH:Group(L["General"], nil, 10)
+	config.args.generalGroup.args.abbrevName = ACH:Toggle(L["Abbreviate Name"], nil, 2)
+	config.args.generalGroup.args.clickThrough = ACH:Toggle(L["Click Through"], L["Ignore mouse events."], 3)
 	config.args.generalGroup.args.configureButton1 = ACH:Execute(L["Coloring"], L["This opens the UnitFrames Color settings. These settings affect all unitframes."], 4, function() ACD:SelectGroup('ElvUI', 'unitframe', 'allColorsGroup', 'auraBars') end)
-	config.args.generalGroup.args.configureButton2 = ACH:Execute(L["Coloring (Specific)"], nil, 5, function() C:SetToFilterConfig('AuraBar Colors') end)
+	config.args.generalGroup.args.configureButton2 = ACH:Execute(L["Coloring (Specific)"], L["This opens the AuraBar Colors filter. These settings affect specific spells."], 5, function() C:SetToFilterConfig('AuraBar Colors') end)
 	config.args.generalGroup.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 6, { ABOVE = L["Above"], BELOW = L["Below"] })
 	config.args.generalGroup.args.attachTo = ACH:Select(L["Attach To"], L["The object you want to attach to."], 7, { FRAME = L["Frame"], DEBUFFS = L["Debuffs"], BUFFS = L["Buffs"] })
 	config.args.generalGroup.args.height = ACH:Range(L["Height"], nil, 8, { min = 6, max = 40, step = 1 })
 	config.args.generalGroup.args.maxBars = ACH:Range(L["Max Bars"], nil, 10, { min = 1, max = 40, step = 1 })
-	config.args.generalGroup.args.sort = ACH:Select(L["Sort Method"], nil, 11, { TIME_REMAINING = L["Time Remaining"], TIME_REMAINING_REVERSE = L["Time Remaining Reverse"], TIME_DURATION = L["Duration"], TIME_DURATION_REVERSE = L["Duration Reverse"], Name = L["Name"], NONE = L["None"] })
+	config.args.generalGroup.args.sort = ACH:Select(L["Sort Method"], nil, 11, { TIME_REMAINING = L["Time Remaining"], TIME_REMAINING_REVERSE = L["Time Remaining Reverse"], TIME_DURATION = L["Duration"], TIME_DURATION_REVERSE = L["Duration Reverse"], NAME = L["Name"], NONE = L["None"] })
 	config.args.generalGroup.args.friendlyAuraType = ACH:Select(L["Friendly Aura Type"], L["Set the type of auras to show when a unit is friendly."], 13, { HARMFUL = L["Debuffs"], HELPFUL = L["Buffs"] })
 	config.args.generalGroup.args.enemyAuraType = ACH:Select(L["Enemy Aura Type"], L["Set the type of auras to show when a unit is a foe."], 14, { HARMFUL = L["Debuffs"], HELPFUL = L["Buffs"] })
 	config.args.generalGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 15, { min = -1000, max = 1000, step = 1 })
@@ -697,6 +704,10 @@ local function GetOptionsTable_Health(isGroupFrame, updateFunc, groupName, numUn
 		config.args.orientation = ACH:Select(L["Statusbar Fill Orientation"], L["Direction the health bar moves when gaining/losing health."], 9, { HORIZONTAL = L["Horizontal"], VERTICAL = L["Vertical"] })
 	end
 
+	if groupName == 'pet' or groupName == 'raidpet' then
+		config.args.colorPetByUnitClass = ACH:Toggle(L["Color by Unit Class"], nil, 2)
+	end
+
 	if groupName == 'pet' and E.myclass == 'HUNTER' then
 		config.args.colorHappiness = ACH:Toggle(L["Color by Happiness"], nil, 3)
 	end
@@ -737,6 +748,7 @@ local function GetOptionsTable_Portrait(updateFunc, groupName, numUnits)
 	config.args.fullOverlay = ACH:Toggle(L["Full Overlay"], L["This option allows the overlay to span the whole health, including the background."], 6, nil, nil, nil, nil, nil, function() return not E.db.unitframe.units[groupName].portrait.enable or not E.db.unitframe.units[groupName].portrait.overlay end)
 	config.args.width = ACH:Range(L["Width"], nil, 7, { min = 15, max = 150, step = 1 }, nil, nil, nil, function() return not E.db.unitframe.units[groupName].portrait.enable or E.db.unitframe.units[groupName].portrait.overlay end)
 	config.args.overlayAlpha = ACH:Range(L["Overlay Alpha"], L["Set the alpha level of portrait when frame is overlayed."], 8, { min = 0.01, max = 1, step = 0.01 }, nil, nil, nil, function() return not E.db.unitframe.units[groupName].portrait.overlay end)
+	config.args.rotation = ACH:Range(L["Model Rotation"], nil, 9, { min = 0, max = 360, step = 1 }, nil, nil, nil, function() return E.db.unitframe.units[groupName].portrait.style ~= '3D' end)
 
 	return config
 end
@@ -1110,6 +1122,7 @@ UnitFrame.resetFilters = ACH:Execute(L["Reset Aura Filters"], nil, 3, function()
 UnitFrame.generalOptionsGroup = ACH:Group(L["General"], nil, 5, 'tree', nil, nil, function() return not E.UnitFrames.Initialized end)
 UnitFrame.generalOptionsGroup.args.thinBorders = ACH:Toggle(L["Thin Borders"], L["Use thin borders on certain unitframe elements."], 1, nil, nil, nil, nil, function(info, value) E.db.unitframe[info[#info]] = value E:StaticPopup_Show('CONFIG_RL') end, function() return E.private.general.pixelPerfect end)
 UnitFrame.generalOptionsGroup.args.targetOnMouseDown = ACH:Toggle(L["Target On Mouse-Down"], L["Target units on mouse down rather than mouse up. \n\n|cffFF0000Warning: If you are using the addon 'Clique' you may have to adjust your clique settings when changing this."], 2, nil, nil, nil, nil, function(info, value) E.db.unitframe[info[#info]] = value E:StaticPopup_Show('CONFIG_RL') end)
+UnitFrame.generalOptionsGroup.args.targetSound = ACH:Toggle(L["Targeting Sound"], L["Enable a sound if you select a unit."], 3)
 UnitFrame.generalOptionsGroup.args.smartRaidFilter = ACH:Toggle(L["Smart Raid Filter"], L["Override any custom visibility setting in certain situations, EX: Only show groups 1 and 2 inside a 10 man instance."], 3, nil, nil, nil, nil, function(info, value) E.db.unitframe[info[#info]] = value UF:UpdateAllHeaders() end)
 UnitFrame.generalOptionsGroup.args.smoothbars = ACH:Toggle(L["Smooth Bars"], L["Bars will transition smoothly."], 4, nil, nil, nil, nil, function(info, value) E.db.unitframe[info[#info]] = value UF:Update_AllFrames() end)
 UnitFrame.generalOptionsGroup.args.auraBlacklistModifier = ACH:Select(L["Blacklist Modifier"], L["You need to hold this modifier down in order to blacklist an aura by right-clicking the icon. Set to None to disable the blacklist functionality."], 5, { NONE = L["None"], SHIFT = L["SHIFT_KEY_TEXT"], ALT = L["ALT_KEY_TEXT"], CTRL = L["CTRL_KEY_TEXT"] })
@@ -1151,11 +1164,24 @@ Colors.healthGroup.args.disconnected = ACH:Color(L["Disconnected"], nil, 12)
 
 Colors.healthGroup.args.healthBackdrop = ACH:Group(L["Health Backdrop"])
 Colors.healthGroup.args.healthBackdrop.inline = true
+Colors.healthGroup.args.healthBackdrop.args.healthbackdropbyvalue = ACH:Toggle(L["Backdrop By Value"], L["Color health by amount remaining."], 1)
 Colors.healthGroup.args.healthBackdrop.args.customhealthbackdrop = ACH:Toggle(L["Custom Backdrop"], L["Use the custom backdrop color instead of a multiple of the main color."], 2)
 Colors.healthGroup.args.healthBackdrop.args.health_backdrop = ACH:Color(L["Health Backdrop"], nil, 3, nil, nil, nil, nil, function() return not E.db.unitframe.colors.customhealthbackdrop end)
 Colors.healthGroup.args.healthBackdrop.args.classbackdrop = ACH:Toggle(L["Class Backdrop"], L["Color the health backdrop by class or reaction."], 4, nil, nil, nil, nil, nil, function() return E.db.unitframe.colors.customhealthbackdrop end)
 Colors.healthGroup.args.healthBackdrop.args.useDeadBackdrop = ACH:Toggle(L["Use Dead Backdrop"], nil, 5)
 Colors.healthGroup.args.healthBackdrop.args.health_backdrop_dead = ACH:Color(L["Custom Dead Backdrop"], L["Use this backdrop color for units that are dead or ghosts."], 6, nil, 250, nil, nil, function() return not E.db.unitframe.colors.useDeadBackdrop end)
+
+Colors.healthBreak = ACH:Group(L["Health Breakpoint"], nil, nil, nil, function(info) if info.type == 'color' then local t, d = E.db.unitframe.colors.healthBreak[info[#info]], P.unitframe.colors.healthBreak[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b else return E.db.unitframe.colors.healthBreak[info[#info]] end end, function(info, ...) if info.type == 'color' then local r, g, b, a = ... local t = E.db.unitframe.colors.healthBreak[info[#info]] t.r, t.g, t.b, t.a = r, g, b, a or 1 else local value = ... E.db.unitframe.colors.healthBreak[info[#info]] = value end UF:Update_AllFrames() end)
+Colors.healthBreak.args.enabled = ACH:Toggle(L["Enable"], nil, 1)
+Colors.healthBreak.args.onlyFriendly = ACH:Toggle(L["Only Friendly"], nil, 2)
+Colors.healthBreak.args.colorBackdrop = ACH:Toggle(L["Color Backdrop"], nil, 3)
+Colors.healthBreak.args.bad = ACH:Color(L["Bad"], nil, 4)
+Colors.healthBreak.args.good = ACH:Color(L["Good"], nil, 5)
+Colors.healthBreak.args.neutral = ACH:Color(L["Neutral"], nil, 6)
+Colors.healthBreak.args.multiplier = ACH:Range(L["Backdrop Multiplier"], nil, 10, { min = 0, softMax = 0.75, max = 1, step = 0.01 }, nil, nil, nil, function() return not E.db.unitframe.colors.healthBreak.colorBackdrop end)
+Colors.healthBreak.args.low = ACH:Range(L["Low"], L["Bad"], 11, { min = 0, max = 0.5, step = 0.01, isPercent = true })
+Colors.healthBreak.args.high = ACH:Range(L["High"], L["Good"], 12, { min = 0.5, max = 1, step = 0.01, isPercent = true })
+Colors.healthBreak.args.threshold = ACH:MultiSelect(L["Threshold"], nil, 20, { bad = L["Bad"], good = L["Good"], neutral = L["Neutral"] }, nil, nil, function(_, key) return E.db.unitframe.colors.healthBreak.threshold[key] end, function(_, key, value) E.db.unitframe.colors.healthBreak.threshold[key] = value UF:Update_AllFrames() end)
 
 Colors.healPrediction = ACH:Group(L["Heal Prediction"], nil, nil, nil, function(info) if info.type == 'color' then local t, d = E.db.unitframe.colors.healPrediction[info[#info]], P.unitframe.colors.healPrediction[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a else return E.db.unitframe.colors.healPrediction[info[#info]] end end, function(info, ...) if info.type == 'color' then local t = E.db.unitframe.colors.healPrediction[info[#info]] t.r, t.g, t.b, t.a = ... else local value = ... E.db.unitframe.colors.healPrediction[info[#info]] = value end UF:Update_AllFrames() end)
 Colors.healPrediction.args.maxOverflow = ACH:Range(L["Max Overflow"], L["Max amount of overflow allowed to extend past the end of the health bar."], 1, { min = 0, max = 1, step = 0.01, isPercent = true })
@@ -1188,6 +1214,10 @@ Colors.castBars.args.spacer2 = ACH:Spacer(8, 'full')
 Colors.castBars.args.castColor = ACH:Color(L["Interruptable"], nil, 9)
 Colors.castBars.args.castNoInterrupt = ACH:Color(L["Non-Interruptable"], nil, 10)
 Colors.castBars.args.castInterruptedColor = ACH:Color(L["Interrupted"], nil, 11)
+
+Colors.auras = ACH:Group(L["Auras"], nil, nil, nil, GetColor, SetColor)
+Colors.auras.args.auraByDispels = ACH:Toggle(L["Borders By Dispel"], nil, 1)
+Colors.auras.args.auraByType = ACH:Toggle(L["Borders By Type"], nil, 2)
 
 Colors.auraBars = ACH:Group(L["Aura Bars"], nil, nil, nil, GetColor, SetColor)
 Colors.auraBars.args.transparentAurabars = ACH:Toggle(L["Transparent"], L["Make textures transparent."], 1)
@@ -1390,6 +1420,10 @@ local function GetUnitSettings(unitType, updateFunc, numUnits)
 			group.args.xOffset = ACH:Range(L["X-Offset"], L["An X offset (in pixels) to be used when anchoring new frames."], 6, { min = -500, max = 500, step = 1 })
 			group.args.yOffset = ACH:Range(L["Y-Offset"], L["An Y offset (in pixels) to be used when anchoring new frames."], 7, { min = -500, max = 500, step = 1 })
 			group.args.name = GetOptionsTable_Name(updateFunc, unitType, numUnits, element)
+
+			if element == 'petsGroup' then
+				group.args.colorPetByUnitClass = ACH:Toggle(L["Color by Unit Class"], nil, 2)
+			end
 
 			config[element] = group
 		else

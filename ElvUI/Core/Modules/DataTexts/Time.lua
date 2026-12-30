@@ -138,7 +138,7 @@ local function OnEnter()
 	wipe(lockedInstances.raids)
 	wipe(lockedInstances.dungeons)
 
-	for i = 1, GetNumSavedInstances() do
+	for i = 1, db.savedInstances and GetNumSavedInstances() or 0 do
 		local info = { GetSavedInstanceInfo(i) } -- we want to send entire info
 		local name, _, _, difficulty, locked, extended, _, isRaid = unpack(info)
 		if name and (locked or extended) then

@@ -1,8 +1,8 @@
 local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
 
---Lua functions
---WoW API / Variables
+local rad = math.rad
+
 local CreateFrame = CreateFrame
 
 function UF:Construct_Portrait(frame, type)
@@ -122,6 +122,10 @@ function UF:PortraitUpdate()
 	if not db then return end
 
 	local portrait = db.portrait
+	if self.SetFacing then -- 3D only
+		self:SetFacing(self.state and rad(portrait.rotation or 0) or 0)
+	end
+
 	if portrait.enable and self:GetParent().USE_PORTRAIT_OVERLAY then
 		self:SetAlpha(0)
 		self:SetAlpha(db.portrait.overlayAlpha)

@@ -238,6 +238,19 @@ E.PopupDialogs.RESET_ALL_FILTERS = {
 	hideOnEscape = false,
 }
 
+E.PopupDialogs.RESET_ALL_FILTERS = {
+	text = L["Accepting this will reset all filters to default. Are you sure?"],
+	button1 = ACCEPT,
+	button2 = CANCEL,
+	OnAccept = function()
+		UF:ResetFilters()
+		E:RefreshGUI()
+		UF:Update_AllFrames()
+	end,
+	whileDead = 1,
+	hideOnEscape = false,
+}
+
 E.PopupDialogs.RESET_UF_UNIT = {
 	text = L["Accepting this will reset the UnitFrame settings for %s. Are you sure?"],
 	button1 = ACCEPT,

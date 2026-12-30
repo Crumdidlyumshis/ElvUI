@@ -24,7 +24,6 @@ P.general = {
 	enhancedPvpMessages = true,
 	objectiveFrameHeight = 480,
 	objectiveFrameAutoHide = true,
-	bonusObjectivePosition = 'LEFT',
 	vehicleSeatIndicatorSize = 128,
 	resurrectSound = false,
 	questRewardMostValueIcon = true,
@@ -34,6 +33,7 @@ P.general = {
 	lockCameraDistanceMax = true,
 	cameraDistanceMax = 50,
 	afk = true,
+	afkAnimation = 'dance',
 	afkChat = true,
 	afkSpin = true,
 	cropIcon = 2,
@@ -300,8 +300,6 @@ P.databars.experience.questCurrentZoneOnly = false
 
 P.databars.reputation.enable = false
 P.databars.reputation.hideBelowMaxLevel = false
-P.databars.reputation.showReward = true
-P.databars.reputation.rewardPosition = "LEFT"
 
 P.databars.petExperience.hideAtMaxLevel = true
 P.databars.petExperience.width = 230
@@ -391,7 +389,6 @@ P.bags = {
 		bank = true,
 		mail = true,
 		vendor = true,
-		soulBind = true,
 		auctionHouse = true,
 		professions = false,
 		guildBank = false,
@@ -1300,6 +1297,9 @@ local TopAuras = {
 	verticalSpacing = 16,
 	wrapAfter = 12,
 	smoothbars = false,
+	tooltipAnchorType = 'ANCHOR_BOTTOMLEFT',
+	tooltipAnchorX = -5,
+	tooltipAnchorY = -5,
 }
 
 --Auras
@@ -1389,7 +1389,6 @@ P.chat = {
 	useCustomTimeColor = true,
 	customTimeColor = {r = 0.7, g = 0.7, b = 0.7},
 	numScrollMessages = 3,
-	socialQueueMessages = false,
 	tabFont = "PT Sans Narrow",
 	tabFontSize = 12,
 	tabFontOutline = "SHADOW",
@@ -1464,6 +1463,9 @@ P.tooltip = {
 	cursorAnchorType = "ANCHOR_CURSOR",
 	cursorAnchorX = 0,
 	cursorAnchorY = 0,
+	anchorToBags = "TOPRIGHT",
+	xOffset = 0,
+	yOffset = 18,
 	inspectDataEnable = true,
 	alwaysShowRealm = false,
 	targetInfo = true,
@@ -1517,6 +1519,7 @@ P.tooltip = {
 --UnitFrame
 P.unitframe = {
 	smoothbars = false,
+	targetSound = false,
 	statusbar = "ElvUI Norm",
 	font = "Homespun",
 	fontSize = 10,
@@ -1564,6 +1567,7 @@ P.unitframe = {
 		forcehealthreaction = false,
 		powerclass = false,
 		colorhealthbyvalue = true,
+		healthbackdropbyvalue = false,
 		customhealthbackdrop = false,
 		custompowerbackdrop = false,
 		customcastbarbackdrop = false,
@@ -1572,6 +1576,8 @@ P.unitframe = {
 		useDeadBackdrop = false,
 		classbackdrop = false,
 		healthMultiplier = 0,
+		auraByType = true,
+		auraByDispels = true,
 		auraBarByType = true,
 		auraBarTurtle = true,
 		auraBarTurtleColor = {r = 0.56, g = 0.39, b = 0.61},
@@ -1580,7 +1586,7 @@ P.unitframe = {
 		transparentCastbar = false,
 		transparentAurabars = false,
 		transparentClasspower = false,
-		invertCastBar = false,
+		invertCastbar = false,
 		invertAurabars = false,
 		invertPower = false,
 		invertClasspower = false,
@@ -1590,6 +1596,22 @@ P.unitframe = {
 		castClassColor = false,
 		castReactionColor = false,
 		health = {r = 0.31, g = 0.31, b = 0.31},
+		healthBreak = {
+			enabled = false,
+			high = 0.7,
+			low = 0.3,
+			multiplier = 0,
+			onlyFriendly = false,
+			colorBackdrop = false,
+			good = {r = 0.2, g = 0.8, b = 0.2},
+			neutral = {r = 0.85, g = 0.85, b = 0.15},
+			bad = {r = 0.8, g = 0.2, b = 0.2},
+			threshold = {
+				bad = true,
+				neutral = true,
+				good = true
+			}
+		},
 		health_backdrop = {r = 0.8, g = 0.01, b = 0.01},
 		health_backdrop_dead = {r = 0.8, g = 0.01, b = 0.01},
 		castbar_backdrop = {r = 0.5, g = 0.5, b = 0.5},
@@ -1639,9 +1661,6 @@ P.unitframe = {
 			personal = {r = 0, g = 1, b = 0.5, a = 0.25},
 			others = {r = 0, g = 1, b = 0, a = 0.25},
 			absorbs = {r = 1, g = 1, b = 0, a = 0.25},
-			healAbsorbs = {r = 1, g = 0, b = 0, a = 0.25},
-			overabsorbs = {r = 1, g = 1, b = 0, a = 0.25},
-			overhealabsorbs = {r = 1, g = 0, b = 0, a = 0.25},
 			maxOverflow = 0,
 		},
 		powerPrediction = {
@@ -1811,6 +1830,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -1913,6 +1933,11 @@ P.unitframe = {
 				enemyAuraType = "HARMFUL",
 				height = 20,
 				sort = "TIME_REMAINING",
+				abbrevName = false,
+				clickThrough = false,
+				tooltipAnchorType = "ANCHOR_BOTTOMRIGHT",
+				tooltipAnchorX = 5,
+				tooltipAnchorY = -5,
 				uniformThreshold = 0,
 				yOffset = 0,
 				spacing = 0
@@ -2025,6 +2050,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2120,6 +2146,11 @@ P.unitframe = {
 				enemyAuraType = "HARMFUL",
 				height = 20,
 				sort = "TIME_REMAINING",
+				abbrevName = false,
+				clickThrough = false,
+				tooltipAnchorType = "ANCHOR_BOTTOMRIGHT",
+				tooltipAnchorX = 5,
+				tooltipAnchorY = -5,
 				uniformThreshold = 0,
 				yOffset = 0,
 				spacing = 0
@@ -2218,6 +2249,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2347,6 +2379,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2482,6 +2515,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2560,6 +2594,11 @@ P.unitframe = {
 				enemyAuraType = "HARMFUL",
 				height = 20,
 				sort = "TIME_REMAINING",
+				abbrevName = false,
+				clickThrough = false,
+				tooltipAnchorType = "ANCHOR_BOTTOMRIGHT",
+				tooltipAnchorX = 5,
+				tooltipAnchorY = -5,
 				uniformThreshold = 0,
 				yOffset = 0,
 				spacing = 0
@@ -2657,6 +2696,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -2744,6 +2784,7 @@ P.unitframe = {
 				yOffset = 0,
 				xOffset = -2,
 				colorHappiness = true,
+				colorPetByUnitClass = false,
 			},
 			fader = {
 				enable = true,
@@ -2790,6 +2831,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			happiness = {
@@ -2851,6 +2893,11 @@ P.unitframe = {
 				enemyAuraType = "HARMFUL",
 				height = 20,
 				sort = "TIME_REMAINING",
+				abbrevName = false,
+				clickThrough = false,
+				tooltipAnchorType = "ANCHOR_BOTTOMRIGHT",
+				tooltipAnchorX = 5,
+				tooltipAnchorY = -5,
 				uniformThreshold = 0,
 				yOffset = 2,
 				spacing = 2
@@ -2959,6 +3006,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3072,6 +3120,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			infoPanel = {
@@ -3244,6 +3293,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3416,6 +3466,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3530,6 +3581,7 @@ P.unitframe = {
 			},
 			petsGroup = {
 				enable = false,
+				colorPetByUnitClass = false,
 				width = 100,
 				height = 22,
 				anchorPoint = "TOPLEFT",
@@ -3689,6 +3741,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -3903,6 +3956,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -4060,6 +4114,7 @@ P.unitframe = {
 				yOffset = 2,
 				xOffset = 0,
 				attachTextTo = "Health",
+				colorPetByUnitClass = false,
 			},
 			fader = {
 				enable = true,
@@ -4091,6 +4146,7 @@ P.unitframe = {
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
+				rotation = 0,
 				overlayAlpha = 0.35
 			},
 			buffs = {
@@ -4591,7 +4647,6 @@ P.cooldown = {
 	targetAura = true,
 	hideBlizzard = false,
 	useIndicatorColor = false,
-	showModRate = false,
 
 	expiringColor = { r = 1, g = 0.2, b = 0.2 },
 	secondsColor = { r = 1, g = 1, b = 0.2 },
