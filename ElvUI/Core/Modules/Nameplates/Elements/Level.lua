@@ -6,9 +6,13 @@ local LSM = E.Libs.LSM
 --WoW API / Variables
 
 function NP:Update_Level(frame)
-	if not self.db.units[frame.UnitType].level.enable then return end
+	local db = self.db.units[frame.UnitType].level
+	if not db.enable then
+		self:Update_TagText(frame, frame.Level)
+		return
+	end
 
-	local levelText, r, g, b = self:UnitLevel(frame)
+	local _, r, g, b = self:UnitLevel(frame)
 
 	local level = frame.Level
 	level:ClearAllPoints()
@@ -17,7 +21,7 @@ function NP:Update_Level(frame)
 		level:SetJustifyH("RIGHT")
 		level:SetPoint(E.InversePoints[self.db.units[frame.UnitType].level.position], self.db.units[frame.UnitType].level.parent == "Nameplate" and frame or frame[self.db.units[frame.UnitType].level.parent], self.db.units[frame.UnitType].level.position, self.db.units[frame.UnitType].level.xOffset, self.db.units[frame.UnitType].level.yOffset)
 		level:SetParent(frame.Health)
-		level:SetText(levelText)
+		self:Update_TagText(frame, level, db.format)
 	else
 		if self.db.units[frame.UnitType].name.enable then
 			level:SetPoint("LEFT", frame.Name, "RIGHT")
@@ -26,7 +30,7 @@ function NP:Update_Level(frame)
 		end
 		level:SetParent(frame)
 		level:SetJustifyH("LEFT")
-		level:SetFormattedText(" [%s]", levelText)
+		self:Update_TagText(frame, level, db.format, " [%s]")
 	end
 	level:SetTextColor(r, g, b)
 end

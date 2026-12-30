@@ -580,7 +580,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -594,7 +594,7 @@ P.nameplates = {
 			name = {
 				enable = true,
 				useClassColor = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -605,6 +605,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = false,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -719,7 +720,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -733,7 +734,7 @@ P.nameplates = {
 			name = {
 				enable = true,
 				useClassColor = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -744,6 +745,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = true,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -866,7 +868,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -878,7 +880,7 @@ P.nameplates = {
 			},
 			name = {
 				enable = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -889,6 +891,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = true,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -1018,7 +1021,7 @@ P.nameplates = {
 				glowStyle = "TARGET_THREAT",
 				text = {
 					enable = false,
-					format = "CURRENT",
+					format = "[health:current:shortvalue]",
 					position = "CENTER",
 					parent = "Health",
 					xOffset = 0,
@@ -1030,7 +1033,7 @@ P.nameplates = {
 			},
 			name = {
 				enable = true,
-				abbrev = false,
+				format = "[name]",
 				position = "TOPLEFT",
 				parent = "Health",
 				xOffset = 0,
@@ -1041,6 +1044,7 @@ P.nameplates = {
 			},
 			level = {
 				enable = true,
+				format = "[level]",
 				position = "TOPRIGHT",
 				parent = "Health",
 				xOffset = 0,
@@ -1170,6 +1174,20 @@ P.nameplates = {
 		}
 	}
 }
+
+for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAYER = "[guild:brackets]", FRIENDLY_NPC = "[npctitle]", ENEMY_NPC = "[npctitle]"} do
+	P.nameplates.units[unit].title = {
+		enable = false,
+		format = titleFormat,
+		position = "BOTTOM",
+		parent = "Health",
+		xOffset = 0,
+		yOffset = -2,
+		font = "PT Sans Narrow",
+		fontOutline = "OUTLINE",
+		fontSize = 11
+	}
+end
 
 local TopAuras = {
 	barColor = { r = 0, g = .8, b = 0 },

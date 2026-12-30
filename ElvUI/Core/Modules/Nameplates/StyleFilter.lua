@@ -580,6 +580,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		if not NameColorChanged or not IconOnlyChanged then
 			NP:Update_Name(frame, true)
 		end
+		NP:Update_Title(frame)
 		NP:Update_RaidIcon(frame)
 	end
 	if IconChanged and (NP.Totems[frame.UnitName] or NP.UniqueUnits[frame.UnitName]) then
@@ -597,6 +598,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		if frame.Health:IsShown() then frame.Health:Hide() end
 		frame.Level:SetText()
 		frame.Name:SetText()
+		frame.Title:SetText()
 		NP:Configure_Glow(frame)
 		NP:Update_Glow(frame)
 		NP:Update_RaidIcon(frame)
@@ -696,11 +698,12 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 			NP:Update_Name(frame)
 			frame.Name:SetTextColor(frame.Name.r, frame.Name.g, frame.Name.b)
 		else
-			frame.Name:SetText()
+			NP:Update_TagText(frame, frame.Name)
 		end
 		if NP.db.units[frame.UnitType].level.enable then
 			NP:Update_Level(frame)
 		end
+		NP:Update_Title(frame)
 		NP:Update_RaidIcon(frame)
 	end
 	if IconChanged then
@@ -724,11 +727,12 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 			NP:Update_Name(frame)
 			frame.Name:SetTextColor(frame.Name.r, frame.Name.g, frame.Name.b)
 		else
-			frame.Name:SetText()
+			NP:Update_TagText(frame, frame.Name)
 		end
 		if NP.db.units[frame.UnitType].level.enable then
 			NP:Update_Level(frame)
 		end
+		NP:Update_Title(frame)
 		NP:Update_RaidIcon(frame)
 		NP:Configure_NameOnlyGlow(frame)
 	end

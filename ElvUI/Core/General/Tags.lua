@@ -16,7 +16,6 @@ local utf8lower, utf8sub, utf8len = string.utf8lower, string.utf8sub, string.utf
 
 local GetQuestDifficultyColor = GetQuestDifficultyColor
 local GetCurrentTitle = GetCurrentTitle
-local GetGuildInfo = GetGuildInfo
 local GetInstanceInfo = GetInstanceInfo
 local GetPVPRankInfo = GetPVPRankInfo
 local GetPVPTimer = GetPVPTimer
@@ -27,29 +26,19 @@ local GetTitleName = GetTitleName
 local GetUnitSpeed = GetUnitSpeed
 local HasPetUI = HasPetUI
 local IsInInstance = IsInInstance
-local UnitClassification = UnitClassification
-local UnitDetailedThreatSituation = UnitDetailedThreatSituation
 local UnitExists = UnitExists
 local UnitFactionGroup = UnitFactionGroup
 local UnitGUID = UnitGUID
-local UnitHealthMax = UnitHealthMax
 local UnitIsAFK = UnitIsAFK
-local UnitIsConnected = UnitIsConnected
 local UnitIsDead = UnitIsDead
 local UnitIsDeadOrGhost = UnitIsDeadOrGhost
 local UnitIsDND = UnitIsDND
 local UnitIsFeignDeath = UnitIsFeignDeath
 local UnitIsGhost = UnitIsGhost
-local UnitIsPlayer = UnitIsPlayer
 local UnitIsPVP = UnitIsPVP
 local UnitIsPVPFreeForAll = UnitIsPVPFreeForAll
 local UnitIsUnit = UnitIsUnit
-local UnitLevel = UnitLevel
-local UnitPowerMax = UnitPowerMax
-local UnitPowerType = UnitPowerType
-local UnitPVPName = UnitPVPName
 local UnitPVPRank = UnitPVPRank
-local UnitReaction = UnitReaction
 local UnitSex = UnitSex
 
 local GetCVarBool = GetCVarBool
@@ -64,6 +53,8 @@ local LEVEL = strlower(LEVEL)
 local PVP = PVP
 
 -- GLOBALS: Hex, _TAGS, _COLORS -- added by oUF
+-- GLOBALS: GetGuildInfo, UnitClassification, UnitDetailedThreatSituation, UnitHealthMax, UnitIsConnected, UnitIsPlayer -- override for nameplates without a unit
+-- GLOBALS: UnitLevel, UnitPowerMax, UnitPowerType, UnitPVPName, UnitReaction -- override for nameplates without a unit
 -- GLOBALS: UnitPower, UnitHealth, UnitName, UnitClass, UnitIsDead, UnitIsGhost, UnitIsDeadOrGhost, UnitIsConnected -- override during testing groups
 -- GLOBALS: GetTitleNPC, Abbrev, GetClassPower, GetQuestData, UnitEffectiveLevel, NameHealthColor -- custom ones we made
 

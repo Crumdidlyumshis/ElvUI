@@ -3,38 +3,19 @@ local NP = E:GetModule("NamePlates")
 local LSM = E.Libs.LSM
 
 --Lua functions
-local format = string.format
-local gmatch = gmatch
-local gsub = gsub
-local match = string.match
-local utf8lower = string.utf8lower
-local utf8sub = string.utf8sub
 --WoW API / Variables
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
-local UNKNOWN = UNKNOWN
-
-local function abbrev(name)
-	local letters, lastWord = "", match(name, ".+%s(.+)$")
-	if lastWord then
-		for word in gmatch(name, ".-%s") do
-			local firstLetter = utf8sub(gsub(word, "^[%s%p]*", ""), 1, 1)
-			if firstLetter ~= utf8lower(firstLetter) then
-				letters = format("%s%s. ", letters, firstLetter)
-			end
-		end
-		name = format("%s%s", letters, lastWord)
-	end
-	return name
-end
 
 function NP:Update_Name(frame, triggered)
 	if not triggered then
-		if not self.db.units[frame.UnitType].name.enable then return end
+		if not self.db.units[frame.UnitType].name.enable then
+			self:Update_TagText(frame, frame.Name)
+			return
+		end
 	end
 
 	local name = frame.Name
-	local nameText = frame.UnitName or UNKNOWN
-	name:SetText(self.db.units[frame.UnitType].name.abbrev and abbrev(nameText) or nameText)
+	self:Update_TagText(frame, name, self.db.units[frame.UnitType].name.format)
 
 	if not triggered then
 		name:ClearAllPoints()

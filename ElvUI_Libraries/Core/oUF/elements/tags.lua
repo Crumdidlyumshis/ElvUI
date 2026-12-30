@@ -630,8 +630,16 @@ local function GetTagFunc(tagstr)
 			_ENV._FRAME = parent
 			_ENV._COLORS = parent.colors
 
-			for i, fnc in next, funcs do
-				tagBuffer[i] = fnc(unit, realUnit, customArgs) or ''
+			-- ElvUI block
+			local callTag = parent.CallTag -- nameplates don't have units on 3.3.5a
+			if callTag then
+				for i, fnc in next, funcs do
+					tagBuffer[i] = callTag(parent, fnc, realUnit, customArgs) or ''
+				end
+			else -- end block
+				for i, fnc in next, funcs do
+					tagBuffer[i] = fnc(unit, realUnit, customArgs) or ''
+				end
 			end
 
 			-- we do 1 to num because buffer is shared by all tags and can hold several unneeded vars.
@@ -955,6 +963,8 @@ oUF.Tags = {
 	SharedEvents = unitlessEvents,
 	OnUpdateThrottle = onUpdateDelay,
 	Vars = vars,
+	Tag = Tag, -- ElvUI uses these for the nameplates
+	Untag = Untag,
 	RefreshMethods = function(_, tag)
 		if not tag then return end
 

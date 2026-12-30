@@ -1324,8 +1324,39 @@ do
 	end
 end
 
+do -- nameplates use tags now
+	local healthFormats = {
+		CURRENT = "[health:current:shortvalue]",
+		CURRENT_MAX = "[health:current-max:shortvalue]",
+		CURRENT_PERCENT = "[health:current-percent:shortvalue]",
+		CURRENT_MAX_PERCENT = "[health:current-max-percent:shortvalue]",
+		PERCENT = "[health:percent]",
+		DEFICIT = "[health:deficit:shortvalue]"
+	}
+
+	function E:ConvertNameplateFormats()
+		for _, unit in ipairs({'FRIENDLY_PLAYER','ENEMY_PLAYER','FRIENDLY_NPC','ENEMY_NPC'}) do
+			local db = E.db.nameplates.units[unit]
+
+			local converted = healthFormats[db.health.text.format]
+			if converted then
+				db.health.text.format = converted
+			end
+
+			if db.name.abbrev ~= nil then
+				if db.name.abbrev then
+					db.name.format = "[name:abbrev]"
+				end
+
+				db.name.abbrev = nil
+			end
+		end
+	end
+end
+
 function E:DBConvertDev()
 	E:ConvertAuraIndicators()
+	E:ConvertNameplateFormats()
 
 	if not ElvCharacterDB.ConvertKeybindings then
 		E:ConvertActionBarKeybinds()

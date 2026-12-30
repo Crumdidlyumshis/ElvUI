@@ -366,6 +366,7 @@ function NP:OnShow(isConfig, dontHideHighlight)
 
 		NP:Configure_Level(frame)
 		NP:Configure_Name(frame)
+		NP:Configure_Title(frame)
 
 		NP:Configure_Auras(frame, "Buffs")
 		NP:Configure_Auras(frame, "Debuffs")
@@ -541,6 +542,7 @@ function NP:UpdateElement_All(frame, noTargetFrame, filterIgnore)
 	frame.Name:ClearAllPoints()
 	NP:Update_Name(frame)
 	NP:Update_Level(frame)
+	NP:Update_Title(frame)
 
 	if not noTargetFrame then
 		NP:Update_Elite(frame)
@@ -593,11 +595,14 @@ function NP:OnCreated(frame)
 	unitFrame:SetScale(NP.db.plateScale and E.uiscale or 1)
 	unitFrame.plateID = plateID
 
+	NP:Construct_Tags(unitFrame)
 	unitFrame.Health = NP:Construct_HealthBar(unitFrame)
 	unitFrame.Health.Highlight = NP:Construct_Highlight(unitFrame)
 	unitFrame.CutawayHealth = NP:ConstructElement_CutawayHealth(unitFrame)
 	unitFrame.Level = NP:Construct_Level(unitFrame)
 	unitFrame.Name = NP:Construct_Name(unitFrame)
+	unitFrame.Title = NP:Construct_Title(unitFrame)
+	unitFrame.TagElements = {unitFrame.Name, unitFrame.Level, unitFrame.Title, unitFrame.Health.Text}
 	unitFrame.CastBar = NP:Construct_CastBar(unitFrame)
 	unitFrame.Elite = NP:Construct_Elite(unitFrame)
 	unitFrame.Buffs = NP:ConstructElement_Auras(unitFrame, "Buffs")
@@ -737,6 +742,7 @@ function NP:SetTargetFrame(frame)
 				frame.guid = UnitGUID("target")
 
 				NP:RegisterEvents(frame)
+				NP:Update_Tags(frame)
 			end
 
 			NP:UpdateElement_Auras(frame)
@@ -777,6 +783,8 @@ function NP:SetTargetFrame(frame)
 				NP:UnregisterAllEvents(frame)
 				NP:Update_CastBar(frame)
 			end
+
+			NP:Update_Tags(frame)
 		end
 
 		if not NP.db.units[frame.UnitType].health.enable then
@@ -831,6 +839,7 @@ function NP:SetMouseoverFrame(frame)
 				frame.guid = UnitGUID("mouseover")
 
 				NP:Update_CastBar(frame, nil, frame.unit)
+				NP:Update_Tags(frame)
 			end
 
 			NP:UpdateElement_Auras(frame)
@@ -844,6 +853,7 @@ function NP:SetMouseoverFrame(frame)
 			frame.unit = nil
 
 			NP:Update_CastBar(frame)
+			NP:Update_Tags(frame)
 		end
 	end
 end
@@ -885,6 +895,7 @@ function NP:OnUpdate()
 			frame.ThreatStatus = status
 
 			NP:Update_HealthColor(frame)
+			NP:Update_Tags(frame, "UNIT_THREAT")
 			NP:StyleFilterUpdate(frame, "UNIT_THREAT_SITUATION_UPDATE")
 		end
 	end
@@ -988,9 +999,15 @@ end
 
 function NP:PLAYER_TARGET_CHANGED()
 	hasTarget = UnitExists("target") == 1
+
+	if hasTarget then
+		NP:CacheTitle("target")
+	end
 end
 
 function NP:UPDATE_MOUSEOVER_UNIT()
+	NP:CacheTitle("mouseover")
+
 	if not UnitIsUnit("mouseover", "player") and UnitIsPlayer("mouseover") then
 		local name = UnitName("mouseover")
 		local guid = UnitGUID("mouseover")
