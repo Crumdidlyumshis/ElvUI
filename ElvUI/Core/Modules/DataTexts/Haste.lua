@@ -19,14 +19,21 @@ local SPELL_HASTE = SPELL_HASTE
 local SPELL_HASTE_ABBR = SPELL_HASTE_ABBR
 local SPELL_HASTE_TOOLTIP = SPELL_HASTE_TOOLTIP
 
-local haste
+local LGT = LibStub('LibGroupTalents-1.0')
+
+local haste, hastePercent
 local displayString, db = ''
+
+local function IsCaster()
+	local role = LGT:GetUnitRole('player')
+	return role == 'caster' or role == 'healer'
+end
 
 local function OnEnter()
 	DT.tooltip:ClearLines()
 
 	local text, tooltip
-	if E.Role == 'Caster' then
+	if IsCaster() then
 		text = format('%s %d', SPELL_HASTE, haste)
 		tooltip = format(SPELL_HASTE_TOOLTIP, GetCombatRatingBonus(CR_HASTE_SPELL))
 	elseif E.myclass == 'HUNTER' then
@@ -51,18 +58,18 @@ local function OnEnter()
 end
 
 local function OnEvent(self)
-	if E.Role == 'Caster' then
-		haste = GetCombatRating(CR_HASTE_SPELL)
+	if IsCaster() then
+		haste, hastePercent = GetCombatRating(CR_HASTE_SPELL), GetCombatRatingBonus(CR_HASTE_SPELL)
 	elseif E.myclass == 'HUNTER' then
-		haste = GetCombatRating(CR_HASTE_RANGED)
+		haste, hastePercent = GetCombatRating(CR_HASTE_RANGED), GetCombatRatingBonus(CR_HASTE_RANGED)
 	else
-		haste = GetCombatRating(CR_HASTE_MELEE)
+		haste, hastePercent = GetCombatRating(CR_HASTE_MELEE), GetCombatRatingBonus(CR_HASTE_MELEE)
 	end
 
 	if db.NoLabel then
-		self.text:SetFormattedText(displayString, haste)
+		self.text:SetFormattedText(displayString, hastePercent)
 	else
-		self.text:SetFormattedText(displayString, db.Label ~= '' and db.Label or SPELL_HASTE_ABBR..': ', haste)
+		self.text:SetFormattedText(displayString, db.Label ~= '' and db.Label or SPELL_HASTE_ABBR..': ', hastePercent)
 	end
 end
 

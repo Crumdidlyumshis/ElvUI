@@ -2,9 +2,12 @@ local E, L, V, P, G = unpack(ElvUI)
 local LSM = E.Libs.LSM
 
 local _G = _G
+local max = max
 local next = next
 local strsub = strsub
+local tinsert = tinsert
 local strmatch = strmatch
+local hooksecurefunc = hooksecurefunc
 
 local FontMap = {
 	worldzone		= { object = _G.ZoneTextFont },
@@ -16,6 +19,7 @@ local FontMap = {
 	questtitle		= { object = _G.QuestTitleFont },
 	questtext		= { object = _G.QuestFont },
 	questsmall		= { object = _G.QuestFontNormalSmall },
+	objective		= { objects = { _G.WatchFrameTitle } },
 	errortext		= { object = _G.ErrorFont, func = function(data, opt)
 		local x, y, w = 512, 60, 16 -- default sizes we scale from
 		local diff = (opt.size - w) / w -- calculate the difference
@@ -64,6 +68,60 @@ function E:SetFont(obj, font, size, style, sR, sG, sB, sA, sX, sY, r, g, b, a)
 	if a then
 		obj:SetAlpha(a)
 	end
+end
+
+local UpdateObjectiveLines
+do -- the objective lines dont have their own font object, so add each line as its created
+	local lines, completed = {}, {}
+	local lineCache = _G.WatchFrame.lineCache
+
+	local function UpdateHeight(line) -- blizzard uses fixed heights, which only fit a font size of 12
+		local text = line.text
+		local _, size = text:GetFont()
+		local limit = size * 2 + 5 -- objectives show two lines, completed quests show all of them
+
+		text:SetHeight(0)
+
+		local height = text:GetHeight()
+		if height > limit and not completed[line] then
+			text:SetHeight(limit)
+			line:SetHeight(limit)
+		else
+			line:SetHeight(max(_G.WATCHFRAME_LINEHEIGHT, height + 4))
+		end
+	end
+
+	local function SetLine(line, _, _, _, _, _, _, isComplete)
+		completed[line] = isComplete
+		UpdateHeight(line)
+	end
+
+	local function AddLines()
+		for i = #lines + 1, lineCache.numFrames do
+			local line = _G['WatchFrameLine'..i]
+			lines[i] = line
+
+			for _, object in next, { line.text, line.dash } do
+				tinsert(FontMap.objective.objects, object)
+
+				if E.initialized then
+					E:SetFontMap(object, E.db.general.fonts.objective, FontMap.objective, E.private.general.replaceBlizzFonts)
+				end
+			end
+
+			hooksecurefunc(line.text, 'SetText', function() UpdateHeight(line) end)
+		end
+	end
+
+	UpdateObjectiveLines = function()
+		for _, line in next, lines do
+			UpdateHeight(line)
+		end
+	end
+
+	AddLines()
+	hooksecurefunc(lineCache, 'GetFrame', AddLines)
+	hooksecurefunc('WatchFrame_SetLine', SetLine)
 end
 
 local lastFont = {}
@@ -118,6 +176,7 @@ function E:UpdateBlizzardFonts()
 	if replaceFonts then
 		E:MapFont(FontMap.questsmall,				NORMAL, (blizz and 12) or unscale or medium, 'NONE')
 		E:MapFont(FontMap.questtext,				NORMAL, (blizz and 13) or unscale or medium, 'NONE')
+		E:MapFont(FontMap.objective,				NORMAL, (blizz and 12) or unscale or size, 'SHADOW')
 		E:MapFont(FontMap.mailbody,					NORMAL, (blizz and 15) or unscale or big, 'NONE')
 		E:MapFont(FontMap.cooldown,					NORMAL, (blizz and 16) or unscale or big, 'SHADOW')
 		E:MapFont(FontMap.errortext,				NORMAL, (blizz and 16) or unscale or big, 'SHADOW')
@@ -140,6 +199,8 @@ function E:UpdateBlizzardFonts()
 			E:SetFontMap(data.object, font, data, replaceFonts)
 		end
 	end
+
+	UpdateObjectiveLines()
 
 	-- handle replace blizzard, when needed
 	if replaceFonts and (lastFont.font ~= NORMAL or lastFont.size ~= size or lastFont.style ~= style or lastFont.blizz ~= blizz or lastFont.noscale ~= noscale) then

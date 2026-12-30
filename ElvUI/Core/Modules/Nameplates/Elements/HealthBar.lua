@@ -31,7 +31,7 @@ function NP:Update_HealthColor(frame)
 		local status = frame.ThreatStatus
 		if status then
 			if status == 3 then
-				if E.Role == "Tank" then
+				if E.myrole == "TANK" then
 					r, g, b = db.threat.goodColor.r, db.threat.goodColor.g, db.threat.goodColor.b
 					scale = NP.db.threat.goodScale
 				else
@@ -39,21 +39,21 @@ function NP:Update_HealthColor(frame)
 					scale = NP.db.threat.badScale
 				end
 			elseif status == 2 then
-				if E.Role == "Tank" then
+				if E.myrole == "TANK" then
 					r, g, b = db.threat.badTransition.r, db.threat.badTransition.g, db.threat.badTransition.b
 				else
 					r, g, b = db.threat.goodTransition.r, db.threat.goodTransition.g, db.threat.goodTransition.b
 				end
 				scale = 1
 			elseif status == 1 then
-				if E.Role == "Tank" then
+				if E.myrole == "TANK" then
 					r, g, b = db.threat.goodTransition.r, db.threat.goodTransition.g, db.threat.goodTransition.b
 				else
 					r, g, b = db.threat.badTransition.r, db.threat.badTransition.g, db.threat.badTransition.b
 				end
 				scale = 1
 			else
-				if E.Role == "Tank" then
+				if E.myrole == "TANK" then
 					r, g, b = db.threat.badColor.r, db.threat.badColor.g, db.threat.badColor.b
 					scale = self.db.threat.badScale
 				else

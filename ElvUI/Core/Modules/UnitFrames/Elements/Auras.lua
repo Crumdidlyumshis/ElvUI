@@ -24,6 +24,7 @@ function UF:Construct_Buffs(frame)
 	buffs.CustomFilter = self.AuraFilter
 	buffs.type = "buffs"
 
+	buffs:OffsetFrameLevel(nil, frame.RaisedElementParent)
 	buffs:SetSize(1, 1)
 
 	return buffs
@@ -38,6 +39,7 @@ function UF:Construct_Debuffs(frame)
 	debuffs.CustomFilter = self.AuraFilter
 	debuffs.type = "debuffs"
 
+	debuffs:OffsetFrameLevel(nil, frame.RaisedElementParent)
 	debuffs:SetSize(1, 1)
 
 	return debuffs

@@ -6,6 +6,7 @@ local LSM = E.Libs.LSM
 local _G = _G
 local mod, floor = mod, math.floor
 local next = next
+local pcall = pcall
 local sort = sort
 local ipairs = ipairs
 local unpack = unpack
@@ -525,6 +526,35 @@ function M:UpdateSettings()
 	end
 end
 
+do
+	local function GetButtons(frame)
+		return { frame:GetChildren() }
+	end
+
+	-- buttons created before we raised the Minimap can end up behind it
+	function M:RaiseMinimapButtons()
+		local strata, level = Minimap:GetFrameStrata(), Minimap:GetFrameLevel()
+
+		for _, frame in next, { Minimap, _G.MinimapBackdrop } do
+			local success, buttons = pcall(GetButtons, frame) -- GetChildren errors when an addon adds thousands of map pins
+			if success then
+				for _, button in next, buttons do
+					if button:IsObjectType('Button') then
+						local buttonStrata = button:GetFrameStrata()
+						if buttonStrata == 'BACKGROUND' then
+							button:SetFrameStrata(strata)
+						end
+
+						if (buttonStrata == 'BACKGROUND' or buttonStrata == strata) and button:GetFrameLevel() <= level then
+							button:SetFrameLevel(level + 1)
+						end
+					end
+				end
+			end
+		end
+	end
+end
+
 function M:Minimap_PostDrag()
 	_G.MinimapBackdrop:ClearAllPoints()
 	_G.MinimapBackdrop:SetAllPoints(Minimap)
@@ -574,6 +604,8 @@ function M:PLAYER_ENTERING_WORLD()
 	M:SetMinimapRotate()
 
 	M:Update_ZoneText()
+
+	M:RaiseMinimapButtons()
 end
 
 function M:GetMinimapShape()

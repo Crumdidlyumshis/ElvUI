@@ -146,7 +146,8 @@ local function OnEnter()
 			if isRaid or isDungeon then
 				local sortName = name..difficulty
 				local difficultyLetter = difficultyTag[difficulty]
-				local buttonImg = instanceIconByName[name] and format('|T%s:20:20:0:0:96:96:0:64:0:64|t ', instanceIconByName[name]) or ''
+				local instanceIcon = instanceIconByName[name] or instanceIconByName[gsub(name, '^The ', '')] -- calendar uses 'Ruby Sanctum', lockouts use 'The Ruby Sanctum'
+				local buttonImg = instanceIcon and format('|T%s:20:20:0:0:96:96:0:64:0:64|t ', instanceIcon) or ''
 
 				tinsert(lockedInstances[isRaid and 'raids' or 'dungeons'], { sortName, difficultyLetter, buttonImg, info })
 			end
