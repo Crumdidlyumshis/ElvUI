@@ -134,7 +134,7 @@ function BL:Initialize()
 	--Add (+X%) to quest rewards experience text
 	BL:SecureHook('QuestInfo_Display', 'QuestXPPercent')
 
-	if not BL:ObjectiveTracker_HasQuestTracker() then
+	if E.db.general.objectiveTracker and not BL:ObjectiveTracker_HasQuestTracker() then
 		BL:ObjectiveTracker_Setup()
 	end
 
