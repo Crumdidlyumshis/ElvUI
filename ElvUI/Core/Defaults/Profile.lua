@@ -4509,6 +4509,42 @@ for _, unit in next, {"player", "target", "focus", "pet", "boss", "arena", "part
 end
 P.unitframe.units.boss.castbar.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
 
+for _, db in next, P.unitframe.units do
+	for _, auraType in next, {"buffs", "debuffs"} do
+		local auras = db[auraType]
+		if auras then
+			auras.countPosition = "BOTTOMRIGHT"
+			auras.countXOffset = 1
+			auras.countYOffset = 1
+			auras.desaturate = true
+			auras.stackAuras = false
+			auras.growthX = "AUTO"
+			auras.growthY = "AUTO"
+			auras.spacing = 0
+			auras.tooltipAnchorType = "ANCHOR_BOTTOMRIGHT"
+			auras.tooltipAnchorX = 0
+			auras.tooltipAnchorY = 0
+			auras.strataAndLevel = {
+				useCustomStrata = false,
+				frameStrata = "LOW",
+				useCustomLevel = false,
+				frameLevel = 1
+			}
+			auras.sourceText = {
+				enable = false,
+				class = true,
+				xOffset = 0,
+				yOffset = 0,
+				length = 0, -- max 12, 0 is off
+				position = "TOP",
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
+				fontSize = 10
+			}
+		end
+	end
+end
+
 --Cooldown
 P.cooldown = {
 	threshold = 3,

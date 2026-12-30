@@ -1373,10 +1373,21 @@ do -- nameplates use tags now
 	end
 end
 
+function E:ConvertAuraSorting() -- the options saved Name, which never sorted anything
+	for _, db in pairs(E.db.unitframe.units) do
+		for _, auraType in ipairs({'buffs','debuffs'}) do
+			if db[auraType] and db[auraType].sortMethod == 'Name' then
+				db[auraType].sortMethod = 'NAME'
+			end
+		end
+	end
+end
+
 function E:DBConvertDev()
 	E:ConvertAuraIndicators()
 	E:ConvertNameplateFormats()
 	E:ConvertRangeSpells()
+	E:ConvertAuraSorting()
 
 	if not ElvCharacterDB.ConvertKeybindings then
 		E:ConvertActionBarKeybinds()
