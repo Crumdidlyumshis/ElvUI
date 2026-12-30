@@ -550,9 +550,9 @@ do
 						if (buttonStrata == 'BACKGROUND' or buttonStrata == strata) and button:GetFrameLevel() <= level then
 							button:SetFrameLevel(level + 1)
 						end
-
-						M:AddAddonButton(button)
 					end
+
+					M:AddAddonButton(button)
 				end
 			end
 		end
@@ -621,6 +621,9 @@ function M:PLAYER_ENTERING_WORLD()
 			hooksecurefunc(LDBIcon, 'Register', M.UpdateMinimapButtons)
 			hooksecurefunc(LDBIcon, 'Show', M.UpdateMinimapButtons)
 		end
+
+		hooksecurefunc(E, 'ToggleMovers', M.UpdateAddonButtons) -- the minimap or auras could be moved
+		hooksecurefunc(E, 'UpdateMoverPositions', M.UpdateAddonButtons)
 
 		E:Delay(3, M.UpdateMinimapButtons) -- some addons create them a bit later
 	end

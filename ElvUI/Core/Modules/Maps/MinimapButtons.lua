@@ -33,13 +33,20 @@ local ignore = {
 	MinimapZoneTextButton = true,
 }
 
+local frames = { -- buttons inside of a frame
+	AtlasButtonFrame = true,
+	FishingBuddyMinimapFrame = true,
+}
+
 local function IsAddonButton(button)
 	local name = button:GetName()
 	if not name or ignore[name] then return end
+	if frames[name] then return true end
+	if not button:IsObjectType('Button') then return end
 
 	name = strlower(name)
 
-	return strfind(name, '^libdbicon') or strfind(name, 'mini?map.*button') or strfind(name, 'mmbutton')
+	return strfind(name, '^libdbicon') or strfind(name, 'mini?map.*button') or strfind(name, 'mini?map.*icon') or strfind(name, 'mmbutton')
 end
 
 local function SortButtons(a, b)
@@ -68,6 +75,20 @@ local function PlaceButton(button, data, x, y)
 	local scale = button:GetEffectiveScale()
 	SetPoint(button, 'CENTER', Minimap, 'CENTER', x / scale, y / scale)
 	data.moved = true
+end
+
+-- the auras are above the buttons, so they cant be clicked there
+local function IsBlocked(left, right, bottom, top)
+	for _, name in next, { 'ElvUIPlayerBuffs', 'ElvUIPlayerDebuffs' } do
+		local frame = _G[name]
+		local frameLeft = frame and frame:IsShown() and frame:GetLeft()
+		if frameLeft then
+			local scale = frame:GetEffectiveScale()
+			if frameLeft * scale < right and frame:GetRight() * scale > left and frame:GetBottom() * scale < top and frame:GetTop() * scale > bottom then
+				return true
+			end
+		end
+	end
 end
 
 local function SpreadButtons(list, limit) -- keep them from overlapping
@@ -138,11 +159,21 @@ function M:UpdateAddonButtons()
 				local noLeft, noRight = mapX - distance < 0, mapX + distance > screenWidth
 				local noTop, noBottom = mapY + distance > screenHeight, mapY - distance - panelHeight < 0
 
+				local left, right, bottom, top = mapX - half, mapX + half, mapY - half, mapY + half
+				local auraLeft = IsBlocked(mapX - distance, left, bottom, top)
+				local auraRight = IsBlocked(right, mapX + distance, bottom, top)
+				local auraTop = IsBlocked(left, right, top, mapY + distance)
+				local auraBottom = IsBlocked(left, right, mapY - distance - panelHeight, bottom)
+
 				data.name, data.size, data.button = button:GetName(), size, button
 
 				if M.db.circle then
 					if (x > 0 and noRight and not noLeft) or (x < 0 and noLeft and not noRight) then x = -x end
 					if (y > 0 and noTop and not noBottom) or (y < 0 and noBottom and not noTop) then y = -y end
+
+					if abs(x) > abs(y) and ((x < 0 and auraLeft) or (x > 0 and auraRight)) then
+						y = noBottom and abs(x) or -abs(x) -- the corners have room next to the auras
+					end
 
 					data.position = atan2(y, x) * (distance - size * 0.5)
 					tinsert(sides.ROUND, data)
@@ -154,13 +185,21 @@ function M:UpdateAddonButtons()
 						side, data.position = y < 0 and 'BOTTOM' or 'TOP', half * x / abs(y)
 					end
 
-					-- no room on the screen, so use the bottom or the top
+					noLeft, noRight, noTop, noBottom = noLeft or auraLeft, noRight or auraRight, noTop or auraTop, noBottom or auraBottom
+
+					-- no room there, so use another side
 					if (side == 'LEFT' and noLeft) or (side == 'RIGHT' and noRight) then
-						side, data.position = noBottom and 'TOP' or 'BOTTOM', side == 'LEFT' and -half or half
-					elseif side == 'TOP' and noTop then
-						side = 'BOTTOM'
-					elseif side == 'BOTTOM' and noBottom then
-						side = 'TOP'
+						if not noBottom or not noTop then
+							side, data.position = noBottom and 'TOP' or 'BOTTOM', side == 'LEFT' and -half or half
+						end
+					elseif (side == 'TOP' and noTop) or (side == 'BOTTOM' and noBottom) then
+						if side == 'TOP' and not noBottom then
+							side = 'BOTTOM'
+						elseif side == 'BOTTOM' and not noTop then
+							side = 'TOP'
+						elseif not noLeft or not noRight then
+							side, data.position = noLeft and 'RIGHT' or 'LEFT', side == 'TOP' and half or -half
+						end
 					end
 
 					data.position = max(data.position, size * 0.5 - half)
