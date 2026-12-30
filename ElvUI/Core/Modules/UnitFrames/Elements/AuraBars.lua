@@ -78,6 +78,7 @@ function UF:Construct_AuraBarHeader(frame)
 	auraBar.PostUpdate = UF.PostUpdate_AuraBars
 	auraBar.CustomFilter = UF.AuraFilter
 
+	auraBar.maxBars = 0 --oUF updates this before Configure_AuraBars, show nothing until then
 	auraBar.sparkEnabled = true
 	auraBar.type = "aurabar"
 
@@ -202,6 +203,8 @@ function UF:Configure_AuraBars(frame)
 end
 
 function UF:PreUpdate_AuraBars()
+	if not self.db then return end
+
 	self.width = max(1, (self.detachedWidth or self:GetWidth()) - self.xOffset - self.border)
 end
 
