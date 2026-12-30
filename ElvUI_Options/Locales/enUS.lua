@@ -1490,6 +1490,7 @@ L["Runeforge"] = true
 L["RUNES"] = "Runes"
 L["RUNIC_POWER"] = "Runic Power"
 L["Salute"] = true
+L["Saved Instances"] = true
 L["Say"] = "Say"
 L["Scale"] = true
 L["Scale Nameplates to UI Scale."] = true
