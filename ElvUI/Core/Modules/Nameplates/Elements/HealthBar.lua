@@ -152,6 +152,7 @@ function NP:Update_Health(frame)
 	end
 
 	frame.Health:SetValue(health)
+	self:Update_HealthPrediction(frame)
 	frame.FlashTexture:Point("TOPRIGHT", frame.Health:GetStatusBarTexture(), "TOPRIGHT") --idk why this fixes this
 
 	if self.db.units[frame.UnitType].health.text.enable then

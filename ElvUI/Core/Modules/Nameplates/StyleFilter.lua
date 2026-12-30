@@ -7,7 +7,7 @@ local LCG = E.Libs.CustomGlow
 --Lua functions
 local ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring = ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring
 local tinsert, sort, twipe = table.insert, table.sort, table.wipe
-local huge, min = math.huge, math.min
+local huge, max, min = math.huge, math.max, math.min
 local gsub, match = string.gsub, string.match
 --WoW API / Variables
 local GetInstanceInfo = GetInstanceInfo
@@ -925,7 +925,8 @@ do -- quests only name the units which have to be killed
 				local text, objective, finished = GetQuestLogLeaderBoard(i, questIndex)
 				local name = text and objective == "monster" and not finished and match(text, pattern)
 				if name then
-					NP.QuestUnits[name] = true
+					local have, need = match(text, "(%d+)%s*/%s*(%d+)")
+					NP.QuestUnits[name] = (NP.QuestUnits[name] or 0) + (need and max(need - have, 0) or 1)
 				end
 			end
 		end

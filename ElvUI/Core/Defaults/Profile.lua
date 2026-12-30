@@ -486,6 +486,10 @@ P.nameplates = {
 		castInterruptedColor = {r = 0.20, g = 0.20, b = 0.20, a = 0.9},
 		castbarDesaturate = true,
 		chargingRunes = true,
+		healPrediction = {
+			personal = {r = 0, g = 1, b = 0.5, a = 0.5},
+			others = {r = 0, g = 1, b = 0, a = 0.5},
+		},
 		classification = {
 			worldboss = {r = 0.81, g = 0.69, b = 0, a = 1},
 			rareelite = {r = 0, g = 0.74, b = 0.61, a = 1},
@@ -1333,6 +1337,7 @@ P.nameplates = {
 for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAYER = "[guild:brackets]", FRIENDLY_NPC = "[npctitle]", ENEMY_NPC = "[npctitle]"} do
 	P.nameplates.units[unit].enable = true
 	P.nameplates.units[unit].health.width = 150
+	P.nameplates.units[unit].health.healPrediction = true
 	P.nameplates.units[unit].health.useClassificationColor = false
 	P.nameplates.units[unit].health.useClassificationColorInInstance = false
 	P.nameplates.units[unit].nameOnly = unit == "FRIENDLY_NPC"
@@ -1376,6 +1381,47 @@ for unit, titleFormat in next, {FRIENDLY_PLAYER = "[guild:brackets]", ENEMY_PLAY
 		xOffset = 0,
 		yOffset = 0
 	}
+	if unit == "FRIENDLY_NPC" or unit == "ENEMY_NPC" then
+		P.nameplates.units[unit].questIcon = {
+			enable = true,
+			hideIcon = false,
+			position = "RIGHT",
+			size = 20,
+			xOffset = 0,
+			yOffset = 0,
+			font = "PT Sans Narrow",
+			fontOutline = "OUTLINE",
+			textPosition = "BOTTOMRIGHT",
+			textXOffset = 2,
+			textYOffset = 2,
+			fontSize = 12
+		}
+	end
+
+	local auras = CopyTable(P.nameplates.units[unit].debuffs)
+	auras.enable = unit ~= "FRIENDLY_NPC"
+	auras.priority = auras.enable and "Blacklist,CCDebuffs" or ""
+	auras.anchorPoint = auras.enable and "RIGHT" or "TOPLEFT"
+	auras.numAuras = auras.enable and 2 or 5
+	auras.xOffset = auras.enable and 2 or 0
+	auras.yOffset = auras.enable and 0 or 5
+	auras.growthX = "RIGHT"
+	P.nameplates.units[unit].auras = auras
+
+	for _, auraType in next, {"auras", "buffs", "debuffs"} do
+		P.nameplates.units[unit][auraType].sourceText = {
+			enable = false,
+			class = true,
+			xOffset = 0,
+			yOffset = 0,
+			length = 0, -- max 12, 0 is off
+			position = "TOP",
+			font = "PT Sans Narrow",
+			fontOutline = "OUTLINE",
+			fontSize = 10
+		}
+	end
+
 	P.nameplates.units[unit].title = {
 		enable = false,
 		format = titleFormat,

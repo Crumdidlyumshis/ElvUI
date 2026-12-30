@@ -120,6 +120,7 @@ function NP:SetPlateFrameLevel(frame, level, isTarget)
 		frame:SetFrameLevel(level+1)
 --		frame.Glow:OffsetFrameLevel(-1, frame)
 		frame.Shadow:OffsetFrameLevel(-1, frame)
+		frame.Auras:SetFrameLevel(level+1)
 		frame.Buffs:SetFrameLevel(level+1)
 		frame.Debuffs:SetFrameLevel(level+1)
 	end
@@ -397,12 +398,14 @@ function NP:OnShow(isConfig, dontHideHighlight)
 
 		NP:Configure_Power(frame)
 
+		NP:Configure_Auras(frame, "Auras")
 		NP:Configure_Auras(frame, "Buffs")
 		NP:Configure_Auras(frame, "Debuffs")
 
 		if not NP.db.units[unitType].nameOnly and (NP.db.units[unitType].health.enable or NP.db.alwaysShowTargetHealth) then
 			NP:Configure_HealthBar(frame, true)
 			NP:Configure_CutawayHealth(frame)
+			NP:Configure_HealthPrediction(frame)
 			NP:Configure_CastBar(frame)
 		end
 
@@ -443,6 +446,12 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	frame.unit = nil
 	frame.isGroupUnit = nil
 
+	for _, button in ipairs(frame.Auras) do
+		button:SetScript("OnUpdate", nil)
+		button.timeLeft = nil
+		button:Hide()
+	end
+
 	for i = 1, #frame.Buffs do
 		frame.Buffs[i]:SetScript("OnUpdate", nil)
 		frame.Buffs[i].timeLeft = nil
@@ -456,6 +465,7 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	end
 
 	if isConfig then
+		frame.Auras.anchoredIcons = 0
 		frame.Buffs.anchoredIcons = 0
 		frame.Debuffs.anchoredIcons = 0
 	end
@@ -489,6 +499,7 @@ function NP:OnHide(isConfig, dontHideHighlight)
 	frame.Portrait:Hide()
 	frame.PvPIndicator:Hide()
 	frame.ThreatIndicator:Hide()
+	frame.QuestIcons:Hide()
 	frame.IconFrame:Hide()
 	frame:Hide()
 	frame.isTarget = nil
@@ -534,6 +545,8 @@ function NP:ConfigureAll()
 	if not E.private.nameplates.enable then return end
 
 	NP:StyleFilterConfigure()
+	NP:ToggleQuestIcons()
+	NP:ToggleHealthPrediction()
 	NP:ForEachPlate("UpdateAllFrame", true, true)
 	NP:SetCVars()
 end
@@ -580,6 +593,7 @@ function NP:UpdateElement_All(frame, noTargetFrame, filterIgnore)
 	NP:Update_Portrait(frame)
 	NP:Update_PvPIndicator(frame)
 	NP:Update_ThreatIndicator(frame)
+	NP:Update_QuestIcons(frame)
 
 	if not noTargetFrame then
 		NP:Update_Elite(frame)
@@ -648,11 +662,14 @@ function NP:OnCreated(frame)
 	unitFrame.Power = NP:Construct_Power(unitFrame)
 	unitFrame.CutawayPower = NP:Construct_CutawayPower(unitFrame)
 	unitFrame.Portrait = NP:Construct_Portrait(unitFrame)
+	unitFrame.QuestIcons = NP:Construct_QuestIcons(unitFrame)
+	unitFrame.HealthPrediction = NP:Construct_HealthPrediction(unitFrame)
 	unitFrame.PvPIndicator = NP:Construct_PvPIndicator(unitFrame)
 	unitFrame.ThreatIndicator = NP:Construct_ThreatIndicator(unitFrame)
 	unitFrame.TagElements = {unitFrame.Name, unitFrame.Level, unitFrame.Title, unitFrame.Health.Text, unitFrame.Power.Text}
 	unitFrame.CastBar = NP:Construct_CastBar(unitFrame)
 	unitFrame.Elite = NP:Construct_Elite(unitFrame)
+	unitFrame.Auras = NP:ConstructElement_Auras(unitFrame, "Auras")
 	unitFrame.Buffs = NP:ConstructElement_Auras(unitFrame, "Buffs")
 	unitFrame.Debuffs = NP:ConstructElement_Auras(unitFrame, "Debuffs")
 	unitFrame.HealerIcon = NP:Construct_HealerIcon(unitFrame)
@@ -1363,6 +1380,7 @@ function NP:ToggleTestFrame(unitType)
 
 		unitFrame.oldName:SetText(E.myname)
 		unitFrame.oldLevel:SetText(E.mylevel)
+		unitFrame.Auras.forceShow = true
 		unitFrame.Buffs.forceShow = true
 		unitFrame.Debuffs.forceShow = true
 
@@ -1392,6 +1410,8 @@ function NP:Initialize()
 	NP.levelStep = 2
 
 	NP:SetCVars()
+	NP:ToggleQuestIcons()
+	NP:ToggleHealthPrediction()
 
 	local ElvNP_Test = CreateFrame("Button", "ElvNP_Test")
 	ElvNP_Test:SetScale(1)

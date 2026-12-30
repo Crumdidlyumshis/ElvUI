@@ -9,11 +9,13 @@ local ipairs, select, unpack, pairs = ipairs, select, unpack, pairs
 local band = bit.band
 local tinsert = table.insert
 local ceil, floor, min = math.ceil, math.floor, math.min
-local split, sub = string.split, string.sub
+local split, sub, lower = string.split, string.sub, string.lower
+local utf8sub = string.utf8sub
 local wipe = wipe
 --WoW API / Variables
 local CreateFrame = CreateFrame
 local GetSpellInfo = GetSpellInfo
+local GetPlayerInfoByGUID = GetPlayerInfoByGUID
 local GetTime = GetTime
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
@@ -88,6 +90,22 @@ function NP:UpdateTime(elapsed)
 	if color then
 		self.text:SetTextColor(color.r, color.g, color.b)
 	end
+end
+
+function NP:Update_AuraSource(auras, button, caster)
+	local db = auras.db and auras.db.sourceText
+	if not db or not db.enable or auras.forceShow or not caster or sub(caster, 5, 5) ~= "0" then
+		button.source:SetText("")
+		return
+	end
+
+	local _, class, _, _, _, name = GetPlayerInfoByGUID(caster)
+	name = name or LAI:GetGUIDInfo(caster) or (caster == E.myguid and E.myname) or ""
+	name = split("-", name)
+
+	local color = db.class and E:ClassColor(class) or E:ClassColor("PRIEST")
+	button.source:SetTextColor(color.r, color.g, color.b)
+	button.source:SetText(db.length > 0 and utf8sub(name, 1, db.length) or name)
 end
 
 local unstableAffliction = GetSpellInfo(30108)
@@ -173,7 +191,12 @@ function NP:SetAura(frame, guid, index, filter, isDebuff, visible)
 			elseif isDebuff then
 				local color = (debuffType and DebuffTypeColor[debuffType]) or DebuffTypeColor.none
 				self:StyleFrameColor(button, color.r * 0.6, color.g * 0.6, color.b * 0.6)
+			elseif frame.type == "auras" then -- the button could have been a debuff
+				self:StyleFrameColor(button, unpack(E.media.bordercolor))
+				button.icon:SetDesaturated(false)
 			end
+
+			NP:Update_AuraSource(frame, button, caster)
 
 			return VISIBLE
 		elseif frame.forceCreate then
@@ -203,6 +226,11 @@ function NP:Update_AurasPosition(frame, db)
 		button.text:FontTemplate(LSM:Fetch("font", db.durationFont), db.durationFontSize, db.durationFontOutline)
 		button.text:ClearAllPoints()
 		button.text:SetPoint(db.durationPosition, db.durationXOffset, db.durationYOffset)
+
+		local source = db.sourceText
+		button.source:FontTemplate(LSM:Fetch("font", source.font), source.fontSize, source.fontOutline)
+		button.source:ClearAllPoints()
+		button.source:SetPoint(source.position, source.xOffset, source.yOffset)
 
 		button:SetOrientation(db.cooldownOrientation)
 
@@ -259,7 +287,8 @@ function NP:UpdateElement_AuraIcons(frame, guid, filter, limit, isDebuff)
 	while visible < limit do
 		local result = NP:SetAura(frame, guid, index, filter, isDebuff, visible)
 		if not result then
-			break
+			if frame.type ~= "auras" or isDebuff then break end
+			filter, isDebuff, index = "HARMFUL", true, 0 -- it has both, buffs are first
 		elseif result == HIDDEN then
 			hidden = hidden + 1
 		elseif result == VISIBLE then
@@ -282,7 +311,7 @@ function NP:UpdateElement_AuraIcons(frame, guid, filter, limit, isDebuff)
 end
 
 function NP:UpdateElement_AuraFrames(frame, guid)
-	for _, which in ipairs({"Buffs", "Debuffs"}) do
+	for _, which in ipairs({"Auras", "Buffs", "Debuffs"}) do
 		local auras = frame[which]
 		local db = NP.db.units[frame.UnitType][auras.type]
 		if db.enable then
@@ -315,7 +344,7 @@ function NP:UpdateElement_Auras(frame)
 
 		if guid then
 			frame.guid = guid
-		elseif not frame.Buffs.forceShow and not frame.Debuffs.forceShow then
+		elseif not frame.Auras.forceShow and not frame.Buffs.forceShow and not frame.Debuffs.forceShow then
 			return
 		end
 	end
@@ -385,6 +414,8 @@ function NP:Construct_AuraIcon(parent, index)
 	button.count:FontTemplate(LSM:Fetch("font", db.countFont), db.countFontSize, db.countFontOutline)
 
 	button.text = button:CreateFontString(nil, "OVERLAY")
+	button.source = button:CreateFontString(nil, "OVERLAY")
+	button.source:FontTemplate(LSM:Fetch("font", db.sourceText.font), db.sourceText.fontSize, db.sourceText.fontOutline)
 
 	-- support cooldown override
 	if not button.isRegisteredCooldown then
@@ -416,24 +447,30 @@ local SmartPosition = {
 	FLUID_DEBUFFS_ON_BUFFS = { from = "Debuffs", to = "Buffs", fluid = true }
 }
 
+local AttachTypes = { AURAS = "Auras", BUFFS = "Buffs", DEBUFFS = "Debuffs" }
+
 function NP:GetAuraAnchorFrame(frame, auraType)
 	local unitDB = NP.db.units[frame.UnitType]
-	local buffs, debuffs = unitDB.buffs.attachTo, unitDB.debuffs.attachTo
-	local attachTo = auraType == "Buffs" and buffs or debuffs
+	local attachTo = unitDB[lower(auraType)].attachTo
+	local target = AttachTypes[attachTo]
 
 	local smart = SmartPosition[unitDB.smartAuraPosition]
 	if smart then
 		if smart.from == auraType then
 			return frame[smart.to]
-		elseif attachTo == "BUFFS" or attachTo == "DEBUFFS" then
+		elseif smart.to == auraType and target then
 			return frame
 		end
 	end
 
-	if attachTo == "BUFFS" and auraType == "Debuffs" then
-		return frame.Buffs
-	elseif attachTo == "DEBUFFS" and auraType == "Buffs" and debuffs ~= "BUFFS" then -- they can't be attached to each other
-		return frame.Debuffs
+	if target and target ~= auraType then
+		local nextType = auraType ~= "Debuffs" and target -- they can't be attached to each other
+		for _ = 1, 2 do
+			nextType = nextType and AttachTypes[unitDB[lower(nextType)].attachTo]
+			if nextType == auraType then return frame end
+		end
+
+		return frame[target]
 	elseif attachTo == "HEALTH" then
 		return frame.Health
 	elseif attachTo == "POWER" then
@@ -467,8 +504,9 @@ function NP:Configure_Auras(frame, auraType)
 	auras:SetWidth(db.numAuras * db.size + ((db.numAuras - 1) * db.spacing))
 	auras:SetHeight((db.keepSizeRatio and db.size) or db.height)
 
-	if auraType == "Buffs" then
-		frame.Debuffs:ClearAllPoints() -- it can still be attached to the buffs
+	if auraType == "Auras" then -- they can still be attached to each other
+		frame.Buffs:ClearAllPoints()
+		frame.Debuffs:ClearAllPoints()
 	end
 
 	auras:ClearAllPoints()

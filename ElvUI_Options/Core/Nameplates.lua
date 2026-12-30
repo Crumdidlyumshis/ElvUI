@@ -17,8 +17,9 @@ local minHeight, maxHeight = 2, 40
 local minWidth, maxWidth = 50, 400
 
 local auraKeys = {
-	buffs = { name = L["Buffs"], order = 1 },
-	debuffs = { name = L["Debuffs"], order = 2 },
+	auras = { name = L["Auras"], order = 1 },
+	buffs = { name = L["Buffs"], order = 2 },
+	debuffs = { name = L["Debuffs"], order = 3 },
 }
 
 local textPoints = { CENTER = 'CENTER', TOPLEFT = 'TOPLEFT', BOTTOMLEFT = 'BOTTOMLEFT', TOPRIGHT = 'TOPRIGHT', BOTTOMRIGHT = 'BOTTOMRIGHT' }
@@ -33,15 +34,15 @@ local function GetUnitAuras(unit, auraType)
 	group.args.reverseCooldown = ACH:Toggle(L["Reverse Cooldown"], nil, 5)
 
 	group.args.generalGroup = ACH:Group(L["General"], nil, 10)
-	group.args.generalGroup.args.size = ACH:Range(function() return E.db.nameplates.units[unit][auraType].keepSizeRatio and L["Icon Size"] or L["Icon Width"] end, nil, 5, { min = 6, max = 60, step = 1 })
-	group.args.generalGroup.args.height = ACH:Range(L["Icon Height"], nil, 6, { min = 6, max = 60, step = 1 }, nil, nil, nil, nil, function() return E.db.nameplates.units[unit][auraType].keepSizeRatio end)
+	group.args.generalGroup.args.size = ACH:Range(function() return E.db.nameplates.units[unit][auraType].keepSizeRatio and L["Size"] or L["Width"] end, nil, 5, { min = 6, max = 60, step = 1 })
+	group.args.generalGroup.args.height = ACH:Range(L["Height"], nil, 6, { min = 6, max = 60, step = 1 }, nil, nil, nil, nil, function() return E.db.nameplates.units[unit][auraType].keepSizeRatio end)
 	group.args.generalGroup.args.numAuras = ACH:Range(L["Per Row"], nil, 7, { min = 1, max = 20, step = 1 })
 	group.args.generalGroup.args.numRows = ACH:Range(L["Num Rows"], nil, 8, { min = 1, max = 10, step = 1 })
 	group.args.generalGroup.args.spacing = ACH:Range(L["Spacing"], nil, 9, { min = 0, max = 60, step = 1 })
 	group.args.generalGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 10, { min = -100, max = 100, step = 1 })
 	group.args.generalGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 11, { min = -100, max = 100, step = 1 })
 	group.args.generalGroup.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 12, C.Values.Anchors)
-	group.args.generalGroup.args.attachTo = ACH:Select(L["Attach To"], nil, 13, { FRAME = L["Nameplate"], BUFFS = auraType ~= 'buffs' and L["Buffs"] or nil, DEBUFFS = auraType ~= 'debuffs' and L["Debuffs"] or nil, HEALTH = L["Health"], POWER = L["Power"] })
+	group.args.generalGroup.args.attachTo = ACH:Select(L["Attach To"], nil, 13, { FRAME = L["Nameplate"], AURAS = auraType ~= 'auras' and L["Auras"] or nil, BUFFS = auraType ~= 'buffs' and L["Buffs"] or nil, DEBUFFS = auraType ~= 'debuffs' and L["Debuffs"] or nil, HEALTH = L["Health"], POWER = L["Power"] })
 	group.args.generalGroup.args.growthX = ACH:Select(L["Growth X-Direction"], nil, 14, { LEFT = L["Left"], RIGHT = L["Right"] }, nil, nil, nil, nil, function() local point = E.db.nameplates.units[unit][auraType].anchorPoint return point == 'LEFT' or point == 'RIGHT' end)
 	group.args.generalGroup.args.growthY = ACH:Select(L["Growth Y-Direction"], nil, 15, { UP = L["Up"], DOWN = L["Down"] }, nil, nil, nil, nil, function() local point = E.db.nameplates.units[unit][auraType].anchorPoint return point == 'TOP' or point == 'BOTTOM' end)
 	group.args.generalGroup.args.sortMethod = ACH:Select(L["Sort By"], L["Method to sort by."], 16, { TIME_REMAINING = L["Time Remaining"], DURATION = L["Duration"], NAME = L["Name"], INDEX = L["Index"], PLAYER = L["Player"] })
@@ -66,6 +67,17 @@ local function GetUnitAuras(unit, auraType)
 	group.args.textGroup.args.duration.args.durationPosition = ACH:Select(L["Position"], nil, 4, C.Values.AllPoints)
 	group.args.textGroup.args.duration.args.durationXOffset = ACH:Range(L["X-Offset"], nil, 9, { min = -100, max = 100, step = 1 })
 	group.args.textGroup.args.duration.args.durationYOffset = ACH:Range(L["Y-Offset"], nil, 10, { min = -100, max = 100, step = 1 })
+
+	group.args.sourceGroup = ACH:Group(L["Source Text"], nil, 20, nil, function(info) return E.db.nameplates.units[unit][auraType].sourceText[info[#info]] end, function(info, value) E.db.nameplates.units[unit][auraType].sourceText[info[#info]] = value NP:ConfigureAll() end)
+	group.args.sourceGroup.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	group.args.sourceGroup.args.class = ACH:Toggle(L["Use Class Color"], nil, 2)
+	group.args.sourceGroup.args.position = ACH:Select(L["Position"], nil, 4, C.Values.AllPoints)
+	group.args.sourceGroup.args.length = ACH:Range(L["Length"], nil, 5, { min = 0, max = 12, step = 1 })
+	group.args.sourceGroup.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, { min = -80, max = 80, step = 1 })
+	group.args.sourceGroup.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, { min = -80, max = 80, step = 1 })
+	group.args.sourceGroup.args.font = ACH:SharedMediaFont(L["Font"], nil, 10)
+	group.args.sourceGroup.args.fontSize = ACH:Range(L["Font Size"], nil, 11, C.Values.FontSize)
+	group.args.sourceGroup.args.fontOutline = ACH:FontFlags(L["Font Outline"], L["Set the font outline."], 12)
 
 	group.args.filtersGroup = ACH:Group(L["Filters"], nil, 30)
 	group.args.filtersGroup.args.minDuration = ACH:Range(L["Minimum Duration"], L["Don't display auras that are shorter than this duration (in seconds). Set to zero to disable."], 1, { min = 0, max = 10800, step = 1 })
@@ -129,11 +141,13 @@ local function GetUnitSettings(unit, name)
 
 	group.args.aurasGroup = ACH:Group(L["Auras"], nil, 5, 'tab')
 	group.args.aurasGroup.args.smartAuraPosition = ACH:Select(L["Smart Aura Position"], L["Will show Buffs in the Debuff position when there are no Debuffs active, or vice versa."], 1, C.Values.SmartAuraPositions)
+	group.args.aurasGroup.args.auras = GetUnitAuras(unit, 'auras')
 	group.args.aurasGroup.args.buffs = GetUnitAuras(unit, 'buffs')
 	group.args.aurasGroup.args.debuffs = GetUnitAuras(unit, 'debuffs')
 
 	group.args.healthGroup = ACH:Group(L["Health"], nil, 10, nil, function(info) return E.db.nameplates.units[unit].health[info[#info]] end, function(info, value) E.db.nameplates.units[unit].health[info[#info]] = value NP:ConfigureAll() end)
 	group.args.healthGroup.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	group.args.healthGroup.args.healPrediction = ACH:Toggle(L["Heal Prediction"], nil, 5)
 	group.args.healthGroup.args.smoothbars = ACH:Toggle(L["Smooth Bars"], L["Bars will transition smoothly."], 6)
 	group.args.healthGroup.args.useClassificationColor = ACH:Toggle(L["Classification Color"], nil, 10)
 	group.args.healthGroup.args.useClassificationColorInInstance = ACH:Toggle(L["In Instances"], L["Use classification color only in instances."], 11, nil, nil, nil, nil, nil, nil, function() return not E.db.nameplates.units[unit].health.useClassificationColor end)
@@ -313,6 +327,24 @@ local function GetUnitSettings(unit, name)
 		group.args.eliteIcon.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units[unit].eliteIcon.enable end)
 		group.args.eliteIcon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, { min = -100, max = 100, step = 1 }, nil, nil, nil, function() return not E.db.nameplates.units[unit].eliteIcon.enable end)
 
+		group.args.questIcon = ACH:Group(L["Quest Icon"], nil, 70, nil, function(info) return E.db.nameplates.units[unit].questIcon[info[#info]] end, function(info, value) E.db.nameplates.units[unit].questIcon[info[#info]] = value NP:ConfigureAll() end)
+		group.args.questIcon.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+		group.args.questIcon.args.hideIcon = ACH:Toggle(L["Hide Icon"], nil, 2)
+		group.args.questIcon.args.position = ACH:Select(L["Position"], nil, 3, C.Values.AllPositions)
+		group.args.questIcon.args.spacer1 = ACH:Spacer(5, 'full')
+		group.args.questIcon.args.size = ACH:Range(L["Size"], nil, 6, { min = 12, max = 64, step = 1 })
+		group.args.questIcon.args.xOffset = ACH:Range(L["X-Offset"], nil, 8, { min = -80, max = 80, step = 1 })
+		group.args.questIcon.args.yOffset = ACH:Range(L["Y-Offset"], nil, 9, { min = -80, max = 80, step = 1 })
+		group.args.questIcon.args.fontGroup = ACH:Group('', nil, 20)
+		group.args.questIcon.args.fontGroup.inline = true
+		group.args.questIcon.args.fontGroup.args.font = ACH:SharedMediaFont(L["Font"], nil, 1)
+		group.args.questIcon.args.fontGroup.args.fontSize = ACH:Range(L["Font Size"], nil, 2, C.Values.FontSize)
+		group.args.questIcon.args.fontGroup.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 3)
+		group.args.questIcon.args.fontGroup.args.spacer1 = ACH:Spacer(5, 'full')
+		group.args.questIcon.args.fontGroup.args.textPosition = ACH:Select(L["Text Position"], nil, 6, C.Values.AllPoints)
+		group.args.questIcon.args.fontGroup.args.textXOffset = ACH:Range(L["X-Offset"], nil, 7, { min = -20, max = 20, step = 1 })
+		group.args.questIcon.args.fontGroup.args.textYOffset = ACH:Range(L["Y-Offset"], nil, 8, { min = -20, max = 20, step = 1 })
+
 		group.args.iconFrame = ACH:Group(L["Icon Frame"], nil, 80, nil, function(info) return E.db.nameplates.units[unit].iconFrame[info[#info]] end, function(info, value) E.db.nameplates.units[unit].iconFrame[info[#info]] = value NP:ConfigureAll() end)
 		group.args.iconFrame.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 		group.args.iconFrame.args.size = ACH:Range(L["Size"], nil, 3, { min = 8, max = 60, step = 1 })
@@ -453,6 +485,11 @@ do
 	end
 end
 
+NamePlates.colorsGroup.args.healPrediction = ACH:Group(L["Heal Prediction"], nil, 7, nil, function(info) local t, d = E.db.nameplates.colors.healPrediction[info[#info]], P.nameplates.colors.healPrediction[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a end, function(info, r, g, b, a) local t = E.db.nameplates.colors.healPrediction[info[#info]] t.r, t.g, t.b, t.a = r, g, b, a NP:ConfigureAll() end)
+NamePlates.colorsGroup.args.healPrediction.inline = true
+NamePlates.colorsGroup.args.healPrediction.args.personal = ACH:Color(L["Personal"], nil, 1, true)
+NamePlates.colorsGroup.args.healPrediction.args.others = ACH:Color(L["Others"], nil, 2, true)
+
 NamePlates.colorsGroup.args.power = ACH:Group(L["Power Color"], nil, 8, nil, function(info) local t, d = E.db.nameplates.colors.power[info[#info]], P.nameplates.colors.power[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b, d.a end, function(info, r, g, b, a) local t = E.db.nameplates.colors.power[info[#info]] t.r, t.g, t.b, t.a = r, g, b, a NP:ConfigureAll() end)
 NamePlates.colorsGroup.args.power.inline = true
 NamePlates.colorsGroup.args.power.args.MANA = ACH:Color(L["MANA"], nil, 1)
@@ -518,7 +555,7 @@ do -- let plugins which still use the old paths find the groups: nameplates.args
 		local auras = args.aurasGroup.args
 		setmetatable(args, { __index = { buffsGroup = auras.buffs, debuffsGroup = auras.debuffs } })
 
-		for _, element in next, { 'buffs', 'debuffs' } do
+		for _, element in next, { 'auras', 'buffs', 'debuffs' } do
 			setmetatable(auras[element].args, { __index = auras[element].args.generalGroup.args })
 		end
 	end

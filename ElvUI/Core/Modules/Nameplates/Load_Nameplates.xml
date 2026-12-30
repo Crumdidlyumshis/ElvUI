@@ -12,6 +12,8 @@
 	<Script file="Elements\Tags.lua"/>
 	<Script file="Elements\Power.lua"/>
 	<Script file="Elements\Portraits.lua"/>
+	<Script file="Elements\HealthPrediction.lua"/>
+	<Script file="Elements\QuestIcons.lua"/>
 	<Script file="Elements\PvP.lua"/>
 	<Script file="Elements\Threat.lua"/>
 	<Script file="Elements\RaidIcon.lua"/>
