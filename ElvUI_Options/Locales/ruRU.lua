@@ -2025,7 +2025,7 @@ L["TEXTURE_EXAMPLE"] = [=[Укажите путь к файлу в папке Wo
 - После добавления файла в директорию игры клиент необходимо перезапустить.
 - Файл должен быть в формате .tga.
 
-Пример: Interface\AddOns\ElvUI\Core\Media\Textures\Copy
+Пример: Interface\AddOns\ElvUI\Game\Shared\Media\Textures\Copy
 
 Проще всего скопировать свой файл в формате .tga в корневую папку игры и вписать его имя сюда.]=]
 
