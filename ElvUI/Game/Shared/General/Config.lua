@@ -747,6 +747,14 @@ function E:Config_SearchUpdate(userInput)
 		if ACD then
 			ACD:SelectGroup('ElvUI', 'search') -- trigger update
 		end
+	else
+		local _, selected = E:Config_GetStatus(self.frame)
+		if selected == 'search' then
+			local ACD = E.Libs.AceConfigDialog
+			if ACD then
+				ACD:SelectGroup('ElvUI', self.selected or 'general') -- try to stay or swap back to general if it cant
+			end
+		end
 	end
 end
 
