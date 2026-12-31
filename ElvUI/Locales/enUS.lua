@@ -11,6 +11,7 @@ L["Countdown"] = "Countdown"
 L["Focus Powerbar"] = true
 L["FocusTarget Powerbar"] = true
 L["Left Click to Toggle Bag"] = true
+L["Line Width:"] = true
 L["Pet Powerbar"] = true
 L["PetTarget Powerbar"] = true
 L["Player Powerbar"] = true

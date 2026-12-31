@@ -11,6 +11,7 @@ L["Countdown"] = "초읽기"
 L["Focus Powerbar"] = true
 L["FocusTarget Powerbar"] = true
 L["Left Click to Toggle Bag"] = "왼쪽 클릭 가방 열기"
+L["Line Width:"] = true
 L["Pet Powerbar"] = true
 L["PetTarget Powerbar"] = true
 L["Player Powerbar"] = true

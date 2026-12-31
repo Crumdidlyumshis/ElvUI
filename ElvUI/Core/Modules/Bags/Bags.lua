@@ -470,7 +470,7 @@ function B:UpdateSlotColors(slot, isQuestItem, questId, isActiveQuest)
 	end
 
 	if not a then a = 1 end
-	slot.forcedBorderColors = r and {r, g, b, a}
+	E:ForceBorderColor(slot, r, g, b, a)
 	if not r then r, g, b = unpack(E.media.bordercolor) end
 
 	slot.newItemGlow:SetVertexColor(r, g, b, a)
