@@ -1041,17 +1041,21 @@ function S:HandleDropDownBox(frame, width, template)
 	if not button then return end
 
 	frame.backdrop:Point('TOPLEFT', 20, -2)
-	frame.backdrop:Point('BOTTOMRIGHT', button, 'BOTTOMRIGHT', 2, -2)
+	frame.backdrop:Point('BOTTOMRIGHT', frame, 'RIGHT', -8, -10)
 
 	button:ClearAllPoints()
-	button:Point('RIGHT', frame, 'RIGHT', -10, 3)
+	button:Point('RIGHT', frame.backdrop, 'RIGHT', -2, 0)
 
 	button.SetPoint = E.noop
-	S:HandleNextPrevButton(button, 'down')
+	S:HandleNextPrevButton(button, 'down', nil, true)
+	button:Size(16)
+	button:SetHitRectInsets(-4, -4, -4, -4)
 
-	if text then
+	if text then -- match the look of the retail dropdowns
 		text:ClearAllPoints()
+		text:Point('LEFT', frame.backdrop, 'LEFT', 7, 0)
 		text:Point('RIGHT', button, 'LEFT', -2, 0)
+		text:SetJustifyH('LEFT')
 	end
 
 	if icon then

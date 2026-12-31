@@ -196,7 +196,7 @@ function RU:CreateDropdown(name, parent, template, width, point, relativeto, poi
 
     if not dropdown.text then -- stuff to do once
         dropdown.text = dropdown:CreateFontString(nil, 'OVERLAY', 'GameFontNormal')
-        dropdown.text:SetPoint('CENTER', dropdown, 'CENTER', 4, 3)
+        dropdown.text:SetPoint('LEFT', dropdown.backdrop, 'LEFT', 7, 0)
 		dropdown.text:SetTextColor(1, 1, 1)
 		dropdown.text:SetText(text or '')
 		dropdown.text:FontTemplate(nil, E.db.general.fontSize, 'SHADOW')
