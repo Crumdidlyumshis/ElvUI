@@ -455,8 +455,6 @@ do
 								slot[2] = (changed) and nil or currentID
 							end
 						end
-					else
-						slot[2] = nil -- .ClearAll()
 					end
 				end
 			end
@@ -521,14 +519,6 @@ do
 			Bag(event, ...)
 		else
 			Query(event, ...)
-		end
-	end
-
-	function C_NewItems.ClearAll()
-		if not INVENTORY then return Processor("CONSTRUCT") end
-
-		for i = MIN, MAX do
-			Query(nil, i)
 		end
 	end
 

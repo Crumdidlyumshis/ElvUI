@@ -33,10 +33,19 @@ local SplitGuildBankItem = SplitGuildBankItem
 local NUM_BAG_SLOTS = NUM_BAG_SLOTS
 local BANK_CONTAINER = BANK_CONTAINER
 
+local ItemClass_Consumable = 0
 local ItemClass_Container = 1
 local ItemClass_Weapon = 2
 local ItemClass_Armor = 4
+local ItemClass_TradeGoods = 7
 local ItemClass_Quiver = 11
+local ItemClass_Quest = 12
+
+local FILTER_FLAG_EQUIPMENT = 2
+local FILTER_FLAG_CONSUMABLES = 3
+local FILTER_FLAG_TRADE_GOODS = 4
+local FILTER_FLAG_JUNK = 5
+local FILTER_FLAG_QUEST = 6
 
 local guildBags = {51,52,53,54,55,56,57,58}
 local bankBags = {BANK_CONTAINER}
@@ -77,6 +86,7 @@ local bagQualities = {}
 local bagStacks = {}
 local bagMaxStacks = {}
 local bagGroups = {}
+local questItems = {}
 local initialOrder = {}
 local itemTypes, itemSubTypes = {}, {}
 do -- 3.3.5a only knows the names, use the class IDs of retail in the order of the auction house
@@ -510,12 +520,34 @@ function B:ScanBags()
 			bagStacks[bagSlot] = count
 
 			bagIDs[bagSlot] = itemID
+
+			if not IsGuildBankBag(bag) and B:GetContainerItemQuestInfo(bag, slot).isQuestItem then
+				questItems[itemID] = true
+			end
 		end
+	end
+end
+
+do
+	local assigned = {
+		[FILTER_FLAG_EQUIPMENT] = 'Equipment',
+		[FILTER_FLAG_CONSUMABLES] = 'Consumables',
+		[FILTER_FLAG_TRADE_GOODS] = 'TradeGoods',
+		[FILTER_FLAG_JUNK] = 'Junk',
+		[FILTER_FLAG_QUEST] = 'QuestItems'
+	}
+
+	function B:IsAssignedBag(bagID)
+		local flag = B:GetFilterFlagInfo(bagID)
+		return flag and assigned[flag]
 	end
 end
 
 function B:IsSpecialtyBag(bagID)
 	if safe[bagID] or IsGuildBankBag(bagID) then return 'Normal' end
+
+	local assigned = B:IsAssignedBag(bagID)
+	if assigned then return assigned end
 
 	local invSlot = ContainerIDToInventoryID(bagID)
 	if not invSlot then return 'Normal' end
@@ -533,7 +565,22 @@ function B:CanItemGoInBag(bag, slot, targetBag)
 	if IsGuildBankBag(targetBag) then return true end
 
 	local item = bagIDs[B:Encode_BagSlot(bag, slot)]
-	local _, _, _, _, _, itemType = GetItemInfo(item)
+	local _, _, rarity, _, _, itemType, _, _, equipSlot, _, sellPrice = GetItemInfo(item)
+
+	local assigned = B:IsAssignedBag(targetBag)
+	if assigned then
+		if assigned == 'Consumables' then
+			return itemTypes[itemType] == ItemClass_Consumable
+		elseif assigned == 'TradeGoods' then
+			return itemTypes[itemType] == ItemClass_TradeGoods
+		elseif assigned == 'QuestItems' then
+			return itemTypes[itemType] == ItemClass_Quest or questItems[item]
+		elseif assigned == 'Junk' then
+			return rarity == 0 and sellPrice
+		elseif assigned == 'Equipment' then
+			return B.IsEquipmentSlot[equipSlot]
+		end
+	end
 
 	local _, bagType = GetContainerNumFreeSlots(targetBag)
 	if bagType == 0 then
@@ -743,15 +790,17 @@ function B.SortBags(...)
 	for i=1, select('#', ...) do
 		local bags = select(i, ...)
 		for _, slotNum in ipairs(bags) do
-			local bagType = B:IsSpecialtyBag(slotNum)
-			if not bagCache[bagType] then
-				bagCache[bagType] = {}
-			end
+			if not B:IsSortIgnored(slotNum) then
+				local bagType = B:IsSpecialtyBag(slotNum)
+				if not bagCache[bagType] then
+					bagCache[bagType] = {}
+				end
 
-			tinsert(bagCache[bagType], slotNum)
+				tinsert(bagCache[bagType], slotNum)
+			end
 		end
 
-		local normalBags = bagCache.Normal
+		local normalBags = bagCache.Normal or {}
 		for bagType, sortedBags in pairs(bagCache) do
 			if bagType ~= 'Normal' then
 				B.Stack(sortedBags, sortedBags, B.IsPartial)
@@ -777,6 +826,7 @@ function B:StartStacking()
 	wipe(bagStacks)
 	wipe(bagIDs)
 	wipe(bagQualities)
+	wipe(questItems)
 	wipe(moveTracker)
 
 	if #moves > 0 then

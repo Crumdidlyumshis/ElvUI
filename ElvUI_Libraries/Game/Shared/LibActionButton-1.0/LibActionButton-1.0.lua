@@ -1,7 +1,7 @@
 -- License: LICENSE.txt
 
 local MAJOR_VERSION = "LibActionButton-1.0-ElvUI"
-local MINOR_VERSION = 47 -- the real minor version is 108
+local MINOR_VERSION = 48 -- the real minor version is 108
 
 local LibStub = LibStub
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
@@ -762,7 +762,13 @@ local function UpdateTextElement(button, element, config, defaultFont, fromRange
 		element:SetShown(button.outOfRange)
 		element:SetFont(RangeFont.font.font, RangeFont.font.size, RangeFont.font.flags)
 	else
-		element:SetFont(config.font.font or defaultFont, config.font.size or 11, config.font.flags or "")
+		local style = config.font.flags or ""
+		local shadow = strsub(style, 0, 6) == "SHADOW"
+		if shadow then style = strsub(style, 7) end -- shadow isnt a real style
+
+		element:SetFont(config.font.font or defaultFont, config.font.size or 11, style)
+		element:SetShadowColor(0, 0, 0, (shadow and (style == "" and 1 or 0.6)) or 0)
+		element:SetShadowOffset(shadow and 1 or 0, shadow and -1 or 0)
 	end
 
 	if fromRange and button.outOfRange then
@@ -1103,7 +1109,7 @@ end
 --- KeyBound integration
 
 function Generic:GetBindingAction()
-	return self.config.keyBoundTarget or "CLICK "..self:GetName()..":LeftButton"
+	return self.config.keyBoundTarget or ("CLICK %s:%s"):format(self:GetName(), self.config.keyBoundClickButton)
 end
 
 function Generic:GetHotkey()

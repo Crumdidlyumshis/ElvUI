@@ -31,7 +31,7 @@ NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 --]]
 
-local MAJOR, MINOR = "LibDualSpec-1.0", 24
+local MAJOR, MINOR = "LibDualSpec-1.0", 35
 assert(LibStub, MAJOR.." requires LibStub")
 local lib, minor = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
@@ -73,6 +73,7 @@ local numSpecs = 2
 local specNames = {TALENT_SPEC_PRIMARY, TALENT_SPEC_SECONDARY}
 
 local GetActiveTalentGroup = GetActiveTalentGroup
+local GetNumTalentGroups = GetNumTalentGroups
 
 -- ----------------------------------------------------------------------------
 -- Localization
@@ -81,6 +82,7 @@ local GetActiveTalentGroup = GetActiveTalentGroup
 local L_ENABLED = "Enable spec profiles"
 local L_ENABLED_DESC = "When enabled, your profile will be set to the specified profile when you change specialization."
 local L_CURRENT = "%s - Active"
+local L_DUALSPEC_NOT_UNLOCKED = "Dual Specialization hasn't been unlocked yet."
 
 do
 	local locale = GetLocale()
@@ -88,38 +90,47 @@ do
 		L_ENABLED = "Spezialisierungsprofile aktivieren"
 		L_ENABLED_DESC = "Falls diese Option aktiviert ist, wird dein Profil auf das angegebene Profil gesetzt, wenn du die Spezialisierung wechselst."
 		L_CURRENT = "%s - Aktiv"
+		L_DUALSPEC_NOT_UNLOCKED = "Duale Spezialisierung wurde noch nicht freigeschaltet."
 	elseif locale == "esES" or locale == "esMX" then
 		L_ENABLED = "Activar perfiles de especialización"
 		L_ENABLED_DESC = "Cuando está habilitado, su perfil se establecerá en el perfil especificado cuando cambie de especialización."
 		L_CURRENT = "%s - Activo"
+		L_DUALSPEC_NOT_UNLOCKED = "Doble especialización aún no se ha desbloqueado."
 	elseif locale == "frFR" then
 		L_ENABLED = "Activer les profils de spécialisation"
 		L_ENABLED_DESC = "Lorsque cette option est activée, votre profil sera défini sur le profil spécifié lorsque vous changerez de spécialisation."
 		L_CURRENT = "%s - Actifs"
+		L_DUALSPEC_NOT_UNLOCKED = "Double spécialisation n’est pas encore débloquée."
 	elseif locale == "itIT" then
 		L_ENABLED = "Abilita i profili per la specializzazione"
 		L_ENABLED_DESC = "Quando abilitato, il tuo profilo verrà impostato in base alla specializzazione usata."
 		L_CURRENT = "%s - Attivi"
+		L_DUALSPEC_NOT_UNLOCKED = "Doppia specializzazione non è ancora stato sbloccato."
 	elseif locale == "koKR" then
 		L_ENABLED = "전문화 프로필 활성화"
 		L_ENABLED_DESC = "활성화하면 전문화를 변경할 때 프로필이 지정된 프로필로 설정됩니다."
 		L_CURRENT = "%s - 활성화"
+		L_DUALSPEC_NOT_UNLOCKED = "이중 전문화은 잠금 해제되지 않았습니다."
 	elseif locale == "ptBR" then
 		L_ENABLED = "Ativar perfis de especialização"
 		L_ENABLED_DESC = "Quando ativado, seu perfil será definido para o perfil especificado quando você alterar a especialização."
 		L_CURRENT = "%s – ativo"
+		L_DUALSPEC_NOT_UNLOCKED = "Especialização Dupla não foi desbloqueada ainda."
 	elseif locale == "ruRU" then
 		L_ENABLED = "Включить профили специализации"
 		L_ENABLED_DESC = "Если включено, ваш профиль будет зависеть от выбранной специализации."
 		L_CURRENT = "%s - активен"
+		L_DUALSPEC_NOT_UNLOCKED = "Двойная специализация еще не открыта."
 	elseif locale == "zhCN" then
 		L_ENABLED = "启用专精配置文件"
 		L_ENABLED_DESC = "当启用后，当切换专精时配置文件将设置为专精配置文件。"
 		L_CURRENT = "%s - 开启"
+		L_DUALSPEC_NOT_UNLOCKED = "双天赋专精尚未解锁。"
 	elseif locale == "zhTW" then
 		L_ENABLED = "啟用專精設定檔"
 		L_ENABLED_DESC = "當啟用後，當你切換專精時設定檔會設定為專精設定檔。"
 		L_CURRENT = "%s - 啟動"
+		L_DUALSPEC_NOT_UNLOCKED = "尚未解鎖雙天賦專精。"
 	end
 end
 
@@ -304,8 +315,19 @@ options.choose = {
 
 options.enabled = {
 	type = "toggle",
-	name = "|cffffd200"..L_ENABLED.."|r",
-	desc = L_ENABLED_DESC,
+	name = function()
+		if lib.currentSpec == 0 then
+			return L_ENABLED
+		end
+		return "|cffffd200"..L_ENABLED.."|r"
+	end,
+	desc = function()
+		local desc = L_ENABLED_DESC
+		if lib.currentSpec == 0 then
+			desc = desc .. "\n\n" .. RED_FONT_COLOR_CODE .. L_DUALSPEC_NOT_UNLOCKED .. "|r"
+		end
+		return desc
+	end,
 	descStyle = "inline",
 	order = 41,
 	width = "full",
@@ -383,6 +405,12 @@ function lib:EnhanceOptions(optionTable, target)
 	options.choose.name = optionTable.args.choose.name
 	options.choose.desc = optionTable.args.choose.desc
 
+	-- copy properties
+	options.new.validate = optionTable.args.new.validate
+	options.new.usage = optionTable.args.new.usage
+	options.new.width = optionTable.args.new.width
+	options.choose.width = optionTable.args.choose.width
+
 	-- add our new options
 	if not optionTable.plugins then
 		optionTable.plugins = {}
@@ -432,13 +460,18 @@ end
 -- ----------------------------------------------------------------------------
 
 local function eventHandler(self, event)
-	local spec = GetActiveTalentGroup() or 0
+	local spec = GetNumTalentGroups() > 1 and GetActiveTalentGroup() or 0 -- 0 until dual specialization is unlocked
 	lib.currentSpec = spec
 
 	if event == "PLAYER_LOGIN" then
 		self:UnregisterEvent(event)
 		self:RegisterEvent("PLAYER_ENTERING_WORLD")
 		self:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
+		self:RegisterEvent("PLAYER_TALENT_UPDATE") -- the talents can load late on 3.3.5a
+	end
+
+	if spec > 0 then
+		self:UnregisterEvent("PLAYER_TALENT_UPDATE")
 	end
 
 	if spec > 0 and next(upgrades) then

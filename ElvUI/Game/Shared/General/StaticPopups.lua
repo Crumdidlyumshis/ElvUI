@@ -423,7 +423,7 @@ E.PopupDialogs.PICKUP_MONEY = {
 	end,
 	OnHide = function(self)
 		MoneyInputFrame_ResetMoney(_G[self:GetName()..'MoneyInputFrame'])
-		PlaySound(851)
+		PlaySound('igMainMenuClose')
 	end,
 	EditBoxOnEnterPressed = function(self)
 		local parent = self:GetParent():GetParent()
@@ -436,7 +436,7 @@ E.PopupDialogs.PICKUP_MONEY = {
 }
 
 function E:StaticPopup_OnShow()
-	PlaySound(850) --IG_MAINMENU_OPEN
+	PlaySound('igMainMenuOpen')
 
 	local dialog = E.PopupDialogs[self.which]
 	if dialog then
@@ -574,7 +574,7 @@ function E:StaticPopup_OnKeyDown(key)
 end
 
 function E:StaticPopup_OnHide()
-	PlaySound(851) --IG_MAINMENU_CLOSE
+	PlaySound('igMainMenuClose')
 
 	E:StaticPopup_CollapseTable()
 

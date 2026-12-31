@@ -1381,7 +1381,7 @@ function E:Install()
 		imsg:Hide()
 		imsg:SetScript('OnShow', function(f)
 			if f.message then
-				PlaySound(888)
+				PlaySoundFile([[Sound\Interface\LevelUp.wav]])
 				f.text:SetText(f.message)
 				UIFrameFadeOut(f, 3.5, 1, 0)
 				E:Delay(4, f.Hide, f)

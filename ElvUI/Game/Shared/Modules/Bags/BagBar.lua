@@ -147,6 +147,11 @@ function B:SizeAndPositionBagBar()
 
 	local firstButton, lastButton
 	for i, button in ipairs(B.BagBar.buttons) do
+		if button.filterIcon then
+			button.filterIcon.FilterBackdrop:Size(bagBarSize * 0.5)
+			B:GetBagAssignedInfo(button)
+		end
+
 		button:Size(bagBarSize)
 		button:ClearAllPoints()
 		button:SetShown(not justBackpack or i == 1)
@@ -215,6 +220,15 @@ function B:BackpackButton_OnClick()
 		_G.ToggleAllBags() -- dont cache, see below
 	elseif not PutItemInBackpack() then
 		_G.ToggleBag(self.BagID) -- dont cache, bag module hooks
+	end
+end
+
+function B:BagButton_OnClick(key)
+	if key == 'RightButton' and B:HasBagFlagsMenu(self.BagID) then
+		self:SetChecked(not self:GetChecked()) -- the click has changed it
+		B:OpenBagFlagsMenu(self)
+	else
+		self.OriginalOnClick(self, key)
 	end
 end
 
@@ -330,6 +344,11 @@ function B:LoadBagBar()
 			if button.BagID == BACKPACK_CONTAINER then
 				button:SetScript('OnClick', B.BackpackButton_OnClick)
 			end
+
+			button.OriginalOnClick = button:GetScript('OnClick')
+			button:SetScript('OnClick', B.BagButton_OnClick)
+
+			B:CreateFilterIcon(button) -- Item Assignment
 		end
 	end
 

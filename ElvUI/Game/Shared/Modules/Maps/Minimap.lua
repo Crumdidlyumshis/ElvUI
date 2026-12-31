@@ -80,10 +80,10 @@ tinsert(menuList, {
 
 			CloseMenus()
 			CloseAllWindows()
-			PlaySound(850) -- IG_MAINMENU_OPEN
+			PlaySound('igMainMenuOpen')
 			ShowUIPanel(_G.GameMenuFrame)
 		else
-			PlaySound(854) -- IG_MAINMENU_QUIT
+			PlaySound('igMainMenuQuit')
 			HideUIPanel(_G.GameMenuFrame)
 
 			MainMenuMicroButton_SetNormal()

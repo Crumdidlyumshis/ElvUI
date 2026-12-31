@@ -128,7 +128,9 @@ globals = {
 
 	-- Libs
 	"AceGUIEditBoxInsertLink",
+	"AceGUIEditBoxInsertLinkElvUI",
 	"AceGUIMultiLineEditBoxInsertLink",
+	"AceGUIMultiLineEditBoxInsertLinkElvUI",
 	"ChatThrottleLib",
 	"ClickCastFrames",
 	"CombatLogGetCurrentEventInfoArgs",

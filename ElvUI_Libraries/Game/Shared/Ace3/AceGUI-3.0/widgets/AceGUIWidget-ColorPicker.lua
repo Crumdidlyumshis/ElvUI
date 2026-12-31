@@ -1,38 +1,31 @@
 --[[-----------------------------------------------------------------------------
 ColorPicker Widget
 -------------------------------------------------------------------------------]]
-local Type, Version = "ColorPicker-ElvUI", 30
+local Type, Version = "ColorPicker", 29
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
+-- Lua APIs
 local pairs = pairs
 
+-- WoW APIs
 local CreateFrame, UIParent = CreateFrame, UIParent
-local OpacitySliderFrame = OpacitySliderFrame
-local ColorPickerFrame = ColorPickerFrame
-
--- GLOBALS: ColorPPDefault
 
 --[[-----------------------------------------------------------------------------
 Support functions
 -------------------------------------------------------------------------------]]
 local function ColorCallback(self, r, g, b, a, isAlpha)
-	-- this will block an infinite loop from `E.GrabColorPickerValues`
-	-- which is caused when we set values into the color picker again on `OnValueChanged`
-	if ColorPickerFrame.noColorCallback then return end
-
+	if a then -- the opacity slider is inverted
+		a = 1 - a
+	end
+	if not self.HasAlpha then
+		a = 1
+	end
 	-- no change, skip update
 	if r == self.r and g == self.g and b == self.b and a == self.a then
 		return
 	end
-
-	-- no alpha option
-	if not self.HasAlpha then
-		a = 1
-	end
-
 	self:SetColor(r, g, b, a)
-
 	if ColorPickerFrame:IsVisible() then
 		--colorpicker is still open
 		self:Fire("OnValueChanged", r, g, b, a)
@@ -64,46 +57,26 @@ local function ColorSwatch_OnClick(frame)
 		ColorPickerFrame:SetFrameLevel(frame:GetFrameLevel() + 10)
 		ColorPickerFrame:SetClampedToScreen(true)
 
-		ColorPickerFrame.swatchFunc = function()
+		ColorPickerFrame.func = function()
 			local r, g, b = ColorPickerFrame:GetColorRGB()
-			local alpha = 1 - OpacitySliderFrame:GetValue()
-			ColorCallback(self, r, g, b, alpha)
+			local a = OpacitySliderFrame:GetValue()
+			ColorCallback(self, r, g, b, a)
 		end
-		-- override default func to avoid error
-		ColorPickerFrame.func = ColorPickerFrame.swatchFunc
 
 		ColorPickerFrame.hasOpacity = self.HasAlpha
 		ColorPickerFrame.opacityFunc = function()
 			local r, g, b = ColorPickerFrame:GetColorRGB()
-			local alpha = 1 - OpacitySliderFrame:GetValue()
-			ColorCallback(self, r, g, b, alpha, true)
+			local a = OpacitySliderFrame:GetValue()
+			ColorCallback(self, r, g, b, a, true)
 		end
 
-		local r, g, b, a = self.r, self.g, self.b, self.a
+		local r, g, b, a = self.r, self.g, self.b, 1 - (self.a or 1)
 		if self.HasAlpha then
-			ColorPickerFrame.opacity = 1 - (a or 0)
+			ColorPickerFrame.opacity = a
 		end
-
 		ColorPickerFrame:SetColorRGB(r, g, b)
 
-		-- ElvUI
-		if ColorPPDefault and self.dR and self.dG and self.dB then
-			local alpha = 1
-			if self.dA then
-				alpha = 1 - self.dA
-			end
-
-			if not ColorPPDefault.colors then
-				ColorPPDefault.colors = {}
-			end
-
-			ColorPPDefault.colors.r, ColorPPDefault.colors.g, ColorPPDefault.colors.b, ColorPPDefault.colors.a = self.dR, self.dG, self.dB, alpha
-		end
-
 		ColorPickerFrame.cancelFunc = function()
-			ColorPickerFrame.swatchFunc = nil
-			ColorPickerFrame.opacityFunc = nil
-
 			ColorCallback(self, r, g, b, a, true)
 		end
 
@@ -131,15 +104,11 @@ local methods = {
 		self.text:SetText(text)
 	end,
 
-	["SetColor"] = function(self, r, g, b, a, defaultR, defaultG, defaultB, defaultA)
+	["SetColor"] = function(self, r, g, b, a)
 		self.r = r
 		self.g = g
 		self.b = b
 		self.a = a or 1
-		self.dR = defaultR or self.dR
-		self.dG = defaultG or self.dG
-		self.dB = defaultB or self.dB
-		self.dA = defaultA or self.dA
 		self.colorSwatch:SetVertexColor(r, g, b, a)
 	end,
 
