@@ -2,10 +2,16 @@ local E, L, V, P, G = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
 local _G = _G
+local next = next
 local unpack = unpack
 local hooksecurefunc = hooksecurefunc
 
 local CreateFrame = CreateFrame
+
+local function SetInkText(text) -- same ink as the retail spellbook
+	text:SetTextColor(0.14, 0.07, 0)
+	text:SetShadowColor(0, 0, 0, 0)
+end
 
 S:AddCallback('Skin_Spellbook', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.spellbook then return end
@@ -33,7 +39,15 @@ S:AddCallback('Skin_Spellbook', function()
 		page:Point('BOTTOMRIGHT', -40, 84)
 
 		S:HandleParchment(_G.SpellBookFrame, page)
-		_G.SpellBookPageText:SetTextColor(S:GetParchmentTextColor(_G.SpellBookPageText))
+		SetInkText(_G.SpellBookPageText)
+
+		for _, button in next, { _G.SpellBookPrevPageButton, _G.SpellBookNextPageButton } do
+			for _, region in next, { button:GetRegions() } do
+				if region:IsObjectType('FontString') then
+					SetInkText(region)
+				end
+			end
+		end
 	end
 
 	S:HandleCloseButton(_G.SpellBookFrameCloseButton or _G.SpellBookCloseButton, _G.SpellBookFrame.backdrop)
@@ -60,12 +74,13 @@ S:AddCallback('Skin_Spellbook', function()
 	hooksecurefunc('SpellButton_UpdateButton', function(self)
 		local name = self:GetName()
 		local spellName, subSpellName = _G[name..'SpellName'], _G[name..'SubSpellName']
-		spellName:SetTextColor(S:GetParchmentTextColor(spellName, nil, true))
 
 		if parchmentRemover then
+			spellName:SetTextColor(1, 0.80, 0.10)
 			subSpellName:SetTextColor(0.5, 0.5, 0.5)
 		else
-			S:SetParchmentText(subSpellName, spellName)
+			SetInkText(spellName)
+			SetInkText(subSpellName)
 		end
 
 		_G[name..'Highlight']:SetTexture(1, 1, 1, 0.3)
