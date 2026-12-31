@@ -4,6 +4,7 @@ local M = E:GetModule('WorldMap')
 local _G = _G
 local find = string.find
 
+local next = next
 local CreateFrame = CreateFrame
 local GetCVarBool = GetCVarBool
 local GetCursorPosition = GetCursorPosition
@@ -192,6 +193,71 @@ function M:UpdateMapAlpha()
 	end
 end
 
+do	-- Blizzard drops the pictures of the map when it hides and loads all of them again when it shows, resizing does both.
+	-- The client keeps a picture loaded for as long as something uses it, so use them too until the map is closed for a while.
+	local HOLD_TIME = 30
+	local holder = CreateFrame('Frame')
+	holder:Hide()
+
+	local textures, borders = {}, {}
+	local function HoldTexture(list, index, texture)
+		local path = texture and texture:GetTexture()
+		if not path then return end
+
+		local held = list[index]
+		if not held then
+			held = holder:CreateTexture()
+			list[index] = held
+		end
+
+		if held.path ~= path then
+			held.path = path
+			held:SetTexture(path)
+		end
+	end
+
+	function M:HoldMapTextures()
+		if not _G.WorldMapFrame:IsShown() then return end
+
+		local tiles = _G.NUM_WORLDMAP_DETAIL_TILES
+		for i = 1, tiles do
+			HoldTexture(textures, i, _G['WorldMapDetailTile'..i])
+		end
+
+		for i = 1, _G.NUM_WORLDMAP_OVERLAYS do
+			local overlay = _G['WorldMapOverlay'..i]
+			HoldTexture(textures, tiles + i, overlay and overlay:IsShown() and overlay)
+		end
+	end
+
+	function M:HoldMapBorders() -- only the big map loads these
+		for i = 1, _G.NUM_WORLDMAP_DETAIL_TILES + _G.NUM_WORLDMAP_PATCH_TILES do
+			HoldTexture(borders, i, _G['WorldMapFrameTexture'..i])
+		end
+	end
+
+	function M:ReleaseMapTextures()
+		M.ReleaseTimer = nil
+
+		for _, held in next, textures do
+			held.path = nil
+			held:SetTexture(nil)
+		end
+	end
+
+	function M:MapTextures_OnShow()
+		if M.ReleaseTimer then
+			M:CancelTimer(M.ReleaseTimer)
+			M.ReleaseTimer = nil
+		end
+	end
+
+	function M:MapTextures_OnHide()
+		M:MapTextures_OnShow()
+		M.ReleaseTimer = M:ScheduleTimer('ReleaseMapTextures', HOLD_TIME)
+	end
+end
+
 function M:DisableMapMouse()
 	if InCombatLockdown() and _G.WorldMapFrame:IsProtected() then return end
 
@@ -211,6 +277,11 @@ function M:Initialize()
 	if not E.private.general.worldMap then return end
 
 	M:UpdateMapAlpha()
+
+	hooksecurefunc('WorldMapFrame_UpdateMap', M.HoldMapTextures)
+	hooksecurefunc('WorldMap_LoadTextures', M.HoldMapBorders)
+	_G.WorldMapFrame:HookScript('OnShow', M.MapTextures_OnShow)
+	_G.WorldMapFrame:HookScript('OnHide', M.MapTextures_OnHide)
 
 	if E.global.general.WorldMapCoordinates.enable then
 		local coordsHolder = CreateFrame('Frame', 'ElvUI_CoordsHolder', _G.WorldMapFrame)
