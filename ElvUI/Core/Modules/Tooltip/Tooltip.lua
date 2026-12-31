@@ -17,6 +17,7 @@ local CreateFrame = CreateFrame
 local GameTooltip_ClearMoney = GameTooltip_ClearMoney
 local GameTooltip_ClearStatusBars = GameTooltip_ClearStatusBars
 local GetBackpackCurrencyInfo = GetBackpackCurrencyInfo
+local GetCursorPosition = GetCursorPosition
 local GetCurrencyListInfo = GetCurrencyListInfo
 local CheckInteractDistance = CheckInteractDistance
 local GetGuildInfo = GetGuildInfo
@@ -567,6 +568,7 @@ function TT:GameTooltip_OnTooltipCleared(tt)
 
 	tt.ItemLevelShown = nil
 	tt.worldUnit = nil
+	tt.clearedTime = GetTime()
 
 	if tt.ItemTooltip then
 		tt.ItemTooltip:Hide()
@@ -842,10 +844,35 @@ function TT:GameTooltip_Hide()
 	end
 end
 
--- the client fades the tooltip of a unit in the world by itself, so hide it before that
-function TT:GameTooltip_OnUpdate(tt)
-	if tt.worldUnit and not TT.db.fadeOut and not TT.db.cursorAnchor and not UnitExists('mouseover') then
+function TT:GameTooltip_FadeOut(tt)
+	if not TT.db.fadeOut then
 		tt:Hide()
+	end
+end
+
+-- 3.3.5a has no WORLD_CURSOR_TOOLTIP_UPDATE, the client waits a second and then fades the tooltips of the world by itself
+function TT:GameTooltip_OnUpdate(tt)
+	if TT.db.fadeOut or TT.db.cursorAnchor or tt:GetOwner() ~= UIParent then return end
+
+	local x, y = GetCursorPosition()
+	if x ~= tt.cursorX or y ~= tt.cursorY then
+		tt.cursorX, tt.cursorY, tt.cursorTime = x, y, GetTime()
+	end
+
+	if (tt.worldUnit and not UnitExists('mouseover')) or tt:GetAlpha() < 0.99 then
+		tt:Hide()
+	end
+end
+
+-- objects have no unit to check but the cursor changes when the mouse leaves them
+-- ignore it when the tooltip is new or the mouse did not move, like when getting in range
+function TT:CURSOR_UPDATE()
+	if TT.db.fadeOut or TT.db.cursorAnchor or GameTooltip.worldUnit or not GameTooltip:IsShown() or GameTooltip:GetOwner() ~= UIParent then return end
+
+	local now, x, y = GetTime(), GetCursorPosition()
+	local moved = x ~= GameTooltip.cursorX or y ~= GameTooltip.cursorY or (now - (GameTooltip.cursorTime or 0)) < 0.1
+	if moved and (now - (GameTooltip.clearedTime or 0)) > 0.05 then
+		GameTooltip:Hide()
 	end
 end
 
@@ -913,6 +940,7 @@ function TT:Initialize()
 	E:CreateMover(GameTooltipAnchor, 'TooltipMover', L["Tooltip"], nil, nil, nil, nil, nil, 'tooltip,general')
 
 	TT:RegisterEvent('MODIFIER_STATE_CHANGED')
+	TT:RegisterEvent('CURSOR_UPDATE')
 
 	TT:SecureHook('SetItemRef')
 	TT:SecureHook('GameTooltip_SetDefaultAnchor')
@@ -923,6 +951,7 @@ function TT:Initialize()
 	TT:SecureHookScript(GameTooltip, 'OnUpdate', 'GameTooltip_OnUpdate')
 	TT:SecureHookScript(GameTooltip.StatusBar, 'OnValueChanged', 'GameTooltipStatusBar_OnValueChanged')
 
+	TT:SecureHook(GameTooltip, 'FadeOut', 'GameTooltip_FadeOut')
 	TT:SecureHook(GameTooltip, 'Hide', 'GameTooltip_Hide') -- dont use OnHide use Hide directly
 
 	TT:SecureHookScript(GameTooltip, 'OnTooltipSetSpell', TT.GameTooltip_OnTooltipSetSpell)
