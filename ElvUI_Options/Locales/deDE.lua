@@ -71,6 +71,7 @@ L["Add an aura to the filter. Aura IDs can be acquired using the tooltip to find
 L["Primary Unit"] = true
 L["Requires the unit to be the primary target to display."] = true
 L["Pet Specific"] = true
+L["Short Values"] = "Kurzwerte"
 L["Show On Item"] = "Auf Gegenstand anzeigen"
 L["Shows a spark on the power bar for five seconds after you spend mana."] = true
 L["Stacking Enabled"] = "Stapeln aktiviert"

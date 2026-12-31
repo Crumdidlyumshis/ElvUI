@@ -71,6 +71,7 @@ L["Add an aura to the filter. Aura IDs can be acquired using the tooltip to find
 L["Primary Unit"] = "Unidade Primária"
 L["Requires the unit to be the primary target to display."] = "Requer que a unidade seja o alvo primario para ser exibido."
 L["Pet Specific"] = "Especifico para Mascote"
+L["Short Values"] = "Valores Curtos"
 L["Show On Item"] = "Mostrar no Item"
 L["Shows a spark on the power bar for five seconds after you spend mana."] = true
 L["Stacking Enabled"] = "Empilhamento Habilitado"

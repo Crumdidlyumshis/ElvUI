@@ -57,6 +57,7 @@ local general = {
 	{ 'unitframe.colors.power.FOCUS.g', 0.43 },
 	{ 'unitframe.colors.power.FOCUS.r', 0.71 },
 	{ 'unitframe.modifiers.SHIFT', "Blacklist" },
+	{ 'tooltip.healthBar.short', true },
 	{ 'unitframe.thinBorders', false },
 }
 

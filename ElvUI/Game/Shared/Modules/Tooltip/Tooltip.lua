@@ -553,44 +553,48 @@ function TT:GameTooltip_OnTooltipSetUnit(data)
 		statusBar:SetStatusBarColor(0.6, 0.6, 0.6)
 	end
 
-	if statusBar.text then
-		local textWidth = statusBar.text:GetStringWidth()
+	if statusBar.Text then
+		local textWidth = statusBar.Text:GetStringWidth()
 		if textWidth then
 			self:SetMinimumWidth(textWidth)
 		end
 	end
 end
 
-function TT:GameTooltipStatusBar_OnValueChanged(tt, value)
-	if not value or not tt.text or not TT.db.healthBar.text then return end
+function TT:GameTooltipStatusBar_OnValueChanged(bar, current)
+	local statusText = bar.Text
+	if not statusText or not current or not TT.db.healthBar.text then return end
 
-	-- try to get ahold of the unit token
-	local _, unit = tt:GetParent():GetUnit()
-	if not unit then
-		local frame = GetMouseFocus()
-		if frame and frame.GetAttribute then
-			unit = frame:GetAttribute('unit')
-		end
-	end
+	local tt = bar:GetParent()
+	local unit = TT:GetUnitToken(tt)
 
 	-- check if dead
-	if value == 0 or (unit and UnitIsDeadOrGhost(unit)) then
-		tt.text:SetText(_G.DEAD)
+	if current == 0 or (unit and UnitIsDeadOrGhost(unit)) then
+		statusText:SetText(_G.DEAD)
 	else
-		local MAX, _
+		local maximum, _
 		if unit then -- try to get the real health values if possible
-			value, MAX = UnitHealth(unit), UnitHealthMax(unit)
+			current, maximum = UnitHealth(unit), UnitHealthMax(unit)
 		else
-			_, MAX = tt:GetMinMaxValues()
+			_, maximum = bar:GetMinMaxValues()
 		end
 
 		-- return what we got
-		if value > 0 and MAX == 1 then
-			tt.text:SetFormattedText('%d%%', floor(value * 100))
+		if maximum > 0 and (maximum == 1 or not TT.db.healthBar.short) then
+			statusText:SetFormattedText('%d%%', floor(current / maximum * 100))
 		else
-			tt.text:SetText(E:ShortValue(value)..' / '..E:ShortValue(MAX))
+			local currentShort = E:ShortValue(current)
+			local maximumShort = E:ShortValue(maximum)
+			statusText:SetFormattedText('%s / %s', currentShort, maximumShort)
 		end
 	end
+end
+
+function TT:SetStatusBarFont()
+	local statusText = GameTooltipStatusBar.Text
+	if not statusText then return end
+
+	statusText:FontTemplate(LSM:Fetch('font', TT.db.healthBar.font), TT.db.healthBar.fontSize, TT.db.healthBar.fontOutline)
 end
 
 function TT:GameTooltip_OnTooltipCleared(tt)
@@ -952,9 +956,10 @@ function TT:Initialize()
 	GameTooltip.StatusBar = statusBar
 
 	local statusText = statusBar:CreateFontString(nil, 'OVERLAY')
-	statusText:FontTemplate(LSM:Fetch('font', TT.db.healthBar.font), TT.db.healthBar.fontSize, TT.db.healthBar.fontOutline)
 	statusText:Point('CENTER', statusBar, 0, 0)
-	statusBar.text = statusText
+	statusBar.Text = statusText
+
+	TT:SetStatusBarFont()
 
 	--Tooltip Fonts
 	if not GameTooltip.hasMoney then
