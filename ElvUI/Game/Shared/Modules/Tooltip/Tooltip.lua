@@ -5,6 +5,7 @@ local S = E:GetModule('Skins')
 local B = E:GetModule('Bags')
 local LSM = E.Libs.LSM
 local LC = E.Libs.Compat
+local ElvUF = E.oUF
 
 local _G = _G
 local unpack, select, ipairs = unpack, select, ipairs
@@ -192,7 +193,7 @@ function TT:RemoveTrashLines(tt)
 
 	local allowPVP = TT.db.allowTagPVP
 	local allowFaction = TT.db.allowTagFaction
-	for i, line in next, info.lines, 3 do
+	for i, line in next, info.lines, 2 do -- the class has no line of its own on 3.3.5a
 		local text = line and line.leftText
 		if not text or text == '' then
 			break
@@ -220,6 +221,47 @@ function TT:GetLevelLine(tt, offset, raw)
 				return _G['GameTooltipTextLeft'..i], _G['GameTooltipTextLeft'..i+1]
 			end
 		end
+	end
+end
+
+function TT:GetReactionColor(unit)
+	local unitReaction = UnitReaction(unit, 'player')
+	if not unitReaction then return PRIEST_COLOR end
+
+	local color = E.private.unitframe.enable and ElvUF.colors.reaction[unitReaction] -- only set up by the unitframes
+	return (TT.db.useCustomFactionColors and TT.db.factionColors[unitReaction]) or (color and color.r and color) or _G.FACTION_BAR_COLORS[unitReaction] or PRIEST_COLOR
+end
+
+function TT:GetUnitToken(tt)
+	local mouseover = UnitExists('mouseover') and 'mouseover'
+	local _, unit = tt:GetUnit()
+	if unit then
+		return (UnitExists(unit) and unit) or mouseover or nil
+	end
+
+	local focus = GetMouseFocus()
+	local focusUnit = focus and focus.GetAttribute and focus:GetAttribute('unit')
+	if focusUnit then
+		return (UnitExists(focusUnit) and focusUnit) or mouseover or nil
+	end
+end
+
+function TT:SetClassLine(tt, levelLine, text) -- the game puts the class on the level line, retail has it below
+	local index = tonumber(strmatch(levelLine:GetName(), '%d+$')) + 1
+	if index > tt:NumLines() then
+		tt:AddLine(text, 1, 1, 1)
+		return
+	end
+
+	local line = _G['GameTooltipTextLeft'..index]
+	local previous = line:GetText()
+	local r, g, b = line:GetTextColor()
+
+	line:SetText(text)
+	line:Show()
+
+	if previous and previous ~= '' then -- move it down
+		tt:AddLine(previous, r, g, b)
 	end
 end
 
@@ -253,7 +295,11 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 		local awayText = UnitIsAFK(unit) and AFK_LABEL or UnitIsDND(unit) and DND_LABEL or ''
 		_G.GameTooltipTextLeft1:SetFormattedText('|c%s%s%s|r', nameColor.colorStr, name or UNKNOWN, awayText)
 
-		local levelLine, specLine = TT:GetLevelLine(tt, guildName and 2 or 1)
+		local levelLine = TT:GetLevelLine(tt, guildName and 2 or 1)
+		if guildName and not levelLine then -- the guild is not on the tooltip yet
+			levelLine = TT:GetLevelLine(tt, 1)
+		end
+
 		if guildName then
 			local text = TT.db.guildRanks and format('<|cff00ff10%s|r> [|cff00ff10%s|r]', guildName, guildRankName) or format('<|cff00ff10%s|r>', guildName)
 			if levelLine == _G.GameTooltipTextLeft2 then
@@ -269,16 +315,9 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 			local hexColor = E:RGBToHex(diffColor.r, diffColor.g, diffColor.b)
 			local unitGender = TT.db.gender and genderTable[gender]
 
-			local levelText
-			levelText = format('%s%s|r %s%s', hexColor, level > 0 and level or '??', unitGender or '', race or '')
-			levelText = format('%s |c%s%s|r', levelText, nameColor.colorStr, localeClass)
+			levelLine:SetText(format('%s%s|r %s%s', hexColor, level > 0 and level or '??', unitGender or '', race or ''))
 
-			local specText = specLine and specLine:GetText()
-			if specText then
-				specLine:SetFormattedText('|c%s%s|r', nameColor.colorStr, specText)
-			end
-
-			levelLine:SetFormattedText(levelText)
+			TT:SetClassLine(tt, levelLine, format('|c%s%s|r', nameColor.colorStr, localeClass))
 		end
 
 		if TT.db.showElvUIUsers then
@@ -311,8 +350,8 @@ function TT:SetUnitText(tt, unit, isPlayerUnit)
 		end
 	end
 
-	local unitReaction = UnitReaction(unit, 'player')
-	local nameColor = unitReaction and ((TT.db.useCustomFactionColors and TT.db.factionColors[unitReaction]) or _G.FACTION_BAR_COLORS[unitReaction]) or PRIEST_COLOR
+	local nameColor = TT:GetReactionColor(unit)
+	_G.GameTooltipTextLeft1:SetFormattedText('%s%s|r', E:RGBToHex(nameColor.r, nameColor.g, nameColor.b), name or UNKNOWN)
 
 	return (UnitIsTapped(unit) and not UnitIsTappedByPlayer(unit) and TAPPED_COLOR) or nameColor
 end
@@ -419,8 +458,7 @@ function TT:AddTargetInfo(tt, unit)
 			local _, class = UnitClass(unitTarget)
 			targetColor = E:ClassColor(class) or PRIEST_COLOR
 		else
-			local reaction = UnitReaction(unitTarget, 'player')
-			targetColor = (TT.db.useCustomFactionColors and TT.db.factionColors[reaction]) or FACTION_BAR_COLORS[reaction] or PRIEST_COLOR
+			targetColor = TT:GetReactionColor(unitTarget)
 		end
 
 		tt:AddDoubleLine(format('%s:', _G.TARGET), format('|cff%02x%02x%02x%s|r', targetColor.r * 255, targetColor.g * 255, targetColor.b * 255, UnitName(unitTarget)))
@@ -466,21 +504,15 @@ function TT:GameTooltip_OnTooltipSetUnit(data)
 
 	self.worldUnit = self:GetOwner() == UIParent and UnitExists('mouseover')
 
-	local _, unit = self:GetUnit()
-	local isPlayerUnit = UnitIsPlayer(unit)
 	if self:GetOwner() ~= UIParent and not TT:IsModKeyDown(TT.db.visibility.unitFrames) then
 		self:Hide()
 		return
 	end
 
-	if not unit then
-		local GMF = GetMouseFocus()
-		local focusUnit = GMF and GMF.GetAttribute and GMF:GetAttribute('unit')
-		if focusUnit then unit = focusUnit end
-		if not unit or not UnitExists(unit) then
-			return
-		end
-	end
+	local unit = TT:GetUnitToken(self)
+	if not unit then return end
+
+	local isPlayerUnit = UnitIsPlayer(unit)
 
 	TT:RemoveTrashLines(self) --keep an eye on this may be buggy
 
@@ -501,7 +533,7 @@ function TT:GameTooltip_OnTooltipSetUnit(data)
 			TT:AddMountInfo(self, unit)
 		end
 
-		if isShiftKeyDown and color and TT.db.inspectDataEnable and not self.ItemLevelShown then
+		if isShiftKeyDown and isPlayerUnit and color and TT.db.inspectDataEnable and not self.ItemLevelShown then
 			TT:AddInspectInfo(self, unit, 0, color.r, color.g, color.b)
 		end
 	end
