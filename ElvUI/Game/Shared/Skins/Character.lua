@@ -538,7 +538,7 @@ S:AddCallback('Skin_Character', function()
 	_G.PetPaperDollPetInfo:CreateBackdrop('Default')
 	_G.PetPaperDollPetInfo:Size(25)
 	_G.PetPaperDollPetInfo:Point('TOPLEFT', _G.PetModelFrameRotateLeftButton, 'BOTTOMLEFT', 10, -4)
-	-- texWidth, texHeight, cropWidth, cropHeight, offsetX, offsetY = 128, 64, 16, 16, 52, 4
+	-- texWidth, texHeight, cropWidth, cropHeight, offsetX, offsetY = 128, 64, 16, 16, 4, 4
 	_G.PetPaperDollPetInfo:GetRegions():SetTexCoord(0.03125, 0.15625, 0.0625, 0.3125)
 
 	_G.PetPaperDollPetInfo:RegisterEvent('UNIT_HAPPINESS')

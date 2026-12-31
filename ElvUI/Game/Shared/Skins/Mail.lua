@@ -79,15 +79,12 @@ S:AddCallback("Skin_Mail", function()
 
 				if packageIcon and not isGM then
 					local itemLink = GetInboxItemLink(index, 1)
+					local quality = itemLink and select(3, GetItemInfo(itemLink))
 
-					if itemLink then
-						local quality = select(3, GetItemInfo(itemLink))
-
-						if quality and quality > 1 then
-							button.backdrop:SetBackdropBorderColor(E:GetItemQualityColor(quality))
-						else
-							button.backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
-						end
+					if quality and quality > 1 then
+						button.backdrop:SetBackdropBorderColor(E:GetItemQualityColor(quality))
+					else
+						button.backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
 					end
 				elseif isGM then
 					button.backdrop:SetBackdropBorderColor(0, 0.56, 0.94)
@@ -208,7 +205,7 @@ S:AddCallback("Skin_Mail", function()
 	OpenMailFrame.backdrop:Point("BOTTOMRIGHT", -32, 76)
 	OpenMailFrame:Point("TOPLEFT", InboxFrame, "TOPRIGHT", -44, 0)
 
-	for i = 1, ATTACHMENTS_MAX_SEND do
+	for i = 1, ATTACHMENTS_MAX_RECEIVE do
 		local button = _G["OpenMailAttachmentButton"..i]
 		local icon = _G["OpenMailAttachmentButton"..i.."IconTexture"]
 		local count = _G["OpenMailAttachmentButton"..i.."Count"]
