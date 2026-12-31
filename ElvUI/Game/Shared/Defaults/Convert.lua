@@ -58,7 +58,6 @@ local general = {
 	{ 'unitframe.colors.power.FOCUS.r', 0.71 },
 	{ 'unitframe.modifiers.SHIFT', "Blacklist" },
 	{ 'tooltip.healthBar.short', true },
-	{ 'unitframe.thinBorders', false },
 }
 
 local units = { -- the last value is the list of units
@@ -208,16 +207,27 @@ function E:ConvertAuraGrowth(db)
 end
 
 function E:ConvertProfiles() -- all of them, any can be exported
+	local fixBorders = ElvDB.RetailDefaults == 1
 	for _, db in pairs(ElvDB.profiles or {}) do
 		E:ConvertAuraGrowth(db)
+
+		-- KeepOldDefaults wrote this too at first, thin borders did not matter here but retail got thick ones
+		if fixBorders and db.unitframe and db.unitframe.thinBorders == false then
+			db.unitframe.thinBorders = nil
+		end
 	end
+
+	ElvDB.RetailDefaults = 2
 end
 
 function E:KeepOldDefaults()
 	if not ElvDB then ElvDB = {} end
-	if ElvDB.RetailDefaults then return end
+	if ElvDB.RetailDefaults then
+		if ElvDB.RetailDefaults == true then ElvDB.RetailDefaults = 1 end
+		return
+	end
 
-	ElvDB.RetailDefaults = true
+	ElvDB.RetailDefaults = 2
 
 	local profiles = ElvDB.profiles
 	if not profiles then return end
