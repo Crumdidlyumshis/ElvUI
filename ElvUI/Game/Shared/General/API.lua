@@ -42,6 +42,7 @@ local HideUIPanel = HideUIPanel
 local InCombatLockdown = InCombatLockdown
 local IsInGroup = LC.IsInGroup
 local IsInRaid = LC.IsInRaid
+local IsSpellKnown = IsSpellKnown
 local IsInInstance = IsInInstance
 local IsLevelAtEffectiveMaxLevel = LC.IsLevelAtEffectiveMaxLevel
 local IsAddOnLoaded = IsAddOnLoaded
@@ -145,9 +146,9 @@ E.SpecName = { -- english locale
 	[257]	= 'Holy',
 	[258]	= 'Shadow',
 	-- Rogue
-	[259]	= 'Assasination',
+	[259]	= 'Assassination',
 	[260]	= 'Combat',
-	[261]	= 'Sublety',
+	[261]	= 'Subtlety',
 	-- Shaman
 	[262]	= 'Elemental',
 	[263]	= 'Enhancement',
@@ -526,9 +527,27 @@ function E:GetDifficultyText(isRaid)
     return difficulty
 end
 
-function E:IsDispellableByMe(debuffType)
-	if not E.DispelClasses[E.myclass] then return end
-	if E.DispelClasses[E.myclass][debuffType] then return true end
+do
+	local dispels = {}
+	function E:UpdateDispelTypes()
+		wipe(dispels)
+
+		local types = E.DispelClasses[E.myclass]
+		if not types then return end
+
+		for debuffType, spells in next, types do
+			for _, spellID in next, spells do
+				if IsSpellKnown(spellID) or IsSpellKnown(spellID, true) then
+					dispels[debuffType] = true
+					break
+				end
+			end
+		end
+	end
+
+	function E:IsDispellableByMe(debuffType)
+		return dispels[debuffType]
+	end
 end
 
 function E:UpdateDispelColor(debuffType, r, g, b)
@@ -824,6 +843,7 @@ end
 
 function E:PLAYER_ENTERING_WORLD()
 	E:CheckRole()
+	E:UpdateDispelTypes()
 
 	if not ElvDB.DisabledAddOns then
 		ElvDB.DisabledAddOns = {}
@@ -1171,6 +1191,8 @@ function E:LoadAPI()
 	E.ScanTooltip.GetInventoryInfo = E.ScanTooltip_InventoryInfo
 	E.ScanTooltip.GetBagItemInfo = E.ScanTooltip_BagItemInfo
 
+	E:RegisterEvent('SPELLS_CHANGED', 'UpdateDispelTypes')
+	E:RegisterEvent('UNIT_PET', 'UpdateDispelTypes')
 	E:RegisterEvent('SPELL_UPDATE_USABLE', 'CheckRole')
 	E:RegisterEvent('ACTIVE_TALENT_GROUP_CHANGED', 'CheckRole')
 	E:RegisterEvent('PLAYER_TALENT_UPDATE', 'CheckRole')

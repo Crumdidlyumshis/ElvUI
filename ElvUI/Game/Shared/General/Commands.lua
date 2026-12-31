@@ -1,9 +1,10 @@
 local E, L, V, P, G = unpack(ElvUI)
 local DT = E:GetModule('DataTexts')
 local AB = E:GetModule('ActionBars')
+local CH = E:GetModule('Chat')
 
 local _G = _G
-local type, tonumber = type, tonumber
+local ipairs, type, tonumber = ipairs, type, tonumber
 local lower, wipe, next, print = strlower, wipe, next, print
 local format = format
 local split = strsplit
@@ -148,6 +149,19 @@ do
 	end
 end
 
+function E:ClearSnapping()
+	CH:ClearSnapping()
+
+	if not CH.Initialized then return end
+
+	for _, frameName in ipairs(_G.CHAT_FRAMES) do
+		local chat = _G[frameName]
+		if chat then
+			CH:SnappingChanged(chat)
+		end
+	end
+end
+
 function E:DBConvertProfile()
 	E.db.dbConverted = nil
 	E:DBConversions()
@@ -257,6 +271,7 @@ function E:LoadCommands()
 	E:RegisterChatCommand('ecommands', 'DisplayCommands')
 	E:RegisterChatCommand('estatus', 'ShowStatusReport')
 	E:RegisterChatCommand('efixdb', 'DBConvertProfile')
+	E:RegisterChatCommand('efixsnap', 'ClearSnapping')
 	E:RegisterChatCommand('egrid', 'Grid')
 
 	-- custom commands

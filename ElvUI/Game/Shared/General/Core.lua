@@ -136,12 +136,13 @@ E.HealingClasses = {
 --Workaround for people wanting to use white and it reverting to their class color.
 E.PriestColors = { r = 0.99, g = 0.99, b = 0.99, colorStr = 'fffcfcfc' }
 
-E.DispelClasses = {
-	PRIEST = {Magic = true, Disease = true},
-	SHAMAN = {Magic = false, Curse = true},
-	PALADIN = {Poison = true, Magic = false, Disease = true},
-	MAGE = {Curse = true},
-	DRUID = {Magic = false, Curse = true, Poison = true}
+E.DispelClasses = { -- spells which remove each type
+	PRIEST = {Magic = {527, 988, 32375}, Disease = {528, 552}},
+	SHAMAN = {Poison = {526, 51886}, Disease = {526, 51886}, Curse = {51886}},
+	PALADIN = {Magic = {4987}, Poison = {1152, 4987}, Disease = {1152, 4987}},
+	MAGE = {Curse = {475}},
+	DRUID = {Curse = {2782}, Poison = {8946, 2893}},
+	WARLOCK = {Magic = {19505, 19731, 19734, 19736, 27276, 27277, 48011}} -- felhunter
 }
 
 --This frame everything in ElvUI should be anchored to for Eyefinity support.
@@ -566,6 +567,16 @@ do
 			'Bartender4',
 			'Dominos'
 		},
+		Bags = {
+			info = {
+				enabled = function() return E.private.bags.enable end,
+				accept = function() E.private.bags.enable = false; ReloadUI() end,
+				name = 'ElvUI Bags'
+			},
+			'AdiBags',
+			'ArkInventory',
+			'Bagnon'
+		},
 		Chat = {
 			info = {
 				enabled = function() return E.private.chat.enable end,
@@ -575,6 +586,14 @@ do
 			'Prat-3.0',
 			'Chatter',
 			'Glass'
+		},
+		Cooldown = {
+			info = {
+				enabled = function() return E.db.cooldown.enable end,
+				accept = function() E.db.cooldown.enable = false; ReloadUI() end,
+				name = 'ElvUI Cooldown Text'
+			},
+			'OmniCC'
 		},
 		NamePlates = {
 			info = {
@@ -925,10 +944,9 @@ do
 	end
 
 	local SendRecieveGroupSize = 0
-	local PLAYER_NAME = format('%s-%s', E.myname, E:ShortenRealm(E.myrealm))
 	local function SendRecieve(_, event, prefix, message, _, sender)
 		if event == 'CHAT_MSG_ADDON' then
-			if sender == PLAYER_NAME then return end
+			if sender == E.myname then return end
 			if prefix == 'ELVUI_VERSIONCHK' then
 				local ver, msg, inCombat = E.version, tonumber(message), InCombatLockdown()
 
@@ -1965,7 +1983,7 @@ do
 				objs[object] = nil
 			end
 
-			if not next(funcs) then
+			if not next(objs) then
 				eventFrame:UnregisterEvent(event)
 				eventTable[event] = nil
 			end
@@ -2006,7 +2024,8 @@ do
 	end
 
 	function E:CallLoadFunc(func, ...)
-		xpcall(func, Errorhandler, ...)
+		local args = {...} -- xpcall doesnt pass arguments on 3.3.5a
+		xpcall(function() return func(unpack(args)) end, Errorhandler)
 	end
 end
 

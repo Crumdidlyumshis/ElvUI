@@ -15,11 +15,11 @@ local BreakUpLargeNumbers = LC.BreakUpLargeNumbers
 
 E.ShortPrefixValues = {}
 E.ShortPrefixStyles = {
-	TCHINESE = {{1e8,'億'}, {1e4,'萬'}},
-	CHINESE = {{1e8,'亿'}, {1e4,'万'}},
+	CHINESE = {{1e12,'兆'}, {1e8,'亿'}, {1e4,'万'}},
+	TCHINESE = {{1e12,'兆'}, {1e8,'億'}, {1e4,'萬'}},
+	KOREAN = {{1e12,'조'}, {1e8,'억'}, {1e4,'만'}},
 	ENGLISH = {{1e12,'T'}, {1e9,'B'}, {1e6,'M'}, {1e3,'K'}},
 	GERMAN = {{1e12,'Bio'}, {1e9,'Mrd'}, {1e6,'Mio'}, {1e3,'Tsd'}},
-	KOREAN = {{1e8,'억'}, {1e4,'만'}, {1e3,'천'}},
 	METRIC = {{1e12,'T'}, {1e9,'G'}, {1e6,'M'}, {1e3,'k'}}
 }
 
@@ -417,16 +417,18 @@ do
 end
 
 function E:GetDistance(unit1, unit2)
-	local x1, y1, _, map1 = GetPlayerMapPosition(unit1)
-	if not x1 then return end
+	local width, height = E:GetMapSize()
+	if not width then return end
 
-	local x2, y2, _, map2 = GetPlayerMapPosition(unit2)
-	if not x2 then return end
+	local x1, y1 = GetPlayerMapPosition(unit1)
+	if x1 == 0 and y1 == 0 then return end -- not on the map
 
-	if map1 ~= map2 then return end
+	local x2, y2 = GetPlayerMapPosition(unit2)
+	if x2 == 0 and y2 == 0 then return end
 
-	local dX = x2 - x1
-	local dY = y2 - y1
+	-- the map only gives fractions of its size, and y goes down
+	local dX = (x1 - x2) * width
+	local dY = (y1 - y2) * height
 	local distance = sqrt(dX * dX + dY * dY)
 	return distance, atan2(dY, dX) - GetPlayerFacing()
 end
