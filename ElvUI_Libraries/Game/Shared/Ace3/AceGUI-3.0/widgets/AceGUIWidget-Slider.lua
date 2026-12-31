@@ -1,8 +1,8 @@
 --[[-----------------------------------------------------------------------------
-Slider Widget (Modified to support min and max fuctions on SetSliderValues)
+Slider Widget
 Graphical Slider, like, for Range values.
 -------------------------------------------------------------------------------]]
-local Type, Version = "Slider-ElvUI", 3
+local Type, Version = "Slider", 24
 local AceGUI = LibStub and LibStub("AceGUI-3.0", true)
 if not AceGUI or (AceGUI:GetWidgetVersion(Type) or 0) >= Version then return end
 
@@ -103,7 +103,7 @@ local function EditBox_OnEnterPressed(frame)
 	end
 
 	if value then
-		PlaySound(856) -- SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON
+		PlaySound("igMainMenuOptionCheckBoxOn")
 		self.slider:SetValue(value)
 		self:Fire("OnMouseUp", value)
 	end
@@ -172,15 +172,12 @@ local methods = {
 	end,
 
 	["SetSliderValues"] = function(self, min_value, max_value, step)
-		if type(min_value) == 'function' then min_value = min_value() end
-		if type(max_value) == 'function' then max_value = max_value() end
-
 		local frame = self.slider
 		frame.setup = true
 		self.min = min_value
 		self.max = max_value
 		self.step = step
-		frame:SetMinMaxValues(min_value or 0, max_value or 100)
+		frame:SetMinMaxValues(min_value or 0,max_value or 100)
 		UpdateLabels(self)
 		frame:SetValueStep(step or 1)
 		if self.value then
@@ -276,7 +273,6 @@ local function Constructor()
 		widget[method] = func
 	end
 	slider.obj, editbox.obj = widget, widget
-
 	return AceGUI:RegisterAsWidget(widget)
 end
 

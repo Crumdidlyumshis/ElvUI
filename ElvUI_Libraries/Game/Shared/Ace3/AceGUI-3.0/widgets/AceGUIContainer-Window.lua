@@ -28,7 +28,7 @@ do
 	end
 
 	local function closeOnClick(this)
-		PlaySound(799) -- SOUNDKIT.GS_TITLE_OPTION_EXIT
+		PlaySound("gsTitleOptionExit")
 		this.obj:Hide()
 	end
 

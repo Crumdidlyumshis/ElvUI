@@ -7,7 +7,7 @@ local LibStub = LibStub
 local gui = LibStub("AceGUI-3.0")
 local reg = LibStub("AceConfigRegistry-3.0-ElvUI")
 
-local MAJOR, MINOR = "AceConfigDialog-3.0-ElvUI", 89
+local MAJOR, MINOR = "AceConfigDialog-3.0-ElvUI", 96 -- based off 92
 local AceConfigDialog, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceConfigDialog then return end
@@ -28,6 +28,33 @@ local error = error
 local pairs, next, select, type, unpack, ipairs = pairs, next, select, type, unpack, ipairs
 local tostring, tonumber = tostring, tonumber
 local math_min, math_max, math_floor = math.min, math.max, math.floor
+
+--[[
+	Localization of AceConfigRegistry-3.0-ElvUI
+]]
+
+local L = {}
+
+do
+	local translations = {
+		koKR = { min = "최소값",	max = "최대값",	step = "간격" },
+		zhTW = { min = "最小值",	max = "最大值",	step = "增量" },
+		zhCN = { min = "最小值",	max = "最大值",	step = "步长" },
+		frFR = { min = "Min",		max = "Max",	step = "Pas"  },
+		ruRU = { min = "Мин",		max = "Макс",	step = "Шаг"  },
+		esES = { min = "Mín",		max = "Máx",	step = "Paso" },
+		esMX = { min = "Mín",		max = "Máx",	step = "Paso" },
+		ptBR = { min = "Mín",		max = "Máx",	step = "Passo" },
+		itIT = { min = "Min",		max = "Max",	step = "Passo" }
+	}
+
+	local LOCALE = GetLocale()
+	local data = translations[LOCALE] or {}
+
+	L["min"]	= data.min or "Min"
+	L["max"]	= data.max or "Max"
+	L["step"]	= data.step or "Step"
+end
 
 local emptyTbl = {}
 
@@ -553,20 +580,20 @@ local function OptionOnMouseOver(widget, event)
 	local Min, Max, Step
 
 	if softText then
-		Min = (opt.min and "|cFFCCCCCCMin:|r "..(opt.isPercent and (opt.min*100).."%" or opt.min)) or ""
-		Max = (opt.max and "|cFFCCCCCCMax:|r "..(opt.isPercent and (opt.max*100).."%" or opt.max)) or ""
+		Min = (opt.min and "|cFFCCCCCC"..L["min"]..":|r "..(opt.isPercent and (opt.min*100).."%" or opt.min)) or ""
+		Max = (opt.max and "|cFFCCCCCC"..L["max"]..":|r "..(opt.isPercent and (opt.max*100).."%" or opt.max)) or ""
 		softText = Min ~= "" or Max ~= ""
 	end
 	if bigText then
 		local dec = opt.step and format("%f", opt.step):gsub('%.?0-$','')
 		local num = dec and tonumber(dec)
-		Step = (num and num > 0 and "|cFFCCCCCCStep:|r "..dec) or ""
+		Step = (num and num > 0 and "|cFFCCCCCC"..L["step"]..":|r "..dec) or ""
 		bigText = Step ~= ""
 	end
 
 	if descText or usageText or userText or softText or bigText then
 		tooltip:SetOwner(widget.frame, "ANCHOR_TOPRIGHT")
-		tooltip:SetText(name, 1, .82, 0, true)
+		tooltip:SetText(name, 1, .82, 0, 1, true)
 
 		if userText then
 			tooltip:AddLine(user.text, 0.5, 0.5, 0.8, true)
@@ -575,7 +602,7 @@ local function OptionOnMouseOver(widget, event)
 			tooltip:AddLine(desc, 1, 1, 1, true)
 		end
 		if usageText then
-			tooltip:AddLine("Usage: "..usage, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, true)
+			tooltip:AddLine(usage, NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, true)
 		end
 		if bigText or softText then
 			tooltip:AddLine(" ")
@@ -821,7 +848,7 @@ local function ActivateControl(widget, event, ...)
 		else
 			validationErrorPopup(validated)
 		end
-		PlaySound(882) -- SOUNDKIT.IG_PLAYER_INVITE_DECLINE || _DECLINE is actually missing from the table
+		PlaySound("igPlayerInviteDecline")
 		del(info)
 		return true
 	else
@@ -1362,7 +1389,7 @@ local function FeedOptions(appName, options,container,rootframe,path,group,inlin
 						control:ResumeLayout()
 						control:DoLayout()
 					else
-						control = CreateControl(v.dialogControl or v.control, "Dropdown")
+						control = CreateControl(v.dialogControl or v.control, "Dropdown-ElvUI")
 						local sortByValue = GetOptionsMemberValue("sortByValue",v,options,path,appName)
 
 						local itemType = v.itemControl
@@ -1649,7 +1676,7 @@ local function TreeOnButtonEnter(widget, event, uniquevalue, button)
 			tooltip:SetPoint("LEFT",button,"RIGHT")
 		end
 
-		tooltip:SetText(name, 1, .82, 0, true)
+		tooltip:SetText(name, 1, .82, 0, 1, true)
 
 		tooltip:AddLine(desc, 1, 1, 1, true)
 
