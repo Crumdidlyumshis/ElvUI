@@ -355,8 +355,14 @@ E.StyleFilterDefaults = {
 }
 
 G.nameplates.specialFilters = {
+	Mount = true,
 	Personal = true,
-	nonPersonal = true,
+	NonPersonal = true,
+	Dispellable = true,
+	NotDispellable = true,
+	blockMount = true,
 	blockNonPersonal = true,
-	blockNoDuration = true
+	blockNoDuration = true,
+	blockDispellable = true,
+	blockNotDispellable = true
 }

@@ -7,6 +7,8 @@ local ipairs, max, select, unpack = ipairs, math.max, select, unpack
 local strmatch, tinsert = strmatch, tinsert
 --WoW API / Variables
 local CreateFrame = CreateFrame
+local UnitIsPlayer = UnitIsPlayer
+local UnitPlayerControlled = UnitPlayerControlled
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 local function OnMouseUp(bar, button)
@@ -249,45 +251,77 @@ function UF:PostUpdate_AuraBars()
 	self:Height(visible > 0 and (self.yOffset + self.border + (visible * self.height) + ((visible - 1) * self.spacing)) or 1)
 end
 
-function UF:CheckFilter(name, caster, spellID, isFriend, isPlayer, isUnit, allowDuration, noDuration, canDispell, ...)
-	for i = 1, select("#", ...) do
-		local filterName = select(i, ...)
-		local friendCheck = (isFriend and strmatch(filterName, "^Friendly:([^,]*)")) or (not isFriend and strmatch(filterName, "^Enemy:([^,]*)")) or nil
-		if friendCheck ~= false then
-			if friendCheck ~= nil and (G.unitframe.specialFilters[friendCheck] or E.global.unitframe.aurafilters[friendCheck]) then
-				filterName = friendCheck -- this is for our filters to handle Friendly and Enemy
-			end
-			local filter = E.global.unitframe.aurafilters[filterName]
-			if filter then
-				local filterType = filter.type
-				local spellList = filter.spells
-				local spell = spellList and (spellList[spellID] or spellList[name])
+function UF:GetFilterNameInfo(name)
+	local block = strmatch(name, "^block([^,]*)")
+	local allow = strmatch(name, "^allow([^,]*)")
 
-				if filterType and (filterType == "Whitelist") and (spell and spell.enable) and allowDuration then
-					return true, spell.priority
-				elseif filterType and (filterType == "Blacklist") and (spell and spell.enable) then
-					return false
+	if block or allow then
+		name = block or allow
+	end
+
+	local friend = strmatch(name, "^Friendly:([^,]*)")
+	local enemy = strmatch(name, "^Enemy:([^,]*)")
+
+	return friend or enemy or name, friend, enemy, block, allow
+end
+
+do
+	local specialOldNames = { -- also in Options Core
+		nonPersonal = "NonPersonal",
+		notCastByUnit = "NotCastByUnit",
+		notDispellable = "NotDispellable"
+	}
+
+	local cache = {}
+	function UF:GetFilterData(filter) -- this runs for each aura, so only split a name once
+		local data = cache[filter]
+		if not data then
+			local real, friend, enemy, block, allow = UF:GetFilterNameInfo(filter)
+			data = { real = real, name = specialOldNames[real] or real, block = block, allow = allow, enemy = enemy, friend = friend }
+
+			cache[filter] = data
+		end
+
+		return data
+	end
+end
+
+function UF:CheckFilter(name, caster, spellID, isFriend, isPlayer, isUnit, allowDuration, noDuration, canDispell, ...)
+	if not allowDuration then return false end
+
+	local castByPlayer = caster and UnitPlayerControlled(caster)
+	for i = 1, select("#", ...) do
+		local data = UF:GetFilterData((select(i, ...)))
+		local skip = (data.friend and not isFriend) or (data.enemy and isFriend)
+		if not skip then -- skip when the friend check doesnt pass
+			local custom = E.global.unitframe.aurafilters[data.real]
+			if custom then -- Custom Filters
+				local list = custom.spells
+				local spell = list and (list[spellID] or list[name])
+				if spell and spell.enable then
+					if not data.allow and not data.block then
+						return custom.type ~= "Blacklist", spell.priority
+					else
+						return not data.block, spell.priority
+					end
 				end
-			elseif filterName == "Personal" and isPlayer and allowDuration then
-				return true
-			elseif filterName == "nonPersonal" and (not isPlayer) and allowDuration then
-				return true
-			elseif filterName == "CastByUnit" and (caster and isUnit) and allowDuration then
-				return true
-			elseif filterName == "notCastByUnit" and (caster and not isUnit) and allowDuration then
-				return true
-			elseif filterName == "Dispellable" and canDispell and allowDuration then
-				return true
-			elseif filterName == "notDispellable" and (not canDispell) and allowDuration then
-				return true
-			elseif filterName == "blockNoDuration" and noDuration then
-				return false
-			elseif filterName == "blockNonPersonal" and (not isPlayer) then
-				return false
-			elseif filterName == "blockDispellable" and canDispell then
-				return false
-			elseif filterName == "blockNotDispellable" and (not canDispell) then
-				return false
+			else -- Special Filters
+				local filterName = data.name
+				if (filterName == "Personal" and isPlayer)
+				or (filterName == "NonPersonal" and not isPlayer)
+				or (filterName == "Mount" and E.MountIDs[spellID])
+				or (filterName == "Boss" and caster and strmatch(caster, "^boss%d"))
+				or (filterName == "MyPet" and caster == "pet")
+				or (filterName == "OtherPet" and castByPlayer and caster ~= "pet" and not UnitIsPlayer(caster))
+				or (filterName == "CastByUnit" and caster and isUnit)
+				or (filterName == "NotCastByUnit" and caster and not isUnit)
+				or (filterName == "Dispellable" and canDispell)
+				or (filterName == "NoDuration" and noDuration)
+				or (filterName == "NotDispellable" and not canDispell)
+				or (filterName == "CastByNPC" and not castByPlayer)
+				or (filterName == "CastByPlayers" and castByPlayer) then
+					return not data.block
+				end
 			end
 		end
 	end

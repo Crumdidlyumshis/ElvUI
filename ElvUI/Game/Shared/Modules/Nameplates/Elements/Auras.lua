@@ -531,30 +531,35 @@ function NP:ConstructElement_Auras(frame, auraType)
 	return auras
 end
 
+local canDispell -- set for each aura by AuraFilter
 function NP:CheckFilter(name, spellID, isPlayer, allowDuration, noDuration, ...)
-	for i = 1, select("#", ...) do
-		local filterName = select(i, ...)
-		if not filterName then return true end
-		if G.nameplates.specialFilters[filterName] or E.global.unitframe.aurafilters[filterName] then
-			local filter = E.global.unitframe.aurafilters[filterName]
-			if filter then
-				local filterType = filter.type
-				local spellList = filter.spells
-				local spell = spellList and (spellList[spellID] or spellList[name])
+	if not ... then return true end
+	if not allowDuration then return false end
 
-				if filterType and (filterType == "Whitelist") and (spell and spell.enable) and allowDuration then
-					return true
-				elseif filterType and (filterType == "Blacklist") and (spell and spell.enable) then
-					return false
+	for i = 1, select("#", ...) do
+		local data = UF:GetFilterData((select(i, ...)))
+		if not data.friend and not data.enemy then
+			local custom = E.global.unitframe.aurafilters[data.real]
+			if custom then -- Custom Filters
+				local list = custom.spells
+				local spell = list and (list[spellID] or list[name])
+				if spell and spell.enable then
+					if not data.allow and not data.block then
+						return custom.type ~= "Blacklist"
+					else
+						return not data.block
+					end
 				end
-			elseif filterName == "Personal" and isPlayer and allowDuration then
-				return true
-			elseif filterName == "nonPersonal" and (not isPlayer) and allowDuration then
-				return true
-			elseif filterName == "blockNoDuration" and noDuration then
-				return false
-			elseif filterName == "blockNonPersonal" and (not isPlayer) then
-				return false
+			else -- Special Filters
+				local filterName = data.name
+				if (filterName == "Personal" and isPlayer)
+				or (filterName == "NonPersonal" and not isPlayer)
+				or (filterName == "Mount" and E.MountIDs[spellID])
+				or (filterName == "Dispellable" and canDispell)
+				or (filterName == "NoDuration" and noDuration)
+				or (filterName == "NotDispellable" and not canDispell) then
+					return not data.block
+				end
 			end
 		end
 	end
@@ -602,6 +607,7 @@ function NP:AuraFilter(guid, button, name, texture, count, debuffType, duration,
 	local filterCheck
 
 	if priority ~= "" then
+		if parentType == "debuffs" then canDispell = debuffType and E:IsDispellableByMe(debuffType) else canDispell = E.myclass == "MAGE" and debuffType == "Magic" end
 		filterCheck = NP:CheckFilter(name, spellID, isPlayer, allowDuration, noDuration, split(",", priority))
 	else
 		filterCheck = allowDuration and true -- Allow all auras to be shown when the filter list is empty, while obeying duration sliders

@@ -77,14 +77,13 @@ G.unitframe.specialFilters = {
 	MyPet = true,
 	OtherPet = true,
 	Personal = true,
-	nonPersonal = true,
+	NonPersonal = true,
 	CastByUnit = true,
-	notCastByUnit = true,
+	NotCastByUnit = true,
 	Dispellable = true,
-	notDispellable = true,
+	NotDispellable = true,
 	CastByNPC = true,
 	CastByPlayers = true,
-	BlizzardNameplate = true,
 
 	-- Blacklists
 	blockMount = true,
