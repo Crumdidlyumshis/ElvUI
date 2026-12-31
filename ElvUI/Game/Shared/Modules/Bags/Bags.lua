@@ -144,8 +144,9 @@ do
 		return info
 	end
 
+	local itemInfo, questInfo = {}, {} -- used again for every slot, only valid until the next call
 	function B:GetContainerItemInfo(containerIndex, slotIndex)
-		local info, _ = {}
+		local info, _ = wipe(itemInfo)
 
 		info.iconFileID, info.stackCount, info.isLocked, _, info.isReadable, info.hasLoot, info.hyperlink = GetContainerItemInfo(containerIndex, slotIndex)
 		info.itemID = B:GetItemID(containerIndex, slotIndex)
@@ -158,7 +159,7 @@ do
 	end
 
 	function B:GetContainerItemQuestInfo(containerIndex, slotIndex)
-		local info = {}
+		local info = wipe(questInfo)
 
 		info.isQuestItem, info.questID, info.isActive = GetContainerItemQuestInfo(containerIndex, slotIndex)
 
@@ -476,6 +477,25 @@ function B:CheckSlotNewItem(slot, bagID, slotID)
 	B:NewItemGlowSlotSwitch(slot, C_NewItems_IsNewItem(bagID, slotID))
 end
 
+do -- one delay for all slots, a sort updates every one of them
+	local waiting = {}
+	local function CheckNewItems()
+		for slot in next, waiting do
+			B:CheckSlotNewItem(slot, slot.BagID, slot.SlotID)
+		end
+
+		wipe(waiting)
+	end
+
+	function B:DelayNewItemCheck(slot)
+		if not next(waiting) then
+			E:Delay(0.1, CheckNewItems)
+		end
+
+		waiting[slot] = true
+	end
+end
+
 function B:UpdateSlotColors(slot, isQuestItem, questId, isActiveQuest)
 	local questColors, r, g, b, a = B.db.qualityColors and (questId or isQuestItem) and B.QuestColors[not isActiveQuest and 'questStarter' or 'questItem']
 	local qR, qG, qB = E:GetItemQualityColor(slot.rarity)
@@ -637,7 +657,7 @@ function B:UpdateSlot(frame, bagID, slotID)
 	if slot.JunkIcon then slot.JunkIcon:SetShown(slot.isJunk and B.db.junkIcon) end
 
 	if B.db.newItemGlow then
-		E:Delay(0.1, B.CheckSlotNewItem, B, slot, bagID, slotID)
+		B:DelayNewItemCheck(slot)
 	end
 
 	if not frame.isBank then
