@@ -271,7 +271,6 @@ function NP:Update_CastBar(frame, event, unit)
 		castBar:SetValue(castBar.value)
 
 		castBar.Icon.texture:SetTexture(texture)
-		castBar.Spark:Show()
 		self:Update_CastBarText(frame, unit, name)
 		castBar.Time:SetText()
 
@@ -282,7 +281,6 @@ function NP:Update_CastBar(frame, event, unit)
 		end
 	elseif event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_INTERRUPTED" then
 		if castBar:IsShown() then
-			castBar.Spark:Hide()
 			castBar.Name:SetText(event == "UNIT_SPELLCAST_FAILED" and FAILED or INTERRUPTED)
 			castBar.TargetText:SetText("")
 
@@ -361,9 +359,6 @@ function NP:Configure_CastBar(frame)
 	castBar.Time:ClearAllPoints()
 	castBar.Name:ClearAllPoints()
 
-	castBar.Spark:SetPoint("CENTER", castBar:GetStatusBarTexture(), "RIGHT", 0, 0)
-	castBar.Spark:SetHeight(db.height * 2)
-
 	if db.textPosition == "BELOW" then
 		castBar.Time:SetPoint("TOPRIGHT", castBar, "BOTTOMRIGHT", db.timeXOffset, db.timeYOffset)
 		castBar.Name:SetPoint("TOPLEFT", castBar, "BOTTOMLEFT", db.textXOffset, db.textYOffset)
@@ -429,11 +424,6 @@ function NP:Construct_CastBar(parent)
 	frame.TargetText = frame:CreateFontString(nil, "OVERLAY")
 	frame.TargetText:FontTemplate(LSM:Fetch("font", self.db.font), self.db.fontSize, self.db.fontOutline)
 	frame.TargetText:SetJustifyH("LEFT")
-
-	frame.Spark = frame:CreateTexture(nil, "OVERLAY")
-	frame.Spark:SetTexture([[Interface\CastingBar\UI-CastingBar-Spark]])
-	frame.Spark:SetBlendMode("ADD")
-	frame.Spark:SetSize(15, 15)
 
 	frame.holdTime = 0
 	frame.interrupted = nil

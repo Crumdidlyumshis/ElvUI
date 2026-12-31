@@ -223,10 +223,6 @@ function UF:Configure_Castbar(frame)
 				end
 			end
 
-			if db.castbar.spark then
-				castbar.Spark:Height(anchor:GetHeight() * 2)
-			end
-
 			if castbar.Holder.mover then
 				E:DisableMover(castbar.Holder.mover:GetName())
 			end
