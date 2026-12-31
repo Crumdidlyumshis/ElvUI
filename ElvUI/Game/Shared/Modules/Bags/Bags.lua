@@ -448,7 +448,7 @@ function B:NewItemGlowSlotSwitch(slot, show)
 			slot.newItemGlow:Show()
 
 			local bank = slot.bagFrame.isBank and B.BankFrame
-			B:ShowItemGlow(bank or B.BagFrame, slot.newItemGlow)
+			B:ShowItemGlow(bank or B.BagFrame)
 		else
 			slot.newItemGlow:Hide()
 
@@ -528,7 +528,9 @@ function B:UpdateSlotColors(slot, isQuestItem, questId, isActiveQuest)
 	E:ForceBorderColor(slot, r, g, b, a)
 	if not r then r, g, b = unpack(E.media.bordercolor) end
 
+	local glowAlpha = slot.newItemGlow:GetAlpha() -- the color sets the alpha too, dont interrupt the fade
 	slot.newItemGlow:SetVertexColor(r, g, b, a)
+	slot.newItemGlow:SetAlpha(glowAlpha)
 	slot:SetBackdropBorderColor(r, g, b, a)
 
 	if B.db.colorBackdrop then
@@ -2347,14 +2349,16 @@ function B:ItemGlowOnFinished()
 	end
 end
 
-function B:ShowItemGlow(bag, newItemGlow)
-	if newItemGlow then
-		newItemGlow:SetAlpha(1)
+function B:ShowItemGlow(bag)
+	if bag.NewItemGlow:IsPlaying() then return end
+
+	-- all of them fade in together, new ones join the running fade
+	for _, itemGlow in next, bag.NewItemGlow.Fade.children do
+		itemGlow:SetAlpha(0)
 	end
 
-	if not bag.NewItemGlow:IsPlaying() then
-		bag.NewItemGlow:Play()
-	end
+	bag.NewItemGlow.Fade:SetChange(1)
+	bag.NewItemGlow:Play()
 end
 
 function B:HideItemGlow(bag)
