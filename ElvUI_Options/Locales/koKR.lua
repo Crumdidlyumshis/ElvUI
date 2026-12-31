@@ -35,9 +35,12 @@ L["Allow Tag: PVP"] = true
 L["Aura Filter"] = true
 L["Caster"] = true
 L["Character Count"] = true
+L["Class color name text, missing hp based on hex code"] = true
+L["Class color name text, missing hp red"] = true
 L["Classification Color"] = true
 L["Classification Colors"] = true
 L["Clickable Width"] = true
+L["Color your tag or text by replacing the XXXXXX with a hex color code. (Name tag as red text. Ex: ||cffFF0000[name]||r)"] = true
 L["Cooldown & Duration"] = true
 L["Dead Backdrop"] = true
 L["Description"] = true
@@ -58,6 +61,8 @@ L["Log the main chat frames history. So when you reloadui or log in and out, you
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = true
 L["My Threat"] = true
+L["Name text based on hex code, missing hp class color"] = true
+L["Name text based on hex code, missing hp red"] = true
 L["Raid (heroic)"] = true
 L["Raid (normal)"] = true
 L["Raids"] = true
@@ -1946,6 +1951,7 @@ L["When true, the header includes the player when not in a raid."] = "활성화�
 L["When using Static Position, this option also requires the target to be attackable."] = "고정된 위치를 사용하려면 대상이 적대적이어야 합니다."
 L["When you go AFK display the AFK screen."] = "자리비움 시 UI가 자리비움모드로 전환됩니다."
 L["Whisper"] = "귓속말"
+L["White name text, missing hp red"] = true
 L["Whitelist"] = "화이트리스트"
 L["Width Multiplier"] = "배경 가로길이 배율"
 L["Width"] = "가로 길이"
@@ -2073,4 +2079,5 @@ L["*Block Auras Without Duration, Block Blacklisted Auras, Show Everything Else:
 L["*Block Everything, Except Your Own Auras:|r ^(1) Personal"] = "*자신의 오라를 제외한 모든 것을 차단 :|r ^(1) Personal"
 L["*Block Everything, Except Whitelisted Auras:|r ^(1) Whitelist"] = "*화이트리스트에있는 오라를 제외한 모든 것을 차단 : |r ^(1) Whitelist"
 L["*Block Everything, Except Whitelisted Auras That Are Cast By Yourself:|r ^(1) blockNonPersonal | (2) Whitelist"] = "*자신이 캐스트하는 화이트리스트 오라를 제외한 모든 것을 차단 :|r ^(1) blockNonPersonal | (2) Whitelist"
+L["||cffXXXXXX [tag] or text here ||r"] = true
 ----------------------------------

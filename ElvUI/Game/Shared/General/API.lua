@@ -920,6 +920,13 @@ function E:XPIsLevelMax()
 	return IsLevelAtEffectiveMaxLevel(E.mylevel) or IsXPUserDisabled()
 end
 
+E.AltPowerInfo = { -- power types which hide the mana of the class
+	DRUID = {
+		[SPELL_POWER_RAGE] = true,
+		[SPELL_POWER_ENERGY] = true
+	}
+}
+
 function E:GetUnitBattlefieldFaction(unit)
 	local englishFaction, localizedFaction = UnitFactionGroup(unit)
 

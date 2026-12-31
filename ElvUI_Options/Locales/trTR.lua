@@ -35,9 +35,12 @@ L["Allow Tag: PVP"] = true
 L["Aura Filter"] = true
 L["Caster"] = true
 L["Character Count"] = true
+L["Class color name text, missing hp based on hex code"] = true
+L["Class color name text, missing hp red"] = true
 L["Classification Color"] = true
 L["Classification Colors"] = true
 L["Clickable Width"] = true
+L["Color your tag or text by replacing the XXXXXX with a hex color code. (Name tag as red text. Ex: ||cffFF0000[name]||r)"] = true
 L["Cooldown & Duration"] = true
 L["Dead Backdrop"] = true
 L["Description"] = true
@@ -58,6 +61,8 @@ L["Log the main chat frames history. So when you reloadui or log in and out, you
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = true
 L["My Threat"] = true
+L["Name text based on hex code, missing hp class color"] = true
+L["Name text based on hex code, missing hp red"] = true
 L["Raid (heroic)"] = true
 L["Raid (normal)"] = true
 L["Raids"] = true
@@ -1922,6 +1927,7 @@ L["When true, the header includes the player when not in a raid."] = "Dogru oldu
 L["When using Static Position, this option also requires the target to be attackable."] = "Statik Konum kullanirken, bu secenek ayrica hedefin saldiriya acik olmasini gerektirir."
 L["When you go AFK display the AFK screen."] = "KBD Olmadigin Zaman KBD Ekranini Goruntuleyin."
 L["Whisper"] = "Fisilti"
+L["White name text, missing hp red"] = true
 L["Whitelist"] = "Beyaz liste"
 L["Width Multiplier"] = "Genislik carpani"
 L["Width"] = "Genislik"
@@ -2046,4 +2052,5 @@ L["*Block Auras Without Duration, Block Blacklisted Auras, Show Everything Else:
 L["*Block Everything, Except Your Own Auras:|r ^(1) Personal"] = true
 L["*Block Everything, Except Whitelisted Auras:|r ^(1) Whitelist"] = true
 L["*Block Everything, Except Whitelisted Auras That Are Cast By Yourself:|r ^(1) blockNonPersonal | (2) Whitelist"] = true
+L["||cffXXXXXX [tag] or text here ||r"] = true
 ----------------------------------

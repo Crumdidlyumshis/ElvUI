@@ -35,9 +35,12 @@ L["Allow Tag: PVP"] = true
 L["Aura Filter"] = "Filtre d'aura"
 L["Caster"] = true
 L["Character Count"] = true
+L["Class color name text, missing hp based on hex code"] = true
+L["Class color name text, missing hp red"] = true
 L["Classification Color"] = true
 L["Classification Colors"] = true
 L["Clickable Width"] = "Largeur cliquable"
+L["Color your tag or text by replacing the XXXXXX with a hex color code. (Name tag as red text. Ex: ||cffFF0000[name]||r)"] = true
 L["Cooldown & Duration"] = "Recharge et Durées"
 L["Dead Backdrop"] = true
 L["Description"] = true
@@ -58,6 +61,8 @@ L["Log the main chat frames history. So when you reloadui or log in and out, you
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = "Durée minimale du compte à rebours (en secondes)."
 L["My Threat"] = "Ma menace"
+L["Name text based on hex code, missing hp class color"] = true
+L["Name text based on hex code, missing hp red"] = true
 L["Raid (heroic)"] = "Raid (Héroïque)"
 L["Raid (normal)"] = "Raid (Normal)"
 L["Raids"] = true
@@ -1920,6 +1925,7 @@ L["When true, the header includes the player when not in a raid."] = "Quand vrai
 L["When using Static Position, this option also requires the target to be attackable."] = "Lors de l'utilisation de la position statique, cette option nécessite également que la cible puisse être attaquée."
 L["When you go AFK display the AFK screen."] = "Quand vous êtes AFK, affiche un écran spécial."
 L["Whisper"] = "Chuchoter"
+L["White name text, missing hp red"] = true
 L["Whitelist"] = "Liste blanche"
 L["Width Multiplier"] = "Multiplicateur de largeur"
 L["Width"] = "Largeur"
@@ -2044,5 +2050,6 @@ L["*Block Auras Without Duration, Block Blacklisted Auras, Show Everything Else:
 L["*Block Everything, Except Your Own Auras:|r ^(1) Personal"] = "*Tout bloquer, sauf vos propres auras :|r ^(1) Personnel"
 L["*Block Everything, Except Whitelisted Auras:|r ^(1) Whitelist"] = "*Tout bloquer, sauf les auras sur liste blanche :|r ^(1) Liste blanche"
 L["*Block Everything, Except Whitelisted Auras That Are Cast By Yourself:|r ^(1) blockNonPersonal | (2) Whitelist"] = "*Tout bloquer, sauf les auras sur liste blanche lancées par vous-même :|r ^(1) Bloquer non personnel | (2) Liste blanche"
+L["||cffXXXXXX [tag] or text here ||r"] = true
 
 ----------------------------------

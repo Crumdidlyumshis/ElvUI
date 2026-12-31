@@ -13,40 +13,38 @@ TagGroup.args.guide.focusSelect = true
 TagGroup.args.description = ACH:Description(L["|cffFF3333This is for information. This will not change the tags in the UI.|r"], 4, 'large')
 
 TagGroup.args.Colors = ACH:Group(L["Colors"])
-TagGroup.args.Colors.args.customTagColorInfo = ACH:Input('Color your tag or text by replacing the XXXXXX with a hex color code. (Name tag as red text. Ex: ||cffFF0000[name]||r)', nil, 1, nil, 'full', function() return '||cffXXXXXX [tag] or text here ||r' end)
+TagGroup.args.Colors.args.customTagColorInfo = ACH:Input(L["Color your tag or text by replacing the XXXXXX with a hex color code. (Name tag as red text. Ex: ||cffFF0000[name]||r)"], nil, 1, nil, 'full', function() return L["||cffXXXXXX [tag] or text here ||r"] end)
 
 TagGroup.args.Names = ACH:Group(L["Names"])
-TagGroup.args.Names.args.nameHealthInfo1 = ACH:Input('|cFF666666[1/5]|r White name text, missing hp red', nil, 1, nil, 'full', function() return '[name:health]' end)
-TagGroup.args.Names.args.nameHealthInfo2 = ACH:Input('|cFF666666[2/5]|r Class color name text, missing hp red', nil, 2, nil, 'full', function() return '[name:health{class}]' end)
-TagGroup.args.Names.args.nameHealthInfo3 = ACH:Input('|cFF666666[3/5]|r Class color name text, missing hp based on hex code', nil, 3, nil, 'full', function() return '[name:health{class:00ff00}]' end)
-TagGroup.args.Names.args.nameHealthInfo4 = ACH:Input('|cFF666666[4/5]|r Name text based on hex code, missing hp red', nil, 4, nil, 'full', function() return '[name:health{00ff00}]' end)
-TagGroup.args.Names.args.nameHealthInfo5 = ACH:Input('|cFF666666[5/5]|r Name text based on hex code, missing hp class color', nil, 5, nil, 'full', function() return '[name:health{00ff00:class}]' end)
+TagGroup.args.Names.args.nameHealthInfo1 = ACH:Input('|cFF666666[1/5]|r ' .. L["White name text, missing hp red"], nil, 1, nil, 'full', function() return '[name:health]' end)
+TagGroup.args.Names.args.nameHealthInfo2 = ACH:Input('|cFF666666[2/5]|r ' .. L["Class color name text, missing hp red"], nil, 2, nil, 'full', function() return '[name:health{class}]' end)
+TagGroup.args.Names.args.nameHealthInfo3 = ACH:Input('|cFF666666[3/5]|r ' .. L["Class color name text, missing hp based on hex code"], nil, 3, nil, 'full', function() return '[name:health{class:00ff00}]' end)
+TagGroup.args.Names.args.nameHealthInfo4 = ACH:Input('|cFF666666[4/5]|r ' .. L["Name text based on hex code, missing hp red"], nil, 4, nil, 'full', function() return '[name:health{00ff00}]' end)
+TagGroup.args.Names.args.nameHealthInfo5 = ACH:Input('|cFF666666[5/5]|r ' .. L["Name text based on hex code, missing hp class color"], nil, 5, nil, 'full', function() return '[name:health{00ff00:class}]' end)
 
 local getTag = function(info) return format('[%s]', info[#info]) end
 local groups = {}
 
-for _, which in pairs({'Events','OnUpdateThrottle'}) do
-	for Tag in next, ElvUF.Tags[which] do
-		local info = E.TagInfo[Tag] or E:AddTagInfo(Tag, 'Miscellaneous')
+for Tag in next, ElvUF.Tags.Methods do
+	local info = E.TagInfo[Tag] or E:AddTagInfo(Tag, 'Miscellaneous')
 
-		local group = TagGroup.args[info.category]
-		if not group then
-			group = { name = info.category, type = 'group', args = {} }
-			TagGroup.args[info.category] = group
-			groups[info.category] = group
-		end
-
-		local input = group.args[Tag] or {}
-		input.name = info.description ~= '' and info.description or getTag
-		input.order = info.order or nil
-		input.width = 'full'
-		input.type = 'input'
-		input.focusSelect = true
-		input.hidden = info.hidden
-		input.get = getTag
-
-		group.args[Tag] = input
+	local group = TagGroup.args[info.category]
+	if not group then
+		group = { name = info.category, type = 'group', args = {} }
+		TagGroup.args[info.category] = group
+		groups[info.category] = group
 	end
+
+	local input = group.args[Tag] or {}
+	input.name = info.description ~= '' and info.description or getTag
+	input.order = info.order or nil
+	input.width = 'full'
+	input.type = 'input'
+	input.focusSelect = true
+	input.hidden = info.hidden
+	input.get = getTag
+
+	group.args[Tag] = input
 end
 
 -- hide groups when all their inputs are hidden

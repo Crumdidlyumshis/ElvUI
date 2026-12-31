@@ -70,6 +70,9 @@ end
 --	Tag Extra Events
 ------------------------------------------------------------------------
 
+Tags.SharedEvents.INSTANCE_ENCOUNTER_ENGAGE_UNIT = true
+Tags.SharedEvents.PARTY_MEMBER_DISABLE = true
+Tags.SharedEvents.PARTY_MEMBER_ENABLE = true
 Tags.SharedEvents.PLAYER_GUILD_UPDATE = true
 Tags.SharedEvents.PLAYER_TALENT_UPDATE = true
 Tags.SharedEvents.QUEST_LOG_UPDATE = true
@@ -174,7 +177,6 @@ E.TagInfo = {
 		['classpower:current-percent:shortvalue'] = { category = 'Classpower', description = "" },
 		['classpower:current:shortvalue'] = { category = 'Classpower', description = "" },
 		['classpower:deficit:shortvalue'] = { category = 'Classpower', description = "" },
-		['holypower'] = { category = 'Classpower', description = "Displays the holy power (Paladin)" },
 		['runes'] = { category = 'Classpower', description = "Displays the runes (Death Knight)" },
 		['soulshards'] = { category = 'Classpower', description = "Displays the soulshards (Warlock)" },
 	-- Colors
@@ -184,6 +186,7 @@ E.TagInfo = {
 		['difficultycolor'] = { category = 'Colors', description = "Colors the following tags by difficulty, red for impossible, orange for hard, green for easy" },
 		['healthcolor'] = { category = 'Colors', description = "Changes the text color, depending on the unit's current health" },
 		['selectioncolor'] = { category = 'Colors', description = "Colors the text, depending on the type of the unit's selection" },
+		['raidcolor'] = { category = 'Colors', description = "Changes the text color, depending on the unit's class" },
 		['classcolor'] = { category = 'Colors', description = "Colors names by player class or NPC reaction (Ex: [classcolor][name])" },
 		['namecolor'] = { hidden = true, category = 'Colors', description = "Deprecated version of [classcolor]" },
 		['powercolor'] = { category = 'Colors', description = "Colors the power text based upon its type" },
@@ -200,6 +203,7 @@ E.TagInfo = {
 		['guild'] = { category = 'Guild', description = "Displays the guild name" },
 	-- Health
 		['curhp'] = { category = 'Health', description = "Displays the current HP without decimals" },
+		['health:current:name'] = { category = 'Health', description = "Displays the current health as a shortvalue and the name at full health" },
 		['deficit:name'] = { category = 'Health', description = "Displays the health as a deficit and the name at full health" },
 		['health:current-max-nostatus:shortvalue'] = { category = 'Health', description = "Shortvalue of the unit's current and max health, without status" },
 		['health:current-max-nostatus'] = { category = 'Health', description = "Displays the current and maximum health of the unit, separated by a dash, without status" },
@@ -285,6 +289,7 @@ E.TagInfo = {
 		['mana:max:shortvalue:healeronly'] = { category = 'Mana', description = "" },
 		['mana:max:shortvalue'] = { category = 'Mana', description = "" },
 	-- Miscellaneous
+		['sex'] = { category = 'Miscellaneous', description = "Displays the gender of the unit" },
 		['race'] = { category = 'Miscellaneous', description = "Displays the race" },
 	-- Names
 		['name:abbrev:long'] = { category = 'Names', description = "Displays the name of the unit with abbreviation (limited to 20 letters)" },
@@ -350,7 +355,6 @@ E.TagInfo = {
 		['power:percent'] = { category = 'Power', description = "Displays the unit's power as a percentage" },
 	-- PvP
 		['arena:number'] = { category = 'PvP', description = "Displays the arena number 1-5" },
-		['arenaspec'] = { category = 'PvP', description = "Displays the area spec of an unit" },
 		['faction:icon'] = { category = 'PvP', description = "Displays the 'Alliance' or 'Horde' texture" },
 		['faction'] = { category = 'PvP', description = "Displays 'Alliance' or 'Horde'" },
 		['pvp'] = { category = 'PvP', description = "Displays 'PvP' if the unit is pvp flagged" },
@@ -365,9 +369,6 @@ E.TagInfo = {
 		['quest:full'] = { category = 'Quest', description = "Quest full" },
 		['quest:text'] = { category = 'Quest', description = "Quest text" },
 	-- Range
-		['range'] = { category = 'Range', description = "Displays the range" },
-		['range:min'] = { category = 'Range', description = "Displays the min range" },
-		['range:max'] = { category = 'Range', description = "Displays the max range" },
 		['distance'] = { category = 'Range', description = "Displays the distance" },
 		['nearbyplayers:4'] = { category = 'Range', description = "Displays all players within 4 yards" },
 		['nearbyplayers:8'] = { category = 'Range', description = "Displays all players within 8 yards" },
@@ -422,6 +423,7 @@ E.TagInfo = {
 		['target'] = { category = 'Target', description = "Displays the current target of the unit" },
 	-- Threat
 		['threat:current'] = { category = 'Threat', description = "Displays the current threat as a value" },
+		['threat:lead'] = { category = 'Threat', description = "Displays the current threat as a percent of the next highest unit" },
 		['threat:percent'] = { category = 'Threat', description = "Displays the current threat as a percent" },
 		['threat'] = { category = 'Threat', description = "Displays the current threat situation (Aggro is secure tanking, -- is losing threat and ++ is gaining threat)" },
 }

@@ -3,6 +3,7 @@ local ElvUF = E.oUF
 local Tags = ElvUF.Tags
 local LC = E.Libs.Compat
 local HealComm = E.Libs.HealComm
+local NP = E:GetModule('NamePlates')
 
 -- local RangeCheck = E.Libs.RangeCheck
 local Translit = E.Libs.Translit
@@ -10,8 +11,8 @@ local translitMark = '!'
 
 local _G = _G
 local next, gsub, format = next, gsub, format
-local ipairs, pairs, floor, ceil = ipairs, pairs, floor, ceil
-local strfind, strmatch, strlower, strsplit = strfind, strmatch, strlower, strsplit
+local ipairs, pairs, floor, ceil, max = ipairs, pairs, floor, ceil, max
+local strfind, strmatch, strlower, strsplit, strsub = strfind, strmatch, strlower, strsplit, strsub
 local utf8sub, utf8len = string.utf8sub, string.utf8len
 
 local GetQuestDifficultyColor = GetQuestDifficultyColor
@@ -47,7 +48,7 @@ local IsInGroup = LC.IsInGroup
 local IsInRaid = LC.IsInRaid
 local UnitGroupRolesAssigned = LC.UnitGroupRolesAssigned
 
-local LEVEL = strlower(LEVEL)
+local LEVEL = strlower(gsub(LEVEL_GAINED, '%%d', ''))
 
 local PVP = PVP
 
@@ -65,7 +66,7 @@ local classSpecificEvents = (E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE '
 
 for textFormat in pairs(E.GetFormattedTextStyles) do
 	local tagFormat = strlower(gsub(textFormat, '_', '-'))
-	E:AddTag(format('health:%s', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+	E:AddTag(format('health:%s', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE PLAYER_FLAGS_CHANGED', function(unit)
 		local status = UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 		if status then
 			return status
@@ -121,8 +122,24 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 		end
 	end)
 
+	E:AddTag(format('additionalmana:%s', tagFormat), 'UNIT_POWER_FREQUENT UNIT_MAXPOWER UNIT_DISPLAYPOWER', function(unit)
+		local altIndex = E.AltPowerInfo[E.myclass]
+		local min = altIndex and altIndex[UnitPowerType(unit)] and UnitPower(unit, SPELL_POWER_MANA)
+		if min and min ~= 0 then
+			return E:GetFormattedText(textFormat, min, UnitPowerMax(unit, SPELL_POWER_MANA))
+		end
+	end)
+
 	if tagFormat ~= 'percent' then
-		E:AddTag(format('health:%s:shortvalue', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+		E:AddTag(format('additionalmana:%s:shortvalue', tagFormat), 'UNIT_POWER_FREQUENT UNIT_MAXPOWER UNIT_DISPLAYPOWER', function(unit)
+			local altIndex = E.AltPowerInfo[E.myclass]
+			local min = altIndex and altIndex[UnitPowerType(unit)] and UnitPower(unit, SPELL_POWER_MANA)
+			if min and min ~= 0 then
+				return E:GetFormattedText(textFormat, min, UnitPowerMax(unit, SPELL_POWER_MANA), nil, true)
+			end
+		end)
+
+		E:AddTag(format('health:%s:shortvalue', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE PLAYER_FLAGS_CHANGED', function(unit)
 			local status = not UnitIsFeignDeath(unit) and UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 			if status then
 				return status
@@ -201,7 +218,7 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 			end
 		end)
 
-		E:AddTag(format('name:abbrev:%s', textFormat), 'UNIT_NAME_UPDATE', function(unit)
+		E:AddTag(format('name:abbrev:%s', textFormat), 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 			local name = UnitName(unit)
 			if name and strfind(name, '%s') then
 				name = Abbrev(name)
@@ -212,14 +229,14 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 			end
 		end)
 
-		E:AddTag(format('name:%s', textFormat), 'UNIT_NAME_UPDATE', function(unit)
+		E:AddTag(format('name:%s', textFormat), 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 			local name = UnitName(unit)
 			if name then
 				return E:ShortenString(name, length)
 			end
 		end)
 
-		E:AddTag(format('name:%s:status', textFormat), 'UNIT_NAME_UPDATE UNIT_CONNECTION PLAYER_FLAGS_CHANGED UNIT_HEALTH', function(unit)
+		E:AddTag(format('name:%s:status', textFormat), 'UNIT_NAME_UPDATE UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE PLAYER_FLAGS_CHANGED UNIT_HEALTH INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 			local status = UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
 			local name = UnitName(unit)
 			if status then
@@ -324,6 +341,19 @@ E:AddTag('health:deficit-percent:name', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_NAME_UP
 	end
 end)
 
+E:AddTag('health:current:name', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_NAME_UPDATE', function(unit)
+	local status = not UnitIsFeignDeath(unit) and UnitIsDead(unit) and L["Dead"] or UnitIsGhost(unit) and L["Ghost"] or not UnitIsConnected(unit) and L["Offline"]
+	local currentHealth, max = UnitHealth(unit), UnitHealthMax(unit)
+
+	if status then
+		return status
+	elseif currentHealth ~= max then
+		return E:GetFormattedText('CURRENT', currentHealth, max, nil, true)
+	else
+		return _TAGS.name(unit)
+	end
+end)
+
 E:AddTag('power:max', 'UNIT_DISPLAYPOWER UNIT_MAXPOWER', function(unit)
 	local powerType = UnitPowerType(unit)
 	local max = UnitPowerMax(unit, powerType)
@@ -381,12 +411,12 @@ E:AddTag('difficultycolor', 'UNIT_LEVEL PLAYER_LEVEL_UP', function(unit)
 	return Hex(color.r, color.g, color.b)
 end)
 
-E:AddTag('selectioncolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
+E:AddTag('selectioncolor', 'UNIT_NAME_UPDATE UNIT_FACTION INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	local r, g, b = UnitSelectionColor(unit) -- UnitSelectionType doesnt exist on 3.3.5a
 	return (r and Hex(r, g, b)) or '|cFFcccccc'
 end)
 
-E:AddTag('classcolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
+E:AddTag('classcolor', 'UNIT_NAME_UPDATE UNIT_FACTION INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	if UnitIsPlayer(unit) then
 		local _, unitClass = UnitClass(unit)
 		local cs = ElvUF.colors.class[unitClass]
@@ -397,7 +427,7 @@ E:AddTag('classcolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
 	end
 end)
 
-E:AddTag('namecolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
+E:AddTag('namecolor', 'UNIT_NAME_UPDATE UNIT_FACTION INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	return _TAGS.classcolor(unit)
 end)
 
@@ -453,21 +483,48 @@ E:AddTag('realm:dash:translit', 'UNIT_NAME_UPDATE', function(unit)
 	return (realm ~= E.myrealm) and format('-%s', translitRealm) or translitRealm
 end)
 
-E:AddTag('threat:percent', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE RAID_ROSTER_UPDATE', function(unit)
+do -- UnitThreatPercentageOfLead doesnt exist on 3.3.5a
+	local function GetThreatValue(unit, target)
+		local _, _, _, _, value = UnitDetailedThreatSituation(unit, target)
+		return value or 0
+	end
+
+	E:AddTag('threat:lead', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE PARTY_MEMBERS_CHANGED RAID_ROSTER_UPDATE', function(unit)
+		if not (IsInGroup() or UnitExists('pet')) then return end
+
+		local current = GetThreatValue('player', unit)
+		if current == 0 then return end
+
+		local lead = GetThreatValue('pet', unit)
+		local group = (IsInRaid() and 'raid') or 'party'
+		for i = 1, (group == 'raid' and 40) or 4 do
+			local member = group..i
+			if UnitExists(member) and not UnitIsUnit(member, 'player') then
+				lead = max(lead, GetThreatValue(member, unit), GetThreatValue(group..'pet'..i, unit))
+			end
+		end
+
+		if lead > 0 then
+			return format('%.0f%%', current / lead * 100)
+		end
+	end)
+end
+
+E:AddTag('threat:percent', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE PARTY_MEMBERS_CHANGED RAID_ROSTER_UPDATE', function(unit)
 	local _, _, percent = UnitDetailedThreatSituation('player', unit)
 	if percent and percent > 0 and (IsInGroup() or UnitExists('pet')) then
 		return format('%.0f%%', percent)
 	end
 end)
 
-E:AddTag('threat:current', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE RAID_ROSTER_UPDATE', function(unit)
+E:AddTag('threat:current', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE PARTY_MEMBERS_CHANGED RAID_ROSTER_UPDATE', function(unit)
 	local _, _, percent, _, threatvalue = UnitDetailedThreatSituation('player', unit)
 	if percent and percent > 0 and (IsInGroup() or UnitExists('pet')) then
 		return E:ShortValue(threatvalue)
 	end
 end)
 
-E:AddTag('threatcolor', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE RAID_ROSTER_UPDATE', function(unit)
+E:AddTag('threatcolor', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE PARTY_MEMBERS_CHANGED RAID_ROSTER_UPDATE', function(unit)
 	local _, status = UnitDetailedThreatSituation('player', unit)
 	if status and (IsInGroup() or UnitExists('pet')) then
 		return Hex(E:GetThreatStatusColor(status, true))
@@ -626,11 +683,11 @@ E:AddTag('class', 'UNIT_NAME_UPDATE', function(unit)
 	end
 end)
 
-E:AddTag('name:title', 'UNIT_NAME_UPDATE', function(unit)
+E:AddTag('name:title', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	return UnitIsPlayer(unit) and UnitPVPName(unit) or UnitName(unit)
 end)
 
-E:AddTag('title', 'UNIT_NAME_UPDATE', function(unit)
+E:AddTag('title', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	if UnitIsPlayer(unit) then
 		return GetTitleName(GetCurrentTitle())
 	end
@@ -642,7 +699,7 @@ E:AddTag('afk', 'PLAYER_FLAGS_CHANGED', function(unit)
 	end
 end)
 
-E:AddTag('healthcolor', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
+E:AddTag('healthcolor', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PARTY_MEMBER_ENABLE PARTY_MEMBER_DISABLE PLAYER_FLAGS_CHANGED', function(unit)
 	if UnitIsDeadOrGhost(unit) or not UnitIsConnected(unit) then
 		return Hex(0.84, 0.75, 0.65)
 	else
@@ -671,7 +728,7 @@ do
 	end)
 end
 
-E:AddTag('name:abbrev', 'UNIT_NAME_UPDATE', function(unit)
+E:AddTag('name:abbrev', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	local name = UnitName(unit)
 	if name and strfind(name, '%s') then
 		name = Abbrev(name)
@@ -680,7 +737,7 @@ E:AddTag('name:abbrev', 'UNIT_NAME_UPDATE', function(unit)
 	return name
 end)
 
-E:AddTag('name:first', 'UNIT_NAME_UPDATE', function(unit)
+E:AddTag('name:first', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	local name = UnitName(unit)
 	if name and strfind(name, '%s') then
 		name = strmatch(name, '^(%S+)')
@@ -689,7 +746,7 @@ E:AddTag('name:first', 'UNIT_NAME_UPDATE', function(unit)
 	return name
 end)
 
-E:AddTag('name:last', 'UNIT_NAME_UPDATE', function(unit)
+E:AddTag('name:last', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 	local name = UnitName(unit)
 	if name and strfind(name, '%s') then
 		name = strmatch(name, '([%S]+)$')
@@ -911,7 +968,7 @@ do
 		local text = line and line.leftText
 
 		local lower = text and strlower(text)
-		if lower and not strfind(lower, LEVEL) then
+		if lower and not strfind(lower, LEVEL, 1, true) then
 			return custom and format(custom, text) or text
 		end
 	end
@@ -933,20 +990,20 @@ do
 		local info = E.ScanTooltip:GetUnitInfo(unit)
 		if not (info and info.lines[2]) then return end
 
+		local activeQuests = NP:GetActiveQuests()
 		for _, line in next, info.lines, 2 do
 			local text = line and line.leftText
 			if not text or text == '' then return end
 
-			if line.type == 18 or UnitIsPlayer(text) then -- 18 is QuestPlayer
+			if activeQuests[text] then
+				lastTitle = activeQuests[text] -- check if its an active quest
+				notMyQuest = nil -- allow multiple quests to be found while in group
+			elseif lastTitle and UnitIsPlayer(text) then
 				notMyQuest = text ~= E.myname
-			elseif text and not notMyQuest then
-				if line.type == 17 then
-					lastTitle = NP.QuestIcons.activeQuests[text]
-				end -- this line comes from one line up in the tooltip
-
-				local objectives = line.type == 8 and lastTitle and lastTitle.objectives
+			elseif lastTitle and not notMyQuest then
+				local objectives = lastTitle.objectives
 				if objectives then
-					local quest = objectives[text]
+					local quest = objectives[text] or objectives[strsub(text, 4)] -- the tooltip has a dash in front
 					if quest then
 						if not which then
 							return text
@@ -979,6 +1036,26 @@ do
 		end
 	end
 end
+
+E:AddTag('quest:text', 'QUEST_LOG_UPDATE', function(unit)
+	return GetQuestData(unit, nil, Hex)
+end)
+
+E:AddTag('quest:full', 'QUEST_LOG_UPDATE', function(unit)
+	return GetQuestData(unit, 'full', Hex)
+end)
+
+E:AddTag('quest:info', 'QUEST_LOG_UPDATE', function(unit)
+	return GetQuestData(unit, 'info', Hex)
+end)
+
+E:AddTag('quest:title', 'QUEST_LOG_UPDATE', function(unit)
+	return GetQuestData(unit, 'title', Hex)
+end)
+
+E:AddTag('quest:count', 'QUEST_LOG_UPDATE', function(unit)
+	return GetQuestData(unit, 'count', Hex)
+end)
 
 do
 	local highestVersion = E.version

@@ -2,8 +2,63 @@ local E, L, V, P, G = unpack(ElvUI)
 local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 
+local wipe, next, floor, strmatch = wipe, next, floor, strmatch
+
 local CreateFrame = CreateFrame
+local GetNumQuestLeaderBoards = GetNumQuestLeaderBoards
+local GetNumQuestLogEntries = GetNumQuestLogEntries
+local GetQuestDifficultyColor = GetQuestDifficultyColor
+local GetQuestLogLeaderBoard = GetQuestLogLeaderBoard
+local GetQuestLogTitle = GetQuestLogTitle
 local IsInInstance = IsInInstance
+
+local activeQuests = {} --[questTitle] = quest data
+NP.QuestIcons = {
+	activeQuests = activeQuests
+}
+
+do -- used by the quest tags
+	local questLog = CreateFrame('Frame')
+	questLog.changed = true
+	questLog:RegisterEvent('QUEST_LOG_UPDATE')
+	questLog:SetScript('OnEvent', function(self)
+		self.changed = true
+	end)
+
+	local function GetQuestObjectives(index)
+		local list = {}
+		for i = 1, GetNumQuestLeaderBoards(index) do
+			local text, _, finished = GetQuestLogLeaderBoard(i, index)
+			if text and not finished then
+				local have, need = strmatch(text, '(%d+)%s*/%s*(%d+)')
+				local diff = need and floor(need - have) or 0
+				if diff > 0 then
+					list[text] = { value = diff }
+				end
+			end
+		end
+
+		return next(list) and list
+	end
+
+	function NP:GetActiveQuests()
+		if questLog.changed then
+			questLog.changed = nil
+
+			wipe(activeQuests)
+
+			for index = 1, (GetNumQuestLogEntries()) do
+				local title, level, _, _, isHeader = GetQuestLogTitle(index)
+				local objectives = title and not isHeader and GetQuestObjectives(index)
+				if objectives then
+					activeQuests[title] = { title = title, color = GetQuestDifficultyColor(level), objectives = objectives }
+				end
+			end
+		end
+
+		return activeQuests
+	end
+end
 
 -- the quest log only names the units which have to be killed
 function NP:Update_QuestIcons(frame)

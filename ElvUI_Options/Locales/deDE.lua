@@ -35,9 +35,12 @@ L["Allow Tag: PVP"] = "Tag zulassen: PVP"
 L["Aura Filter"] = "Aurenfilter"
 L["Caster"] = true --No need to translate
 L["Character Count"] = true
+L["Class color name text, missing hp based on hex code"] = "Namenstext in Klassenfarbe, fehlende Gesundheit in Hex-Farbe"
+L["Class color name text, missing hp red"] = "Namenstext in Klassenfarbe, fehlende Gesundheit rot"
 L["Classification Color"] = "Klassifizierungsfarbe"
 L["Classification Colors"] = "Klassifizierungsfarben"
 L["Clickable Width"] = "Klickbare Breite"
+L["Color your tag or text by replacing the XXXXXX with a hex color code. (Name tag as red text. Ex: ||cffFF0000[name]||r)"] = "Färbe deinen Tag oder Text, indem du XXXXXX durch einen Hex-Farbcode ersetzt. (Name-Tag als roter Text, z. B. ||cffFF0000[name]||r)"
 L["Cooldown & Duration"] = "Abklingzeiten & Dauer"
 L["Dead Backdrop"] = "Hintergrund (tot)"
 L["Description"] = "Beschreibung"
@@ -58,6 +61,8 @@ L["Log the main chat frames history. So when you reloadui or log in and out, you
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = "Minimale Countdown-Dauer (in Sekunden)."
 L["My Threat"] = "Meine Bedrohung"
+L["Name text based on hex code, missing hp class color"] = "Namenstext in Hex-Farbe, fehlende Gesundheit in Klassenfarbe"
+L["Name text based on hex code, missing hp red"] = "Namenstext in Hex-Farbe, fehlende Gesundheit rot"
 L["Raid (heroic)"] = "Schlachtzug (heroisch)"
 L["Raid (normal)"] = "Schlachtzug (normal)"
 L["Raids"] = "Schlachtzüge"
@@ -1919,6 +1924,7 @@ L["When true, the header includes the player when not in a raid."] = "Wenn aktiv
 L["When using Static Position, this option also requires the target to be attackable."] = "Bei Verwendung der statischen Position erfoldert diese Option ausserdem dass das Ziel angreifbar ist. "
 L["When you go AFK display the AFK screen."] = "AFK Bildschirm anzeigen wenn du AFK bist."
 L["Whisper"] = "Flüstern"
+L["White name text, missing hp red"] = "Weißer Namenstext, fehlende Gesundheit rot"
 L["Whitelist"] = "Weiße Liste"
 L["Width Multiplier"] = "Breitenmultiplikator"
 L["Width"] = "Breite"
@@ -2043,4 +2049,5 @@ L["*Block Auras Without Duration, Block Blacklisted Auras, Show Everything Else:
 L["*Block Everything, Except Your Own Auras:|r ^(1) Personal"] = "*Blockiere alles, außer deiner eigenen Aura:|r ^(1) Persönlich"
 L["*Block Everything, Except Whitelisted Auras:|r ^(1) Whitelist"] = "*Alles blockieren, außer Auren auf der Whitelist:|r ^(1) Whitelist"
 L["*Block Everything, Except Whitelisted Auras That Are Cast By Yourself:|r ^(1) blockNonPersonal | (2) Whitelist"] = "Blockiere alles, außer Auren auf der Whitelist, die du selbst gewirkt hast:|r ^(1) blockNonPersonal | (2) Whitelist"
+L["||cffXXXXXX [tag] or text here ||r"] = "||cffXXXXXX [tag] oder Text hier ||r"
 ----------------------------------
