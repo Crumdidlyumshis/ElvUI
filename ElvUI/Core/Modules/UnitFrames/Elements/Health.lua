@@ -192,13 +192,6 @@ function UF:Configure_HealthBar(frame)
 		end
 
 		UF:SetReverseFill(health, db.health.reverseFill)
-
-		--Party/Raid Frames can toggle frequent updates
-		if db.health.frequentUpdates == nil then
-			db.health.frequentUpdates = true
-		end
-
-		--health:SetFrequentUpdates(db.health.frequentUpdates)
 	end
 
 	--Transparency Settings

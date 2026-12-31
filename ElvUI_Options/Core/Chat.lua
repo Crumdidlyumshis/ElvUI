@@ -52,7 +52,7 @@ General.args.historyGroup = ACH:Group(L["History"], nil, 65)
 General.args.historyGroup.args.chatHistory = ACH:Toggle(L["Enable"], L["Log the main chat frames history. So when you reloadui or log in and out you see the history from your last session."], 1)
 General.args.historyGroup.args.resetHistory = ACH:Execute(L["Reset History"], nil, 2, function() CH:ResetHistory() end)
 General.args.historyGroup.args.historySize = ACH:Range(L["History Size"], nil, 3, { min = 10, max = 500, step = 1 }, nil, nil, nil, function() return not E.db.chat.chatHistory end)
-General.args.historyGroup.args.showHistory = ACH:MultiSelect(L["Display Types"], nil, 4, { WHISPER = L["Whisper"], GUILD = L["Guild"], PARTY = L["Party"], RAID = L["Raid"], INSTANCE = L["Instance"], CHANNEL = L["Channel"], SAY = L["Say"], YELL = L["Yell"], EMOTE = L["Emote"] }, nil, nil, function(info, key) return E.db.chat[info[#info]][key] end, function(info, key, value) E.db.chat[info[#info]][key] = value end, function() return not E.db.chat.chatHistory end)
+General.args.historyGroup.args.showHistory = ACH:MultiSelect(L["Display Types"], nil, 4, { WHISPER = L["Whisper"], GUILD = L["Guild"], PARTY = L["Party"], RAID = L["Raid"], INSTANCE = _G.BATTLEGROUND, CHANNEL = L["Channel"], SAY = L["Say"], YELL = L["Yell"], EMOTE = L["Emote"] }, nil, nil, function(info, key) return E.db.chat[info[#info]][key] end, function(info, key, value) E.db.chat[info[#info]][key] = value end, function() return not E.db.chat.chatHistory end)
 
 General.args.combatRepeat = ACH:Group(L["Combat Repeat"], nil, 70)
 General.args.combatRepeat.args.enableCombatRepeat = ACH:Toggle(L["Enable"], nil, 1)
@@ -113,7 +113,7 @@ Alerts.args.keywordAlerts.args.keywordSound = ACH:SharedMediaSound(L["Keyword Al
 Alerts.args.channelAlerts = ACH:Group(L["Channel Alerts"], nil, 10, nil, function(info) return E.db.chat.channelAlerts[info[#info]] end, function(info, value) E.db.chat.channelAlerts[info[#info]] = value end)
 Alerts.args.channelAlerts.inline = true
 
-for key, name in next, { GUILD = L["Guild"], OFFICER = L["Officer"], INSTANCE = L["Instance"], PARTY = L["Party"], RAID = L["Raid"], WHISPER = L["Whisper"] } do
+for key, name in next, { GUILD = L["Guild"], OFFICER = L["Officer"], INSTANCE = _G.BATTLEGROUND, PARTY = L["Party"], RAID = L["Raid"], WHISPER = L["Whisper"] } do
 	Alerts.args.channelAlerts.args[key] = ACH:SharedMediaSound(name)
 end
 

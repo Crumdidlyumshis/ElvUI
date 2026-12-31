@@ -24,7 +24,6 @@ local function group(order, db, label)
 
 	local mainArgs = main.args
 	mainArgs.reverse = ACH:Toggle(L["Reverse Toggle"], L["Reverse Toggle will enable Cooldown Text on this module when the global setting is disabled and disable them when the global setting is enabled."], 1, nil, nil, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end)
-	mainArgs.hideBlizzard = ACH:Toggle(L["Force Hide Blizzard Text"], L["This option will force hide Blizzard's cooldown text if it is enabled at [Interface > ActionBars > Show Numbers on Cooldown]."], 2, nil, nil, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end, nil, function() if db == 'global' then return E.db.cooldown.enable else return (E.db.cooldown.enable and not profile(db).reverse) or (not E.db.cooldown.enable and profile(db).reverse) end end)
 
 	local general = ACH:Group(L["General"], nil, 4, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end)
 	general.args.minDuration = ACH:Range(L["Minimum Duration"], L["Minimum countdown duration (in seconds)."], 1, MIN_DURATION, nil, function(info) return (profile(db))[info[#info]] * 0.001 end, function(info, value) (profile(db))[info[#info]] = value * 1000; E:UpdateCooldownSettings(db); end)
@@ -62,7 +61,6 @@ local function group(order, db, label)
 	mainArgs.colorGroup = colors
 
 	local tColors = ACH:Group(L["Threshold Colors"], nil, 3)
-	tColors.args.modRateColor = ACH:Color(L["Modified Rate"], L["Color when the text is using a modified timer rate."], 2, nil, nil, nil, nil, nil)
 	tColors.args.expiringColor = ACH:Color(L["Expiring"], L["Color when the text is about to expire."], 3)
 	tColors.args.secondsColor = ACH:Color(L["Seconds"], L["Color when the text is in the seconds format."], 4)
 	tColors.args.minutesColor = ACH:Color(L["Minutes"], L["Color when the text is in the minutes format."], 5)
@@ -90,13 +88,8 @@ local function group(order, db, label)
 		mainArgs.colorGroup.name = L["Colors"]
 
 		mainArgs.roundTime = ACH:Toggle(L["Round Timers"], nil, 1, nil, nil, nil, function(info) return (profile(db))[info[#info]] end, function(info, value) (profile(db))[info[#info]] = value; E:UpdateCooldownSettings(db); end)
-
-		-- keep these two in this order
-		E.Options.args.cooldown.args.hideBlizzard = mainArgs.hideBlizzard
-		mainArgs.hideBlizzard = nil
 	elseif db == 'auras' or db == 'aurabars' then
 		mainArgs.reverse = nil
-		mainArgs.hideBlizzard = nil
 		mainArgs.fontGroup = nil
 		mainArgs.positionGroup = nil
 	elseif db == 'nameplates' or db == 'unitframe' then -- the position is in the aura settings

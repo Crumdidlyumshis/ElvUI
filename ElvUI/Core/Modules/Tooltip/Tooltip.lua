@@ -463,6 +463,8 @@ end
 function TT:GameTooltip_OnTooltipSetUnit(data)
 	if self ~= GameTooltip or not TT.db.visibility then return end
 
+	self.worldUnit = self:GetOwner() == UIParent and UnitExists('mouseover')
+
 	local _, unit = self:GetUnit()
 	local isPlayerUnit = UnitIsPlayer(unit)
 	if self:GetOwner() ~= UIParent and not TT:IsModKeyDown(TT.db.visibility.unitFrames) then
@@ -564,6 +566,7 @@ function TT:GameTooltip_OnTooltipCleared(tt)
 	end
 
 	tt.ItemLevelShown = nil
+	tt.worldUnit = nil
 
 	if tt.ItemTooltip then
 		tt.ItemTooltip:Hide()
@@ -839,6 +842,13 @@ function TT:GameTooltip_Hide()
 	end
 end
 
+-- the client fades the tooltip of a unit in the world by itself, so hide it before that
+function TT:GameTooltip_OnUpdate(tt)
+	if tt.worldUnit and not TT.db.fadeOut and not TT.db.cursorAnchor and not UnitExists('mouseover') then
+		tt:Hide()
+	end
+end
+
 --This changes the growth direction of the toast frame depending on position of the mover
 local function PostBNToastMove(mover)
 	local x, y = mover:GetCenter()
@@ -910,6 +920,7 @@ function TT:Initialize()
 	TT:SecureHook(GameTooltip, 'SetUnitBuff', 'SetUnitAura')
 	TT:SecureHook(GameTooltip, 'SetUnitDebuff', 'SetUnitAura')
 	TT:SecureHookScript(GameTooltip, 'OnTooltipCleared', 'GameTooltip_OnTooltipCleared')
+	TT:SecureHookScript(GameTooltip, 'OnUpdate', 'GameTooltip_OnUpdate')
 	TT:SecureHookScript(GameTooltip.StatusBar, 'OnValueChanged', 'GameTooltipStatusBar_OnValueChanged')
 
 	TT:SecureHook(GameTooltip, 'Hide', 'GameTooltip_Hide') -- dont use OnHide use Hide directly

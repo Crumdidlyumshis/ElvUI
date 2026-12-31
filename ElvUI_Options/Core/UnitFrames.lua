@@ -787,10 +787,6 @@ local function GetOptionsTable_Health(isGroupFrame, updateFunc, groupName, numUn
 	config.args.textGroup.args.text_format = ACH:Input(L["Text Format"], L["Controls the text displayed. Tags are available in the Available Tags section of the config."], 4, nil, 'full')
 	config.args.textGroup.args.text_reset = ACH:Execute(L["Reset Text"], L["Reset the Text Format to default."], 101, function() E.db.unitframe.units[groupName].health.text_format = P.unitframe.units[groupName].health.text_format updateFunc(UF, groupName, numUnits) end)
 
-	if isGroupFrame then
-		config.args.frequentUpdates = ACH:Toggle(L["Frequent Updates"], L["Rapidly update the health, uses more memory and cpu. Only recommended for healing."], 8)
-	end
-
 	if isGroupFrame or groupName == 'tank' or groupName == 'assist' or groupName == 'boss' or groupName == 'arena' then
 		config.args.orientation = ACH:Select(L["Statusbar Fill Orientation"], L["Direction the health bar moves when gaining/losing health."], 9, { HORIZONTAL = L["Horizontal"], VERTICAL = L["Vertical"] })
 	end

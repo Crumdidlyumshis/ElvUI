@@ -1010,7 +1010,6 @@ function E:LayoutNormal()
 			E.db.unitframe.units.party.rdebuffs.font = 'PT Sans Narrow'
 		--Raid
 		E.db.unitframe.units.raid.growthDirection = 'RIGHT_UP'
-		E.db.unitframe.units.raid.health.frequentUpdates = true
 		E.db.unitframe.units.raid.infoPanel.enable = true
 		E.db.unitframe.units.raid.name.attachTextTo = 'InfoPanel'
 		E.db.unitframe.units.raid.name.position = 'BOTTOMLEFT'

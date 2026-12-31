@@ -1,5 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
 local UF = E:GetModule("UnitFrames")
+local TT = E:GetModule("Tooltip")
 local LSM = E.Libs.LSM
 local ElvUF = E.oUF
 
@@ -14,7 +15,6 @@ local hooksecurefunc = hooksecurefunc
 local CreateFrame = CreateFrame
 local IsAddOnLoaded = IsAddOnLoaded
 local UnitFrame_OnEnter = UnitFrame_OnEnter
-local UnitFrame_OnLeave = UnitFrame_OnLeave
 local IsInInstance = IsInInstance
 local InCombatLockdown = InCombatLockdown
 local PlaySound = PlaySound
@@ -25,6 +25,7 @@ local GetInstanceInfo = GetInstanceInfo
 local UnregisterStateDriver = UnregisterStateDriver
 local RegisterStateDriver = RegisterStateDriver
 local MAX_BOSS_FRAMES = MAX_BOSS_FRAMES
+local GameTooltip = GameTooltip
 
 UF.headerstoload = {}
 UF.unitgroupstoload = {}
@@ -255,7 +256,11 @@ function UF:UnitFrame_OnEnter()
 end
 
 function UF:UnitFrame_OnLeave()
-	UnitFrame_OnLeave(self)
+	if not E.private.tooltip.enable or TT.db.fadeOut then
+		GameTooltip:FadeOut()
+	else
+		GameTooltip:Hide()
+	end
 
 	UF:SetAlpha_MouseTags(self.__mousetags, 0)
 end

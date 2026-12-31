@@ -254,6 +254,7 @@ ActionBar.args.totemBar.args.flyoutGroup.inline = true
 --Remove options on bars that don't have those settings.
 for _, name in ipairs({'microbar', 'barPet', 'stanceBar'}) do
 	local options = E.Options.args.actionbar.args[name].args
+	options.pagingGroup = nil
 
 	if name == 'microbar' then
 		options.countTextGroup = nil
