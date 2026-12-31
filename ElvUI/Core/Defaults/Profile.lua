@@ -316,10 +316,10 @@ P.bags = {
 	bagButtonSpacing = 1,
 	bankButtonSpacing = 1,
 	bankSize = 34,
-	bagWidth = 406,
-	bankWidth = 406,
-	currencyFormat = "ICON_TEXT_ABBR",
-	moneyFormat = "SMART",
+	bagWidth = 600,
+	bankWidth = 800,
+	currencyFormat = 'ICON_TEXT_ABBR',
+	moneyFormat = 'SMART',
 	moneyCoins = true,
 	questIcon = true,
 	junkIcon = false,
@@ -328,24 +328,24 @@ P.bags = {
 	ignoredItems = {},
 	itemLevel = true,
 	itemLevelThreshold = 1,
-	itemLevelFont = "Homespun",
+	itemLevelFont = 'Homespun',
 	itemLevelFontSize = 10,
-	itemLevelFontOutline = "MONOCHROMEOUTLINE",
+	itemLevelFontOutline = 'MONOCHROMEOUTLINE',
 	itemLevelCustomColorEnable = false,
-	itemLevelCustomColor = { r = 1, g = 1, b = 1 },
-	itemLevelPosition = "BOTTOMRIGHT",
+	itemLevelCustomColor = { r = 1, g = 1, b = 1, a = 1 },
+	itemLevelPosition = 'BOTTOMRIGHT',
 	itemLevelxOffset = 0,
 	itemLevelyOffset = 2,
 	itemInfo = true,
-	itemInfoFont = "Homespun",
+	itemInfoFont = 'Homespun',
 	itemInfoFontSize = 10,
-	itemInfoFontOutline = "MONOCHROMEOUTLINE",
-	itemInfoColor = { r = 0, g = .75, b = .98 },
-	countFont = "Homespun",
+	itemInfoFontOutline = 'MONOCHROMEOUTLINE',
+	itemInfoColor = { r = 0, g = 0.75, b = 0.98, a = 1 },
+	countFont = 'Homespun',
 	countFontSize = 10,
-	countFontOutline = "MONOCHROMEOUTLINE",
-	countFontColor = {r = 1, g = 1, b = 1},
-	countPosition = "BOTTOMRIGHT",
+	countFontOutline = 'MONOCHROMEOUTLINE',
+	countFontColor = { r = 1, g = 1, b = 1, a = 1 },
+	countPosition = 'BOTTOMRIGHT',
 	countxOffset = 0,
 	countyOffset = 2,
 	reverseSlots = false,
@@ -359,21 +359,21 @@ P.bags = {
 	transparent = false,
 	colors = {
 		profession = {
-			ammoPouch		= { r = 1.00, g = 0.69, b = 0.41 },
-			enchanting		= { r = 0.72, g = 0.22, b = 0.74 },
-			engineering		= { r = 0.91, g = 0.46, b = 0.18 },
-			gems			= { r = 0.03, g = 0.65, b = 0.75 },
-			herbs			= { r = 0.28, g = 0.74, b = 0.07 },
-			inscription		= { r = 0.32, g = 0.34, b = 0.98 },
-			keyring			= { r = 0.67, g = 0.87, b = 0.37 },
-			leatherworking	= { r = 0.74, g = 0.55, b = 0.20 },
-			mining			= { r = 0.54, g = 0.40, b = 0.04 },
-			quiver			= { r = 1.00, g = 0.69, b = 0.41 },
-			soulBag			= { r = 1.00, g = 0.69, b = 0.41 },
+			ammoPouch		= { r = 1.00, g = 0.69, b = 0.41, a = 1 },
+			enchanting		= { r = 0.72, g = 0.22, b = 0.74, a = 1 },
+			engineering		= { r = 0.91, g = 0.46, b = 0.18, a = 1 },
+			gems			= { r = 0.03, g = 0.65, b = 0.75, a = 1 },
+			herbs			= { r = 0.28, g = 0.74, b = 0.07, a = 1 },
+			inscription		= { r = 0.32, g = 0.34, b = 0.98, a = 1 },
+			keyring			= { r = 0.67, g = 0.87, b = 0.37, a = 1 },
+			leatherworking	= { r = 0.74, g = 0.55, b = 0.20, a = 1 },
+			mining			= { r = 0.54, g = 0.40, b = 0.04, a = 1 },
+			quiver			= { r = 1.00, g = 0.69, b = 0.41, a = 1 },
+			soulBag			= { r = 1.00, g = 0.69, b = 0.41, a = 1 },
 		},
 		items = {
-			questStarter	= { r = 1.00, g = 0.96, b = 0.41 },
-			questItem		= { r = 0.90, g = 0.30, b = 0.30 },
+			questStarter	= { r = 1.00, g = 0.96, b = 0.41, a = 1 },
+			questItem		= { r = 0.90, g = 0.30, b = 0.30, a = 1 },
 		}
 	},
 	vendorGrays = {
@@ -382,7 +382,7 @@ P.bags = {
 		details = false,
 		progressBar = true,
 	},
-	split = {
+	splitContainer = {
 		bagSpacing = 5,
 		bankSpacing = 5,
 		player = false,
@@ -404,11 +404,11 @@ P.bags = {
 	spinner = {
 		enable = true,
 		size = 48,
-		color = { r = 1, g = 0.82, b = 0 }
+		color = { r = 1, g = 0.82, b = 0, a = 1 }
 	},
 	bagBar = {
-		growthDirection = "VERTICAL",
-		sortDirection = "ASCENDING",
+		growthDirection = 'VERTICAL',
+		sortDirection = 'ASCENDING',
 		size = 30,
 		spacing = 4,
 		backdropSpacing = 4,
@@ -416,9 +416,9 @@ P.bags = {
 		mouseover = false,
 		showCount = true,
 		justBackpack = false,
-		visibility = "show",
-		font = "PT Sans Narrow",
-		fontOutline = "OUTLINE",
+		visibility = 'show',
+		font = 'PT Sans Narrow',
+		fontOutline = 'OUTLINE',
 		fontSize = 12,
 	}
 }
@@ -428,7 +428,7 @@ for i = -3, 12 do
 	P.bags.shownBags[name] = true
 
 	if i >= 1 then
-		P.bags.split[name] = false
+		P.bags.splitContainer[name] = false
 	end
 end
 

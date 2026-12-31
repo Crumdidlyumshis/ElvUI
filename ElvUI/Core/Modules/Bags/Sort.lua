@@ -18,6 +18,8 @@ local GetGuildBankItemInfo = GetGuildBankItemInfo
 local GetGuildBankItemLink = GetGuildBankItemLink
 local GetGuildBankTabInfo = GetGuildBankTabInfo
 local GetInventoryItemLink = GetInventoryItemLink
+local GetAuctionItemClasses = GetAuctionItemClasses
+local GetAuctionItemSubClasses = GetAuctionItemSubClasses
 local GetItemFamily = GetItemFamily
 local GetItemInfo = GetItemInfo
 local GetTime = GetTime
@@ -31,8 +33,10 @@ local SplitGuildBankItem = SplitGuildBankItem
 local NUM_BAG_SLOTS = NUM_BAG_SLOTS
 local BANK_CONTAINER = BANK_CONTAINER
 
-local ItemClass_Armor = ARMOR
-local ItemClass_Weapon = ENCHSLOT_WEAPON
+local ItemClass_Container = 1
+local ItemClass_Weapon = 2
+local ItemClass_Armor = 4
+local ItemClass_Quiver = 11
 
 local guildBags = {51,52,53,54,55,56,57,58}
 local bankBags = {BANK_CONTAINER}
@@ -75,6 +79,17 @@ local bagMaxStacks = {}
 local bagGroups = {}
 local initialOrder = {}
 local itemTypes, itemSubTypes = {}, {}
+do -- 3.3.5a only knows the names, use the class IDs of retail in the order of the auction house
+	local classIDs = { ItemClass_Weapon, ItemClass_Armor, ItemClass_Container, 0, 16, 7, 6, ItemClass_Quiver, 9, 3, 15, 12 }
+	for index, class in ipairs({ GetAuctionItemClasses() }) do
+		itemTypes[class] = classIDs[index]
+		itemSubTypes[class] = {}
+
+		for subIndex, subClass in ipairs({ GetAuctionItemSubClasses(index) }) do
+			itemSubTypes[class][subClass] = subIndex
+		end
+	end
+end
 local bagSorted, bagLocked = {}, {}
 local bagRole
 local moves = {}
@@ -523,9 +538,9 @@ function B:CanItemGoInBag(bag, slot, targetBag)
 	local _, bagType = GetContainerNumFreeSlots(targetBag)
 	if bagType == 0 then
 		return true -- target bag is normal
-	elseif bagType and itemType ~= 'Quiver' then -- prevent quiverception
-		local itemFamily = GetItemFamily(item)
-		if itemFamily then
+	elseif bagType then
+		local itemFamily, classID = GetItemFamily(item), itemTypes[itemType]
+		if itemFamily and classID ~= ItemClass_Container and classID ~= ItemClass_Quiver then -- prevent bagception
 			return band(itemFamily, bagType) > 0
 		end
 	end

@@ -1534,7 +1534,17 @@ function E:ConvertUnitframeColors() -- same names as retail
 	end
 end
 
+function E:ConvertBagSplit()
+	local split = E.db.bags.split
+	if split then
+		E:CopyTable(E.db.bags.splitContainer, split)
+
+		E.db.bags.split = nil
+	end
+end
+
 function E:DBConvertDev()
+	E:ConvertBagSplit()
 	E:ConvertUnitframeColors()
 	E:ConvertAuraIndicators()
 	E:ConvertNameplateFormats()

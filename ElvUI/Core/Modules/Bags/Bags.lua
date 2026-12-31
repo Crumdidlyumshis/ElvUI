@@ -20,6 +20,7 @@ local GameTooltip = GameTooltip
 local GameTooltip_Hide = GameTooltip_Hide
 local GetBindingKey = GetBindingKey
 local GetCursorMoney = GetCursorMoney
+local GetAuctionItemClasses = GetAuctionItemClasses
 local GetCVarBool = GetCVarBool
 local GetInventoryItemTexture = GetInventoryItemTexture
 local GetItemInfo = GetItemInfo
@@ -133,6 +134,7 @@ end
 -- GLOBALS: ElvUIBags, ElvUIBagMover, ElvUIBankMover
 
 local MAX_CONTAINER_ITEMS = 38
+local ITEMCLASS_QUEST = select(12, GetAuctionItemClasses())
 local CONTAINER_SPACING = 0
 local CONTAINER_SCALE = 0.75
 local BOTTOM_OFFSET = 8
@@ -192,29 +194,27 @@ for bankID = bankOffset + 1, maxBankSlots do
 end
 
 function B:SetItemSearch(query)
-	local empty = (gsub(query, '%s+', '')) == ''
+	B.searchQuery = gsub(query, '%s+', '') ~= '' and query or nil
 
 	for _, bagFrame in pairs(B.BagFrames) do
 		for _, bagID in ipairs(bagFrame.BagIDs) do
-			for slotID = 1, GetContainerNumSlots(bagID) do
-				local info = B:GetContainerItemInfo(bagID, slotID)
-				local button = bagFrame.Bags[bagID][slotID]
-				local success, result = pcall(LIS.Matches, LIS, info.hyperlink, query)
-
-				if empty or (success and result) then
-					SetItemButtonDesaturated(button, button.locked or button.junkDesaturate)
-					button.searchOverlay:Hide()
-					button:SetAlpha(1)
-				else
-					SetItemButtonDesaturated(button, 1)
-					button.searchOverlay:Show()
-					button:SetAlpha(0.5)
-				end
+			for _, slot in ipairs(bagFrame.Bags[bagID]) do
+				B:InventorySearchUpdate(slot)
 			end
 		end
 	end
 
 	B:SetGuildBankSearch(query)
+end
+
+function B:InventorySearchUpdate(slot)
+	local isFiltered = false
+	if B.searchQuery and slot.itemLink then
+		local success, result = pcall(LIS.Matches, LIS, slot.itemLink, B.searchQuery)
+		isFiltered = not (success and result)
+	end
+
+	slot.searchOverlay:SetShown(isFiltered)
 end
 
 function B:SetGuildBankSearch(query)
@@ -236,7 +236,7 @@ function B:SetGuildBankSearch(query)
 				local button = _G['GuildBankColumn'..col..'Button'..btn]
 				local success, result = pcall(LIS.Matches, LIS, link, query)
 
-				if empty or (success and result) then
+				if empty or not link or (success and result) then
 					SetItemButtonDesaturated(button, button.locked or button.junkDesaturate)
 					button:SetAlpha(1)
 				else
@@ -402,8 +402,8 @@ function B:UpdateAllBagSlots()
 	end
 end
 
-function B:IsItemEligibleForItemLevelDisplay(itemType, subType, equipLoc, rarity)
-	return (B.IsEquipmentSlot[equipLoc] or (itemType == 'Miscellaneous' and subType == 'Quiver')) and (rarity and rarity > 1)
+function B:IsItemEligibleForItemLevelDisplay(equipLoc, rarity)
+	return B.IsEquipmentSlot[equipLoc] and (rarity and rarity > 1)
 end
 
 function B:NewItemGlowSlotSwitch(slot, show)
@@ -506,7 +506,7 @@ function B:GetBindTypeText(itemLink, bagID, slotID)
 end
 
 function B:GetItemQuestInfo(itemLink, itemType, itemSubType)
-	if itemType == 'Quest' or itemSubType == 'Quest' then
+	if itemType == ITEMCLASS_QUEST or itemSubType == ITEMCLASS_QUEST then
 		return true, true
 	else
 		local isQuestItem, isStarterItem
@@ -530,7 +530,7 @@ end
 
 function B:UpdateItemLevel(slot)
 	if slot.itemLink and B.db.itemLevel then
-		local canShowItemLevel = B:IsItemEligibleForItemLevelDisplay(slot.itemType, slot.itemSubType, slot.itemEquipLoc, slot.rarity)
+		local canShowItemLevel = B:IsItemEligibleForItemLevelDisplay(slot.itemEquipLoc, slot.rarity)
 		local iLvl = canShowItemLevel and slot.iLvL
 		local isShown = iLvl and iLvl >= B.db.itemLevelThreshold
 
@@ -572,14 +572,14 @@ function B:UpdateSlot(frame, bagID, slotID)
 	local isQuestItem, questId, isActiveQuest
 	if slot.itemLink then
 		local _, spellID = GetItemSpell(slot.itemLink)
-		local bindType = B:GetBindTypeText(slot.itemLink, bagID, slotID)
+		local bindType = B.db.showBindType and B:GetBindTypeText(slot.itemLink, bagID, slotID)
 		local name, _, _, iLvL, _, itemType, itemSubType, _, itemEquipLoc = GetItemInfo(slot.itemLink)
 		slot.name, slot.spellID, slot.isEquipment, slot.itemEquipLoc, slot.itemType, slot.itemSubType, slot.iLvL = name, spellID, B.IsEquipmentSlot[itemEquipLoc], itemEquipLoc, itemType, itemSubType, iLvL
 
 		local questInfo = B:GetContainerItemQuestInfo(bagID, slotID)
 		isQuestItem, questId, isActiveQuest = questInfo.isQuestItem, questInfo.questID, questInfo.isActive
 
-		local bindTo = (bindType ~= L["BoP"] and B.db.showBindType) and bindType
+		local bindTo = bindType ~= L["BoP"] and bindType
 		if bindTo then slot.bindType:SetText(bindTo) end
 	end
 
@@ -594,6 +594,7 @@ function B:UpdateSlot(frame, bagID, slotID)
 		end
 	end
 
+	B:InventorySearchUpdate(slot)
 	B:UpdateItemLevel(slot)
 	B:UpdateSlotColors(slot, isQuestItem, questId, isActiveQuest)
 
@@ -649,6 +650,14 @@ end
 
 function B:Slot_OnEvent(event)
 	if event == 'SPELL_UPDATE_COOLDOWN' then
+		if self:IsVisible() then -- closed bags catch up in Slot_OnShow
+			B:UpdateCooldown(self)
+		end
+	end
+end
+
+function B:Slot_OnShow()
+	if self.Cooldown and self.spellID then
 		B:UpdateCooldown(self)
 	end
 end
@@ -707,7 +716,7 @@ function B:Holder_OnEnter()
 	end
 
 	GameTooltip:AddLine(' ')
-	GameTooltip:AddLine(L["Shift + Left Click to Toggle Bag"], .8, .8, .8)
+	GameTooltip:AddLine(L["Left Click to Toggle Bag"], .8, .8, .8)
 
 	GameTooltip:Show()
 end
@@ -774,9 +783,9 @@ function B:Layout(isBank)
 	local containerWidth = ((isBank and B.db.bankWidth) or B.db.bagWidth)
 	local numContainerColumns = floor(containerWidth / (buttonSize + buttonSpacing))
 	local holderWidth = ((buttonSize + buttonSpacing) * numContainerColumns) - buttonSpacing
-	local bagSpacing = isBank and B.db.split.bankSpacing or B.db.split.bagSpacing
-	local professionSplit = B.db.split[isBank and 'alwaysProfessionBank' or 'alwaysProfessionBags']
-	local isSplit = B.db.split[isBank and 'bank' or 'player']
+	local bagSpacing = isBank and B.db.splitContainer.bankSpacing or B.db.splitContainer.bagSpacing
+	local professionSplit = B.db.splitContainer[isBank and 'alwaysProfessionBank' or 'alwaysProfessionBags']
+	local isSplit = B.db.splitContainer[isBank and 'bank' or 'player']
 	local reverseSlots = B.db.reverseSlots
 
 	f.totalSlots = 0
@@ -842,7 +851,7 @@ function B:Layout(isBank)
 			end
 
 			local mainBag = bagID ~= BANK_CONTAINER or bagID ~= BACKPACK_CONTAINER
-			local doSplit = B.db.split['bag'..bagID] or (professionSplit and B.ProfessionColors[bag.type])
+			local doSplit = B.db.splitContainer['bag'..bagID] or (professionSplit and B.ProfessionColors[bag.type])
 			local splitBag = isSplit and not not (mainBag and doSplit)
 
 			for slotID = 1, numSlots do
@@ -989,6 +998,10 @@ function B:SetBagAssignments(holder, skip)
 end
 
 function B:UpdateDelayedContainer(frame)
+	frame.delayedUpdate = nil
+
+	if not frame:IsShown() then return end -- pending bags are drained by Container_OnShow, no full refresh for a hidden frame
+
 	for bagID, container in next, frame.DelayedContainers do
 		if bagID ~= BACKPACK_CONTAINER then
 			B:SetBagAssignments(container)
@@ -1043,17 +1056,19 @@ function B:Container_OnEvent(event, ...)
 				bag.staleSlots[slotID] = true
 			end
 		end
-	elseif event == 'BAG_UPDATE' then
+	elseif event == 'BAG_UPDATE' or event == 'BAG_CLOSED' then
 		local id = ...
-		B:UpdateContainerIcons()
-		B:SetBagAssignments(self.ContainerHolderByBagID[id])
-		B:UpdateBagSlots(self, id)
+		B:DelayedContainer(self, event, id)
 
-		if not self.isBank or self:IsShown() then
-			B:DelayedContainer(self, event, id)
+		if event == 'BAG_UPDATE' then
+			B:UpdateContainerIcons()
 		end
-	elseif event == 'BAG_CLOSED' then
-		E:Delay(0.01, B.UpdateDelayedContainer, B, self) --Delay it to next frame to allow other addons to update their bag frames first. hook B:UpdateDelayedContainer(self)
+
+		if not self.delayedUpdate and self:IsShown() then -- 3.3.5a has no BAG_UPDATE_DELAYED, update all changed bags at once on the next frame
+			self.delayedUpdate = true
+
+			E:Delay(0.01, B.UpdateDelayedContainer, B, self)
+		end
 	elseif (event == 'QUEST_ACCEPTED' or event == 'QUEST_REMOVED' or event == 'QUEST_LOG_UPDATE') and self:IsShown() then
 		for slot in next, B.QuestSlots do
 			B:UpdateSlot(self, slot.BagID, slot.SlotID)
@@ -1148,7 +1163,7 @@ function B:GetGrays(vendor)
 			if itemLink and not info.hasNoValue and not B.ExcludeGrays[info.itemID] then
 				local _, _, rarity, _, _, itemType, _, _, _, _, itemPrice = GetItemInfo(itemLink)
 
-				if (rarity and rarity == 0) and (itemType and itemType ~= 'Quest') then
+				if (rarity and rarity == 0) and (itemType and itemType ~= ITEMCLASS_QUEST) then
 					local stackCount = info.stackCount or 1
 					local stackPrice = itemPrice * stackCount
 
@@ -1236,7 +1251,7 @@ end
 function B:BagItemAction(holder, func, id)
 	if CursorHasItem() then
 		if func then func(id) end
-	elseif IsShiftKeyDown() then
+	else
 		B:ToggleContainer(holder)
 	end
 end
@@ -1664,7 +1679,7 @@ function B:ConstructContainerFrame(name, isBank)
 		f.stackButton.ttText = L["Stack Items In Bank"]
 		f.stackButton.ttText2 = L["Hold Shift:"]
 		f.stackButton.ttText2desc = L["Stack Items To Bags"]
-		f.stackButton:Point('BOTTOMRIGHT', f.holderFrame, 'TOPRIGHT', -2, 4)
+		f.stackButton:Point('BOTTOMRIGHT', f.holderFrame, 'TOPRIGHT', 0, 3)
 		f.stackButton:SetScript('OnEnter', B.Tooltip_Show)
 		f.stackButton:SetScript('OnLeave', GameTooltip_Hide)
 		f.stackButton:SetScript('OnClick', B.Container_ClickStackBank)
@@ -1781,6 +1796,7 @@ function B:ConstructContainerButton(f, bagID, slotID)
 	slot:SetScript('OnEvent', B.Slot_OnEvent)
 	slot:HookScript('OnEnter', B.Slot_OnEnter)
 	slot:HookScript('OnLeave', B.Slot_OnLeave)
+	slot:HookScript('OnShow', B.Slot_OnShow)
 	slot:SetID(slotID)
 
 	slot:SetNormalTexture(E.ClearTexture)
@@ -1831,7 +1847,6 @@ function B:ConstructContainerButton(f, bagID, slotID)
 	if not slot.searchOverlay then
 		slot.searchOverlay = slot:CreateTexture(nil, 'OVERLAY')
 		slot.searchOverlay:SetTexture(0, 0, 0, 0.6)
-		slot.searchOverlay:SetVertexColor(0, 0, 0)
 		slot.searchOverlay:SetAllPoints()
 		slot.searchOverlay:Hide()
 	end
@@ -1871,7 +1886,7 @@ function B:ToggleBag(bagID)
 	local closed = not shown
 
 	if B.BagBar then
-		local justBackpack = B.BagBar.db.justBackpack
+		local justBackpack = E.db.bags.bagBar.justBackpack
 		if closed then -- reset shown
 			local allShown = B:AllBagsShown()
 			B:SetBagsShown(justBackpack)
@@ -1974,7 +1989,7 @@ end
 function B:PositionButtons(f)
 	if not f then return end
 
-	local bagsShown = not B.BagBar or B.BagBar.db.justBackpack
+	local bagsShown = not B.BagBar or E.db.bags.bagBar.justBackpack
 	local bagsAnchor = bagsShown and f.bagsButton or f.sortButton
 
 	f.bagsButton:SetShown(bagsShown)
@@ -1999,6 +2014,7 @@ end
 function B:Container_OnShow()
 	if not self.sortingSlots then
 		B:SetListeners(self)
+		B:UpdateDelayedContainer(self)
 	end
 end
 
@@ -2608,7 +2624,7 @@ function B:Initialize()
 	local BagFrameHolder = CreateFrame('Frame', nil, E.UIParent)
 	BagFrameHolder:Width(200)
 	BagFrameHolder:Height(22)
-	BagFrameHolder:SetFrameLevel(400)
+	BagFrameHolder:SetFrameLevel(355)
 
 	if not E.private.bags.enable then
 		-- Set a different default anchor
@@ -2631,7 +2647,7 @@ function B:Initialize()
 	BankFrameHolder:Width(200)
 	BankFrameHolder:Height(22)
 	BankFrameHolder:Point('BOTTOMLEFT', _G.LeftChatPanel, 'BOTTOMLEFT', 0, 22 + E.Border*4 - E.Spacing*2)
-	BankFrameHolder:SetFrameLevel(400)
+	BankFrameHolder:SetFrameLevel(350)
 	E:CreateMover(BankFrameHolder, 'ElvUIBankMover', L["Bank (Grow Up)"], nil, nil, B.PostBagMove, nil, nil, 'bags,general')
 
 	--Set some variables on movers
