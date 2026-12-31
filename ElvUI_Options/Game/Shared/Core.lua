@@ -277,14 +277,13 @@ E.Options.args.info.args.main.inline = true
 
 for index, data in next, {
 	{ key = 'discord',		name = L["Discord"],				url = 'https://discord.gg/UXSc7nt' },
-	{ key = 'issues',		name = L["Ticket Tracker"],			url = 'https://github.com/ElvUI-WotLK/ElvUI/issues' },
-	{ key = 'wiki',			name = L["Wiki"],					url = 'https://github.com/ElvUI-WotLK/ElvUI/wiki' },
-	{ key = 'master',		name = L["Master Version"],			url = 'https://github.com/ElvUI-WotLK/ElvUI/archive/refs/heads/master.zip' },
-	{ key = 'dev',			name = L["Development Version"],	url = 'https://github.com/ElvUI-WotLK/ElvUI/archive/refs/heads/development.zip' },
-	{ key = 'changelog',	name = L["Changelog"],				url = 'https://github.com/ElvUI-WotLK/ElvUI/blob/development/CHANGELOG.md' },
-	{ key = 'customTexts',	name = L["Custom Texts"],			url = 'https://github.com/ElvUI-WotLK/ElvUI/wiki/custom-texts' },
-	{ key = 'paging',		name = L["Action Paging"],			url = 'https://github.com/ElvUI-WotLK/ElvUI/wiki/paging' },
-	{ key = 'performance',	name = L["Performance"],			url = 'https://github.com/ElvUI-WotLK/ElvUI/wiki/performance-optimization' },
+	{ key = 'issues',		name = L["Ticket Tracker"],			url = 'https://github.com/Crumdidlyumshis/ElvUI/issues' },
+	{ key = 'wiki',			name = L["Wiki"],					url = 'https://github.com/tukui-org/ElvUI/wiki' },
+	{ key = 'dev',			name = L["Development Version"],	url = 'https://github.com/Crumdidlyumshis/ElvUI/archive/refs/heads/development.zip' },
+	{ key = 'changelog',	name = L["Changelog"],				url = 'https://github.com/Crumdidlyumshis/ElvUI/releases' },
+	{ key = 'customTexts',	name = L["Custom Texts"],			url = 'https://github.com/tukui-org/ElvUI/wiki/custom-texts' },
+	{ key = 'paging',		name = L["Action Paging"],			url = 'https://github.com/tukui-org/ElvUI/wiki/paging' },
+	{ key = 'performance',	name = L["Performance"],			url = 'https://github.com/tukui-org/ElvUI/wiki/performance-optimization' },
 } do
 	E.Options.args.info.args.main.args[data.key] = ACH:Input(data.name, nil, index, nil, 255, function() return data.url end)
 	E.Options.args.info.args.main.args[data.key].focusSelect = true
