@@ -157,7 +157,6 @@ local function StatusUpdate(status, elapsed)
 		if timeLeft <= 0 then -- workaround for other addons auto-passing loot
 			M.CANCEL_LOOT_ROLL(bar, 'OnUpdate', rollID)
 		else
-			status.spark:Point('CENTER', status, 'LEFT', (timeLeft / bar.time) * status:GetWidth(), 0)
 			status:SetValue(timeLeft)
 			status.elapsed = 0
 		end
@@ -262,9 +261,11 @@ function M:LootRoll_Create(index)
 	status.parent = bar
 	bar.status = status
 
-	local spark = status:CreateTexture(nil, 'ARTWORK', nil, 1)
-	spark:SetTexture([[Interface\CastingBar\UI-CastingBar-Spark]])
-	spark:SetBlendMode('ADD')
+	local spark = status:CreateTexture(nil, 'OVERLAY') -- no sublevels on 3.3.5a, keep it above the bar
+	spark:SetBlendMode('BLEND')
+	spark:Point('RIGHT', status:GetStatusBarTexture())
+	spark:Point('BOTTOM')
+	spark:Point('TOP')
 	spark:Width(2)
 	status.spark = spark
 
@@ -425,11 +426,11 @@ function M:START_LOOT_ROLL(event, rollID, rollTime)
 
 	if db.qualityStatusBar then
 		bar.status:SetStatusBarColor(r, g, b, .7)
-		bar.status.spark:SetVertexColor(r, g, b, .9)
+		bar.status.spark:SetTexture(r, g, b, .9)
 	else
 		local c = db.statusBarColor
 		bar.status:SetStatusBarColor(c.r, c.g, c.b, .7)
-		bar.status.spark:SetVertexColor(c.r, c.g, c.b, .9)
+		bar.status.spark:SetTexture(c.r, c.g, c.b, .9)
 	end
 
 	if db.qualityStatusBarBackdrop then
