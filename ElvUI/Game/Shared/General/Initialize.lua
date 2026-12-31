@@ -136,7 +136,7 @@ do
 	E:AddLib('Masque', 'Masque', true)
 	E:AddLib('Translit', 'LibTranslit-1.0')
 	E:AddLib('DualSpec', 'LibDualSpec-1.0')
-	E:AddLib('Compat', 'LibCompat-1.0')
+	E:AddLib('Compat', 'LibCompat-1.0-ElvUI')
 	E:AddLib('HealComm', 'LibHealComm-4.0')
 
 	-- libraries used for options
