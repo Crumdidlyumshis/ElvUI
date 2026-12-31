@@ -223,21 +223,24 @@ S:AddCallback("Skin_Quest", function()
 	end
 
 	hooksecurefunc("QuestFrame_SetTitleTextColor", function(fontString, material)
-		fontString:SetTextColor(S:GetParchmentTextColor(QuestTitleFont, material, true))
+		S:SetParchmentText(fontString, QuestTitleFont, material, true)
 	end)
 
 	hooksecurefunc("QuestFrame_SetTextColor", function(fontString, material)
-		fontString:SetTextColor(S:GetParchmentTextColor(QuestFont, material))
+		S:SetParchmentText(fontString, QuestFont, material)
 	end)
 
 	QuestFrameGreetingPanel:HookScript("OnShow", function()
-		if not S:UseLightText(QuestFont, GetQuestBackgroundMaterial()) then return end
+		local material = GetQuestBackgroundMaterial()
+		local lightText = S:UseLightText(material)
 
 		for i = 1, MAX_NUM_QUESTS do
 			local button = _G["QuestTitleButton"..i]
 
 			if button:GetFontString() then
-				local text = button:GetText()
+				S:SetParchmentFont(button:GetFontString(), QuestFont, material)
+
+				local text = lightText and button:GetText()
 				if text and find(text, "|cff000000") then
 					button:SetText(gsub(text, "|cff000000", "|cffFFFF00"))
 				end
@@ -292,10 +295,11 @@ S:AddCallback("Skin_Quest", function()
 
 	hooksecurefunc("QuestFrameProgressItems_Update", function()
 		local material = GetQuestBackgroundMaterial()
-		QuestProgressRequiredItemsText:SetTextColor(S:GetParchmentTextColor(QuestTitleFont, material, true))
+		S:SetParchmentText(QuestProgressRequiredItemsText, QuestTitleFont, material, true)
+		S:SetParchmentFont(QuestProgressRequiredMoneyText, QuestFontNormalSmall, material)
 
 		local moneyToGet = GetQuestMoneyToGet()
-		if moneyToGet > 0 and S:UseLightText(QuestFontNormalSmall, material) then
+		if moneyToGet > 0 and S:UseLightText(material) then
 			if moneyToGet > GetMoney() then
 				QuestProgressRequiredMoneyText:SetTextColor(0.6, 0.6, 0.6)
 			else
@@ -333,8 +337,10 @@ S:AddCallback("Skin_Quest", function()
 	end)
 
 	local function requiredMoneyText()
+		S:SetParchmentFont(QuestInfoRequiredMoneyText, QuestFontNormalSmall, QuestInfoFrame.material)
+
 		local requiredMoney = GetQuestLogRequiredMoney()
-		if requiredMoney > 0 and S:UseLightText(QuestFontNormalSmall, QuestInfoFrame.material) then
+		if requiredMoney > 0 and S:UseLightText(QuestInfoFrame.material) then
 			if requiredMoney > GetMoney() then
 				QuestInfoRequiredMoneyText:SetTextColor(0.6, 0.6, 0.6)
 			else
@@ -344,7 +350,8 @@ S:AddCallback("Skin_Quest", function()
 	end
 
 	local function questObjectiveText()
-		if not S:UseLightText(QuestFontNormalSmall, QuestInfoFrame.material) then return end
+		local material = QuestInfoFrame.material
+		local lightText = S:UseLightText(material)
 
 		local numObjectives = GetNumQuestLeaderBoards()
 		local _, objType, finished, objective
@@ -356,11 +363,14 @@ S:AddCallback("Skin_Quest", function()
 			if objType ~= "spell" then
 				numVisibleObjectives = numVisibleObjectives + 1
 				objective = _G["QuestInfoObjective"..numVisibleObjectives]
+				S:SetParchmentFont(objective, QuestFontNormalSmall, material)
 
-				if finished then
-					objective:SetTextColor(1, 0.80, 0.10)
-				else
-					objective:SetTextColor(0.6, 0.6, 0.6)
+				if lightText then
+					if finished then
+						objective:SetTextColor(1, 0.80, 0.10)
+					else
+						objective:SetTextColor(0.6, 0.6, 0.6)
+					end
 				end
 			end
 		end
@@ -368,32 +378,29 @@ S:AddCallback("Skin_Quest", function()
 
 	hooksecurefunc("QuestInfo_Display", function()
 		local material = QuestInfoFrame.material
-		local r, g, b = S:GetParchmentTextColor(QuestTitleFont, material, true)
-		QuestInfoTitleHeader:SetTextColor(r, g, b)
-		QuestInfoDescriptionHeader:SetTextColor(r, g, b)
-		QuestInfoObjectivesHeader:SetTextColor(r, g, b)
-		QuestInfoRewardsHeader:SetTextColor(r, g, b)
+		S:SetParchmentText(QuestInfoTitleHeader, QuestTitleFont, material, true)
+		S:SetParchmentText(QuestInfoDescriptionHeader, QuestTitleFont, material, true)
+		S:SetParchmentText(QuestInfoObjectivesHeader, QuestTitleFont, material, true)
+		S:SetParchmentText(QuestInfoRewardsHeader, QuestTitleFont, material, true)
 
-		r, g, b = S:GetParchmentTextColor(QuestFont, material)
-		QuestInfoDescriptionText:SetTextColor(r, g, b)
-		QuestInfoObjectivesText:SetTextColor(r, g, b)
-		QuestInfoGroupSize:SetTextColor(r, g, b)
-		QuestInfoRewardText:SetTextColor(r, g, b)
-		QuestInfoItemChooseText:SetTextColor(r, g, b)
-		QuestInfoItemReceiveText:SetTextColor(r, g, b)
-		QuestInfoSpellLearnText:SetTextColor(r, g, b)
-		QuestInfoHonorFrameReceiveText:SetTextColor(r, g, b)
-		QuestInfoArenaPointsFrameReceiveText:SetTextColor(r, g, b)
-		QuestInfoTalentFrameReceiveText:SetTextColor(r, g, b)
-		QuestInfoXPFrameReceiveText:SetTextColor(r, g, b)
-		QuestInfoReputationText:SetTextColor(r, g, b)
+		S:SetParchmentText(QuestInfoDescriptionText, QuestFont, material)
+		S:SetParchmentText(QuestInfoObjectivesText, QuestFont, material)
+		S:SetParchmentText(QuestInfoGroupSize, QuestFont, material)
+		S:SetParchmentText(QuestInfoRewardText, QuestFont, material)
+		S:SetParchmentText(QuestInfoItemChooseText, QuestFont, material)
+		S:SetParchmentText(QuestInfoItemReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoSpellLearnText, QuestFont, material)
+		S:SetParchmentText(QuestInfoHonorFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoArenaPointsFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoTalentFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoXPFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoReputationText, QuestFont, material)
 
-		r, g, b = S:GetParchmentTextColor(QuestFontNormalSmall, material)
-		QuestInfoTimerText:SetTextColor(r, g, b)
-		QuestInfoAnchor:SetTextColor(r, g, b)
+		S:SetParchmentText(QuestInfoTimerText, QuestFontNormalSmall, material)
+		S:SetParchmentText(QuestInfoAnchor, QuestFont, material)
 
 		for i = 1, MAX_REPUTATIONS do
-			_G["QuestInfoReputation"..i.."Faction"]:SetTextColor(r, g, b)
+			S:SetParchmentText(_G["QuestInfoReputation"..i.."Faction"], QuestFontNormalSmall, material)
 		end
 
 		requiredMoneyText()

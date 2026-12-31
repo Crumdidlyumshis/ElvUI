@@ -46,9 +46,8 @@ S:AddCallback("Skin_Gossip", function()
 	end
 
 	hooksecurefunc("GossipFrameUpdate", function()
-		local lightText = S:UseLightText(QuestFont)
-		local r, g, b = S:GetParchmentTextColor(QuestFont)
-		GossipGreetingText:SetTextColor(r, g, b)
+		local lightText = S:UseLightText()
+		S:SetParchmentText(GossipGreetingText, QuestFont)
 
 		for i = 1, GossipFrame.buttonIndex do
 			local button = _G["GossipTitleButton"..i]
@@ -57,7 +56,7 @@ S:AddCallback("Skin_Gossip", function()
 				button.highlightGradient:Height(button:GetHeight() * 0.95)
 			end
 
-			button:GetFontString():SetTextColor(r, g, b)
+			S:SetParchmentText(button:GetFontString(), QuestFont)
 
 			if lightText and button:GetText() and find(button:GetText(), "|cff000000") then
 				button:SetText(gsub(button:GetText(), "|cff000000", "|cffFFFF00"))
@@ -81,8 +80,15 @@ S:AddCallback("Skin_Gossip", function()
 
 		local material = ItemTextGetMaterial()
 		settingColor = true
-		S:SetParchmentText(self, QuestFont, material)
+		self:SetTextColor(S:GetParchmentTextColor(material))
 		settingColor = nil
+
+		if S:UseLightText(material) then -- the font of the books has no shadow of its own
+			self:SetShadowColor(0, 0, 0, 1)
+			self:SetShadowOffset(1, -1)
+		else
+			self:SetShadowColor(0, 0, 0, 0)
+		end
 
 		S:UpdateParchment(ItemTextFrame, material)
 	end)

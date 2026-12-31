@@ -1784,19 +1784,12 @@ function S:UpdateParchment(frame, material) -- other materials (stone, marble) h
 	end
 end
 
--- the dark ink is not readable with a black outline or shadow
-function S:UseLightText(font, material)
-	if S.db.parchmentRemoverEnable or (material and material ~= 'Parchment') then return true end
-
-	local _, _, style = font:GetFont()
-	if style and strfind(style, 'OUTLINE') then return true end
-
-	local r, g, b, a = font:GetShadowColor()
-	return a and a > 0 and (r + g + b) == 0 or false
+function S:UseLightText(material)
+	return S.db.parchmentRemoverEnable or (material and material ~= 'Parchment') or false
 end
 
-function S:GetParchmentTextColor(font, material, title)
-	if S:UseLightText(font, material) then
+function S:GetParchmentTextColor(material, title)
+	if S:UseLightText(material) then
 		if title then
 			return 1, 0.80, 0.10
 		end
@@ -1808,16 +1801,32 @@ function S:GetParchmentTextColor(font, material, title)
 	return unpack(title and titleColor or textColor)
 end
 
--- for text with a font that has no shadow of its own, it follows the color of another font
-function S:SetParchmentText(fontString, font, material)
-	fontString:SetTextColor(S:GetParchmentTextColor(font, material))
+-- the dark ink is not readable with a black outline or shadow, only the page leaves them out
+function S:SetParchmentFont(fontString, font, material)
+	local lightText = S:UseLightText(material)
+	if lightText and not fontString.parchmentInk then return end
 
-	if S:UseLightText(font, material) then
-		fontString:SetShadowColor(0, 0, 0, 1)
-		fontString:SetShadowOffset(1, -1)
+	local path, size, style = font:GetFont()
+	if not lightText then style = '' end
+
+	local oldPath, oldSize, oldStyle = fontString:GetFont()
+	if oldPath ~= path or oldSize ~= size or (oldStyle or '') ~= (style or '') then
+		fontString:SetFont(path, size, style)
+	end
+
+	if lightText then
+		fontString:SetShadowColor(font:GetShadowColor())
+		fontString:SetShadowOffset(font:GetShadowOffset())
 	else
 		fontString:SetShadowColor(0, 0, 0, 0)
 	end
+
+	fontString.parchmentInk = not lightText
+end
+
+function S:SetParchmentText(fontString, font, material, title)
+	fontString:SetTextColor(S:GetParchmentTextColor(material, title))
+	S:SetParchmentFont(fontString, font, material)
 end
 
 function S:Initialize()
