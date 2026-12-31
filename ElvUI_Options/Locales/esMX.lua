@@ -1077,7 +1077,6 @@ L["Local Time"] = "Hora Local"
 L["Location Text"] = "Texto de Ubicación"
 L["Lock Distance Max"] = true
 L["LOCK_ACTIONBAR_TEXT"] = "Bloquear barras de acción"
-L["Log Taints"] = "Registro Exhaustivo"
 L["Login Message"] = "Mensaje de inicio"
 L["Loot Roll"] = "Marco de Botín"
 L["Losing Threat"] = true

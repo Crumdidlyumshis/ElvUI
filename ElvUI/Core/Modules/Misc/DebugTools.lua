@@ -1,8 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
 local D = E:GetModule("DebugTools")
 
---Lua functions
-local format = string.format
 --WoW API / Variables
 local GetCVarBool = GetCVarBool
 local InCombatLockdown = InCombatLockdown
@@ -122,13 +120,8 @@ function D:PLAYER_REGEN_DISABLED()
 	ScriptErrorsFrame:SetParent(D.HideFrame)
 end
 
-function D:TaintError(event, addonName, addonFunc)
-	if GetCVarBool("scriptErrors") ~= 1 or E.db.general.taintLog ~= true then return end
-	ScriptErrorsFrame_OnError(format(L["%s: %s tried to call the protected function '%s'."], event, addonName or "<name>", addonFunc or "<func>"), false)
-end
-
 function D:StaticPopup_Show(name)
-	if name == "ADDON_ACTION_FORBIDDEN" and E.db.general.taintLog ~= true then
+	if name == "ADDON_ACTION_FORBIDDEN" then
 		StaticPopup_Hide(name)
 	end
 end
@@ -148,8 +141,6 @@ function D:Initialize()
 	D:SecureHook("StaticPopup_Show")
 	D:RegisterEvent("PLAYER_REGEN_DISABLED")
 	D:RegisterEvent("PLAYER_REGEN_ENABLED")
-	D:RegisterEvent("ADDON_ACTION_BLOCKED", "TaintError")
-	D:RegisterEvent("ADDON_ACTION_FORBIDDEN", "TaintError")
 end
 
 E:RegisterModule(D:GetName())

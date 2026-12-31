@@ -1104,7 +1104,6 @@ L["Local Time"] = true
 L["Location Text"] = true
 L["Lock Distance Max"] = true
 L["LOCK_ACTIONBAR_TEXT"] = "Lock ActionBars"
-L["Log Taints"] = true
 L["Login Message"] = true
 L["Loot Roll"] = true
 L["Losing Threat"] = true
