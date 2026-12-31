@@ -22,6 +22,7 @@
 	<Script file='Shared\Defaults\Profile.lua'/>
 	<Script file='Shared\Defaults\Global.lua'/>
 	<Script file='Shared\Defaults\Private.lua'/>
+	<Script file='Shared\Defaults\Convert.lua'/>
 
 	<Include file='Shared\Modules\load_templates.xml'/>
 	<Script file='Shared\General\Core.lua'/>

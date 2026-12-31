@@ -393,6 +393,8 @@ function E:OnInitialize()
 	ElvPrivateData = nil --Depreciated
 	ElvData = nil --Depreciated
 
+	E:KeepOldDefaults()
+
 	E.db = E:CopyTable({}, E.DF.profile)
 	E.global = E:CopyTable({}, E.DF.global)
 	E.private = E:CopyTable({}, E.privateVars.profile)

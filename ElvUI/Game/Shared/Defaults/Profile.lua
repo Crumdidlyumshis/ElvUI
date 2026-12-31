@@ -122,7 +122,7 @@ P.general = {
 	},
 	customGlow = {
 		style = 'Pixel Glow',
-		color = { r = 0.09, g = 0.52, b = 0.82, a = 0.9 },
+		color = { r = 0.95, g = 0.95, b = 0, a = 0.9 },
 		startAnimation = true,
 		useColor = false,
 		duration = 1,
@@ -307,7 +307,7 @@ P.databars.reputation.enable = false
 P.databars.reputation.hideBelowMaxLevel = false
 
 P.databars.petExperience.hideAtMaxLevel = true
-P.databars.petExperience.width = 230
+P.databars.petExperience.width = 222
 
 --Bags
 P.bags = {
@@ -649,7 +649,7 @@ P.nameplates = {
 			arrowScale = 0.8,
 			arrowSpacing = 3,
 			classpower = {
-				enable = true,
+				enable = false,
 				classColor = false,
 				width = 150,
 				height = 7,
@@ -680,7 +680,7 @@ P.nameplates = {
 			name = {
 				enable = true,
 				useClassColor = true,
-				format = "[name]",
+				format = "[classcolor][name]",
 				position = "TOPLEFT",
 				parent = "Nameplate",
 				xOffset = 0,
@@ -769,8 +769,8 @@ P.nameplates = {
 				durationXOffset = 0,
 				durationYOffset = 0,
 				minDuration = 0,
-				maxDuration = 0,
-				priority = "Blacklist,blockNoDuration,Personal,TurtleBuffs", --NamePlate FriendlyPlayer Buffs
+				maxDuration = 300,
+				priority = "Blacklist,Whitelist,blockNoDuration,Personal,TurtleBuffs", --NamePlate FriendlyPlayer Buffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -807,7 +807,7 @@ P.nameplates = {
 				durationYOffset = 0,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,blockNoDuration,Personal,CCDebuffs", --NamePlate FriendlyPlayer Debuffs
+				priority = "Blacklist,Dispellable", --NamePlate FriendlyPlayer Debuffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -844,7 +844,7 @@ P.nameplates = {
 			name = {
 				enable = true,
 				useClassColor = true,
-				format = "[name:abbrev:long]",
+				format = "[classcolor][name:abbrev:long]",
 				position = "TOPLEFT",
 				parent = "Nameplate",
 				xOffset = 0,
@@ -935,7 +935,7 @@ P.nameplates = {
 				durationYOffset = 0,
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,PlayerBuffs,TurtleBuffs", --NamePlate EnemyPlayer Buffs
+				priority = "Blacklist,Whitelist,Dispellable,TurtleBuffs", --NamePlate EnemyPlayer Buffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -972,7 +972,7 @@ P.nameplates = {
 				durationYOffset = 0,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,blockNoDuration,Personal,CCDebuffs,RaidDebuffs", --NamePlate EnemyPlayer Debuffs
+				priority = "Blacklist,blockNoDuration,Personal", --NamePlate EnemyPlayer Debuffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -1006,7 +1006,7 @@ P.nameplates = {
 			},
 			name = {
 				enable = true,
-				format = "[name]",
+				format = "[reactioncolor][name]",
 				position = "TOPLEFT",
 				parent = "Nameplate",
 				xOffset = 0,
@@ -1096,8 +1096,8 @@ P.nameplates = {
 				durationXOffset = 0,
 				durationYOffset = 0,
 				minDuration = 0,
-				maxDuration = 0,
-				priority = "Blacklist,blockNoDuration,Personal,TurtleBuffs", --NamePlate FriendlyNPC Buffs
+				maxDuration = 300,
+				priority = "Blacklist,Whitelist,blockNoDuration,Personal", --NamePlate FriendlyNPC Buffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -1134,7 +1134,7 @@ P.nameplates = {
 				durationYOffset = 0,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,CCDebuffs,RaidDebuffs", --NamePlate FriendlyNPC Debuffs
+				priority = "Blacklist,Dispellable,blockNoDuration,CCDebuffs", --NamePlate FriendlyNPC Debuffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -1183,7 +1183,7 @@ P.nameplates = {
 			},
 			name = {
 				enable = true,
-				format = "[name]",
+				format = "[reactioncolor][name]",
 				position = "TOPLEFT",
 				parent = "Nameplate",
 				xOffset = 0,
@@ -1273,7 +1273,7 @@ P.nameplates = {
 				durationYOffset = 0,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,blockNoDuration,PlayerBuffs,TurtleBuffs", --NamePlate EnemyNPC Buffs
+				priority = "Blacklist,Whitelist,Dispellable,blockNoDuration,RaidBuffsElvUI", --NamePlate EnemyNPC Buffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -1309,7 +1309,7 @@ P.nameplates = {
 				durationYOffset = 0,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,Personal,CCDebuffs", --NamePlate EnemyNPC Debuffs
+				priority = "Blacklist,blockNoDuration,Personal", --NamePlate EnemyNPC Debuffs
 				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				desaturate = true,
@@ -1709,11 +1709,11 @@ P.unitframe = {
 	targetOnMouseDown = false,
 	smartRaidFilter = true,
 	modifiers = {
-		SHIFT = "Blacklist",
+		SHIFT = "NONE",
 		CTRL = "NONE",
 		ALT = "NONE",
 	},
-	thinBorders = false,
+	thinBorders = true,
 	cooldown = {
 		override = true,
 		reverse = false,
@@ -1765,7 +1765,7 @@ P.unitframe = {
 		auraByDispels = true,
 		auraBarByType = true,
 		auraBarTurtle = true,
-		auraBarTurtleColor = {r = 0.56, g = 0.39, b = 0.61},
+		auraBarTurtleColor = {r = 0.56, g = 0.4, b = 0.62},
 		transparentHealth = false,
 		transparentPower = false,
 		transparentCastbar = false,
@@ -1776,9 +1776,9 @@ P.unitframe = {
 		invertHealth = false,
 		invertPower = false,
 		invertClasspower = false,
-		castColor = {r = 0.31, g = 0.31, b = 0.31},
+		castColor = {r = 0.4, g = 0.4, b = 0.4},
 		castNoInterrupt = {r = 0.78, g = 0.25, b = 0.25},
-		castInterruptedColor = {r = 0.30, g = 0.30, b = 0.30},
+		castInterruptedColor = {r = 0.2, g = 0.2, b = 0.2},
 		castClassColor = false,
 		castReactionColor = false,
 		health = {r = 0.31, g = 0.31, b = 0.31},
@@ -1811,8 +1811,8 @@ P.unitframe = {
 		power = {
 			MANA = {r = 0.31, g = 0.45, b = 0.63},
 			RAGE = {r = 0.78, g = 0.25, b = 0.25},
-			FOCUS = {r = 0.71, g = 0.43, b = 0.27},
-			ENERGY = {r = 0.65, g = 0.63, b = 0.35},
+			FOCUS = {r = 1, g = 0.5, b = 0.25},
+			ENERGY = {r = 1, g = 0.96, b = 0.41},
 			RUNIC_POWER = {r = 0, g = 0.82, b = 1}
 		},
 		happiness = {
@@ -1849,9 +1849,9 @@ P.unitframe = {
 			[13] = {r = 0.10, g = 0.58, b = 0.28}, -- BATTLEGROUND_FRIENDLY_PVP
 		},
 		healPrediction = {
-			personal = {r = 0, g = 1, b = 0.5, a = 0.25},
-			others = {r = 0, g = 1, b = 0, a = 0.25},
-			absorbs = {r = 1, g = 1, b = 0, a = 0.25},
+			personal = {r = 0, g = 1, b = 0.5, a = 0.5},
+			others = {r = 0, g = 1, b = 0, a = 0.5},
+			absorbs = {r = 1, g = 1, b = 0, a = 0.5},
 			maxOverflow = 0,
 		},
 		powerPrediction = {
@@ -1861,11 +1861,11 @@ P.unitframe = {
 		chargingRunes = true,
 		classResources = {
 			comboPoints = {
-				[1] = {r = 0.69, g = 0.31, b = 0.31},
-				[2] = {r = 0.69, g = 0.31, b = 0.31},
-				[3] = {r = 0.65, g = 0.63, b = 0.35},
-				[4] = {r = 0.65, g = 0.63, b = 0.35},
-				[5] = {r = 0.33, g = 0.59, b = 0.33}
+				[1] = {r = 0.75, g = 0.31, b = 0.31},
+				[2] = {r = 0.78, g = 0.56, b = 0.31},
+				[3] = {r = 0.81, g = 0.81, b = 0.31},
+				[4] = {r = 0.56, g = 0.78, b = 0.31},
+				[5] = {r = 0.43, g = 0.76, b = 0.31}
 			},
 			DEATHKNIGHT = {
 				[1] = {r = 1, g = 0, b = 0},
@@ -1922,7 +1922,7 @@ P.unitframe = {
 			disableTargetGlow = true,
 			disableFocusGlow = true,
 			health = {
-				text_format = "[healthcolor][health:current-percent]",
+				text_format = "[healthcolor][health:current-percent:shortvalue]",
 				position = "LEFT",
 				xOffset = 2,
 				yOffset = 0,
@@ -1947,7 +1947,7 @@ P.unitframe = {
 			},
 			power = {
 				enable = true,
-				text_format = "[powercolor][power:current]",
+				text_format = "[cpoints][powercolor][  >power:current:shortvalue]",
 				width = "fill",
 				height = 10,
 				offset = 0,
@@ -2023,7 +2023,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = false,
@@ -2042,7 +2042,7 @@ P.unitframe = {
 				clickThrough = false,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,Personal,PlayerBuffs,Whitelist,blockNoDuration,nonPersonal", --Player Buffs
+				priority = "Blacklist,Whitelist,blockNoDuration,Personal,NonPersonal", --Player Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2063,7 +2063,7 @@ P.unitframe = {
 				clickThrough = false,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,Personal,nonPersonal", --Player Debuffs
+				priority = "Blacklist,Personal,NonPersonal", --Player Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2079,7 +2079,7 @@ P.unitframe = {
 				displayTarget = false,
 				iconSize = 42,
 				iconAttached = true,
-				overlayOnFrame = "InfoPanel",
+				overlayOnFrame = "None",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -2121,11 +2121,11 @@ P.unitframe = {
 				maxBars = 6,
 				minDuration = 0,
 				maxDuration = 120,
-				priority = "Blacklist,blockNoDuration,Personal,RaidDebuffs,PlayerBuffs", --Player AuraBars
+				priority = "Blacklist,blockNoDuration,Personal,RaidDebuffs", --Player AuraBars
 				friendlyAuraType = "HELPFUL",
 				enemyAuraType = "HARMFUL",
 				height = 20,
-				sortDirection = "ASCENDING",
+				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				abbrevName = false,
 				clickThrough = false,
@@ -2177,7 +2177,7 @@ P.unitframe = {
 			disableTargetGlow = true,
 			disableFocusGlow = true,
 			health = {
-				text_format = "[healthcolor][health:current-percent]",
+				text_format = "[healthcolor][health:current-percent:shortvalue]",
 				position = "RIGHT",
 				xOffset = -2,
 				yOffset = 0,
@@ -2202,7 +2202,7 @@ P.unitframe = {
 			},
 			power = {
 				enable = true,
-				text_format = "[powercolor][power:current]",
+				text_format = "[powercolor][power:current:shortvalue]",
 				width = "fill",
 				height = 10,
 				offset = 0,
@@ -2228,7 +2228,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium] [difficultycolor][smartlevel] [shortclassification]",
+				text_format = "[classcolor][name:medium] [difficultycolor][smartlevel] [shortclassification]",
 				xOffset = 0,
 				yOffset = 0,
 				attachTextTo = "Health"
@@ -2247,7 +2247,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = true,
@@ -2266,7 +2266,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,Personal,nonPersonal", --Target Buffs
+				priority = "Blacklist,Personal,NonPersonal", --Target Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2287,7 +2287,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,RaidDebuffs,CCDebuffs,Friendly:Dispellable", --Target Debuffs
+				priority = "Blacklist,Friendly:Dispellable,Personal", --Target Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2300,7 +2300,7 @@ P.unitframe = {
 				spark = true,
 				iconSize = 42,
 				iconAttached = true,
-				overlayOnFrame = "InfoPanel",
+				overlayOnFrame = "None",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -2338,11 +2338,11 @@ P.unitframe = {
 				maxBars = 6,
 				minDuration = 0,
 				maxDuration = 120,
-				priority = "Blacklist,Personal,blockNoDuration,PlayerBuffs,RaidDebuffs", --Target AuraBars
+				priority = "Blacklist,blockNoDuration,Personal,RaidDebuffs", --Target AuraBars
 				friendlyAuraType = "HELPFUL",
 				enemyAuraType = "HARMFUL",
 				height = 20,
-				sortDirection = "ASCENDING",
+				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				abbrevName = false,
 				clickThrough = false,
@@ -2424,7 +2424,7 @@ P.unitframe = {
 				enable = true,
 				text_format = "",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				position = "LEFT",
 				hideonnpc = false,
@@ -2438,7 +2438,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				xOffset = 0,
 				yOffset = 0,
 				attachTextTo = "Health"
@@ -2450,7 +2450,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = false,
@@ -2469,7 +2469,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,PlayerBuffs,Dispellable", --TargetTarget Buffs
+				priority = "Blacklist,Personal,Dispellable", --TargetTarget Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2479,7 +2479,7 @@ P.unitframe = {
 				numrows = 1,
 				keepSizeRatio = true,
 				height = 30,
-				attachTo = "FRAME",
+				attachTo = "BUFFS",
 				anchorPoint = "BOTTOMRIGHT",
 				countFont = "PT Sans Narrow",
 				countFontOutline = "OUTLINE",
@@ -2490,7 +2490,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,RaidDebuffs,CCDebuffs,Dispellable,Whitelist", --TargetTarget Debuffs
+				priority = "Blacklist,Friendly:Dispellable,Personal,CCDebuffs", --TargetTarget Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2526,7 +2526,7 @@ P.unitframe = {
 			width = 130,
 			height = 36,
 			disableMouseoverGlow = false,
-			disableTargetGlow = false,
+			disableTargetGlow = true,
 			disableFocusGlow = true,
 			health = {
 				text_format = "",
@@ -2555,7 +2555,7 @@ P.unitframe = {
 				enable = true,
 				text_format = "",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				position = "LEFT",
 				hideonnpc = false,
@@ -2569,7 +2569,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2580,7 +2580,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = false,
@@ -2599,7 +2599,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,nonPersonal", --TargetTargetTarget Buffs
+				priority = "Blacklist,Personal,NonPersonal", --TargetTargetTarget Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2620,7 +2620,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,nonPersonal", --TargetTargetTarget Debuffs
+				priority = "Blacklist,Personal,NonPersonal", --TargetTargetTarget Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2689,7 +2689,7 @@ P.unitframe = {
 				enable = true,
 				text_format = "",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				position = "LEFT",
 				hideonnpc = false,
@@ -2704,7 +2704,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				xOffset = 0,
 				yOffset = 0,
 				attachTextTo = "Health"
@@ -2716,7 +2716,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = false,
@@ -2735,7 +2735,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,PlayerBuffs,CastByUnit,Dispellable", --Focus Buffs
+				priority = "Blacklist,Personal,NonPersonal", --Focus Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2756,7 +2756,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,RaidDebuffs,Dispellable,Whitelist", --Focus Debuffs
+				priority = "Blacklist,Friendly:Dispellable,Personal,CCDebuffs", --Focus Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2767,9 +2767,9 @@ P.unitframe = {
 				icon = true,
 				format = "REMAINING",
 				spark = true,
-				iconSize = 32,
+				iconSize = 42,
 				iconAttached = true,
-				overlayOnFrame = "InfoPanel",
+				overlayOnFrame = "None",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -2790,11 +2790,11 @@ P.unitframe = {
 				maxBars = 3,
 				minDuration = 0,
 				maxDuration = 120,
-				priority = "Blacklist,blockNoDuration,Personal,PlayerBuffs,RaidDebuffs", --Focus AuraBars
+				priority = "Blacklist,blockNoDuration,Personal,RaidDebuffs", --Focus AuraBars
 				friendlyAuraType = "HELPFUL",
 				enemyAuraType = "HARMFUL",
 				height = 20,
-				sortDirection = "ASCENDING",
+				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				abbrevName = false,
 				clickThrough = false,
@@ -2873,10 +2873,10 @@ P.unitframe = {
 				delay = 0
 			},
 			power = {
-				enable = false,
+				enable = true,
 				text_format = "",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				position = "LEFT",
 				hideonnpc = false,
@@ -2890,7 +2890,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				yOffset = 0,
 				xOffset = 0
 			},
@@ -2901,7 +2901,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = false,
@@ -2920,7 +2920,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,PlayerBuffs,Dispellable,CastByUnit", --FocusTarget Buffs
+				priority = "Blacklist,Personal,NonPersonal", --FocusTarget Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -2941,7 +2941,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,RaidDebuffs,Dispellable,Whitelist", --FocusTarget Debuffs
+				priority = "Blacklist,Friendly:Dispellable,Personal,CCDebuffs", --FocusTarget Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -3011,7 +3011,7 @@ P.unitframe = {
 				enable = true,
 				text_format = "",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				position = "LEFT",
 				hideonnpc = false,
@@ -3025,7 +3025,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				yOffset = 0,
 				xOffset = 0
 			},
@@ -3036,7 +3036,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			happiness = {
 				enable = false,
@@ -3060,7 +3060,7 @@ P.unitframe = {
 				clickThrough = false,
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,PlayerBuffs", --Pet Buffs
+				priority = "Blacklist,Whitelist,Personal", --Pet Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -3081,7 +3081,7 @@ P.unitframe = {
 				clickThrough = false,
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,RaidDebuffs,Dispellable,Whitelist", --Pet Debuffs
+				priority = "Blacklist,Dispellable,CCDebuffs", --Pet Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -3097,7 +3097,7 @@ P.unitframe = {
 				friendlyAuraType = "HELPFUL",
 				enemyAuraType = "HARMFUL",
 				height = 20,
-				sortDirection = "ASCENDING",
+				sortDirection = "DESCENDING",
 				sortMethod = "TIME_REMAINING",
 				abbrevName = false,
 				clickThrough = false,
@@ -3111,20 +3111,20 @@ P.unitframe = {
 				spacing = 2
 			},
 			buffIndicator = {
-				enable = true,
+				enable = false,
 				size = 8,
 				fontSize = 10
 			},
 			castbar = {
 				enable = true,
-				width = 130,
+				width = 270,
 				height = 18,
 				icon = true,
 				format = "REMAINING",
 				spark = true,
-				iconSize = 26,
+				iconSize = 42,
 				iconAttached = true,
-				overlayOnFrame = "InfoPanel",
+				overlayOnFrame = "None",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3161,7 +3161,7 @@ P.unitframe = {
 			width = 130,
 			height = 26,
 			disableMouseoverGlow = false,
-			disableTargetGlow = false,
+			disableTargetGlow = true,
 			disableFocusGlow = true,
 			health = {
 				text_format = "",
@@ -3187,10 +3187,10 @@ P.unitframe = {
 				delay = 0
 			},
 			power = {
-				enable = false,
+				enable = true,
 				text_format = "",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				position = "LEFT",
 				hideonnpc = false,
@@ -3204,7 +3204,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				yOffset = 0,
 				xOffset = 0
 			},
@@ -3215,7 +3215,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = false,
@@ -3234,7 +3234,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,PlayerBuffs,CastByUnit,Whitelist", --PetTarget Buffs
+				priority = "Blacklist,Personal,NonPersonal", --PetTarget Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -3255,7 +3255,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,Personal,RaidDebuffs", --PetTarget Debuffs
+				priority = "Blacklist,Dispellable,RaidDebuffs", --PetTarget Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -3287,7 +3287,7 @@ P.unitframe = {
 			disableTargetGlow = false,
 			disableFocusGlow = false,
 			health = {
-				text_format = "[healthcolor][health:current]",
+				text_format = "[healthcolor][health:current:shortvalue]",
 				position = "LEFT",
 				yOffset = 0,
 				xOffset = 2,
@@ -3312,9 +3312,9 @@ P.unitframe = {
 			},
 			power = {
 				enable = true,
-				text_format = "[powercolor][power:current]",
+				text_format = "[powercolor][power:current:shortvalue]",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				position = "RIGHT",
 				hideonnpc = false,
@@ -3324,12 +3324,12 @@ P.unitframe = {
 			},
 			portrait = {
 				enable = false,
-				width = 35,
+				width = 45,
 				overlay = false,
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			infoPanel = {
 				enable = false,
@@ -3338,7 +3338,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				yOffset = 0,
 				xOffset = 0,
 				attachTextTo = "Health"
@@ -3360,7 +3360,7 @@ P.unitframe = {
 				clickThrough = false,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,CastByUnit,Whitelist", --Boss Buffs
+				priority = "Blacklist,Dispellable,RaidBuffsElvUI", --Boss Buffs
 				xOffset = 0,
 				yOffset = 20,
 				sizeOverride = 22
@@ -3368,7 +3368,7 @@ P.unitframe = {
 			debuffs = {
 				enable = true,
 				perrow = 3,
-				numrows = 2,
+				numrows = 1,
 				keepSizeRatio = true,
 				height = 30,
 				attachTo = "FRAME",
@@ -3382,7 +3382,7 @@ P.unitframe = {
 				clickThrough = false,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,Personal,RaidDebuffs,CastByUnit,Whitelist", --Boss Debuffs
+				priority = "Blacklist,Personal,CCDebuffs", --Boss Debuffs
 				xOffset = 0,
 				yOffset = -3,
 				sizeOverride = 22
@@ -3394,9 +3394,9 @@ P.unitframe = {
 				icon = true,
 				format = "REMAINING",
 				spark = true,
-				iconSize = 32,
+				iconSize = 42,
 				iconAttached = true,
-				overlayOnFrame = "InfoPanel",
+				overlayOnFrame = "None",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3448,7 +3448,7 @@ P.unitframe = {
 			disableTargetGlow = false,
 			disableFocusGlow = false,
 			health = {
-				text_format = "[healthcolor][health:current]",
+				text_format = "[healthcolor][health:current:shortvalue]",
 				position = "LEFT",
 				yOffset = 0,
 				xOffset = 2,
@@ -3473,9 +3473,9 @@ P.unitframe = {
 			},
 			power = {
 				enable = true,
-				text_format = "[powercolor][power:current]",
+				text_format = "[powercolor][power:current:shortvalue]",
 				width = "fill",
-				height = 7,
+				height = 10,
 				offset = 0,
 				attachTextTo = "Health",
 				position = "RIGHT",
@@ -3490,7 +3490,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				yOffset = 0,
 				xOffset = 0,
 				attachTextTo = "Health"
@@ -3502,7 +3502,7 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
 				enable = true,
@@ -3520,8 +3520,8 @@ P.unitframe = {
 				sortMethod = "TIME_REMAINING",
 				sortDirection = "DESCENDING",
 				minDuration = 0,
-				maxDuration = 300,
-				priority = "Blacklist,TurtleBuffs,PlayerBuffs,Dispellable", --Arena Buffs
+				maxDuration = 0,
+				priority = "Blacklist,Whitelist,Dispellable,TurtleBuffs", --Arena Buffs
 				sizeOverride = 27,
 				xOffset = 0,
 				yOffset = 16
@@ -3543,7 +3543,7 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				minDuration = 0,
 				maxDuration = 300,
-				priority = "Blacklist,blockNoDuration,Personal,CCDebuffs,Whitelist", --Arena Debuffs
+				priority = "Blacklist,Personal,CCDebuffs", --Arena Debuffs
 				sizeOverride = 27,
 				xOffset = 0,
 				yOffset = -16
@@ -3555,9 +3555,9 @@ P.unitframe = {
 				icon = true,
 				format = "REMAINING",
 				spark = true,
-				iconSize = 32,
+				iconSize = 42,
 				iconAttached = true,
-				overlayOnFrame = "InfoPanel",
+				overlayOnFrame = "None",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3596,13 +3596,13 @@ P.unitframe = {
 			enable = true,
 			threatStyle = "GLOW",
 			orientation = "LEFT",
-			visibility = "[@raid6,exists][nogroup] hide;show",
+			visibility = "[@raid6,exists][@party1,noexists] hide;show",
 			growthDirection = "UP_RIGHT",
 			horizontalSpacing = 0,
 			verticalSpacing = 3,
 			numGroups = 1,
 			groupsPerRowCol = 1,
-			groupBy = "GROUP",
+			groupBy = "INDEX",
 			sortDir = "ASC",
 			raidWideSorting = false,
 			invertGroupingOrder = false,
@@ -3619,7 +3619,7 @@ P.unitframe = {
 			disableTargetGlow = false,
 			disableFocusGlow = false,
 			health = {
-				text_format = "[healthcolor][health:current-percent]",
+				text_format = "[healthcolor][health:current-percent:shortvalue]",
 				position = "LEFT",
 				orientation = "HORIZONTAL",
 				attachTextTo = "Health",
@@ -3645,7 +3645,7 @@ P.unitframe = {
 			},
 			power = {
 				enable = true,
-				text_format = "[powercolor][power:current]",
+				text_format = "[powercolor][power:current:shortvalue]",
 				attachTextTo = "Health",
 				width = "fill",
 				height = 7,
@@ -3663,7 +3663,7 @@ P.unitframe = {
 			name = {
 				position = "CENTER",
 				attachTextTo = "Health",
-				text_format = "[namecolor][name:medium] [difficultycolor][smartlevel]",
+				text_format = "[classcolor][name:medium] [difficultycolor][smartlevel]",
 				yOffset = 0,
 				xOffset = 0,
 			},
@@ -3674,11 +3674,11 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
-				enable = false,
-				perrow = 4,
+				enable = true,
+				perrow = 8,
 				numrows = 1,
 				keepSizeRatio = true,
 				height = 30,
@@ -3699,7 +3699,7 @@ P.unitframe = {
 			},
 			debuffs = {
 				enable = true,
-				perrow = 4,
+				perrow = 5,
 				numrows = 1,
 				keepSizeRatio = true,
 				height = 30,
@@ -3713,8 +3713,8 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				clickThrough = false,
 				minDuration = 0,
-				maxDuration = 300,
-				priority = "Blacklist,RaidDebuffs,CCDebuffs,Dispellable,Whitelist", --Party Debuffs
+				maxDuration = 0,
+				priority = "Blacklist,Dispellable,RaidDebuffs,CCDebuffs", --Party Debuffs
 				xOffset = 0,
 				yOffset = 0,
 				sizeOverride = 52
@@ -3726,12 +3726,12 @@ P.unitframe = {
 				profileSpecific = false
 			},
 			rdebuffs = {
-				enable = false,
+				enable = true,
 				showDispellableDebuff = true,
-				onlyMatchSpellID = false,
+				onlyMatchSpellID = true,
 				fontSize = 10,
-				font = "Homespun",
-				fontOutline = "MONOCHROMEOUTLINE",
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
 				size = 26,
 				xOffset = 0,
 				yOffset = 0,
@@ -3755,9 +3755,9 @@ P.unitframe = {
 				icon = true,
 				format = "REMAINING",
 				spark = true,
-				iconSize = 32,
+				iconSize = 42,
 				iconAttached = true,
-				overlayOnFrame = "InfoPanel",
+				overlayOnFrame = "None",
 				iconAttachedTo = "Frame",
 				iconPosition = "LEFT",
 				iconXOffset = -10,
@@ -3772,10 +3772,10 @@ P.unitframe = {
 			},
 			roleIcon = {
 				enable = true,
-				position = "TOPRIGHT",
+				position = "BOTTOMRIGHT",
 				attachTo = "Health",
-				xOffset = 0,
-				yOffset = 0,
+				xOffset = -1,
+				yOffset = 1,
 				size = 15,
 				tank = true,
 				healer = true,
@@ -3789,28 +3789,28 @@ P.unitframe = {
 			petsGroup = {
 				enable = false,
 				colorPetByUnitClass = false,
-				width = 100,
-				height = 22,
-				anchorPoint = "TOPLEFT",
-				xOffset = -1,
+				width = 120,
+				height = 28,
+				anchorPoint = "RIGHT",
+				xOffset = 1,
 				yOffset = 0,
 				name = {
 					position = "CENTER",
-					text_format = "[namecolor][name:short]",
+					text_format = "[classcolor][name:short]",
 					yOffset = 0,
 					xOffset = 0
 				}
 			},
 			targetsGroup = {
 				enable = false,
-				width = 100,
-				height = 22,
-				anchorPoint = "TOPLEFT",
-				xOffset = -1,
+				width = 120,
+				height = 28,
+				anchorPoint = "RIGHT",
+				xOffset = 1,
 				yOffset = 0,
 				name = {
 					position = "CENTER",
-					text_format = "[namecolor][name:short]",
+					text_format = "[classcolor][name:medium] [difficultycolor][smartlevel]",
 					yOffset = 0,
 					xOffset = 0
 				},
@@ -3894,12 +3894,12 @@ P.unitframe = {
 			disableTargetGlow = false,
 			disableFocusGlow = false,
 			health = {
-				text_format = "[healthcolor][health:deficit]",
+				text_format = "[healthcolor][health:deficit:shortvalue]",
 				position = "BOTTOM",
 				orientation = "HORIZONTAL",
 				attachTextTo = "Health",
 				yOffset = 2,
-				xOffset = 0,
+				xOffset = 2,
 			},
 			fader = {
 				enable = true,
@@ -3937,7 +3937,7 @@ P.unitframe = {
 			name = {
 				position = "CENTER",
 				attachTextTo = "Health",
-				text_format = "[namecolor][name:short]",
+				text_format = "[classcolor][name:short]",
 				yOffset = 0,
 				xOffset = 0
 			},
@@ -3948,10 +3948,10 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
-				enable = false,
+				enable = true,
 				perrow = 3,
 				numrows = 1,
 				keepSizeRatio = true,
@@ -3987,8 +3987,8 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				clickThrough = false,
 				minDuration = 0,
-				maxDuration = 300,
-				priority = "Blacklist,RaidDebuffs,CCDebuffs,Dispellable", --Raid Debuffs
+				maxDuration = 0,
+				priority = "Blacklist,Dispellable,RaidDebuffs", --Raid Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -4001,13 +4001,13 @@ P.unitframe = {
 			rdebuffs = {
 				enable = true,
 				showDispellableDebuff = true,
-				onlyMatchSpellID = false,
+				onlyMatchSpellID = true,
 				fontSize = 10,
-				font = "Homespun",
-				fontOutline = "MONOCHROMEOUTLINE",
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
 				size = 26,
 				xOffset = 0,
-				yOffset = 2,
+				yOffset = 0,
 				duration = {
 					position = "CENTER",
 					xOffset = 0,
@@ -4022,11 +4022,11 @@ P.unitframe = {
 				}
 			},
 			roleIcon = {
-				enable = false,
-				position = "TOPRIGHT",
+				enable = true,
+				position = "BOTTOMRIGHT",
 				attachTo = "Health",
-				xOffset = 0,
-				yOffset = 0,
+				xOffset = -1,
+				yOffset = 1,
 				size = 15,
 				tank = true,
 				healer = true,
@@ -4108,12 +4108,12 @@ P.unitframe = {
 			disableTargetGlow = false,
 			disableFocusGlow = false,
 			health = {
-				text_format = "[healthcolor][health:deficit]",
+				text_format = "[healthcolor][health:deficit:shortvalue]",
 				position = "BOTTOM",
 				orientation = "HORIZONTAL",
 				attachTextTo = "Health",
 				yOffset = 2,
-				xOffset = 0,
+				xOffset = 2,
 			},
 			fader = {
 				enable = true,
@@ -4150,7 +4150,7 @@ P.unitframe = {
 			},
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:short]",
+				text_format = "[classcolor][name:short]",
 				yOffset = 0,
 				xOffset = 0,
 				attachTextTo = "Health"
@@ -4162,10 +4162,10 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
-				enable = false,
+				enable = true,
 				perrow = 3,
 				numrows = 1,
 				keepSizeRatio = true,
@@ -4201,19 +4201,19 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				clickThrough = false,
 				minDuration = 0,
-				maxDuration = 300,
-				priority = "Blacklist,RaidDebuffs,CCDebuffs,Dispellable,Whitelist", --Raid40 Debuffs
+				maxDuration = 0,
+				priority = "Blacklist,Dispellable,RaidDebuffs", --Raid40 Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
 			rdebuffs = {
 				enable = false,
 				showDispellableDebuff = true,
-				onlyMatchSpellID = false,
+				onlyMatchSpellID = true,
 				fontSize = 10,
-				font = "Homespun",
-				fontOutline = "MONOCHROMEOUTLINE",
-				size = 22,
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
+				size = 26,
 				xOffset = 0,
 				yOffset = 0,
 				duration = {
@@ -4290,19 +4290,19 @@ P.unitframe = {
 			enable = false,
 			orientation = "MIDDLE",
 			threatStyle = "GLOW",
-			visibility = "[group:raid] show; hide",
+			visibility = "[@raid1,exists] show; hide",
 			growthDirection = "DOWN_RIGHT",
 			horizontalSpacing = 3,
 			verticalSpacing = 3,
-			numGroups = 2,
+			numGroups = 8,
 			groupsPerRowCol = 1,
-			groupBy = "PETNAME",
+			groupBy = "GROUP",
 			sortDir = "ASC",
 			raidWideSorting = true,
 			invertGroupingOrder = false,
 			startFromCenter = false,
 			healPrediction = {
-				enable = true
+				enable = false
 			},
 			colorOverride = "USE_DEFAULT",
 			width = 80,
@@ -4312,11 +4312,11 @@ P.unitframe = {
 			disableTargetGlow = false,
 			disableFocusGlow = false,
 			health = {
-				text_format = "[healthcolor][health:deficit]",
+				text_format = "[healthcolor][health:deficit:shortvalue]",
 				position = "BOTTOM",
 				orientation = "HORIZONTAL",
 				yOffset = 2,
-				xOffset = 0,
+				xOffset = 2,
 				attachTextTo = "Health",
 				colorPetByUnitClass = false,
 			},
@@ -4338,9 +4338,9 @@ P.unitframe = {
 				delay = 0
 			},
 			name = {
-				position = "TOP",
-				text_format = "[namecolor][name:short]",
-				yOffset = -2,
+				position = "CENTER",
+				text_format = "[classcolor][name:short]",
+				yOffset = 0,
 				xOffset = 0,
 				attachTextTo = "Health"
 			},
@@ -4351,10 +4351,10 @@ P.unitframe = {
 				fullOverlay = false,
 				style = "3D",
 				rotation = 0,
-				overlayAlpha = 0.35
+				overlayAlpha = 0.5
 			},
 			buffs = {
-				enable = false,
+				enable = true,
 				perrow = 3,
 				numrows = 1,
 				keepSizeRatio = true,
@@ -4369,8 +4369,8 @@ P.unitframe = {
 				sortDirection = "DESCENDING",
 				clickThrough = false,
 				minDuration = 0,
-				maxDuration = 0,
-				priority = "Blacklist,Personal,PlayerBuffs,blockNoDuration,nonPersonal", --RaidPet Buffs
+				maxDuration = 300,
+				priority = "Blacklist,Whitelist", --RaidPet Buffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -4391,7 +4391,7 @@ P.unitframe = {
 				clickThrough = false,
 				minDuration = 0,
 				maxDuration = 0,
-				priority = "Blacklist,Personal,Whitelist,RaidDebuffs,blockNoDuration,nonPersonal", --RaidPet Debuffs
+				priority = "Blacklist,Dispellable,RaidDebuffs", --RaidPet Debuffs
 				xOffset = 0,
 				yOffset = 0
 			},
@@ -4403,13 +4403,13 @@ P.unitframe = {
 			rdebuffs = {
 				enable = true,
 				showDispellableDebuff = true,
-				onlyMatchSpellID = false,
+				onlyMatchSpellID = true,
 				fontSize = 10,
-				font = "Homespun",
-				fontOutline = "MONOCHROMEOUTLINE",
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
 				size = 26,
 				xOffset = 0,
-				yOffset = 2,
+				yOffset = 0,
 				duration = {
 					position = "CENTER",
 					xOffset = 0,
@@ -4458,7 +4458,7 @@ P.unitframe = {
 			disableFocusGlow = false,
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				yOffset = 0,
 				xOffset = 0,
 				attachTextTo = "Health"
@@ -4507,7 +4507,7 @@ P.unitframe = {
 				numrows = 1,
 				keepSizeRatio = true,
 				height = 30,
-				attachTo = "BUFFS",
+				attachTo = "FRAME",
 				anchorPoint = "TOPRIGHT",
 				countFont = "PT Sans Narrow",
 				countFontOutline = "OUTLINE",
@@ -4523,7 +4523,7 @@ P.unitframe = {
 				yOffset = 1
 			},
 			buffIndicator = {
-				enable = true,
+				enable = false,
 				size = 8,
 				fontSize = 10,
 				profileSpecific = false
@@ -4531,10 +4531,10 @@ P.unitframe = {
 			rdebuffs = {
 				enable = true,
 				showDispellableDebuff = true,
-				onlyMatchSpellID = false,
+				onlyMatchSpellID = true,
 				fontSize = 10,
-				font = "Homespun",
-				fontOutline = "MONOCHROMEOUTLINE",
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
 				size = 26,
 				xOffset = 0,
 				yOffset = 0,
@@ -4569,7 +4569,7 @@ P.unitframe = {
 				colorOverride = "USE_DEFAULT",
 				name = {
 					position = "CENTER",
-					text_format = "[namecolor][name:medium]",
+					text_format = "[classcolor][name:medium]",
 					yOffset = 0,
 					xOffset = 0,
 					attachTextTo = "Health"
@@ -4610,7 +4610,7 @@ P.unitframe = {
 			disableFocusGlow = false,
 			name = {
 				position = "CENTER",
-				text_format = "[namecolor][name:medium]",
+				text_format = "[classcolor][name:medium]",
 				yOffset = 0,
 				xOffset = 0,
 				attachTextTo = "Health"
@@ -4659,7 +4659,7 @@ P.unitframe = {
 				numrows = 1,
 				keepSizeRatio = true,
 				height = 30,
-				attachTo = "BUFFS",
+				attachTo = "FRAME",
 				anchorPoint = "TOPRIGHT",
 				countFont = "PT Sans Narrow",
 				countFontOutline = "OUTLINE",
@@ -4675,7 +4675,7 @@ P.unitframe = {
 				yOffset = 1
 			},
 			buffIndicator = {
-				enable = true,
+				enable = false,
 				size = 8,
 				fontSize = 10,
 				profileSpecific = false
@@ -4683,10 +4683,10 @@ P.unitframe = {
 			rdebuffs = {
 				enable = true,
 				showDispellableDebuff = true,
-				onlyMatchSpellID = false,
+				onlyMatchSpellID = true,
 				fontSize = 10,
-				font = "Homespun",
-				fontOutline = "MONOCHROMEOUTLINE",
+				font = "PT Sans Narrow",
+				fontOutline = "OUTLINE",
 				size = 26,
 				xOffset = 0,
 				yOffset = 0,
@@ -4721,7 +4721,7 @@ P.unitframe = {
 				colorOverride = "USE_DEFAULT",
 				name = {
 					position = "CENTER",
-					text_format = "[namecolor][name:medium]",
+					text_format = "[classcolor][name:medium]",
 					yOffset = 0,
 					xOffset = 0,
 					attachTextTo = "Frame"
@@ -4789,10 +4789,10 @@ for _, unit in next, {"player", "target", "focus", "pet", "boss", "arena", "part
 		db.displayTarget = false
 		db.displayTargetClass = true
 	elseif unit == "arena" or unit == "party" then
-		db.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
+		db.positionsGroup = {anchorPoint = "BOTTOM", xOffset = 0, yOffset = 0}
 	end
 end
-P.unitframe.units.boss.castbar.positionsGroup = {anchorPoint = "BOTTOMLEFT", xOffset = 0, yOffset = 0}
+P.unitframe.units.boss.castbar.positionsGroup = {anchorPoint = "BOTTOM", xOffset = 0, yOffset = 0}
 
 for _, unit in next, {"party", "raid", "raid40", "raidpet"} do
 	for i, classTag in next, {"DEATHKNIGHT", "DRUID", "HUNTER", "MAGE", "PALADIN", "PRIEST", "ROGUE", "SHAMAN", "WARLOCK", "WARRIOR"} do
@@ -4811,16 +4811,16 @@ for _, db in next, P.unitframe.units do
 		local auras = db[auraType]
 		if auras then
 			auras.countPosition = "BOTTOMRIGHT"
-			auras.countXOffset = 1
-			auras.countYOffset = 1
+			auras.countXOffset = 0
+			auras.countYOffset = 2
 			auras.desaturate = true
-			auras.stackAuras = false
-			auras.growthX = "AUTO"
-			auras.growthY = "AUTO"
-			auras.spacing = 0
+			auras.stackAuras = true
+			auras.growthX = "RIGHT"
+			auras.growthY = "UP"
+			auras.spacing = 1
 			auras.tooltipAnchorType = "ANCHOR_BOTTOMRIGHT"
-			auras.tooltipAnchorX = 0
-			auras.tooltipAnchorY = 0
+			auras.tooltipAnchorX = 5
+			auras.tooltipAnchorY = -5
 			auras.strataAndLevel = {
 				useCustomStrata = false,
 				frameStrata = "LOW",
@@ -4841,6 +4841,12 @@ for _, db in next, P.unitframe.units do
 		end
 	end
 end
+
+for _, unit in next, {"target", "targettarget", "targettargettarget", "focus", "focustarget", "pet", "pettarget", "tank", "assist"} do
+	P.unitframe.units[unit].debuffs.growthX = "LEFT"
+end
+P.unitframe.units.target.buffs.growthX = "LEFT"
+P.unitframe.units.arena.debuffs.desaturate = false
 
 --Cooldown
 P.cooldown = {
@@ -5199,7 +5205,7 @@ for unit, db in next, P.unitframe.units do
 	end
 
 	if unit == "pet" or unit == "raidpet" then
-		db.buffIndicator.petSpecific = unit == "pet"
+		db.buffIndicator.petSpecific = false
 	end
 
 	if unit == "player" or unit == "target" or unit == "focus" or unit == "pet" or unit == "boss" or unit == "party" or unit == "raid" or unit == "raid40" or unit == "raidpet" or unit == "tank" or unit == "assist" then
@@ -5215,7 +5221,7 @@ for unit, db in next, P.unitframe.units do
 	end
 
 	if unit == "tank" or unit == "assist" then
-		db.growthY = "DOWN"
+		db.growthY = "UP"
 		db.verticalSpacing = 7
 		db.customTexts = {}
 		db.health = {
@@ -5264,7 +5270,7 @@ for unit, db in next, P.unitframe.units do
 	end
 
 	if not db.healPrediction then
-		db.healPrediction = { enable = false }
+		db.healPrediction = { enable = unit == "focustarget" or unit == "pettarget" }
 	end
 
 	db.healPrediction.anchorPoint = "BOTTOM"
