@@ -5,4 +5,4 @@
 ## Interface: 30300
 ## X-oUF: ElvUF
 
-Libs.xml
+Game\load_wrath.xml

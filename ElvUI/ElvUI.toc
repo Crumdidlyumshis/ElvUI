@@ -8,4 +8,4 @@
 ## RequiredDeps: ElvUI_Libraries
 ## Interface: 30300
 
-Core\Load.xml
+Game\load_wrath.xml

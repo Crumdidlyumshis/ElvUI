@@ -148,6 +148,7 @@ globals = {
 	-- Tag functions (added by oUF)
 	"Abbrev",
 	"GetClassPower",
+	"GetQuestData",
 	"GetTitleNPC",
 	"NameHealthColor",
 	"_COLORS",

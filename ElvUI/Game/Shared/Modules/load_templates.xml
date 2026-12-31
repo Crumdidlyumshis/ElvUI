@@ -1,0 +1,39 @@
+<Ui xmlns='http://www.blizzard.com/wow/ui/'>
+	<!-- unitframe templates -->
+	<Button name='ELVUI_UNITTARGET' inherits='SecureUnitButtonTemplate' virtual='true'>
+		<Frames>
+			<Button name='$parentTarget' inherits='SecureUnitButtonTemplate'>
+				<Attributes>
+					<Attribute name='unitsuffix' type='string' value='target'/>
+					<Attribute name='useparent-unit' type='boolean' value='true'/>
+					<Attribute name='type1' type='string' value='target'/>
+					<Attribute name='initial-unitWatch' type='boolean' value='true'/>
+				</Attributes>
+			</Button>
+		</Frames>
+	</Button>
+
+	<Button name='ELVUI_UNITPET' inherits='SecureUnitButtonTemplate' virtual='true'>
+		<Frames>
+			<Button name='$parentPet' inherits='SecureUnitButtonTemplate'>
+				<Attributes>
+					<Attribute name='unitsuffix' type='string' value='pet'/>
+					<Attribute name='useparent-unit' type='boolean' value='true'/>
+					<Attribute name='type1' type='string' value='target'/>
+					<Attribute name='initial-unitWatch' type='boolean' value='true'/>
+				</Attributes>
+			</Button>
+		</Frames>
+	</Button>
+
+	<!-- Remove the scripts added from GameDialogMixin -->
+	<Frame name='ElvUIStaticPopupTemplate' inherits='StaticPopupTemplate' toplevel='true' enableKeyboard='true' enableMouse='true' hyperlinksEnabled='true' virtual='true'>
+		<Scripts>
+			<OnUpdate></OnUpdate>
+			<OnEvent></OnEvent>
+			<OnShow></OnShow>
+			<OnHide></OnHide>
+			<OnLoad></OnLoad>
+		</Scripts>
+	</Frame>
+</Ui>
