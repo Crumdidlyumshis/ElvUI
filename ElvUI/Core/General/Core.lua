@@ -255,6 +255,12 @@ function E:VerifyColorTable(data)
 	if data.g > 1 or data.g < 0 then data.g = 1 end
 	if data.b > 1 or data.b < 0 then data.b = 1 end
 	if data.a and (data.a > 1 or data.a < 0) then data.a = 1 end
+
+	return data
+end
+
+function E:NewColorTable(r, g, b, a)
+	return E:VerifyColorTable({ r = r, g = g, b = b, a = a })
 end
 
 function E:UpdateColorTable(data)

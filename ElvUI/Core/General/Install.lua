@@ -8,7 +8,6 @@ local S = E:GetModule('Skins')
 local _G = _G
 local next = next
 local unpack = unpack
-local format = format
 local strsub = strsub
 local tinsert = tinsert
 
@@ -37,11 +36,6 @@ local GUILD_EVENT_LOG = GUILD_EVENT_LOG
 
 local CURRENT_PAGE = 0
 local MAX_PAGE = 9
-
-local PLAYER_NAME = format("%s-%s", E.myname, E:ShortenRealm(E.myrealm))
-local ELV_TOONS = {
-	-- ["CharacterName-Server"] = true, -- Example
-}
 
 local function ToggleChatColorNamesByClassGroup(checked, group)
 	local info = _G.ChatTypeGroup[group]
@@ -127,10 +121,6 @@ function E:SetupChat(noDisplayMsg)
 		_G.LeftChatToggleButton:Click()
 	end
 
-	if ELV_TOONS[PLAYER_NAME] then
-		E:SetCVar('scriptErrors', 1)
-	end
-
 	if _G.InstallStepComplete and not noDisplayMsg then
 		_G.InstallStepComplete.message = L["Chat Set"]
 		_G.InstallStepComplete:Show()
@@ -141,10 +131,6 @@ function E:SetupCVars(noDisplayMsg)
 	E:SetCVar('mapQuestDifficulty', 1)
 	E:SetCVar('ShowClassColorInNameplate', 1)
 	E:SetCVar('screenshotQuality', 10)
-	E:SetCVar('chatMouseScroll', 1)
-	E:SetCVar('chatStyle', 'classic')
-	E:SetCVar('wholeChatWindowClickable', 0)
-	E:SetCVar('ConversationMode', 'inline')
 	E:SetCVar('showTutorials', 0)
 	E:SetCVar('showNewbieTips', 0)
 	E:SetCVar('showLootSpam', 1)
@@ -160,6 +146,7 @@ function E:SetupCVars(noDisplayMsg)
 	if E.private.chat.enable then
 		E:SetCVar('chatMouseScroll', 1)
 		E:SetCVar('chatStyle', 'classic')
+		E:SetCVar('ConversationMode', 'inline')
 		E:SetCVar('wholeChatWindowClickable', 0)
 	end
 
@@ -169,10 +156,6 @@ function E:SetupCVars(noDisplayMsg)
 	end
 end
 
-function E:GetColor(r, g, b, a)
-	return { r = r, b = b, g = g, a = a }
-end
-
 function E:SetupTheme(theme, noDisplayMsg)
 	E.private.theme = theme
 
@@ -180,43 +163,43 @@ function E:SetupTheme(theme, noDisplayMsg)
 
 	--Set colors
 	if theme == 'classic' then
-		E.db.general.bordercolor = (E.PixelMode and E:GetColor(0, 0, 0) or E:GetColor(.31, .31, .31))
-		E.db.general.backdropcolor = E:GetColor(.1, .1, .1)
-		E.db.general.backdropfadecolor = E:GetColor(0.13, 0.13, 0.13, 0.69)
-		E.db.unitframe.colors.borderColor = (E.PixelMode and E:GetColor(0, 0, 0) or E:GetColor(.31, .31, .31))
+		E.db.general.bordercolor = (E.PixelMode and E:NewColorTable(0, 0, 0, 1) or E:NewColorTable(0.31, 0.31, 0.31, 1))
+		E.db.general.backdropcolor = E:NewColorTable(0.1, 0.1, 0.1, 1)
+		E.db.general.backdropfadecolor = E:NewColorTable(0.13, 0.13, 0.13, 0.69)
+		E.db.unitframe.colors.borderColor = (E.PixelMode and E:NewColorTable(0, 0, 0, 1) or E:NewColorTable(0.31, 0.31, 0.31, 1))
 		E.db.unitframe.colors.healthclass = false
-		E.db.unitframe.colors.health = E:GetColor(.31, .31, .31)
-		E.db.unitframe.colors.auraBarBuff = E:GetColor(.31, .31, .31)
-		E.db.unitframe.colors.castColor = E:GetColor(.31, .31, .31)
+		E.db.unitframe.colors.health = E:NewColorTable(0.31, 0.31, 0.31, 1)
+		E.db.unitframe.colors.auraBarBuff = E:NewColorTable(0.31, 0.31, 0.31, 1)
+		E.db.unitframe.colors.castColor = E:NewColorTable(0.31, 0.31, 0.31, 1)
 		E.db.unitframe.colors.castClassColor = false
-		E.db.chat.tabSelectorColor = {r = 0.09, g = 0.51, b = 0.82}
+		E.db.chat.tabSelectorColor = E:NewColorTable(0.09, 0.51, 0.82, 1)
 	elseif theme == 'class' then
-		E.db.general.bordercolor = (E.PixelMode and E:GetColor(0, 0, 0) or E:GetColor(.31, .31, .31))
-		E.db.general.backdropcolor = E:GetColor(.1, .1, .1)
-		E.db.general.backdropfadecolor = E:GetColor(.06, .06, .06, .8)
-		E.db.unitframe.colors.borderColor = (E.PixelMode and E:GetColor(0, 0, 0) or E:GetColor(.31, .31, .31))
-		E.db.unitframe.colors.auraBarBuff = E:GetColor(classColor.r, classColor.g, classColor.b)
+		E.db.general.bordercolor = (E.PixelMode and E:NewColorTable(0, 0, 0, 1) or E:NewColorTable(0.31, 0.31, 0.31, 1))
+		E.db.general.backdropcolor = E:NewColorTable(0.1, 0.1, 0.1, 1)
+		E.db.general.backdropfadecolor = E:NewColorTable(0.06, 0.06, 0.06, 0.8)
+		E.db.unitframe.colors.borderColor = (E.PixelMode and E:NewColorTable(0, 0, 0, 1) or E:NewColorTable(0.31, 0.31, 0.31, 1))
+		E.db.unitframe.colors.auraBarBuff = E:NewColorTable(classColor.r, classColor.g, classColor.b)
 		E.db.unitframe.colors.healthclass = true
 		E.db.unitframe.colors.castClassColor = true
-		E.db.chat.tabSelectorColor = E:GetColor(classColor.r, classColor.g, classColor.b)
+		E.db.chat.tabSelectorColor = E:NewColorTable(classColor.r, classColor.g, classColor.b)
 	else
-		E.db.general.bordercolor = (E.PixelMode and E:GetColor(0, 0, 0) or E:GetColor(.1, .1, .1))
-		E.db.general.backdropcolor = E:GetColor(.1, .1, .1)
-		E.db.general.backdropfadecolor = E:GetColor(.054, .054, .054, .8)
-		E.db.unitframe.colors.borderColor = (E.PixelMode and E:GetColor(0, 0, 0) or E:GetColor(.1, .1, .1))
-		E.db.unitframe.colors.auraBarBuff = E:GetColor(.1, .1, .1)
+		E.db.general.bordercolor = (E.PixelMode and E:NewColorTable(0, 0, 0, 1) or E:NewColorTable(0.1, 0.1, 0.1, 1))
+		E.db.general.backdropcolor = E:NewColorTable(0.1, 0.1, 0.1, 1)
+		E.db.general.backdropfadecolor = E:NewColorTable(0.054, 0.054, 0.054, 0.8)
+		E.db.unitframe.colors.borderColor = (E.PixelMode and E:NewColorTable(0, 0, 0, 1) or E:NewColorTable(0.1, 0.1, 0.1, 1))
+		E.db.unitframe.colors.auraBarBuff = E:NewColorTable(0.1, 0.1, 0.1, 1)
 		E.db.unitframe.colors.healthclass = false
-		E.db.unitframe.colors.health = E:GetColor(.1, .1, .1)
-		E.db.unitframe.colors.castColor = E:GetColor(.1, .1, .1)
+		E.db.unitframe.colors.health = E:NewColorTable(0.1, 0.1, 0.1, 1)
+		E.db.unitframe.colors.castColor = E:NewColorTable(0.1, 0.1, 0.1, 1)
 		E.db.unitframe.colors.castClassColor = false
-		E.db.chat.tabSelectorColor = {r = 0.09, g = 0.51, b = 0.82}
+		E.db.chat.tabSelectorColor = E:NewColorTable(0.09, 0.51, 0.82, 1)
 	end
 
 	--Value Color
 	if theme == 'class' then
-		E.db.general.valuecolor = E:GetColor(classColor.r, classColor.g, classColor.b)
+		E.db.general.valuecolor = E:NewColorTable(classColor.r, classColor.g, classColor.b)
 	else
-		E.db.general.valuecolor = E:GetColor(0.09, 0.52, 0.82)
+		E.db.general.valuecolor = E:NewColorTable(0.09, 0.52, 0.82, 1)
 	end
 
 	E:UpdateStart(true, true)
@@ -285,9 +268,9 @@ function E:LayoutAnniversary()
 	E.db.actionbar.cooldown.fonts.enable = true
 	E.db.actionbar.cooldown.fonts.font = 'Expressway'
 	E.db.actionbar.cooldown.fonts.fontSize = 16
-	E.db.actionbar.cooldown.hhmmColor = { r = 0.43137254901961, g = 0.43137254901961, b = 0.43137254901961 }
+	E.db.actionbar.cooldown.hhmmColor = E:NewColorTable(0.431, 0.431, 0.431, 1)
 	E.db.actionbar.cooldown.hoursColor.r = 0.4
-	E.db.actionbar.cooldown.mmssColor = { r = 0.56078431372549, g = 0.56078431372549, b = 0.56078431372549 }
+	E.db.actionbar.cooldown.mmssColor = E:NewColorTable(0.561, 0.561, 0.561, 1)
 	E.db.actionbar.cooldown.secondsColor.b = 0
 	E.db.actionbar.desaturateOnCooldown = true
 	E.db.actionbar.font = 'Expressway'
@@ -320,10 +303,10 @@ function E:LayoutAnniversary()
 	E.db.auras.colorDebuffs = false
 	E.db.auras.cooldown.expireIndicator.g = 0
 	E.db.auras.cooldown.expireIndicator.b = 0
-	E.db.auras.cooldown.hhmmColor = { r = 0.43137254901961, g = 0.43137254901961, b = 0.43137254901961 }
+	E.db.auras.cooldown.hhmmColor = E:NewColorTable(0.431, 0.431, 0.431, 1)
 	E.db.auras.cooldown.hoursIndicator.r = 0.4
-	E.db.auras.cooldown.minutesIndicator = { r = 0.80000007152557, g = 0.80000007152557, b = 0.80000007152557 }
-	E.db.auras.cooldown.mmssColor = { r = 0.56078431372549, g = 0.56078431372549, b = 0.56078431372549 }
+	E.db.auras.cooldown.minutesIndicator = E:NewColorTable(0.8, 0.8, 0.8, 1)
+	E.db.auras.cooldown.mmssColor = E:NewColorTable(0.561, 0.561, 0.561, 1)
 	E.db.auras.cooldown.override = true
 	E.db.auras.cooldown.secondsIndicator.b = 0
 	E.db.auras.cooldown.useIndicatorColor = true
@@ -356,9 +339,9 @@ function E:LayoutAnniversary()
 	E.db.bags.cooldown.fonts.enable = true
 	E.db.bags.cooldown.fonts.font = 'Expressway'
 	E.db.bags.cooldown.fonts.fontSize = 20
-	E.db.bags.cooldown.hhmmColor = { r = 0.43137254901961, g = 0.43137254901961, b = 0.43137254901961 }
+	E.db.bags.cooldown.hhmmColor = E:NewColorTable(0.431, 0.431, 0.431, 1)
 	E.db.bags.cooldown.hoursColor.r = 0.4
-	E.db.bags.cooldown.mmssColor = { r = 0.56078431372549, g = 0.56078431372549, b = 0.56078431372549 }
+	E.db.bags.cooldown.mmssColor = E:NewColorTable(0.561, 0.561, 0.561, 1)
 	E.db.bags.cooldown.override = true
 	E.db.bags.cooldown.secondsColor.b = 0
 	E.db.bags.countFont = 'Expressway'
@@ -371,7 +354,6 @@ function E:LayoutAnniversary()
 	E.db.bags.junkDesaturate = true
 	E.db.bags.junkIcon = true
 	E.db.bags.moneyFormat = 'CONDENSED'
-	E.db.bags.scrapIcon = true
 	E.db.bags.showBindType = true
 	E.db.bags.sortInverted = false
 	E.db.bags.split.bag5 = true
@@ -380,14 +362,14 @@ function E:LayoutAnniversary()
 	E.db.bags.vendorGrays.enable = true
 	E.db.chat.chatHistory = false
 	E.db.chat.copyChatLines = true
-	E.db.chat.customTimeColor = { r = 0.60784316062927, g = 0.60000002384186, b = 0.59607845544815 }
+	E.db.chat.customTimeColor = E:NewColorTable(0.608, 0.6, 0.596, 1)
 	E.db.chat.editBoxPosition = 'ABOVE_CHAT_INSIDE'
 	E.db.chat.fadeTabsNoBackdrop = false
 	E.db.chat.font = 'Expressway'
 	E.db.chat.fontSize = 11
 	E.db.chat.hideChatToggles = true
 	E.db.chat.numScrollMessages = 1
-	E.db.chat.panelColor = { r = 0.05882353335619, g = 0.05882353335619, b = 0.05882353335619, a = 0.80000001192093 }
+	E.db.chat.panelColor = E:NewColorTable(0.059, 0.059, 0.059, 0.8)
 	E.db.chat.panelHeight = 204
 	E.db.chat.panelHeightRight = 227
 	E.db.chat.panelTabBackdrop = true
@@ -398,11 +380,9 @@ function E:LayoutAnniversary()
 	E.db.chat.tabFont = 'Expressway'
 	E.db.chat.tabFontOutline = 'OUTLINE'
 	E.db.chat.tabSelector = 'BOX1'
-	E.db.chat.tabSelectorColor = { r = 0.09, g = 0.51, b = 0.82 }
+	E.db.chat.tabSelectorColor = E:NewColorTable(0.09, 0.51, 0.82, 1)
 	E.db.chat.timeStampFormat = "%I:%M %p "
 	E.db.chat.timeStampLocalTime = true
-	E.db.chat.useBTagName = true
-	E.db.cooldown.hideBlizzard = true
 	E.db.databars.experience.font = 'Expressway'
 	E.db.databars.experience.height = 12
 	E.db.databars.experience.width = 317
@@ -422,6 +402,30 @@ function E:LayoutAnniversary()
 	E.db.datatexts.panels.LeftChatDataPanel[1] = 'Friends'
 	E.db.datatexts.panels.LeftChatDataPanel[2] = 'Guild'
 	E.db.datatexts.panels.LeftChatDataPanel[3] = 'System'
+
+	do
+		if not E.global.datatexts.customPanels.Coords then
+			E.global.datatexts.customPanels.Coords = E:CopyTable({}, G.datatexts.newPanelInfo)
+		end
+
+		E.global.datatexts.customPanels.Coords.backdrop = false
+		E.global.datatexts.customPanels.Coords.frameLevel = 24
+		E.global.datatexts.customPanels.Coords.frameStrata = 'MEDIUM'
+		E.global.datatexts.customPanels.Coords.name = 'Coords'
+		E.global.datatexts.customPanels.Coords.numPoints = 1
+		E.global.datatexts.customPanels.Coords.width = 86
+
+		if not E.db.datatexts.panels.Coords then
+			E.db.datatexts.panels.Coords = {}
+		end
+
+		E.db.datatexts.panels.Coords[1] = 'Coords'
+		E.db.datatexts.panels.Coords.battleground = false
+		E.db.datatexts.panels.Coords.enable = true
+
+		DT:BuildPanelFrame('Coords')
+	end
+
 	E.db.datatexts.panels.LeftChatDataPanel.battleground = false
 	E.db.datatexts.panels.MinimapPanel[1] = 'DurabilityItemLevel'
 	E.db.datatexts.panels.MinimapPanel[2] = 'Gold'
@@ -434,7 +438,7 @@ function E:LayoutAnniversary()
 	E.db.datatexts.panels.RightChatDataPanel[3] = ''
 	E.db.datatexts.wordWrap = true
 	E.db.general.autoRepair = 'PLAYER'
-	E.db.general.backdropfadecolor = { r = 0.13, g = 0.13, b = 0.13, a = 0.69 }
+	E.db.general.backdropfadecolor = E:NewColorTable(0.13, 0.13, 0.13, 0.69)
 	E.db.general.bottomPanel = false
 	E.db.general.font = 'Expressway'
 	E.db.general.fontSize = 11
@@ -458,15 +462,17 @@ function E:LayoutAnniversary()
 	E.db.general.minimap.size = 226
 	E.db.general.objectiveFrameHeight = 750
 	E.db.general.resurrectSound = true
-	E.db.general.talkingHeadFrameScale = 1
 	E.db.general.totems.growthDirection = 'HORIZONTAL'
 	E.db.general.totems.size = 36
 	E.db.general.vehicleSeatIndicatorSize = 76
-	E.db.nameplates.colors.reactions.bad = { r = 0.78039222955704, g = 0.25098040699959, b = 0.25098040699959 }
-	E.db.nameplates.colors.threat.badColor = { r = 0.78039222955704, g = 0.25098040699959, b = 0.25098040699959 }
-	E.db.nameplates.colors.threat.goodColor = { r = 0.29019609093666, g = 0.678431391716, b = 0.30196079611778 }
+	E.db.nameplates.colors.reactions.bad = E:NewColorTable(0.78, 0.251, 0.251, 1)
+	E.db.nameplates.colors.threat.badColor = E:NewColorTable(0.78, 0.251, 0.251, 1)
+	E.db.nameplates.colors.threat.goodColor = E:NewColorTable(0.29, 0.678, 0.302, 1)
 	E.db.nameplates.cooldown.fonts.enable = true
 	E.db.nameplates.cooldown.fonts.fontSize = 12
+	E.db.nameplates.enviromentConditions.enemyEnabled = true
+	E.db.nameplates.enviromentConditions.friendlyEnabled = true
+	E.db.nameplates.enviromentConditions.stackingEnabled = true
 	E.db.nameplates.units.ENEMY_NPC.buffs.height = 19
 	E.db.nameplates.units.ENEMY_NPC.buffs.keepSizeRatio = false
 	E.db.nameplates.units.ENEMY_NPC.buffs.numAuras = 4
@@ -492,6 +498,9 @@ function E:LayoutAnniversary()
 	E.db.nameplates.units.ENEMY_NPC.health.text.yOffset = -9
 	E.db.nameplates.units.ENEMY_NPC.level.yOffset = -9
 	E.db.nameplates.units.ENEMY_NPC.name.yOffset = -9
+	E.db.nameplates.units.ENEMY_PLAYER.auras.anchorPoint = 'LEFT'
+	E.db.nameplates.units.ENEMY_PLAYER.auras.xOffset = -4
+	E.db.nameplates.units.ENEMY_PLAYER.auras.yOffset = 1
 	E.db.nameplates.units.ENEMY_PLAYER.buffs.height = 19
 	E.db.nameplates.units.ENEMY_PLAYER.buffs.keepSizeRatio = false
 	E.db.nameplates.units.ENEMY_PLAYER.buffs.maxDuration = 0
@@ -521,10 +530,18 @@ function E:LayoutAnniversary()
 	E.db.nameplates.units.ENEMY_PLAYER.level.format = '[difficultycolor][level][shortclassification]'
 	E.db.nameplates.units.ENEMY_PLAYER.level.yOffset = -9
 	E.db.nameplates.units.ENEMY_PLAYER.markHealers = false
-	E.db.nameplates.units.ENEMY_PLAYER.markTanks = false
 	E.db.nameplates.units.ENEMY_PLAYER.name.fontSize = 12
-	E.db.nameplates.units.ENEMY_PLAYER.name.format = '[spec:icon] [name]'
+	E.db.nameplates.units.ENEMY_PLAYER.name.format = '[name]'
 	E.db.nameplates.units.ENEMY_PLAYER.name.yOffset = -9
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.position = 'LEFT'
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.xOffset = -3
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.yOffset = 4
+	E.db.nameplates.units.ENEMY_PLAYER.title.format = '[npctitle]'
+	E.db.nameplates.units.FRIENDLY_NPC.title.enable = true
+	E.db.nameplates.units.FRIENDLY_NPC.title.format = '[npctitle:brackets]'
+	E.db.nameplates.units.FRIENDLY_PLAYER.auras.anchorPoint = 'LEFT'
+	E.db.nameplates.units.FRIENDLY_PLAYER.auras.xOffset = -4
+	E.db.nameplates.units.FRIENDLY_PLAYER.auras.yOffset = 1
 	E.db.nameplates.units.FRIENDLY_PLAYER.buffs.height = 19
 	E.db.nameplates.units.FRIENDLY_PLAYER.buffs.keepSizeRatio = false
 	E.db.nameplates.units.FRIENDLY_PLAYER.buffs.numAuras = 4
@@ -554,10 +571,17 @@ function E:LayoutAnniversary()
 	E.db.nameplates.units.FRIENDLY_PLAYER.level.format = '[difficultycolor][level][shortclassification]'
 	E.db.nameplates.units.FRIENDLY_PLAYER.level.yOffset = -9
 	E.db.nameplates.units.FRIENDLY_PLAYER.markHealers = false
-	E.db.nameplates.units.FRIENDLY_PLAYER.markTanks = false
 	E.db.nameplates.units.FRIENDLY_PLAYER.name.fontSize = 12
-	E.db.nameplates.units.FRIENDLY_PLAYER.name.format = '[spec:icon] [name]'
+	E.db.nameplates.units.FRIENDLY_PLAYER.name.format = '[name]'
 	E.db.nameplates.units.FRIENDLY_PLAYER.name.yOffset = -9
+	E.db.nameplates.units.FRIENDLY_PLAYER.portrait.position = 'LEFT'
+	E.db.nameplates.units.FRIENDLY_PLAYER.portrait.xOffset = -3
+	E.db.nameplates.units.FRIENDLY_PLAYER.portrait.yOffset = 4
+	E.db.nameplates.units.FRIENDLY_PLAYER.title.format = '[npctitle]'
+	E.db.nameplates.units.TARGET.classpower.enable = true
+	E.db.nameplates.units.TARGET.classpower.height = 6
+	E.db.nameplates.units.TARGET.classpower.width = 112
+	E.db.nameplates.units.TARGET.classpower.yOffset = 90
 	E.db.tooltip.cursorAnchorType = 'ANCHOR_CURSOR_LEFT'
 	E.db.tooltip.cursorAnchorX = 128
 	E.db.tooltip.cursorAnchorY = 30
@@ -571,6 +595,8 @@ function E:LayoutAnniversary()
 	E.db.tooltip.showElvUIUsers = true
 	E.db.tooltip.smallTextFontSize = 11
 	E.db.tooltip.textFontSize = 11
+	E.db.tooltip.yOffset = 10
+	E.db.tooltip.anchorToBags = 'TOPLEFT'
 	E.db.unitframe.colors.frameGlow.mouseoverGlow.texture = 'ElvUI Norm'
 	E.db.unitframe.cooldown.fonts.enable = true
 	E.db.unitframe.cooldown.fonts.fontSize = 12
@@ -611,7 +637,6 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.arena.power.height = 8
 	E.db.unitframe.units.arena.power.text_format = ""
 	E.db.unitframe.units.arena.power.yOffset = -36
-	E.db.unitframe.units.arena.pvpSpecIcon = false
 	E.db.unitframe.units.arena.pvpTrinket.size = 32
 	E.db.unitframe.units.arena.pvpTrinket.xOffset = 7
 	E.db.unitframe.units.arena.spacing = 15
@@ -629,6 +654,7 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.boss.castbar.iconPosition = 'RIGHT'
 	E.db.unitframe.units.boss.castbar.iconSize = 32
 	E.db.unitframe.units.boss.castbar.iconXOffset = 7
+	E.db.unitframe.units.boss.castbar.positionsGroup.yOffset = -2
 	E.db.unitframe.units.boss.castbar.width = 144
 	E.db.unitframe.units.boss.debuffs.desaturate = false
 	E.db.unitframe.units.boss.debuffs.height = 16
@@ -637,6 +663,7 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.boss.debuffs.sizeOverride = 33
 	E.db.unitframe.units.boss.debuffs.xOffset = -1
 	E.db.unitframe.units.boss.debuffs.yOffset = -10
+	E.db.unitframe.units.boss.healPrediction.enable = true
 	E.db.unitframe.units.boss.health.attachTextTo = 'InfoPanel'
 	E.db.unitframe.units.boss.health.position = 'RIGHT'
 	E.db.unitframe.units.boss.health.text_format = '[healthcolor][health:percent]'
@@ -694,7 +721,6 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.party.name.text_format = '[status:icon][classcolor][name:medium] [difficultycolor][smartlevel]'
 	E.db.unitframe.units.party.name.xOffset = 16
 	E.db.unitframe.units.party.name.yOffset = -2
-	E.db.unitframe.units.party.portrait.camDistanceScale = 0.45
 	E.db.unitframe.units.party.portrait.overlay = true
 	E.db.unitframe.units.party.portrait.overlayAlpha = 0.64
 	E.db.unitframe.units.party.portrait.width = 39
@@ -735,7 +761,7 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.player.castbar.height = 8
 	E.db.unitframe.units.player.castbar.iconAttached = false
 	E.db.unitframe.units.player.castbar.smoothbars = true
-	E.db.unitframe.units.player.castbar.textColor = { r = 0.83921575546265, g = 0.74901962280273, b = 0.65098041296005 }
+	E.db.unitframe.units.player.castbar.textColor = E:NewColorTable(0.839, 0.749, 0.651, 1)
 	E.db.unitframe.units.player.castbar.width = 231
 	E.db.unitframe.units.player.castbar.xOffsetText = 2
 	E.db.unitframe.units.player.castbar.xOffsetTime = -2
@@ -757,7 +783,6 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.player.infoPanel.height = 16
 	E.db.unitframe.units.player.infoPanel.transparent = true
 	E.db.unitframe.units.player.name.attachTextTo = 'InfoPanel'
-	E.db.unitframe.units.player.portrait.camDistanceScale = 0.83
 	E.db.unitframe.units.player.power.height = 8
 	E.db.unitframe.units.player.power.position = 'BOTTOMRIGHT'
 	E.db.unitframe.units.player.power.text_format = '[powercolor][power:percent]'
@@ -770,19 +795,10 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.raid.numGroups = 8
 	E.db.unitframe.units.raid.raidicon.attachTo = 'TOPRIGHT'
 	E.db.unitframe.units.raid.verticalSpacing = 4
-	E.db.unitframe.units.raid.visibility = '[@raid11,exists] show;hide'
+	E.db.unitframe.units.raid.visibility = '[@raid6,exists] show;hide'
 	E.db.unitframe.units.raid.width = 83
 	E.db.unitframe.units.raid.health.text_format = '[healthcolor][perhp]'
-	E.db.unitframe.units.raid40.growthDirection = 'RIGHT_UP'
-	E.db.unitframe.units.raid40.height = 39
-	E.db.unitframe.units.raid40.horizontalSpacing = 4
-	E.db.unitframe.units.raid40.name.position = 'TOP'
-	E.db.unitframe.units.raid40.numGroups = 8
-	E.db.unitframe.units.raid40.raidicon.attachTo = 'TOPRIGHT'
-	E.db.unitframe.units.raid40.verticalSpacing = 4
-	E.db.unitframe.units.raid40.visibility = '[@raid26,exists] show;hide'
-	E.db.unitframe.units.raid40.width = 83
-	E.db.unitframe.units.raid40.health.text_format = '[healthcolor][perhp]'
+	E.db.unitframe.units.raid40.enable = false
 	E.db.unitframe.units.target.aurabar.height = 16
 	E.db.unitframe.units.target.aurabar.spacing = 3
 	E.db.unitframe.units.target.buffs.anchorPoint = 'TOPLEFT'
@@ -796,7 +812,7 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.target.castbar.iconPosition = 'RIGHT'
 	E.db.unitframe.units.target.castbar.iconXOffset = 10
 	E.db.unitframe.units.target.castbar.smoothbars = true
-	E.db.unitframe.units.target.castbar.textColor = { r = 0.83921575546265, g = 0.74901962280273, b = 0.65098041296005 }
+	E.db.unitframe.units.target.castbar.textColor = E:NewColorTable(0.839, 0.749, 0.651, 1)
 	E.db.unitframe.units.target.castbar.width = 231
 	E.db.unitframe.units.target.castbar.xOffsetText = 2
 	E.db.unitframe.units.target.castbar.xOffsetTime = -2
@@ -819,7 +835,6 @@ function E:LayoutAnniversary()
 	E.db.unitframe.units.target.name.attachTextTo = 'InfoPanel'
 	E.db.unitframe.units.target.name.text_format = '[classcolor][name]'
 	E.db.unitframe.units.target.orientation = 'LEFT'
-	E.db.unitframe.units.target.portrait.camDistanceScale = 0.83
 	E.db.unitframe.units.target.power.height = 8
 	E.db.unitframe.units.target.power.position = 'BOTTOMLEFT'
 	E.db.unitframe.units.target.power.text_format = '[powercolor][power:percent]'
@@ -834,7 +849,6 @@ function E:LayoutAnniversary()
 
 	--Private
 	E.private.bags.bagBar = true
-	E.private.bags.enable = false
 	E.private.general.chatBubbleName = true
 
 	--Style Filters
@@ -843,192 +857,181 @@ function E:LayoutAnniversary()
 end
 
 function E:LayoutNormal()
-		--ActionBars
-		E.db.actionbar.bar1.buttons = 8
-		E.db.actionbar.bar1.buttonSize = 50
-		E.db.actionbar.bar1.buttonSpacing = 1
-		E.db.actionbar.bar2.buttons = 9
-		E.db.actionbar.bar2.buttonSize = 38
-		E.db.actionbar.bar2.buttonSpacing = 1
-		E.db.actionbar.bar2.enabled = true
-		E.db.actionbar.bar2.visibility = '[vehicleui] hide; show'
-		E.db.actionbar.bar3.buttons = 8
-		E.db.actionbar.bar3.buttonSize = 50
-		E.db.actionbar.bar3.buttonSpacing = 1
-		E.db.actionbar.bar3.buttonsPerRow = 10
-		E.db.actionbar.bar3.visibility = '[vehicleui] hide; show'
-		E.db.actionbar.bar4.enabled = false
-		E.db.actionbar.bar4.visibility = '[vehicleui] hide; show'
-		E.db.actionbar.bar5.enabled = false
-		E.db.actionbar.bar5.visibility = '[vehicleui] hide; show'
-		E.db.actionbar.bar6.visibility = '[vehicleui] hide; show'
-		--Auras
-		E.db.auras.buffs.countFontSize = 10
-		E.db.auras.buffs.size = 40
-		E.db.auras.debuffs.countFontSize = 10
-		E.db.auras.debuffs.size = 40
-		--Bags
-		E.db.bags.bagSize = 42
-		E.db.bags.bagWidth = 474
-		E.db.bags.bankSize = 42
-		E.db.bags.bankWidth = 474
-		E.db.bags.itemLevelCustomColorEnable = true
-		E.db.bags.split.bag1 = true
-		E.db.bags.split.bag2 = true
-		E.db.bags.split.bag3 = true
-		E.db.bags.split.bag4 = true
-		E.db.bags.split.bagSpacing = 7
-		E.db.bags.split.player = true
-		--Chat
-		E.db.chat.fontSize = 10
-		E.db.chat.separateSizes = false
-		E.db.chat.panelHeight = 236
-		E.db.chat.panelWidth = 472
-		E.db.chat.tabFontSize = 12
-		E.db.chat.copyChatLines = true
-		--DataTexts
-		E.db.datatexts.panels.LeftChatDataPanel[3] = 'Mail'
-		--DataBars
-		E.db.databars.threat.height = 24
-		E.db.databars.threat.width = 472
-		--General
-		E.db.general.minimap.size = 220
-		E.db.general.objectiveFrameHeight = 400
-		E.db.general.totems.growthDirection = 'HORIZONTAL'
-		E.db.general.totems.size = 50
-		E.db.general.totems.spacing = 8
-		E.db.general.autoTrackReputation = true
-			--temp
-			E.db.general.watchFrameHeight = 400
-		--Nameplates
-		E.db.nameplates.colors.castNoInterruptColor = {r = 0.78, g=0.25, b=0.25}
-		E.db.nameplates.colors.reactions.good = {r = 0.30, g=0.67, b=0.29}
-		E.db.nameplates.colors.reactions.neutral = {r = 0.85, g=0.76, b=0.36}
-		-- E.db.nameplates.colors.selection[0] = {r = 0.78, g=0.25, b=0.25}
-		-- E.db.nameplates.colors.selection[2] = {r = 0.85, g=0.76, b=0.36}
-		-- E.db.nameplates.colors.selection[3] = {r = 0.29, g=0.67, b=0.30}
-		E.db.nameplates.colors.threat.badColor = {r = 0.78, g=0.25, b=0.25}
-		E.db.nameplates.colors.threat.goodColor = {r = 0.29, g=0.67, b=0.30}
-		E.db.nameplates.colors.threat.goodTransition = {r = 0.85, g=0.76, b=0.36}
-		E.db.nameplates.units.ENEMY_NPC.health.text.format = ''
-		E.db.nameplates.units.ENEMY_PLAYER.health.text.format = ''
-		-- E.db.nameplates.units.ENEMY_PLAYER.portrait.classicon = false
-		-- E.db.nameplates.units.ENEMY_PLAYER.portrait.enable = true
-		-- E.db.nameplates.units.ENEMY_PLAYER.portrait.position = 'LEFT'
-		-- E.db.nameplates.units.ENEMY_PLAYER.portrait.xOffset = 0
-		-- E.db.nameplates.units.ENEMY_PLAYER.portrait.yOffset = 0
-		--UnitFrames
-		for _, unit in pairs(E.db.unitframe.units) do
-			if unit.health then unit.health.smoothbars = true end
-			if unit.power then unit.power.smoothbars = true end
-		end
-		E.db.unitframe.thinBorders = true
-		--Player
-		E.db.unitframe.units.player.aurabar.height = 26
-		E.db.unitframe.units.player.buffs.perrow = 7
-		E.db.unitframe.units.player.castbar.height = 40
-		E.db.unitframe.units.player.castbar.overlayOnFrame = 'None'
-		E.db.unitframe.units.player.castbar.width = 405
-		E.db.unitframe.units.player.classbar.height = 14
-		E.db.unitframe.units.player.debuffs.perrow = 7
-		E.db.unitframe.units.player.disableMouseoverGlow = true
-		E.db.unitframe.units.player.health.attachTextTo = 'InfoPanel'
-		E.db.unitframe.units.player.height = 82
-		E.db.unitframe.units.player.infoPanel.enable = true
-		E.db.unitframe.units.player.power.attachTextTo = 'InfoPanel'
-		E.db.unitframe.units.player.power.height = 22
-		--Target
-		E.db.unitframe.units.target.aurabar.height = 26
-		E.db.unitframe.units.target.buffs.anchorPoint = 'TOPLEFT'
-		E.db.unitframe.units.target.buffs.growthX = 'RIGHT'
-		E.db.unitframe.units.target.buffs.perrow = 7
-		E.db.unitframe.units.target.castbar.height = 40
-		E.db.unitframe.units.target.castbar.overlayOnFrame = 'None'
-		E.db.unitframe.units.target.castbar.width = 405
-		E.db.unitframe.units.target.debuffs.anchorPoint = 'TOPLEFT'
-		E.db.unitframe.units.target.debuffs.attachTo = 'FRAME'
-		E.db.unitframe.units.target.debuffs.enable = false
-		E.db.unitframe.units.target.debuffs.maxDuration = 0
-		E.db.unitframe.units.target.debuffs.perrow = 7
-		E.db.unitframe.units.target.disableMouseoverGlow = true
-		E.db.unitframe.units.target.healPrediction.showOverAbsorbs = false
-		E.db.unitframe.units.target.health.attachTextTo = 'InfoPanel'
-		E.db.unitframe.units.target.height = 82
-		E.db.unitframe.units.target.infoPanel.enable = true
-		E.db.unitframe.units.target.name.attachTextTo = 'InfoPanel'
-		E.db.unitframe.units.target.orientation = 'LEFT'
-		E.db.unitframe.units.target.power.attachTextTo = 'InfoPanel'
-		E.db.unitframe.units.target.power.height = 22
-			--old
-			E.db.unitframe.units.target.name.text_format = '[namecolor][name]'
-		--TargetTarget
-		E.db.unitframe.units.targettarget.debuffs.enable = false
-		E.db.unitframe.units.targettarget.disableMouseoverGlow = true
-		E.db.unitframe.units.targettarget.power.enable = false
-		E.db.unitframe.units.targettarget.raidicon.attachTo = 'LEFT'
-		E.db.unitframe.units.targettarget.raidicon.enable = false
-		E.db.unitframe.units.targettarget.raidicon.xOffset = 2
-		E.db.unitframe.units.targettarget.raidicon.yOffset = 0
-		E.db.unitframe.units.targettarget.threatStyle = 'GLOW'
-		E.db.unitframe.units.targettarget.width = 270
-			--old
-			E.db.unitframe.units.targettarget.debuffs.anchorPoint = 'TOPRIGHT'
-		--Focus
-		E.db.unitframe.units.focus.debuffs.anchorPoint = 'BOTTOMLEFT'
-		E.db.unitframe.units.focus.debuffs.growthX = 'RIGHT'
-		E.db.unitframe.units.focus.castbar.width = 270
-		E.db.unitframe.units.focus.width = 270
-		--Pet
-		E.db.unitframe.units.pet.castbar.iconSize = 32
-		E.db.unitframe.units.pet.castbar.width = 270
-		E.db.unitframe.units.pet.debuffs.enable = true
-		E.db.unitframe.units.pet.disableTargetGlow = false
-		E.db.unitframe.units.pet.infoPanel.height = 14
-		E.db.unitframe.units.pet.portrait.camDistanceScale = 2
-		E.db.unitframe.units.pet.width = 270
-			--old
-			E.db.unitframe.units.pet.debuffs.anchorPoint = 'TOPRIGHT'
-		--Boss
-		E.db.unitframe.units.boss.buffs.maxDuration = 300
-		E.db.unitframe.units.boss.buffs.sizeOverride = 27
-		E.db.unitframe.units.boss.buffs.yOffset = 16
-		E.db.unitframe.units.boss.castbar.width = 246
-		E.db.unitframe.units.boss.debuffs.maxDuration = 300
-		E.db.unitframe.units.boss.debuffs.numrows = 1
-		E.db.unitframe.units.boss.debuffs.sizeOverride = 27
-		E.db.unitframe.units.boss.debuffs.yOffset = -16
-		E.db.unitframe.units.boss.height = 60
-		E.db.unitframe.units.boss.infoPanel.height = 17
-		E.db.unitframe.units.boss.portrait.camDistanceScale = 2
-		E.db.unitframe.units.boss.portrait.width = 45
-		E.db.unitframe.units.boss.width = 246
-		--Party
-		E.db.unitframe.units.party.height = 74
-		E.db.unitframe.units.party.power.height = 13
-		E.db.unitframe.units.party.width = 231
-			--old
-			E.db.unitframe.units.party.rdebuffs.font = 'PT Sans Narrow'
-		--Raid
-		E.db.unitframe.units.raid.growthDirection = 'RIGHT_UP'
-		E.db.unitframe.units.raid.infoPanel.enable = true
-		E.db.unitframe.units.raid.name.attachTextTo = 'InfoPanel'
-		E.db.unitframe.units.raid.name.position = 'BOTTOMLEFT'
-		E.db.unitframe.units.raid.name.xOffset = 2
-		E.db.unitframe.units.raid.numGroups = 8
-		E.db.unitframe.units.raid.rdebuffs.font = 'PT Sans Narrow'
-		E.db.unitframe.units.raid.rdebuffs.size = 30
-		E.db.unitframe.units.raid.rdebuffs.xOffset = 30
-		E.db.unitframe.units.raid.rdebuffs.yOffset = 25
-		E.db.unitframe.units.raid.resurrectIcon.attachTo = 'BOTTOMRIGHT'
-		E.db.unitframe.units.raid.visibility = '[@raid6,noexists] hide;show'
-		E.db.unitframe.units.raid.width = 92
-		--Raid40
-		E.db.unitframe.units.raid40.enable = false
-		E.db.unitframe.units.raid40.rdebuffs.font = 'PT Sans Narrow'
+	--ActionBars
+	E.db.actionbar.bar1.buttons = 8
+	E.db.actionbar.bar1.buttonSize = 50
+	E.db.actionbar.bar1.buttonSpacing = 1
+	E.db.actionbar.bar2.buttons = 9
+	E.db.actionbar.bar2.buttonSize = 38
+	E.db.actionbar.bar2.buttonSpacing = 1
+	E.db.actionbar.bar2.enabled = true
+	E.db.actionbar.bar2.visibility = '[vehicleui] hide; show'
+	E.db.actionbar.bar3.buttons = 8
+	E.db.actionbar.bar3.buttonSize = 50
+	E.db.actionbar.bar3.buttonSpacing = 1
+	E.db.actionbar.bar3.buttonsPerRow = 10
+	E.db.actionbar.bar3.visibility = '[vehicleui] hide; show'
+	E.db.actionbar.bar4.enabled = false
+	E.db.actionbar.bar4.visibility = '[vehicleui] hide; show'
+	E.db.actionbar.bar5.enabled = false
+	E.db.actionbar.bar5.visibility = '[vehicleui] hide; show'
+	E.db.actionbar.bar6.visibility = '[vehicleui] hide; show'
+	--Auras
+	E.db.auras.buffs.countFontSize = 10
+	E.db.auras.buffs.size = 40
+	E.db.auras.debuffs.countFontSize = 10
+	E.db.auras.debuffs.size = 40
+	--Bags
+	E.db.bags.bagSize = 42
+	E.db.bags.bagWidth = 474
+	E.db.bags.bankSize = 42
+	E.db.bags.bankWidth = 474
+	E.db.bags.itemLevelCustomColorEnable = true
+	E.db.bags.split.bag1 = true
+	E.db.bags.split.bag2 = true
+	E.db.bags.split.bag3 = true
+	E.db.bags.split.bag4 = true
+	E.db.bags.split.bagSpacing = 7
+	E.db.bags.split.player = true
+	--Chat
+	E.db.chat.fontSize = 10
+	E.db.chat.separateSizes = false
+	E.db.chat.panelHeight = 236
+	E.db.chat.panelWidth = 472
+	E.db.chat.tabFontSize = 12
+	E.db.chat.copyChatLines = true
+	--DataBars
+	E.db.databars.threat.height = 24
+	E.db.databars.threat.width = 472
+	E.db.databars.reputation.enable = true
+	--General
+	E.db.general.minimap.size = 220
+	E.db.general.objectiveFrameHeight = 400
+	E.db.general.totems.growthDirection = 'HORIZONTAL'
+	E.db.general.totems.size = 50
+	E.db.general.totems.spacing = 8
+	E.db.general.autoTrackReputation = true
+	--Nameplates
+	E.db.nameplates.colors.castNoInterruptColor = E:NewColorTable(0.78, 0.25, 0.25, 1)
+	E.db.nameplates.colors.reactions.bad = E:NewColorTable(0.78, 0.25, 0.25, 1)
+	E.db.nameplates.colors.reactions.good = E:NewColorTable(0.30, 0.67, 0.29, 1)
+	E.db.nameplates.colors.reactions.neutral = E:NewColorTable(0.85, 0.76, 0.36, 1)
+	E.db.nameplates.colors.threat.badColor = E:NewColorTable(0.78, 0.25, 0.25, 1)
+	E.db.nameplates.colors.threat.goodColor = E:NewColorTable(0.29, 0.67, 0.30, 1)
+	E.db.nameplates.colors.threat.goodTransition = E:NewColorTable(0.85, 0.76, 0.36, 1)
+	E.db.nameplates.units.ENEMY_NPC.health.text.format = ''
+	E.db.nameplates.units.ENEMY_PLAYER.health.text.format = ''
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.classicon = false
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.enable = true
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.position = 'LEFT'
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.xOffset = 0
+	E.db.nameplates.units.ENEMY_PLAYER.portrait.yOffset = 0
+	--UnitFrames
+	for _, unit in pairs(E.db.unitframe.units) do
+		if unit.health then unit.health.smoothbars = true end
+		if unit.power then unit.power.smoothbars = true end
+	end
+	E.db.unitframe.thinBorders = true
+	--Player
+	E.db.unitframe.units.player.aurabar.height = 26
+	E.db.unitframe.units.player.buffs.perrow = 7
+	E.db.unitframe.units.player.castbar.height = 40
+	E.db.unitframe.units.player.castbar.overlayOnFrame = 'None'
+	E.db.unitframe.units.player.castbar.width = 405
+	E.db.unitframe.units.player.classbar.height = 14
+	E.db.unitframe.units.player.debuffs.perrow = 7
+	E.db.unitframe.units.player.disableMouseoverGlow = true
+	E.db.unitframe.units.player.health.attachTextTo = 'InfoPanel'
+	E.db.unitframe.units.player.height = 82
+	E.db.unitframe.units.player.infoPanel.enable = true
+	E.db.unitframe.units.player.power.attachTextTo = 'InfoPanel'
+	E.db.unitframe.units.player.power.height = 22
+	--Target
+	E.db.unitframe.units.target.aurabar.height = 26
+	E.db.unitframe.units.target.buffs.anchorPoint = 'TOPLEFT'
+	E.db.unitframe.units.target.buffs.growthX = 'RIGHT'
+	E.db.unitframe.units.target.buffs.perrow = 7
+	E.db.unitframe.units.target.castbar.height = 40
+	E.db.unitframe.units.target.castbar.overlayOnFrame = 'None'
+	E.db.unitframe.units.target.castbar.width = 405
+	E.db.unitframe.units.target.debuffs.anchorPoint = 'TOPLEFT'
+	E.db.unitframe.units.target.debuffs.attachTo = 'FRAME'
+	E.db.unitframe.units.target.debuffs.enable = false
+	E.db.unitframe.units.target.debuffs.maxDuration = 0
+	E.db.unitframe.units.target.debuffs.perrow = 7
+	E.db.unitframe.units.target.disableMouseoverGlow = true
+	E.db.unitframe.units.target.health.attachTextTo = 'InfoPanel'
+	E.db.unitframe.units.target.height = 82
+	E.db.unitframe.units.target.infoPanel.enable = true
+	E.db.unitframe.units.target.name.attachTextTo = 'InfoPanel'
+	E.db.unitframe.units.target.orientation = 'LEFT'
+	E.db.unitframe.units.target.power.attachTextTo = 'InfoPanel'
+	E.db.unitframe.units.target.power.height = 22
+	--TargetTarget
+	E.db.unitframe.units.targettarget.debuffs.enable = false
+	E.db.unitframe.units.targettarget.disableMouseoverGlow = true
+	E.db.unitframe.units.targettarget.power.enable = false
+	E.db.unitframe.units.targettarget.raidicon.attachTo = 'LEFT'
+	E.db.unitframe.units.targettarget.raidicon.enable = false
+	E.db.unitframe.units.targettarget.raidicon.xOffset = 2
+	E.db.unitframe.units.targettarget.raidicon.yOffset = 0
+	E.db.unitframe.units.targettarget.threatStyle = 'GLOW'
+	E.db.unitframe.units.targettarget.width = 270
+	--Focus
+	E.db.unitframe.units.focus.debuffs.anchorPoint = 'BOTTOMLEFT'
+	E.db.unitframe.units.focus.debuffs.growthX = 'RIGHT'
+	E.db.unitframe.units.focus.castbar.width = 270
+	E.db.unitframe.units.focus.width = 270
+	--Pet
+	E.db.unitframe.units.pet.castbar.iconSize = 32
+	E.db.unitframe.units.pet.castbar.width = 270
+	E.db.unitframe.units.pet.debuffs.enable = true
+	E.db.unitframe.units.pet.disableTargetGlow = false
+	E.db.unitframe.units.pet.infoPanel.height = 14
+	E.db.unitframe.units.pet.width = 270
+	--Boss
+	E.db.unitframe.units.boss.buffs.maxDuration = 300
+	E.db.unitframe.units.boss.buffs.sizeOverride = 27
+	E.db.unitframe.units.boss.buffs.yOffset = 16
+	E.db.unitframe.units.boss.castbar.width = 246
+	E.db.unitframe.units.boss.debuffs.maxDuration = 300
+	E.db.unitframe.units.boss.debuffs.numrows = 1
+	E.db.unitframe.units.boss.debuffs.sizeOverride = 27
+	E.db.unitframe.units.boss.debuffs.yOffset = -16
+	E.db.unitframe.units.boss.height = 60
+	E.db.unitframe.units.boss.infoPanel.height = 17
+	E.db.unitframe.units.boss.portrait.width = 45
+	E.db.unitframe.units.boss.width = 246
+	--Party
+	E.db.unitframe.units.party.height = 74
+	E.db.unitframe.units.party.power.height = 13
+	E.db.unitframe.units.party.width = 231
+	--Raid
+	E.db.unitframe.units.raid.growthDirection = 'RIGHT_UP'
+	E.db.unitframe.units.raid.infoPanel.enable = true
+	E.db.unitframe.units.raid.name.attachTextTo = 'InfoPanel'
+	E.db.unitframe.units.raid.name.position = 'BOTTOMLEFT'
+	E.db.unitframe.units.raid.name.xOffset = 2
+	E.db.unitframe.units.raid.numGroups = 8
+	E.db.unitframe.units.raid.rdebuffs.size = 30
+	E.db.unitframe.units.raid.rdebuffs.xOffset = 30
+	E.db.unitframe.units.raid.rdebuffs.yOffset = 25
+	E.db.unitframe.units.raid.resurrectIcon.attachTo = 'BOTTOMRIGHT'
+	E.db.unitframe.units.raid.roleIcon.attachTo = 'InfoPanel'
+	E.db.unitframe.units.raid.roleIcon.position = 'BOTTOMRIGHT'
+	E.db.unitframe.units.raid.roleIcon.size = 12
+	E.db.unitframe.units.raid.roleIcon.xOffset = 0
+	E.db.unitframe.units.raid.width = 92
+	--DataTexts
+	E.db.datatexts.panels.LeftChatDataPanel[3] = 'Coords'
 
-		--Private
-		E.private.bags.bagBar = false
-		E.private.general.chatBubbleName = false
+	if E.db.datatexts.panels.Coords then
+		E.db.datatexts.panels.Coords.enable = false
+	end
+
+	--Private
+	E.private.bags.bagBar = false
+	E.private.general.chatBubbleName = false
 end
 
 function E:LayoutMovers(layout)
@@ -1078,8 +1081,8 @@ function E:SetupAuras(style, noDisplayMsg)
 	E:CopyTable(E.db.unitframe.units.player.debuffs, P.unitframe.units.player.debuffs)
 	E:CopyTable(E.db.unitframe.units.player.aurabar, P.unitframe.units.player.aurabar)
 	if frame then
-		UF:Configure_Auras(frame, 'Buffs')
-		UF:Configure_Auras(frame, 'Debuffs')
+		UF:Configure_AllAuras(frame)
+		UF:Configure_AuraBars(frame)
 	end
 
 	frame = UF.target
@@ -1239,16 +1242,16 @@ function E:SetPage(num)
 		f.Desc3:FontTemplate(nil, 18)
 
 		InstallOption1Button:Show()
-		InstallOption1Button:SetScript('OnClick', function() E.db.layoutSet = nil; E:SetupLayout('anniversary') end)
+		InstallOption1Button:SetScript('OnClick', function() E:SetupLayout('anniversary') end)
 		InstallOption1Button:SetFormattedText('%s%s|r', E.InfoColor, L["Anniversary"])
 		InstallOption2Button:Show()
-		InstallOption2Button:SetScript('OnClick', function() E.db.layoutSet = nil; E:SetupLayout('tank') end)
+		InstallOption2Button:SetScript('OnClick', function() E:SetupLayout('tank') end)
 		InstallOption2Button:SetText(_G.MELEE)
 		InstallOption3Button:Show()
-		InstallOption3Button:SetScript('OnClick', function() E.db.layoutSet = nil; E:SetupLayout('healer') end)
+		InstallOption3Button:SetScript('OnClick', function() E:SetupLayout('healer') end)
 		InstallOption3Button:SetText(_G.HEALER)
 		InstallOption4Button:Show()
-		InstallOption4Button:SetScript('OnClick', function() E.db.layoutSet = nil; E:SetupLayout('dpsCaster') end)
+		InstallOption4Button:SetScript('OnClick', function() E:SetupLayout('dpsCaster') end)
 		InstallOption4Button:SetText(_G.RANGED)
 	elseif num == 6 then
 		f.SubTitle:SetText(L["Theme Setup"])
@@ -1317,7 +1320,7 @@ function E:SetPage(num)
 		InstallOption4Button:Show()
 		InstallOption4Button:SetText(L["Large"])
 		InstallOption4Button:SetScript('OnClick', function()
-			E.global.general.UIScale = .8
+			E.global.general.UIScale = 0.8
 			InstallSlider.Cur:SetText(E.global.general.UIScale)
 			E.PixelScaleChanged()
 		end)
@@ -1579,5 +1582,8 @@ function E:Install()
 
 	E.InstallFrame.tutorialImage:SetVertexColor(unpack(E.media.rgbvaluecolor))
 	E.InstallFrame:Show()
-	E:NextPage()
+
+	if CURRENT_PAGE == 0 then
+		E:NextPage()
+	end
 end
