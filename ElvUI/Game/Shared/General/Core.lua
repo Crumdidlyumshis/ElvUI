@@ -1612,6 +1612,7 @@ function E:DBConvertDev()
 	E:ConvertNameplateSmoothing()
 	E:ConvertRangeSpells()
 	E:ConvertAuraSorting()
+	E:ConvertAuraGrowth(E.db)
 
 	if not ElvCharacterDB.ConvertKeybindings then
 		E:ConvertActionBarKeybinds()

@@ -394,6 +394,7 @@ function E:OnInitialize()
 	ElvData = nil --Depreciated
 
 	E:KeepOldDefaults()
+	E:ConvertProfiles()
 
 	E.db = E:CopyTable({}, E.DF.profile)
 	E.global = E:CopyTable({}, E.DF.global)

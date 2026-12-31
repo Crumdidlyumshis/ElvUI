@@ -291,10 +291,9 @@ function UF:Configure_Auras(frame, auraType)
 		return
 	end
 
-	--AUTO follows the anchor point
 	local anchorPoint, growthX, growthY = auras.db.anchorPoint, auras.db.growthX, auras.db.growthY
-	auras["growth-y"] = UF.MatchGrowthY[anchorPoint] or (growthY ~= "AUTO" and growthY) or (find(anchorPoint, "TOP") and "UP" or "DOWN")
-	auras["growth-x"] = UF.MatchGrowthX[anchorPoint] or (growthX ~= "AUTO" and growthX) or (find(anchorPoint, "LEFT") and "RIGHT" or "LEFT")
+	auras["growth-y"] = UF.MatchGrowthY[anchorPoint] or growthY
+	auras["growth-x"] = UF.MatchGrowthX[anchorPoint] or growthX
 	auras.initialAnchor = (UF.SideAnchor[anchorPoint] or anchorPoint == "CENTER") and E.InversePoints[anchorPoint] or (UF.GrowthPoints[auras["growth-y"]]..UF.GrowthPoints[auras["growth-x"]])
 
 	auras:ClearAllPoints()
