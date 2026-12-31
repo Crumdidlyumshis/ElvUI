@@ -420,7 +420,7 @@ tagFunctions.status = function(u)
 	elseif(not UnitIsConnected(u)) then
 		return 'Offline'
 	else
-		return _TAGS.resting
+		return _TAGS.resting(u)
 	end
 end
 

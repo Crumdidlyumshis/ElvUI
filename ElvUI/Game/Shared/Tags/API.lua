@@ -6,7 +6,9 @@ local next, type, gmatch, gsub, format = next, type, gmatch, gsub, format
 local strmatch = strmatch
 local utf8lower, utf8sub = string.utf8lower, string.utf8sub
 
+local GetComboPoints = GetComboPoints
 local GetRuneCooldown = GetRuneCooldown
+local UnitHasVehicleUI = UnitHasVehicleUI
 local UnitIsUnit = UnitIsUnit
 
 -- GLOBALS: Hex, _TAGS, _COLORS -- added by oUF
@@ -130,6 +132,15 @@ Tags.Env.GetClassPower = function(unit)
 			local power = ElvUF.colors.ClassBars[unitClass]
 			local color = (dk and (ElvUF.colors.class.DEATHKNIGHT or power[spec ~= 5 and spec or 1])) or power
 			r, g, b = color.r, color.g, color.b
+		end
+	elseif isme then
+		Min = GetComboPoints(UnitHasVehicleUI('player') and 'vehicle' or 'player', 'target')
+		Max = MAX_COMBO_POINTS
+
+		local combo = ElvUF.colors.ComboPoints
+		if combo then
+			local c1, c2, c3 = combo[1], combo[2], combo[3]
+			r, g, b = E:ColorGradient(Min / Max, c1.r, c1.g, c1.b, c2.r, c2.g, c2.b, c3.r, c3.g, c3.b)
 		end
 	end
 

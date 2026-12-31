@@ -61,6 +61,8 @@ local PVP = PVP
 --	Looping
 ------------------------------------------------------------------------
 
+local classSpecificEvents = (E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE ') or 'UNIT_COMBO_POINTS PLAYER_TARGET_CHANGED '
+
 for textFormat in pairs(E.GetFormattedTextStyles) do
 	local tagFormat = strlower(gsub(textFormat, '_', '-'))
 	E:AddTag(format('health:%s', tagFormat), 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
@@ -76,7 +78,7 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 		return E:GetFormattedText(textFormat, UnitHealth(unit), UnitHealthMax(unit))
 	end)
 
-	E:AddTag(format('power:%s', tagFormat), 'UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER', function(unit)
+	E:AddTag(format('power:%s', tagFormat), 'UNIT_DISPLAYPOWER UNIT_POWER_FREQUENT UNIT_MAXPOWER', function(unit)
 		local powerType = UnitPowerType(unit)
 		local min = UnitPower(unit, powerType)
 		if min ~= 0 then
@@ -84,7 +86,7 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 		end
 	end)
 
-	E:AddTag(format('power:%s:healeronly', tagFormat), 'UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER', function(unit)
+	E:AddTag(format('power:%s:healeronly', tagFormat), 'UNIT_DISPLAYPOWER UNIT_POWER_FREQUENT UNIT_MAXPOWER', function(unit)
 		local role = UnitGroupRolesAssigned(unit)
 		if role ~= 'HEALER' then return end
 
@@ -112,9 +114,8 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 		end
 	end)
 
-	E:AddTag(format('classpower:%s', tagFormat), (E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE ' or '') .. 'UNIT_POWER_FREQUENT UNIT_MAXPOWER UNIT_DISPLAYPOWER', function(unit)
-		local powerType = UnitPowerType(unit)
-		local min, max = UnitPower(unit, powerType), UnitPowerMax(unit, powerType)
+	E:AddTag(format('classpower:%s', tagFormat), classSpecificEvents..'UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER', function(unit)
+		local min, max = GetClassPower(unit)
 		if min ~= 0 then
 			return E:GetFormattedText(textFormat, min, max)
 		end
@@ -136,7 +137,7 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 			return E:GetFormattedText(textFormat, min, max, nil, true)
 		end)
 
-		E:AddTag(format('power:%s:shortvalue', tagFormat), 'UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER', function(unit)
+		E:AddTag(format('power:%s:shortvalue', tagFormat), 'UNIT_DISPLAYPOWER UNIT_POWER_FREQUENT UNIT_MAXPOWER', function(unit)
 			local powerType = UnitPowerType(unit)
 			local min = UnitPower(unit, powerType)
 			if min ~= 0 and tagFormat ~= 'deficit' then
@@ -144,7 +145,7 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 			end
 		end)
 
-		E:AddTag(format('power:%s:shortvalue:healeronly', tagFormat), 'UNIT_MAXENERGY UNIT_MAXFOCUS UNIT_MAXMANA UNIT_MAXRAGE UNIT_ENERGY UNIT_FOCUS UNIT_MANA UNIT_RAGE UNIT_MAXRUNIC_POWER UNIT_RUNIC_POWER', function(unit)
+		E:AddTag(format('power:%s:shortvalue:healeronly', tagFormat), 'UNIT_DISPLAYPOWER UNIT_POWER_FREQUENT UNIT_MAXPOWER', function(unit)
 			local role = UnitGroupRolesAssigned(unit)
 			if role ~= 'HEALER' then return end
 
@@ -166,9 +167,8 @@ for textFormat in pairs(E.GetFormattedTextStyles) do
 			return E:GetFormattedText(textFormat, UnitPower(unit, SPELL_POWER_MANA), UnitPowerMax(unit, SPELL_POWER_MANA), nil, true)
 		end)
 
-		E:AddTag(format('classpower:%s:shortvalue', tagFormat), (E.myclass == 'MONK' and 'UNIT_AURA ' or E.myclass == 'DEATHKNIGHT' and 'RUNE_POWER_UPDATE ' or '') .. 'UNIT_POWER_FREQUENT UNIT_MAXPOWER UNIT_DISPLAYPOWER', function(unit)
-			local powerType = UnitPowerType(unit)
-			local min, max = UnitPower(unit, powerType), UnitPowerMax(unit, powerType)
+		E:AddTag(format('classpower:%s:shortvalue', tagFormat), classSpecificEvents..'UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER', function(unit)
+			local min, max = GetClassPower(unit)
 			if min ~= 0 then
 				return E:GetFormattedText(textFormat, min, max, nil, true)
 			end
@@ -318,7 +318,7 @@ E:AddTag('health:deficit-percent:name', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_NAME_UP
 	local deficit = UnitHealthMax(unit) - currentHealth
 
 	if deficit > 0 and currentHealth > 0 then
-		return _TAGS['health:percent-nostatus'](unit)
+		return _TAGS['health:deficit-percent:nostatus'](unit)
 	else
 		return _TAGS.name(unit)
 	end
@@ -382,9 +382,8 @@ E:AddTag('difficultycolor', 'UNIT_LEVEL PLAYER_LEVEL_UP', function(unit)
 end)
 
 E:AddTag('selectioncolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
-	local selection = NP:UnitSelectionType(unit)
-	local cs = ElvUF.colors.selection[selection]
-	return (cs and Hex(cs[1], cs[2], cs[3])) or '|cFFcccccc'
+	local r, g, b = UnitSelectionColor(unit) -- UnitSelectionType doesnt exist on 3.3.5a
+	return (r and Hex(r, g, b)) or '|cFFcccccc'
 end)
 
 E:AddTag('classcolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
@@ -398,7 +397,7 @@ E:AddTag('classcolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
 	end
 end)
 
-E:AddTag('namecolor', 'UNIT_TARGET', function(unit)
+E:AddTag('namecolor', 'UNIT_NAME_UPDATE UNIT_FACTION', function(unit)
 	return _TAGS.classcolor(unit)
 end)
 
@@ -440,20 +439,18 @@ E:AddTag('realm:dash', 'UNIT_NAME_UPDATE', function(unit)
 end)
 
 E:AddTag('realm:translit', 'UNIT_NAME_UPDATE', function(unit)
-	local _, realm = Translit:Transliterate(UnitName(unit), translitMark)
+	local _, realm = UnitName(unit)
 	if realm and realm ~= '' then
-		return realm
+		return Translit:Transliterate(realm, translitMark)
 	end
 end)
 
 E:AddTag('realm:dash:translit', 'UNIT_NAME_UPDATE', function(unit)
-	local _, realm = Translit:Transliterate(UnitName(unit), translitMark)
+	local _, realm = UnitName(unit)
+	if not realm or realm == '' then return end
 
-	if realm and (realm ~= '' and realm ~= E.myrealm) then
-		return format('-%s', realm)
-	elseif realm ~= '' then
-		return realm
-	end
+	local translitRealm = Translit:Transliterate(realm, translitMark)
+	return (realm ~= E.myrealm) and format('-%s', translitRealm) or translitRealm
 end)
 
 E:AddTag('threat:percent', 'UNIT_THREAT_LIST_UPDATE UNIT_THREAT_SITUATION_UPDATE RAID_ROSTER_UPDATE', function(unit)
@@ -491,13 +488,13 @@ E:AddTag('pvptimer', 1, function(unit)
 	end
 end)
 
-E:AddTag('classpowercolor', 'UNIT_DISPLAYPOWER', function(unit)
+E:AddTag('classpowercolor', classSpecificEvents..'UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER', function(unit)
 	local _, _, r, g, b = GetClassPower(unit)
 	return Hex(r, g, b)
 end)
 
 
-E:AddTag('permana', 'UNIT_DISPLAYPOWER', function(unit)
+E:AddTag('permana', 'UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER', function(unit)
 	local m = UnitPowerMax(unit)
 	if m == 0 then
 		return 0
@@ -703,6 +700,8 @@ end)
 
 E:AddTag('health:deficit-percent:nostatus', 'UNIT_HEALTH UNIT_MAXHEALTH', function(unit)
 	local min, max = UnitHealth(unit), UnitHealthMax(unit)
+	if min <= 0 or max <= 0 then return end
+
 	local deficit = (min / max) - 1
 	if deficit ~= 0 then
 		return E:GetFormattedText('PERCENT', deficit, -1)
