@@ -17,7 +17,6 @@ local CreateFrame = CreateFrame
 local GMChatFrame_IsGM = GMChatFrame_IsGM
 local GetCVar = GetCVar
 local GetChannelName = GetChannelName
-local GetCursorPosition = GetCursorPosition
 local GetDefaultLanguage = GetDefaultLanguage
 local GetGuildRosterMOTD = GetGuildRosterMOTD
 local GetMouseFocus = GetMouseFocus
@@ -51,7 +50,7 @@ CH.ClassNames = {}
 CH.Keywords = {}
 CH.PluginMessageFilters = {}
 CH.Smileys = {}
-CH.FontHeights = { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24 }
+CH.FontHeights = { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 }
 CH.RoleIcons = {
 	TANK = E:TextureString(E.Media.Textures.Tank, ":15:15:0:0:64:64:2:56:2:56"),
 	HEALER = E:TextureString(E.Media.Textures.Healer, ":15:15:0:0:64:64:2:56:2:56"),
@@ -62,7 +61,6 @@ local lfgRoles = {}
 local throttle = {}
 
 local PLAYER_REALM = E:ShortenRealm(E.myrealm)
-local PLAYER_NAME = format('%s-%s', E.myname, PLAYER_REALM)
 
 local DEFAULT_STRINGS = {
 	BATTLEGROUND = L["BG"],
@@ -542,7 +540,7 @@ function CH:StyleChat(frame)
 	charCount:Point('TOPRIGHT', editbox, 'TOPRIGHT', -5, 0)
 	charCount:Point('BOTTOMRIGHT', editbox, 'BOTTOMRIGHT', -5, 0)
 	charCount:SetJustifyH('CENTER')
-	charCount:Width(40)
+	charCount:Width(50)
 	editbox.characterCount = charCount
 
 	for _, texName in pairs(tabTexs) do
@@ -684,9 +682,9 @@ function CH:AddMessageEdits(frame, msg, isHistory, historyTime)
 	return msg
 end
 
-function CH:AddMessage(msg, infoR, infoG, infoB, infoID, accessID, typeID, event, eventArgs, msgFormatter, isHistory, historyTime)
+function CH:AddMessage(msg, infoR, infoG, infoB, infoID, addToTop, accessID, typeID, isHistory, historyTime)
 	local body = CH:AddMessageEdits(self, msg, isHistory, historyTime)
-	self.OldAddMessage(self, body, infoR, infoG, infoB, infoID, accessID, typeID, event, eventArgs, msgFormatter)
+	self.OldAddMessage(self, body, infoR, infoG, infoB, infoID, addToTop, accessID, typeID)
 end
 
 function CH:UpdateSettings()
@@ -727,10 +725,10 @@ for chatType in pairs(_G.ChatTypeInfo) do
 end
 
 local copyLines = {}
-function CH:GetLines(frame)
+function CH:GetTextLines(frame)
 	local index = 1
 	for i = 1, frame:GetNumMessages() do
-		local message, _, lineID, extra = frame:GetMessageInfo(i)
+		local message, _, lineID = frame:GetMessageInfo(i)
 		local r, g, b, info
 		if message and not CH:MessageIsProtected(message) then
 			--Set fallback color values
@@ -748,20 +746,13 @@ function CH:GetLines(frame)
 		end
 	end
 
-	return index - 1
+	return tconcat(copyLines, ' \n', 1, index - 1)
 end
 
 function CH:CopyChat(frame)
-	if not CH.CopyChatFrame:IsShown() then
-		local count = CH:GetLines(frame)
-		local text = tconcat(copyLines, ' \n', 1, count)
-
-		CH.CopyChatFrameEditBox:SetText(text)
-		CH.CopyChatFrame:Show()
-	else
-		CH.CopyChatFrameEditBox:SetText('')
-		CH.CopyChatFrame:Hide()
-	end
+	local switch = not CH.CopyChatFrame:IsShown()
+	CH.CopyChatFrame:SetShown(switch)
+	CH.CopyChatFrameEditBox:SetText(switch and CH:GetTextLines(frame) or '')
 end
 
 function CH:GetOwner(tab)
@@ -888,23 +879,39 @@ function CH:UpdateEditboxAnchors(cvar, value)
 	local leftChat = classic and _G.LeftChatPanel
 	local panel = 22
 
-	for _, name in ipairs(_G.CHAT_FRAMES) do
-		local frame = _G[name]
-		local editbox = frame and frame.editBox
-		if not editbox then return end
-		editbox.chatStyle = value
-		editbox:ClearAllPoints()
+	local showLeftPanel = E.db.datatexts.panels.LeftChatDataPanel.enable
+	local aboveInside = CH.db.editBoxPosition == 'ABOVE_CHAT_INSIDE'
+	local belowInside = CH.db.editBoxPosition == 'BELOW_CHAT_INSIDE'
+	local below = CH.db.editBoxPosition == 'BELOW_CHAT'
 
-		local anchorTo = leftChat or frame
-		local below, belowInside = CH.db.editBoxPosition == 'BELOW_CHAT', CH.db.editBoxPosition == 'BELOW_CHAT_INSIDE'
-		if below or belowInside then
-			local showLeftPanel = E.db.datatexts.panels.LeftChatDataPanel.enable
-			editbox:Point('TOPLEFT', anchorTo, 'BOTTOMLEFT', classic and (showLeftPanel and 1 or 0) or -2, (classic and (belowInside and 1 or 0) or -5) + (belowInside and panel or 0))
-			editbox:Point('BOTTOMRIGHT', anchorTo, 'BOTTOMRIGHT', classic and (showLeftPanel and -1 or 0) or -2, (classic and (belowInside and 1 or 0) or -5) + (belowInside and 0 or -panel))
-		else
-			local aboveInside = CH.db.editBoxPosition == 'ABOVE_CHAT_INSIDE'
-			editbox:Point('BOTTOMLEFT', anchorTo, 'TOPLEFT', classic and (aboveInside and 1 or 0) or -2, (classic and (aboveInside and -1 or 0) or 2) + (aboveInside and -panel or 0))
-			editbox:Point('TOPRIGHT', anchorTo, 'TOPRIGHT', classic and (aboveInside and -1 or 0) or 2, (classic and (aboveInside and -1 or 0) or 2) + (aboveInside and 0 or panel))
+	local offsetBelow = classic and (belowInside and 1 or 0) or -5
+	local offsetAbove = classic and (aboveInside and -1 or 0) or 2
+
+	local belowTopY = classic and (showLeftPanel and 1 or 0) or -2
+	local belowBottomY = classic and (showLeftPanel and -1 or 0) or -2
+	local belowTopX = offsetBelow + (belowInside and panel or 0)
+	local belowBottomX = offsetBelow + (belowInside and 0 or -panel)
+
+	local aboveTopY = classic and (aboveInside and -1 or 0) or 2
+	local aboveBottomY = classic and (aboveInside and 1 or 0) or -2
+	local aboveTopX = offsetAbove + (aboveInside and 0 or panel)
+	local aboveBottomX = offsetAbove + (aboveInside and -panel or 0)
+
+	for _, frameName in ipairs(_G.CHAT_FRAMES) do
+		local chat = _G[frameName]
+		local editbox = chat and chat.editBox
+		if editbox then
+			editbox.chatStyle = value
+			editbox:ClearAllPoints()
+
+			local anchorTo = leftChat or chat
+			if below or belowInside then
+				editbox:Point('TOPLEFT', anchorTo, 'BOTTOMLEFT', belowTopY, belowTopX)
+				editbox:Point('BOTTOMRIGHT', anchorTo, 'BOTTOMRIGHT', belowBottomY, belowBottomX)
+			else
+				editbox:Point('TOPRIGHT', anchorTo, 'TOPRIGHT', aboveTopY, aboveTopX)
+				editbox:Point('BOTTOMLEFT', anchorTo, 'TOPLEFT', aboveBottomY, aboveBottomX)
+			end
 		end
 	end
 end
@@ -1239,43 +1246,28 @@ function CH:SetChatEditBoxMessage(message)
 	ChatFrameEditBox:HighlightText()
 end
 
-local function MouseIsOver(frame)
-	local s = frame:GetParent():GetEffectiveScale()
-	local x, y = GetCursorPosition()
-	x = x / s
-	y = y / s
-
-	local left = frame:GetLeft()
-	local right = frame:GetRight()
-	local top = frame:GetTop()
-	local bottom = frame:GetBottom()
-
-	if not left then
-		return
-	end
-
-	if (x > left and x < right) and (y > bottom and y < top) then
-		return 1
-	else
-		return
-	end
-end
-
-local function FindMessageLineIndexAtRegion(...)
-	for l = 1, select('#', ...) do
-		local obj = select(l, ...)
-		if(obj:GetObjectType() == 'FontString' and MouseIsOver(obj)) then
-			return obj:GetText()
+-- there is no GetChatLineText on 3.3.5a, so find the line the mouse is on; also works for lines moved into another window
+local function GetTextUnderMouse(...)
+	for i = 1, select('#', ...) do
+		local region = select(i, ...)
+		if region:IsObjectType('FontString') and region:IsShown() and region:IsMouseOver() then
+			return region:GetText()
 		end
 	end
 end
 
-local function HyperLinkedCPL(data)
-	local chatID = strsub(data, 5)
-	local chat = _G[format('ChatFrame%d', chatID)]
-	if not chat then return end
+local function GetChatLineText()
+	for _, frameName in ipairs(_G.CHAT_FRAMES) do
+		local chat = _G[frameName]
+		if chat and chat:IsVisible() and chat:IsMouseOver() then
+			local text = GetTextUnderMouse(chat:GetRegions())
+			if text then return text end
+		end
+	end
+end
 
-	local msg = FindMessageLineIndexAtRegion(chat:GetRegions())
+local function HyperLinkedCPL()
+	local msg = GetChatLineText()
 	if msg and not CH:MessageIsProtected(msg) then
 		msg = gsub(msg,'|c(%x-)|H(.-)|h(.-)|h|r','\10c%1\10H%2\10h%3\10h\10r') -- strip colors and trim but not hyperlinks
 		msg = gsub(msg,'||','\11') -- for printing item lines from /dump, etc
@@ -1506,23 +1498,16 @@ local function GetBNPlayerLink(name, linkDisplayText, bnetIDAccount, lineID, cha
 end
 
 function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, isHistory, historyTime, historyName, historyBTag)
-	local body
-
 	if chatType == 'WHISPER_INFORM' and GMChatFrame_IsGM and GMChatFrame_IsGM(arg2) then
 		return
 	end
 
-	local showLink = 1
 	local bossMonster = strsub(chatType, 1, 9) == 'RAID_BOSS' or strsub(chatType, 1, 7) == 'MONSTER'
 	if bossMonster then
-		showLink = nil
-
 		-- fix blizzard formatting errors from localization strings
 		arg1 = gsub(arg1, '(%d%s?%%)([^%%%a])', '%1%%%2') -- escape percentages that need it [broken since SL?]
 		arg1 = gsub(arg1, '(%d%s?%%)$', '%1%%') -- escape percentages on the end
 		arg1 = gsub(arg1, '^%%o', '%%s') -- replace %o to %s [broken in cata classic?]: "%o gular zila amanare rukadare." from "Cabal Zealot"
-	else
-		arg1 = gsub(arg1, '%%', '%%%%') -- escape any % characters, as it may otherwise cause an 'invalid option in format' error
 	end
 
 	--Remove groups of many spaces
@@ -1553,7 +1538,7 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 	end
 
 	local usingEmote = (chatType == 'EMOTE') or (chatType == 'TEXT_EMOTE')
-	local usingDifferentLanguage = (arg3 ~= '') and (arg3 ~= relevantDefaultLanguage)
+	local usingDifferentLanguage = (arg3 ~= '') and (arg3 ~= 'Universal') and (arg3 ~= relevantDefaultLanguage)
 	if usingDifferentLanguage or not usingEmote then
 		playerLinkDisplayText = format('[%s]', coloredName)
 	end
@@ -1570,11 +1555,13 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 	-- Player Flags
 	local pflag = CH:GetPFlag(arg6)
 	if not bossMonster then
-		local chatIcon, pluginChatIcon = specialChatIcons[arg12] or specialChatIcons[playerName], CH:GetPluginIcon(arg12, playerName)
+		-- names have no realm for people on your realm, only the lookups need one; the link has to stay without it
+		local nameWithRealm = strfind(playerName, '-', 1, true) and playerName or format('%s-%s', playerName, PLAYER_REALM)
+		local chatIcon, pluginChatIcon = specialChatIcons[arg12] or specialChatIcons[nameWithRealm], CH:GetPluginIcon(arg12, nameWithRealm)
 		if type(chatIcon) == 'function' then
 			local icon, prettify, var1, var2, var3 = chatIcon()
 			if prettify and not CH:MessageIsProtected(message) then
-				if chatType == 'TEXT_EMOTE' and not usingDifferentLanguage and (showLink and arg2 ~= '') then
+				if chatType == 'TEXT_EMOTE' and not usingDifferentLanguage and arg2 ~= '' then
 					var1, var2, var3 = strmatch(message, '^(.-)('..arg2..(realm and '%-'..realm or '')..')(.-)$')
 				end
 
@@ -1592,7 +1579,7 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 		end
 
 		-- LFG Role Flags
-		local lfgRole = (chatType == 'PARTY_LEADER' or chatType == 'PARTY' or chatType == 'RAID' or chatType == 'RAID_LEADER' or chatType == 'INSTANCE_CHAT' or chatType == 'INSTANCE_CHAT_LEADER') and lfgRoles[playerName]
+		local lfgRole = (chatType == 'PARTY_LEADER' or chatType == 'PARTY' or chatType == 'RAID' or chatType == 'RAID_LEADER' or chatType == 'BATTLEGROUND' or chatType == 'BATTLEGROUND_LEADER') and lfgRoles[nameWithRealm]
 		if lfgRole then
 			pflag = pflag..lfgRole
 		end
@@ -1610,35 +1597,23 @@ function CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, chann
 		chatType = 'PARTY_GUIDE'
 	end
 
-	if usingDifferentLanguage then
-		local languageHeader = '['..arg3..'] '
-		if showLink and arg2 ~= '' then
-			body = format(_G['CHAT_'..chatType..'_GET']..languageHeader..message, pflag..playerLink)
+	local header, body = _G['CHAT_'..chatType..'_GET']
+	local sender = (not bossMonster and arg2 ~= '' and playerLink) or arg2
+	if usingDifferentLanguage and header then
+		if bossMonster then -- contains special formatting
+			body = format(header..'['..arg3..'] '..message, pflag..sender, sender)
 		else
-			body = format(_G['CHAT_'..chatType..'_GET']..languageHeader..message, pflag..arg2)
+			body = format(header..'[%s] %s', pflag..sender, arg3, message) -- arg3 is language
 		end
-	else
-		if not showLink or arg2 == '' then
-			if chatType == 'TEXT_EMOTE' then
-				body = message
-			else
-				body = format(_G['CHAT_'..chatType..'_GET']..message, pflag..arg2, arg2)
-			end
-		else
-			if chatType == 'EMOTE' then
-				body = format(_G['CHAT_'..chatType..'_GET']..message, pflag..playerLink)
-			elseif chatType == 'TEXT_EMOTE' and realm then
-				if info.colorNameByClass then
-					body = gsub(message, arg2..'%-'..realm, pflag..gsub(playerLink, '(|h|c.-)|r|h$','%1-'..realm..'|r|h'), 1)
-				else
-					body = gsub(message, arg2..'%-'..realm, pflag..gsub(playerLink, '(|h.-)|h$','%1-'..realm..'|h'), 1)
-				end
-			elseif chatType == 'TEXT_EMOTE' then
-				body = gsub(message, arg2, pflag..playerLink, 1)
-			else
-				body = format(_G['CHAT_'..chatType..'_GET']..message, pflag..playerLink)
-			end
-		end
+	elseif chatType == 'TEXT_EMOTE' then
+		local classLink = realm and arg2 ~= '' and (info.colorNameByClass and gsub(playerLink, '(|h|c.-)|r|h$','%1-'..realm..'|r|h') or gsub(playerLink, '(|h.-)|h$','%1-'..realm..'|h'))
+		body = (classLink and gsub(message, arg2..'%-'..realm, pflag..classLink, 1)) or (arg2 ~= '' and gsub(message, arg2, pflag..sender, 1)) or message
+	elseif bossMonster then -- contains special formatting
+		body = format(header..message, pflag..sender, sender)
+	elseif header then -- ignore special characters from players
+		body = format(header..'%s', pflag..sender, message)
+	else -- new chat types might fail to here
+		body = message
 	end
 
 	-- Add Channel
@@ -1782,9 +1757,9 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 			frame:AddMessage(arg1, info.r, info.g, info.b, info.id, false, nil, nil, isHistory, historyTime)
 		elseif strsub(chatType,1,11) == 'ACHIEVEMENT' then
 			-- Append [Share] hyperlink
-			frame:AddMessage(format(arg1, GetPlayerLink(arg2, format('[%s]', coloredName))), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
+			frame:AddMessage(format(arg1, GetPlayerLink(arg2, format('[%s]', coloredName))), info.r, info.g, info.b, info.id, false, nil, nil, isHistory, historyTime)
 		elseif strsub(chatType,1,18) == 'GUILD_ACHIEVEMENT' then
-			frame:AddMessage(format(arg1, GetPlayerLink(arg2, format('[%s]', coloredName))), info.r, info.g, info.b, info.id, nil, nil, nil, nil, nil, isHistory, historyTime)
+			frame:AddMessage(format(arg1, GetPlayerLink(arg2, format('[%s]', coloredName))), info.r, info.g, info.b, info.id, false, nil, nil, isHistory, historyTime)
 		elseif chatType == 'IGNORED' then
 			frame:AddMessage(format(_G.CHAT_IGNORED, arg2), info.r, info.g, info.b, info.id, false, nil, nil, isHistory, historyTime)
 		elseif chatType == 'FILTERED' then
@@ -1792,7 +1767,6 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 		elseif chatType == 'RESTRICTED' then
 			frame:AddMessage(_G.CHAT_RESTRICTED, info.r, info.g, info.b, info.id, false, nil, nil, isHistory, historyTime)
 		elseif chatType == 'CHANNEL_LIST' then
-			print('THIS IS GAY THIS IS GAY')
 			if channelLength > 0 then
 				frame:AddMessage(format(_G['CHAT_'..chatType..'_GET']..arg1, tonumber(arg8), arg4), info.r, info.g, info.b, info.id, false, nil, nil, isHistory, historyTime)
 			else
@@ -1829,7 +1803,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 			-- beep boops
 			local historyType = notChatHistory and not CH.SoundTimer and not strfind(event, '_INFORM') and historyTypes[event]
 			local alertType = (historyType ~= 'CHANNEL' and CH.db.channelAlerts[historyType]) or (historyType == 'CHANNEL' and CH.db.channelAlerts.CHANNEL[arg9])
-			if alertType and alertType ~= 'None' and arg2 ~= PLAYER_NAME and (not CH.db.noAlertInCombat or not InCombatLockdown()) then
+			if alertType and alertType ~= 'None' and arg2 ~= E.myname and (not CH.db.noAlertInCombat or not InCombatLockdown()) then
 				CH.SoundTimer = E:Delay(5, CH.ThrottleSound)
 				PlaySoundFile(LSM:Fetch('sound', alertType), 'Master')
 			end
@@ -1838,7 +1812,7 @@ function CH:ChatFrame_MessageEventHandler(frame, event, arg1, arg2, arg3, arg4, 
 			local typeID = _G.ChatHistory_GetAccessID(infoType, chatTarget, arg12 or arg13)
 			local body = CH:MessageFormatter(frame, info, chatType, chatGroup, chatTarget, channelLength, coloredName, historySavedName, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, isHistory, historyTime, historyName, historyBTag) or arg1
 
-			frame:AddMessage(body, info.r, info.g, info.b, info.id, accessID, typeID, event, nil, nil, isHistory, historyTime)
+			frame:AddMessage(body, info.r, info.g, info.b, info.id, false, accessID, typeID, isHistory, historyTime)
 		end
 
 		if notChatHistory and (chatType == 'WHISPER' or chatType == 'BN_WHISPER') then
@@ -2021,20 +1995,21 @@ function CH:ChatThrottleHandler(arg1, arg2, when)
 end
 
 function CH:ChatThrottleBlockFlag(author, message, when)
-	local msg = (author ~= PLAYER_NAME) and (CH.db.throttleInterval ~= 0) and PrepareMessage(author, message)
+	local msg = (author ~= E.myname) and (CH.db.throttleInterval ~= 0) and PrepareMessage(author, message)
 	local object = msg and throttle[msg]
 
 	return object and object.time and object.count and object.count > 1 and (difftime(when, object.time) <= CH.db.throttleInterval), object
 end
 
-function CH:ChatThrottleIntervalHandler(event, message, author, ...)
-	local blockFlag, blockObject = CH:ChatThrottleBlockFlag(author, message, time())
+function CH:ChatThrottleIntervalHandler(event, message, author, language, ...)
+	local throttleMessage = (language and language ~= '') and (message..language) or message -- same as SaveChatHistory
+	local blockFlag, blockObject = CH:ChatThrottleBlockFlag(author, throttleMessage, time())
 
 	if blockFlag then
 		return true
 	else
 		if blockObject then blockObject.time = time() end
-		return CH:FindURL(event, message, author, ...)
+		return CH:FindURL(event, message, author, language, ...)
 	end
 end
 
@@ -2057,7 +2032,7 @@ end
 local protectLinks = {}
 function CH:CheckKeyword(message, author)
 	local letInCombat = not CH.db.noAlertInCombat or not InCombatLockdown()
-	local letSound = not CH.SoundTimer and (CH.db.keywordSound ~= 'None' and author ~= PLAYER_NAME) and letInCombat
+	local letSound = not CH.SoundTimer and (CH.db.keywordSound ~= 'None' and author ~= E.myname) and letInCombat
 
 	for hyperLink in gmatch(message, '|c%x-|H.-|h.-|h|r') do
 		protectLinks[hyperLink] = gsub(hyperLink,'%s','|s')
@@ -2223,15 +2198,15 @@ function CH:DisplayChatHistory()
 		local chat = _G[frameName]
 		if chat then
 			for _, d in ipairs(data) do
-				if type(d) == 'table' then
-					for _, messageType in pairs(chat.messageTypeList) do
-						local historyType, skip = historyTypes[d[50]]
-						if historyType then -- let others go by..
-							if not CH.db.showHistory[historyType] then skip = true end -- but kill ignored ones
-						end
-						if not skip and gsub(strsub(d[50],10),'_INFORM','') == messageType then
-							if d[1] and not CH:MessageIsProtected(d[1]) then
-								CH:ChatFrame_MessageEventHandler(chat,d[50],d[1],d[2],d[3],d[4],d[5],d[6],d[7],d[8],d[9],d[10],d[11],d[12],d[13],'ElvUI_ChatHistory',d[51],d[52],d[53])
+				local event = type(d) == 'table' and d[50]
+				if event then
+					local historyType = historyTypes[event]
+					if not historyType or CH.db.showHistory[historyType] then -- let others go by, but kill ignored ones
+						local chatType = gsub(strsub(event,10),'_INFORM','') -- once per entry, not per message group
+						for _, messageType in pairs(chat.messageTypeList) do
+							local msg = chatType == messageType and d[1]
+							if msg and not CH:MessageIsProtected(msg) then
+								CH:ChatFrame_MessageEventHandler(chat,event,msg,d[2],d[3],d[4],d[5],d[6],d[7],d[8],d[9],d[10],d[11],d[12],d[13],'ElvUI_ChatHistory',d[51],d[52],d[53])
 							end
 						end
 					end
@@ -2336,7 +2311,7 @@ function CH:CheckLFGRoles()
 	wipe(lfgRoles)
 
 	if E.myrole then
-		lfgRoles[PLAYER_NAME] = CH.RoleIcons[E.myrole]
+		lfgRoles[format('%s-%s', E.myname, PLAYER_REALM)] = CH.RoleIcons[E.myrole]
 	end
 
 	for guid, role in next, E.GroupRoles do
@@ -2478,20 +2453,11 @@ function CH:DefaultSmileys()
 	CH:AddSmiley('♥', E:TextureString(E.Media.ChatEmojis.Heart,x))
 end
 
+-- retail has this button, on 3.3.5a we make our own to toggle the chat channels
 local voiceButton = CreateFrame('Button', 'ChatFrameChannelButton')
-voiceButton:EnableMouse(true)
 voiceButton:SetWidth(16)
 voiceButton:SetHeight(16)
 voiceButton:SetAlpha(0.75)
-voiceButton:SetScript('OnMouseDown', function(self)
-	self:PointXY(-2, -1)
-	self:SetAlpha(0.5)
-end)
-voiceButton:SetScript('OnMouseUp', function(self)
-	_G.ToggleFriendsFrame(4) -- ChannelFrame
-	self:PointXY(0, 0)
-	self:SetAlpha(0.75)
-end)
 
 local speaker = voiceButton:CreateTexture(nil, 'BACKGROUND')
 speaker:SetTexture([[Interface\Common\VoiceChat-Speaker]])
@@ -2500,8 +2466,32 @@ voiceButton.Icon = speaker
 
 local speakeron = voiceButton:CreateTexture(nil, 'HIGHLIGHT')
 speakeron:SetTexture([[Interface\Common\VoiceChat-On]])
-speakeron:SetAllPoints(voiceButton)
+speakeron:SetAllPoints(speaker)
 voiceButton.Icon.On = speakeron
+
+local function MoveSpeaker(x, y) -- only the icon, so the button keeps its place
+	speaker:ClearAllPoints()
+	speaker:SetPoint('TOPLEFT', x, y)
+	speaker:SetPoint('BOTTOMRIGHT', x, y)
+end
+
+voiceButton:SetScript('OnMouseDown', function(self)
+	MoveSpeaker(-2, -1)
+	self:SetAlpha(0.5)
+end)
+voiceButton:SetScript('OnMouseUp', function(self)
+	MoveSpeaker(0, 0)
+	self:SetAlpha(0.75)
+end)
+voiceButton:SetScript('OnClick', function()
+	_G.ToggleFriendsFrame(4) -- ChannelFrame
+end)
+voiceButton:SetScript('OnEnter', function(self)
+	_G.GameTooltip:SetOwner(self, 'ANCHOR_RIGHT')
+	_G.GameTooltip:SetText(_G.MicroButtonTooltipText(_G.CHAT_CHANNELS, 'TOGGLECHATTAB'), 1, 1, 1)
+	_G.GameTooltip:Show()
+end)
+voiceButton:SetScript('OnLeave', _G.GameTooltip_Hide)
 
 local channelButtons = {
 	_G.ChatFrameChannelButton,
@@ -2531,6 +2521,7 @@ end
 function CH:UpdateVoiceChatIcons()
 	for _, button in ipairs(channelButtons) do
 		button.Icon:SetDesaturated(CH.db.desaturateVoiceIcons)
+		button.Icon.On:SetDesaturated(CH.db.desaturateVoiceIcons)
 	end
 end
 
@@ -2554,6 +2545,21 @@ function CH:HandleChatVoiceIcons()
 		end
 	else
 		CH:CreateChatVoicePanel()
+	end
+
+	CH:RepositionOverflowButton()
+end
+
+function CH:RepositionOverflowButton()
+	_G.GeneralDockManagerOverflowButtonList:SetFrameStrata('LOW')
+	_G.GeneralDockManagerOverflowButtonList:SetFrameLevel(5)
+	_G.GeneralDockManagerOverflowButton:ClearAllPoints()
+
+	-- handle the overflow placement
+	if CH.db.pinVoiceButtons and not CH.db.hideVoiceButtons then
+		_G.GeneralDockManagerOverflowButton:Point('RIGHT', channelButtons[#channelButtons], 'LEFT', -4, 0)
+	else
+		_G.GeneralDockManagerOverflowButton:Point('RIGHT', _G.GeneralDockManager, 'RIGHT', -4, 0)
 	end
 end
 
@@ -2580,7 +2586,7 @@ function CH:CreateChatVoicePanel()
 	Holder:ClearAllPoints()
 	Holder:EnableMouse(true)
 	Holder:Point('BOTTOMLEFT', _G.LeftChatPanel, 'TOPLEFT', 0, 1)
-	Holder:Size(30, 86)
+	Holder:Size(30, (#channelButtons * 18) + 4)
 	Holder:SetTemplate('Transparent', nil, true)
 	Holder:SetBackdropColor(CH.db.panelColor.r, CH.db.panelColor.g, CH.db.panelColor.b, CH.db.panelColor.a)
 	E:CreateMover(Holder, 'SocialMenuMover', _G.BINDING_HEADER_VOICE_CHAT, nil, nil, nil, nil, nil, 'chat')
@@ -2590,13 +2596,18 @@ function CH:CreateChatVoicePanel()
 	Holder:SetScript('OnLeave', CH.LeaveVoicePanel)
 	CH.LeaveVoicePanel(Holder)
 
-	channelButtons[1]:ClearAllPoints()
-	channelButtons[1]:Point('TOP', Holder, 'TOP', 0, -2)
+	for index, button in ipairs(channelButtons) do
+		button:ClearAllPoints()
 
-	for _, button in ipairs(channelButtons) do
+		if index == 1 then
+			button:Point('TOP', Holder, 'TOP', 0, -3)
+		else
+			button:Point('TOP', channelButtons[index-1], 'BOTTOM', 0, -2)
+		end
+
 		S:HandleButton(button, nil, nil, true)
-		button.Icon:SetParent(button)
 		button.Icon:SetDesaturated(CH.db.desaturateVoiceIcons)
+		button.Icon.On:SetDesaturated(CH.db.desaturateVoiceIcons)
 		button:SetParent(Holder)
 
 		button:HookScript('OnEnter', CH.EnterVoicePanel)
@@ -2760,7 +2771,7 @@ function CH:FCFTab_UpdateColors(tab, selected)
 		end
 
 		if tab.classColor then
-			tab:GetText():SetTextColor(tab.classColor.r, tab.classColor.g, tab.classColor.b)
+			tab.Text:SetTextColor(tab.classColor.r, tab.classColor.g, tab.classColor.b)
 		end
 	else
 		if not selected then
@@ -2946,6 +2957,32 @@ do
 	end
 end
 
+function CH:ChatEdit_UpdateHeader(editbox)
+	local chatType = editbox:GetAttribute('chatType')
+	if not chatType then return end
+
+	local ChatTypeInfo = _G.ChatTypeInfo
+	local info = ChatTypeInfo[chatType]
+	local chanTarget = editbox:GetAttribute('channelTarget')
+	local chanIndex = chanTarget and GetChannelName(chanTarget)
+
+	--Increase inset on right side to make room for character count text
+	local insetLeft, insetRight, insetTop, insetBottom = editbox:GetTextInsets()
+	editbox:SetTextInsets(insetLeft, insetRight + 30, insetTop, insetBottom)
+	editbox:SetTemplate(nil, true)
+
+	if chanIndex and (chatType == 'CHANNEL') then
+		if chanIndex == 0 then
+			editbox:SetBackdropBorderColor(unpack(E.media.bordercolor))
+		else
+			info = ChatTypeInfo[chatType..chanIndex]
+			editbox:SetBackdropBorderColor(info.r, info.g, info.b)
+		end
+	else
+		editbox:SetBackdropBorderColor(info.r, info.g, info.b)
+	end
+end
+
 function CH:Initialize()
 	if ElvCharacterDB.ChatHistory then ElvCharacterDB.ChatHistory = nil end --Depreciated
 	if ElvCharacterDB.ChatLog then ElvCharacterDB.ChatLog = nil end --Depreciated
@@ -2978,6 +3015,7 @@ function CH:Initialize()
 	CH:SecureHook('ChatEdit_DeactivateChat')
 	CH:SecureHook('ChatEdit_OnEnterPressed')
 	CH:SecureHook('ChatEdit_SetLastActiveWindow')
+	CH:SecureHook('ChatEdit_UpdateHeader')
 	CH:SecureHook('FCFTab_UpdateColors')
 	CH:SecureHook('FCFDock_SelectWindow')
 	CH:SecureHook('FCFDock_ScrollToSelectedTab')
@@ -3016,33 +3054,6 @@ function CH:Initialize()
 
 	if CH.db.chatHistory then CH:DisplayChatHistory() end
 	CH:BuildCopyChatFrame()
-
-	-- Editbox Backdrop Color
-	hooksecurefunc('ChatEdit_UpdateHeader', function(editbox)
-		local chatType = editbox:GetAttribute('chatType')
-		if not chatType then return end
-
-		local ChatTypeInfo = _G.ChatTypeInfo
-		local info = ChatTypeInfo[chatType]
-		local chanTarget = editbox:GetAttribute('channelTarget')
-		local chanName = chanTarget and GetChannelName(chanTarget)
-
-		--Increase inset on right side to make room for character count text
-		local insetLeft, insetRight, insetTop, insetBottom = editbox:GetTextInsets()
-		editbox:SetTextInsets(insetLeft, insetRight + 30, insetTop, insetBottom)
-		editbox:SetTemplate(nil, true)
-
-		if chanName and (chatType == 'CHANNEL') then
-			if chanName == 0 then
-				editbox:SetBackdropBorderColor(unpack(E.media.bordercolor))
-			else
-				info = ChatTypeInfo[chatType..chanName]
-				editbox:SetBackdropBorderColor(info.r, info.g, info.b)
-			end
-		else
-			editbox:SetBackdropBorderColor(info.r, info.g, info.b)
-		end
-	end)
 
 	--Chat Heads Frame
 	CH.ChatHeadFrame = CreateFrame('Frame', 'ElvUIChatHeadFrame', E.UIParent)
