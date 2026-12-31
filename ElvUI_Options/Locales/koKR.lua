@@ -32,6 +32,7 @@ L["Add Aura ID"] = true
 L["Adds an arrow in front of the chat lines to copy the entire line."] = "대화창 행 앞에 화살표를 추가하여 대화를 행별로 통째로 복사할 수 있도록 합니다."
 L["Allow Tag: Faction"] = true
 L["Allow Tag: PVP"] = true
+L["Applies only to your casts."] = true
 L["Aura Filter"] = true
 L["Caster"] = true
 L["Character Count"] = true

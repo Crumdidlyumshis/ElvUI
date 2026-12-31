@@ -4,8 +4,8 @@ local LSM = E.Libs.LSM
 local ElvUF = E.oUF
 
 local unpack = unpack
-local abs, min, max = math.abs, math.min, math.max
-local hooksecurefunc = hooksecurefunc
+local next = next
+local abs = math.abs
 local utf8sub = string.utf8sub
 
 local CreateFrame = CreateFrame
@@ -27,8 +27,6 @@ local INVERT_ANCHORPOINT = {
 	BOTTOM = "TOP"
 }
 
-local ticks = {}
-
 function UF:Construct_Castbar(frame, moverName)
 	local castbar = CreateFrame("StatusBar", nil, frame)
 	castbar:OffsetFrameLevel(30, frame.RaisedElementParent) --Make it appear above everything else
@@ -39,6 +37,7 @@ function UF:Construct_Castbar(frame, moverName)
 	castbar.PostCastStop = self.PostCastStop
 	castbar.PostCastInterruptible = self.PostCastInterruptible
 	castbar.PostCastFail = UF.PostCastFail
+	castbar.TickLines = {}
 
 	castbar:SetClampedToScreen(true)
 	castbar:CreateBackdrop(nil, nil, nil, self.thinBorders, true)
@@ -47,25 +46,27 @@ function UF:Construct_Castbar(frame, moverName)
 	castbar.Time:Point("RIGHT", castbar, "RIGHT", -4, 0)
 	castbar.Time:SetTextColor(0.84, 0.75, 0.65)
 	castbar.Time:SetJustifyH("RIGHT")
+	castbar.Time:SetWordWrap(false)
 	castbar.Time:FontTemplate()
 
 	castbar.Text = castbar:CreateFontString(nil, "OVERLAY")
 	castbar.Text:Point("LEFT", castbar, "LEFT", 4, 0)
+	castbar.Text:Point("RIGHT", castbar.Time, "LEFT", -4, 0)
 	castbar.Text:SetTextColor(0.84, 0.75, 0.65)
 	castbar.Text:SetJustifyH("LEFT")
 	castbar.Text:SetWordWrap(false)
 	castbar.Text:FontTemplate()
 
-	castbar.Spark_ = castbar:CreateTexture(nil, "OVERLAY")
-	castbar.Spark_:SetTexture(E.media.blankTex)
-	castbar.Spark_:SetBlendMode("ADD")
-	castbar.Spark_:SetVertexColor(0.9, 0.9, 0.9, 0.6)
-	castbar.Spark_:Width(2)
-
 	--Set to castbar.SafeZone
 	castbar.LatencyTexture = castbar:CreateTexture(nil, "OVERLAY")
 	castbar.LatencyTexture:SetTexture(E.media.blankTex)
 	castbar.LatencyTexture:SetVertexColor(0.69, 0.31, 0.31, 0.75)
+
+	castbar.Spark_ = castbar:CreateTexture(nil, "OVERLAY")
+	castbar.Spark_:SetTexture(E.media.blankTex)
+	castbar.Spark_:SetVertexColor(0.9, 0.9, 0.9, 0.6)
+	castbar.Spark_:SetBlendMode("ADD")
+	castbar.Spark_:Width(2)
 
 	castbar.bg = castbar:CreateTexture(nil, "BORDER")
 	castbar.bg:SetAllPoints()
@@ -125,12 +126,12 @@ function UF:Configure_Castbar(frame)
 		local oSC = castbar.Holder:GetScript("OnSizeChanged")
 		if oSC then oSC(castbar.Holder) end
 
-		if db.castbar.strataAndLevel and db.castbar.strataAndLevel.useCustomStrata then
-			castbar:SetFrameStrata(db.castbar.strataAndLevel.frameStrata)
-		end
+		castbar:SetFrameStrata(db.castbar.strataAndLevel and db.castbar.strataAndLevel.useCustomStrata and db.castbar.strataAndLevel.frameStrata or "LOW")
 
 		if db.castbar.strataAndLevel and db.castbar.strataAndLevel.useCustomLevel then
 			castbar:SetFrameLevel(db.castbar.strataAndLevel.frameLevel)
+		elseif frame.RaisedElementParent then
+			castbar:OffsetFrameLevel(30, frame.RaisedElementParent)
 		end
 
 		castbar.timeToHold = db.castbar.timeToHold
@@ -188,7 +189,7 @@ function UF:Configure_Castbar(frame)
 					castbar.Icon.bg:Size(db.castbar.height - frame.SPACING*2)
 				end
 
-				castbar:Width(db.castbar.width - castbar.Icon.bg:GetWidth() - (frame.BORDER + frame.SPACING*5))
+				castbar:Width(db.castbar.width - (db.castbar.height + frame.BORDER) - (frame.BORDER + frame.SPACING))
 			end
 
 			castbar.Icon.bg:Show()
@@ -270,17 +271,14 @@ function UF:Configure_Castbar(frame)
 			end
 		end
 
-		--Adjust tick heights
-		castbar.tickHeight = castbar:GetHeight()
-
 		if db.castbar.ticks then --Only player unitframe has this
 			--Set tick width and color
 			castbar.tickWidth = db.castbar.tickWidth
 			castbar.tickColor = db.castbar.tickColor
 
-			for i = 1, #ticks do
-				ticks[i]:SetVertexColor(castbar.tickColor.r, castbar.tickColor.g, castbar.tickColor.b, castbar.tickColor.a)
-				ticks[i]:Width(castbar.tickWidth)
+			for _, tick in next, castbar.TickLines do
+				tick:SetVertexColor(castbar.tickColor.r, castbar.tickColor.g, castbar.tickColor.b, castbar.tickColor.a)
+				tick:Width(castbar.tickWidth)
 			end
 		end
 
@@ -314,23 +312,23 @@ function UF:CustomCastDelayText(duration)
 
 	if self.channeling then
 		if db == "CURRENT" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%.2f|r", abs(duration - self.max), self.delay)
+			self.Time:SetFormattedText("%.1f |cffaf5050%.1f|r", abs(duration - self.max), self.delay)
 		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%.2f|r", abs(duration - self.max), self.max, self.delay)
+			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%.1f|r", abs(duration - self.max), self.max, self.delay)
 		elseif db == "REMAINING" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%.2f|r", duration, self.delay)
+			self.Time:SetFormattedText("%.1f |cffaf5050%.1f|r", duration, self.delay)
 		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%.2f|r", duration, self.max, self.delay)
+			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%.1f|r", duration, self.max, self.delay)
 		end
 	else
 		if db == "CURRENT" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%s %.2f|r", duration, "+", self.delay)
+			self.Time:SetFormattedText("%.1f |cffaf5050%s %.1f|r", duration, "+", self.delay)
 		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%s %.2f|r", duration, self.max, "+", self.delay)
+			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%s %.1f|r", duration, self.max, "+", self.delay)
 		elseif db == "REMAINING" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%s %.2f|r", abs(duration - self.max), "+", self.delay)
+			self.Time:SetFormattedText("%.1f |cffaf5050%s %.1f|r", abs(duration - self.max), "+", self.delay)
 		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%s %.2f|r", abs(duration - self.max), self.max, "+", self.delay)
+			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%s %.1f|r", abs(duration - self.max), self.max, "+", self.delay)
 		end
 	end
 end
@@ -344,50 +342,53 @@ function UF:CustomTimeText(duration)
 		if db == "CURRENT" then
 			self.Time:SetFormattedText("%.1f", abs(duration - self.max))
 		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f", abs(duration - self.max), self.max)
+			self.Time:SetFormattedText("%.1f / %.1f", abs(duration - self.max), self.max)
 		elseif db == "REMAINING" then
 			self.Time:SetFormattedText("%.1f", duration)
 		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f", duration, self.max)
+			self.Time:SetFormattedText("%.1f / %.1f", duration, self.max)
 		end
 	else
 		if db == "CURRENT" then
 			self.Time:SetFormattedText("%.1f", duration)
 		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f", duration, self.max)
+			self.Time:SetFormattedText("%.1f / %.1f", duration, self.max)
 		elseif db == "REMAINING" then
 			self.Time:SetFormattedText("%.1f", abs(duration - self.max))
 		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.2f", abs(duration - self.max), self.max)
+			self.Time:SetFormattedText("%.1f / %.1f", abs(duration - self.max), self.max)
 		end
 	end
 end
 
-function UF:HideTicks()
-	for i = 1, #ticks do
-		ticks[i]:Hide()
+function UF:HideTicks(frame)
+	for _, tick in next, frame.TickLines do
+		tick:Hide()
 	end
 end
 
 function UF:SetCastTicks(frame, numTicks)
-	UF:HideTicks()
-	if numTicks and numTicks <= 0 then return end
-	local w = frame:GetWidth()
-	local d = w / numTicks
+	UF:HideTicks(frame)
 
-	for i = 1, numTicks do
-		if not ticks[i] then
-			ticks[i] = frame:CreateTexture(nil, "OVERLAY")
-			ticks[i]:SetTexture(E.media.normTex)
-			E:RegisterStatusBar(ticks[i])
-			ticks[i]:SetVertexColor(frame.tickColor.r, frame.tickColor.g, frame.tickColor.b, frame.tickColor.a)
-			ticks[i]:Width(frame.tickWidth)
+	if numTicks and numTicks <= 0 then return end
+
+	local offset = frame:GetWidth() / numTicks
+
+	for i = 1, numTicks - 1 do
+		local tick = frame.TickLines[i]
+		if not tick then
+			tick = frame:CreateTexture(nil, "OVERLAY")
+			tick:SetTexture(E.media.blankTex)
+			tick:Width(frame.tickWidth)
+			frame.TickLines[i] = tick
 		end
 
-		ticks[i]:Height(frame.tickHeight)
-		ticks[i]:ClearAllPoints()
-		ticks[i]:Point("RIGHT", frame, "LEFT", d * i, 0)
-		ticks[i]:Show()
+		tick:SetVertexColor(frame.tickColor.r, frame.tickColor.g, frame.tickColor.b, frame.tickColor.a)
+		tick:ClearAllPoints()
+		tick:Point("TOP")
+		tick:Point("BOTTOM")
+		tick:Point("RIGHT", frame, "LEFT", offset * i, 0)
+		tick:Show()
 	end
 end
 
@@ -396,7 +397,7 @@ function UF:GetInterruptColor(db, unit)
 	local customColor = db and db.castbar and db.castbar.customColor
 	local custom, r, g, b = customColor and customColor.enable and customColor, colors.castColor[1], colors.castColor[2], colors.castColor[3]
 
-	if (self.notInterruptible and unit ~= "player") and UnitCanAttack("player", unit) then
+	if self.notInterruptible and (UnitIsPlayer(unit) or (unit ~= "player" and UnitCanAttack("player", unit))) then
 		if custom and custom.colorNoInterrupt then
 			return custom.colorNoInterrupt.r, custom.colorNoInterrupt.g, custom.colorNoInterrupt.b
 		else
@@ -439,26 +440,12 @@ function UF:PostCastStart(unit)
 	local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
 	local target = db.castbar.displayTarget and ((parent.unitframeType == "player" and self.curTarget) or (parent.unitframeType ~= "player" and UnitName(unit.."target")))
 	if target and target ~= "" and (parent.unitframeType == "player" or target ~= UnitName(unit)) then
-		local color = db.castbar.displayTargetClass and UF:GetCasterColor(target)
+		-- a name only works as a unit for group members on 3.3.5a
+		local targetUnit = (parent.unitframeType ~= "player" and unit.."target") or (target == UnitName("target") and "target") or target
+		local color = db.castbar.displayTargetClass and UF:GetCasterColor(targetUnit)
 		self.Text:SetFormattedText("%s: |c%s%s|r", name, color or "FFdddddd", target)
 	elseif name ~= spellName then
 		self.Text:SetText(name)
-	end
-
-	-- Get length of Time, then calculate available length for Text
-	local timeWidth = self.Time:GetStringWidth()
-	local textSpace = self:GetWidth() - db.castbar.xOffsetText + db.castbar.xOffsetTime - 2
-	local textWidth = textSpace - timeWidth
-	local textStringWidth = self.Text:GetStringWidth()
-
-	if timeWidth == 0 or textStringWidth == 0 then
-		E:Delay(0.05, function() -- Delay may need tweaking
-			textWidth = textSpace - self.Time:GetStringWidth()
-			textStringWidth = self.Text:GetStringWidth()
-			if textWidth > 0 then self.Text:Width(min(textWidth, textStringWidth)) end
-		end)
-	else
-		self.Text:Width(min(textWidth, textStringWidth))
 	end
 
 	self.unit = unit
@@ -471,7 +458,7 @@ function UF:PostCastStart(unit)
 			UF:SetCastTicks(self, baseTicks)
 			self.hadTicks = true
 		else
-			UF:HideTicks()
+			UF:HideTicks(self)
 		end
 	end
 
@@ -491,7 +478,7 @@ end
 
 function UF:PostCastStop(unit)
 	if self.hadTicks and unit == "player" then
-		UF:HideTicks()
+		UF:HideTicks(self)
 		self.hadTicks = false
 	end
 end

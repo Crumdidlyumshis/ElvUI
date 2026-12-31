@@ -32,6 +32,7 @@ L["Add Aura ID"] = true
 L["Adds an arrow in front of the chat lines to copy the entire line."] = "Tum satiri kopyalamak icin sohbet satirlarinin onune bir ok ekler."
 L["Allow Tag: Faction"] = true
 L["Allow Tag: PVP"] = true
+L["Applies only to your casts."] = true
 L["Aura Filter"] = true
 L["Caster"] = true
 L["Character Count"] = true

@@ -32,6 +32,7 @@ L["Add Aura ID"] = "Добавить ID ауры"
 L["Adds an arrow in front of the chat lines to copy the entire line."] = "Добавляет стрелку в начале строк чата, позволяющую скопировать всю строку."
 L["Allow Tag: Faction"] = true
 L["Allow Tag: PVP"] = true
+L["Applies only to your casts."] = true
 L["Aura Filter"] = true
 L["Caster"] = true
 L["Character Count"] = true

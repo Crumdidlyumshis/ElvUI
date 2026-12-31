@@ -32,6 +32,7 @@ L["Add Aura ID"] = true
 L["Adds an arrow in front of the chat lines to copy the entire line."] = "添加一個箭頭於每條聊天記錄之前以便複製整行文字."
 L["Allow Tag: Faction"] = "允許標籤: 陣營"
 L["Allow Tag: PVP"] = "允許標籤: PVP"
+L["Applies only to your casts."] = true
 L["Aura Filter"] = "光環過濾器"
 L["Caster"] = "法師"
 L["Character Count"] = true

@@ -32,6 +32,7 @@ L["Add Aura ID"] = "添加光环ID"
 L["Adds an arrow in front of the chat lines to copy the entire line."] = "在聊天每行信息前加一个箭头来复制整行."
 L["Allow Tag: Faction"] = "允许标签: 阵营"
 L["Allow Tag: PVP"] = "允许标签: PVP"
+L["Applies only to your casts."] = true
 L["Aura Filter"] = "光环过滤器"
 L["Caster"] = "法师"
 L["Character Count"] = true

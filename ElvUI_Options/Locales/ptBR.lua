@@ -32,6 +32,7 @@ L["Add Aura ID"] = "Adicionar ID de Aura"
 L["Adds an arrow in front of the chat lines to copy the entire line."] = "Adiciona uma seta à frente as linhas do bate-papo para copiar a linha inteira."
 L["Allow Tag: Faction"] = "Permitir Tag: Facção"
 L["Allow Tag: PVP"] = "Permitir Tag: JxJ"
+L["Applies only to your casts."] = true
 L["Aura Filter"] = "Filtro de Aura"
 L["Caster"] = "Lançador"
 L["Character Count"] = true

@@ -142,6 +142,7 @@ local function CastStart(self, event, unit)
 	element.holdTime = 0
 	element.castID = castID
 	element.spellName = name -- ElvUI
+	element.tradeSkillMerge = false -- ElvUI
 
 	if(element.casting) then
 		element.duration = GetTime() - startTime
@@ -154,6 +155,7 @@ local function CastStart(self, event, unit)
 		element.max = element.max * tradeskillTotal
 		element.holdTime = 1
 		element.tradeSkillCastId = castID
+		element.tradeSkillMerge = true
 
 		if(unit == "player") then
 			tradeskillCurrent = tradeskillCurrent + 1
@@ -303,6 +305,8 @@ local function CastFail(self, event, unit, _, _, castID)
 	element.holdTime = element.timeToHold or 0
 
 	-- ElvUI block
+	element.tradeSkillMerge = false
+
 	if(mergeTradeskill and self.unit == 'player') then
 		mergeTradeskill = false
 		element.tradeSkillCastId = nil
@@ -310,7 +314,10 @@ local function CastFail(self, event, unit, _, _, castID)
 	-- end block
 
 	resetAttributes(element)
-	element:SetValue(element.max)
+
+	-- force filled castbar
+	element:SetMinMaxValues(0, 1)
+	element:SetValue(1)
 
 	--[[ Callback: Castbar:PostCastFail(unit)
 	Called after the element has been updated upon a failed spell cast.
@@ -394,6 +401,17 @@ local function onUpdate(self, elapsed)
 		self:SetValue(self.duration)
 	elseif(self.holdTime > 0) then
 		self.holdTime = self.holdTime - elapsed
+
+		-- ElvUI block
+		if(not self.tradeSkillMerge) then -- force filled castbar
+			self:SetMinMaxValues(0, 1)
+			self:SetValue(1)
+
+			if(self.Time) then
+				self.Time:SetText('')
+			end
+		end
+		-- end block
 	else
 		resetAttributes(self)
 		self:Hide()
