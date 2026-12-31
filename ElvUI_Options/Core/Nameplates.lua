@@ -17,9 +17,9 @@ local minHeight, maxHeight = 2, 40
 local minWidth, maxWidth = 50, 400
 
 local auraKeys = {
-	auras = { name = L["Auras"], order = 1 },
-	buffs = { name = L["Buffs"], order = 2 },
-	debuffs = { name = L["Debuffs"], order = 3 },
+	auras = { name = L["CUSTOM"], order = 3 },
+	buffs = { name = L["Buffs"], order = 1 },
+	debuffs = { name = L["Debuffs"], order = 2 },
 }
 
 local textPoints = { CENTER = 'CENTER', TOPLEFT = 'TOPLEFT', BOTTOMLEFT = 'BOTTOMLEFT', TOPRIGHT = 'TOPRIGHT', BOTTOMRIGHT = 'BOTTOMRIGHT' }
@@ -101,7 +101,7 @@ local function GetUnitAuras(unit, auraType)
 end
 
 local function GetUnitCastTarget(unit)
-	local group = ACH:Group(L["Display Target"], nil, 30)
+	local group = ACH:Group(L["Target Text"], nil, 30)
 	group.args.displayTarget = ACH:Toggle(L["Enable"], L["Display the target of current cast."], 1)
 	group.args.targetXOffset = ACH:Range(L["X-Offset"], nil, 2, { min = -200, max = 200, step = 1 })
 	group.args.targetYOffset = ACH:Range(L["Y-Offset"], nil, 3, { min = -200, max = 200, step = 1 })
@@ -132,7 +132,7 @@ local function GetUnitSettings(unit, name)
 	group.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 	group.args.showTestFrame = ACH:Execute(L["Show/Hide Test Frame"], nil, 2, function() NP:ToggleTestFrame(unit) end)
 	group.args.defaultSettings = ACH:Execute(L["Default Settings"], L["Set Settings to Default"], 3, function() NP:ResetSettings(unit) NP:ConfigureAll() end)
-	group.args.copySettings = ACH:Select(L["Copy Settings From"], L["Copy settings from another unit."], 4, copyValues, nil, nil, C.Blank, function(_, value) NP:CopySettings(value, unit) NP:ConfigureAll() end)
+	group.args.copySettings = ACH:Select(L["Copy settings from"], L["Copy settings from another unit."], 4, copyValues, nil, nil, C.Blank, function(_, value) NP:CopySettings(value, unit) NP:ConfigureAll() end)
 
 	group.args.general = ACH:Group(L["General"], nil, 5)
 	group.args.general.inline = true
@@ -234,11 +234,11 @@ local function GetUnitSettings(unit, name)
 	group.args.castGroup.args.textGroup.args.fontGroup.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 3)
 	group.args.castGroup.args.textGroup.args.fontGroup.inline = true
 
-	group.args.castGroup.args.textGroup.args.time = ACH:Group(L["Time"], nil, 40)
+	group.args.castGroup.args.textGroup.args.time = ACH:Group(L["Time Options"], nil, 40)
 	group.args.castGroup.args.textGroup.args.time.inline = true
 	group.args.castGroup.args.textGroup.args.time.args.timeXOffset = ACH:Range(L["X-Offset"], nil, 1, { min = -100, max = 100, step = 1 })
 	group.args.castGroup.args.textGroup.args.time.args.timeYOffset = ACH:Range(L["Y-Offset"], nil, 2, { min = -100, max = 100, step = 1 })
-	group.args.castGroup.args.textGroup.args.text = ACH:Group(L["Text"], nil, 41)
+	group.args.castGroup.args.textGroup.args.text = ACH:Group(L["Text Options"], nil, 41)
 	group.args.castGroup.args.textGroup.args.text.inline = true
 	group.args.castGroup.args.textGroup.args.text.args.textXOffset = ACH:Range(L["X-Offset"], nil, 1, { min = -100, max = 100, step = 1 })
 	group.args.castGroup.args.textGroup.args.text.args.textYOffset = ACH:Range(L["Y-Offset"], nil, 2, { min = -100, max = 100, step = 1 })
@@ -455,8 +455,8 @@ NamePlates.colorsGroup.args.threat.args.soloColor = ACH:Color(L["Solo Color"], n
 
 NamePlates.colorsGroup.args.castGroup = ACH:Group(L["Cast Bar"], nil, 3, nil, function(info) local t, d = E.db.nameplates.colors[info[#info]], P.nameplates.colors[info[#info]] return t.r, t.g, t.b, t.a, d.r, d.g, d.b end, function(info, r, g, b) local t = E.db.nameplates.colors[info[#info]] t.r, t.g, t.b = r, g, b NP:ConfigureAll() end)
 NamePlates.colorsGroup.args.castGroup.inline = true
-NamePlates.colorsGroup.args.castGroup.args.castColor = ACH:Color(L["Cast Color"], nil, 1)
-NamePlates.colorsGroup.args.castGroup.args.castNoInterruptColor = ACH:Color(L["Cast No Interrupt Color"], nil, 2)
+NamePlates.colorsGroup.args.castGroup.args.castColor = ACH:Color(L["Interruptible"], nil, 1)
+NamePlates.colorsGroup.args.castGroup.args.castNoInterruptColor = ACH:Color(L["Non-Interruptible"], nil, 2)
 NamePlates.colorsGroup.args.castGroup.args.castInterruptedColor = ACH:Color(L["Interrupted"], nil, 3)
 NamePlates.colorsGroup.args.castGroup.args.castbarDesaturate = ACH:Toggle(L["Desaturated Icon"], L["Show the castbar icon desaturated if a spell is not interruptible."], 4, nil, nil, nil, function(info) return E.db.nameplates.colors[info[#info]] end, function(info, value) E.db.nameplates.colors[info[#info]] = value NP:ConfigureAll() end)
 

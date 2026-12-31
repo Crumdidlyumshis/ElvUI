@@ -535,7 +535,7 @@ do -- Module Copy
 
 		MC:AddConfigOptions(P.actionbar, config, 'actionbar')
 
-		config.args.cooldown.name = L["Cooldown Text"]
+		config.args.cooldown.name = L["Cooldown & Duration"]
 		config.args.cooldown.order = 2
 
 		for i = 1, 10 do
@@ -559,7 +559,7 @@ do -- Module Copy
 
 		MC:AddConfigOptions(P.auras, config, 'auras')
 
-		config.args.cooldown.name = L["Cooldown Text"]
+		config.args.cooldown.name = L["Cooldown & Duration"]
 		config.args.cooldown.order = 2
 
 		config.args.buffs.name = L["Buffs"]
@@ -574,7 +574,7 @@ do -- Module Copy
 
 		MC:AddConfigOptions(P.bags, config, 'bags')
 
-		config.args.cooldown.name = L["Cooldown Text"]
+		config.args.cooldown.name = L["Cooldown & Duration"]
 		config.args.cooldown.order = 2
 
 		config.args.ignoredItems = nil
@@ -597,11 +597,14 @@ do -- Module Copy
 
 	--Cooldowns
 	local function CreateCooldownConfig()
-		local config = MC:CreateModuleConfigGroup(L["Cooldown Text"], 'cooldown')
+		local config = MC:CreateModuleConfigGroup(L["Cooldown & Duration"], 'cooldown')
 
 		MC:AddConfigOptions(P.cooldown, config, 'cooldown')
 
 		config.args.fonts = ACH:Toggle(L["Fonts"], nil, 2)
+		config.args.aurabars.name = L["Aura Bars"]
+		config.args.auraindicator.name = L["Aura Indicator"]
+		config.args.totemtracker.name = L["Totem Tracker"]
 
 		return config
 	end
@@ -651,7 +654,7 @@ do -- Module Copy
 		MC:AddConfigOptions(P.nameplates, config, 'nameplates')
 
 		-- Locales
-		config.args.cooldown.name = L["Cooldown Text"]
+		config.args.cooldown.name = L["Cooldown & Duration"]
 		config.args.cooldown.order = 2
 
 		config.args.threat.name = L["Threat"]
@@ -696,7 +699,7 @@ do -- Module Copy
 
 		MC:AddConfigOptions(P.unitframe, config, 'unitframe')
 
-		config.args.cooldown = ACH:Toggle(L["Cooldown Text"], nil, 2, nil, nil, nil, function(info) return E.global.profileCopy.unitframe[info[#info]] end, function(info, value) E.global.profileCopy.unitframe[info[#info]] = value; end)
+		config.args.cooldown = ACH:Toggle(L["Cooldown & Duration"], nil, 2, nil, nil, nil, function(info) return E.global.profileCopy.unitframe[info[#info]] end, function(info, value) E.global.profileCopy.unitframe[info[#info]] = value; end)
 		config.args.colors = ACH:Group(L["Colors"], nil, -9, nil, function(info) return E.global.profileCopy.unitframe[info[#info-1]][info[#info]] end, function(info, value) E.global.profileCopy.unitframe[info[#info-1]][info[#info]] = value; end)
 		config.args.colors.inline = true
 
@@ -763,14 +766,14 @@ do -- Module Copy
 	E.Options.args.profiles.args.modulecopy.args.movers.args = MC:CreateMoversConfigGroup()
 
 	E.Options.args.profiles.args.modulereset = ACH:Group(L["Module Reset"], nil, 6, 'tab', nil, nil, nil, nil, function(info) E:CopyTable(E.db[info[#info]], P[info[#info]]) end)
-	E.Options.args.profiles.args.modulereset.args.intro = ACH:Description(L["This section will help reset specfic settings back to default."], 1)
+	E.Options.args.profiles.args.modulereset.args.intro = ACH:Description(L["This section will help reset specific settings back to default."], 1)
 	E.Options.args.profiles.args.modulereset.args.space1 = ACH:Spacer(2)
 	E.Options.args.profiles.args.modulereset.args.general = ACH:Execute(L["General"], nil, 3, nil, nil, L["Are you sure you want to reset General settings?"])
 	E.Options.args.profiles.args.modulereset.args.actionbar = ACH:Execute(L["ActionBars"], nil, 4, nil, nil, L["Are you sure you want to reset ActionBars settings?"])
 	E.Options.args.profiles.args.modulereset.args.bags = ACH:Execute(L["Bags"], nil, 5, nil, nil, L["Are you sure you want to reset Bags settings?"])
 	E.Options.args.profiles.args.modulereset.args.auras = ACH:Execute(L["Auras"], nil, 6, nil, nil, L["Are you sure you want to reset Auras settings?"])
 	E.Options.args.profiles.args.modulereset.args.chat = ACH:Execute(L["Chat"], nil, 7, nil, nil, L["Are you sure you want to reset Chat settings?"])
-	E.Options.args.profiles.args.modulereset.args.cooldown = ACH:Execute(L["Cooldown Text"], nil, 8, nil, nil, L["Are you sure you want to reset Cooldown settings?"])
+	E.Options.args.profiles.args.modulereset.args.cooldown = ACH:Execute(L["Cooldown & Duration"], nil, 8, nil, nil, L["Are you sure you want to reset Cooldown settings?"])
 	E.Options.args.profiles.args.modulereset.args.databars = ACH:Execute(L["DataBars"], nil, 9, nil, nil, L["Are you sure you want to reset DataBars settings?"])
 	E.Options.args.profiles.args.modulereset.args.datatexts = ACH:Execute(L["DataTexts"], nil, 10, nil, nil, L["Are you sure you want to reset DataTexts settings?"])
 	E.Options.args.profiles.args.modulereset.args.nameplates = ACH:Execute(L["Nameplates"], nil, 11, nil, nil, L["Are you sure you want to reset NamePlates settings?"])
