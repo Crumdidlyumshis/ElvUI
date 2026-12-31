@@ -709,10 +709,14 @@ end
 function B:Slot_OnLeave() end
 
 function B:Holder_OnReceiveDrag()
+	if self.BagID == BANK_CONTAINER then return end -- the main bank is not a bag
+
 	PutItemInBag(self.isBank and ContainerIDToInventoryID(self.BagID) or self:GetID())
 end
 
 function B:Holder_OnDragStart()
+	if self.BagID == BANK_CONTAINER then return end
+
 	PickupBagFromSlot(self.isBank and ContainerIDToInventoryID(self.BagID) or self:GetID())
 end
 
@@ -721,6 +725,8 @@ function B:Holder_OnClick(button)
 		B:BagItemAction(button, self, PutItemInBackpack)
 	elseif self.BagID == KEYRING_CONTAINER then
 		B:BagItemAction(button, self, PutKeyInKeyRing)
+	elseif self.BagID == BANK_CONTAINER then
+		B:BagItemAction(button, self)
 	elseif self.isBank then
 		B:BagItemAction(button, self, PutItemInBag, ContainerIDToInventoryID(self.BagID))
 	else
