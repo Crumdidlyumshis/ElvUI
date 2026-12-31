@@ -10,6 +10,7 @@ local find, gsub = string.find, string.gsub
 local GetItemInfo = GetItemInfo
 local GetMoney = GetMoney
 local GetNumQuestLeaderBoards = GetNumQuestLeaderBoards
+local GetQuestBackgroundMaterial = GetQuestBackgroundMaterial
 local GetQuestItemLink = GetQuestItemLink
 local GetQuestLogItemLink = GetQuestLogItemLink
 local GetQuestLogLeaderBoard = GetQuestLogLeaderBoard
@@ -200,28 +201,46 @@ S:AddCallback("Skin_Quest", function()
 	S:HandleButton(QuestFrameGreetingGoodbyeButton, true)
 	S:HandleScrollBar(QuestGreetingScrollFrameScrollBar)
 
-	GreetingText:SetTextColor(1, 1, 1)
-	CurrentQuestsText:SetTextColor(1, 0.80, 0.10)
-	AvailableQuestsText:SetTextColor(1, 0.80, 0.10)
-
-	GreetingText.SetTextColor = E.noop
-	CurrentQuestsText.SetTextColor = E.noop
-	AvailableQuestsText.SetTextColor = E.noop
-
 	QuestGreetingScrollFrame:Size(304, 402)
-	QuestGreetingScrollFrame:Point("TOPLEFT", GossipFrame, "TOPLEFT", 19, -73)
+	QuestGreetingScrollFrame:Point("TOPLEFT", QuestFrame, "TOPLEFT", 19, -73)
 
 	QuestGreetingScrollFrameScrollBar:Point("TOPLEFT", QuestGreetingScrollFrame, "TOPRIGHT", 3, -19)
 	QuestGreetingScrollFrameScrollBar:Point("BOTTOMLEFT", QuestGreetingScrollFrame, "BOTTOMRIGHT", 3, 19)
 
 	QuestFrameGreetingGoodbyeButton:Point("BOTTOMRIGHT", -40, 8)
 
+	-- the page behind the text
+	if not E.private.skins.parchmentRemoverEnable then
+		S:HandleParchment(QuestFrameDetailPanel, QuestDetailScrollFrame)
+		S:HandleParchment(QuestFrameRewardPanel, QuestRewardScrollFrame)
+		S:HandleParchment(QuestFrameProgressPanel, QuestProgressScrollFrame)
+		S:HandleParchment(QuestFrameGreetingPanel, QuestGreetingScrollFrame)
+		S:HandleParchment(QuestLogDetailScrollFrame, QuestLogDetailScrollFrame)
+
+		hooksecurefunc("QuestFrame_SetMaterial", function(frame, material)
+			S:UpdateParchment(frame, material)
+		end)
+	end
+
+	hooksecurefunc("QuestFrame_SetTitleTextColor", function(fontString, material)
+		S:SetParchmentText(fontString, QuestTitleFont, material, true)
+	end)
+
+	hooksecurefunc("QuestFrame_SetTextColor", function(fontString, material)
+		S:SetParchmentText(fontString, QuestFont, material)
+	end)
+
 	QuestFrameGreetingPanel:HookScript("OnShow", function()
+		local material = GetQuestBackgroundMaterial()
+		local lightText = S:UseLightText(material)
+
 		for i = 1, MAX_NUM_QUESTS do
 			local button = _G["QuestTitleButton"..i]
 
 			if button:GetFontString() then
-				local text = button:GetText()
+				S:SetParchmentFont(button:GetFontString(), QuestFont, material)
+
+				local text = lightText and button:GetText()
 				if text and find(text, "|cff000000") then
 					button:SetText(gsub(text, "|cff000000", "|cffFFFF00"))
 				end
@@ -231,9 +250,6 @@ S:AddCallback("Skin_Quest", function()
 
 	-- Quest Progress + Reward
 	QuestInfoItemHighlight:StripTextures()
-
-	QuestInfoTimerText:SetTextColor(1, 1, 1)
-	QuestInfoAnchor:SetTextColor(1, 1, 1)
 
 	local items = {
 		["QuestInfoItem"] = MAX_NUM_ITEMS,
@@ -278,13 +294,12 @@ S:AddCallback("Skin_Quest", function()
 	end
 
 	hooksecurefunc("QuestFrameProgressItems_Update", function()
-		QuestProgressTitleText:SetTextColor(1, 0.80, 0.10)
-		QuestProgressText:SetTextColor(1, 1, 1)
-		QuestProgressRequiredItemsText:SetTextColor(1, 0.80, 0.10)
+		local material = GetQuestBackgroundMaterial()
+		S:SetParchmentText(QuestProgressRequiredItemsText, QuestTitleFont, material, true)
+		S:SetParchmentFont(QuestProgressRequiredMoneyText, QuestFontNormalSmall, material)
 
 		local moneyToGet = GetQuestMoneyToGet()
-
-		if moneyToGet > 0 then
+		if moneyToGet > 0 and S:UseLightText(material) then
 			if moneyToGet > GetMoney() then
 				QuestProgressRequiredMoneyText:SetTextColor(0.6, 0.6, 0.6)
 			else
@@ -321,7 +336,23 @@ S:AddCallback("Skin_Quest", function()
 		end
 	end)
 
+	local function requiredMoneyText()
+		S:SetParchmentFont(QuestInfoRequiredMoneyText, QuestFontNormalSmall, QuestInfoFrame.material)
+
+		local requiredMoney = GetQuestLogRequiredMoney()
+		if requiredMoney > 0 and S:UseLightText(QuestInfoFrame.material) then
+			if requiredMoney > GetMoney() then
+				QuestInfoRequiredMoneyText:SetTextColor(0.6, 0.6, 0.6)
+			else
+				QuestInfoRequiredMoneyText:SetTextColor(1, 0.80, 0.10)
+			end
+		end
+	end
+
 	local function questObjectiveText()
+		local material = QuestInfoFrame.material
+		local lightText = S:UseLightText(material)
+
 		local numObjectives = GetNumQuestLeaderBoards()
 		local _, objType, finished, objective
 		local numVisibleObjectives = 0
@@ -332,50 +363,47 @@ S:AddCallback("Skin_Quest", function()
 			if objType ~= "spell" then
 				numVisibleObjectives = numVisibleObjectives + 1
 				objective = _G["QuestInfoObjective"..numVisibleObjectives]
+				S:SetParchmentFont(objective, QuestFontNormalSmall, material)
 
-				if finished then
-					objective:SetTextColor(1, 0.80, 0.10)
-				else
-					objective:SetTextColor(0.6, 0.6, 0.6)
+				if lightText then
+					if finished then
+						objective:SetTextColor(1, 0.80, 0.10)
+					else
+						objective:SetTextColor(0.6, 0.6, 0.6)
+					end
 				end
 			end
 		end
 	end
 
 	hooksecurefunc("QuestInfo_Display", function()
-		QuestInfoTitleHeader:SetTextColor(1, 0.80, 0.10)
-		QuestInfoDescriptionHeader:SetTextColor(1, 0.80, 0.10)
-		QuestInfoObjectivesHeader:SetTextColor(1, 0.80, 0.10)
-		QuestInfoRewardsHeader:SetTextColor(1, 0.80, 0.10)
+		local material = QuestInfoFrame.material
+		S:SetParchmentText(QuestInfoTitleHeader, QuestTitleFont, material, true)
+		S:SetParchmentText(QuestInfoDescriptionHeader, QuestTitleFont, material, true)
+		S:SetParchmentText(QuestInfoObjectivesHeader, QuestTitleFont, material, true)
+		S:SetParchmentText(QuestInfoRewardsHeader, QuestTitleFont, material, true)
 
-		QuestInfoDescriptionText:SetTextColor(1, 1, 1)
-		QuestInfoObjectivesText:SetTextColor(1, 1, 1)
-		QuestInfoGroupSize:SetTextColor(1, 1, 1)
-		QuestInfoRewardText:SetTextColor(1, 1, 1)
+		S:SetParchmentText(QuestInfoDescriptionText, QuestFont, material)
+		S:SetParchmentText(QuestInfoObjectivesText, QuestFont, material)
+		S:SetParchmentText(QuestInfoGroupSize, QuestFont, material)
+		S:SetParchmentText(QuestInfoRewardText, QuestFont, material)
+		S:SetParchmentText(QuestInfoItemChooseText, QuestFont, material)
+		S:SetParchmentText(QuestInfoItemReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoSpellLearnText, QuestFont, material)
+		S:SetParchmentText(QuestInfoHonorFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoArenaPointsFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoTalentFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoXPFrameReceiveText, QuestFont, material)
+		S:SetParchmentText(QuestInfoReputationText, QuestFont, material)
 
-		QuestInfoItemChooseText:SetTextColor(1, 1, 1)
-		QuestInfoItemReceiveText:SetTextColor(1, 1, 1)
-		QuestInfoSpellLearnText:SetTextColor(1, 1, 1)
-		QuestInfoHonorFrameReceiveText:SetTextColor(1, 1, 1)
-		QuestInfoArenaPointsFrameReceiveText:SetTextColor(1, 1, 1)
-		QuestInfoTalentFrameReceiveText:SetTextColor(1, 1, 1)
-		QuestInfoXPFrameReceiveText:SetTextColor(1, 1, 1)
-		QuestInfoReputationText:SetTextColor(1, 1, 1)
+		S:SetParchmentText(QuestInfoTimerText, QuestFontNormalSmall, material)
+		S:SetParchmentText(QuestInfoAnchor, QuestFont, material)
 
 		for i = 1, MAX_REPUTATIONS do
-			_G["QuestInfoReputation"..i.."Faction"]:SetTextColor(1, 1, 1)
+			S:SetParchmentText(_G["QuestInfoReputation"..i.."Faction"], QuestFontNormalSmall, material)
 		end
 
-		local requiredMoney = GetQuestLogRequiredMoney()
-
-		if requiredMoney > 0 then
-			if requiredMoney > GetMoney() then
-				QuestInfoRequiredMoneyText:SetTextColor(0.6, 0.6, 0.6)
-			else
-				QuestInfoRequiredMoneyText:SetTextColor(1, 0.80, 0.10)
-			end
-		end
-
+		requiredMoneyText()
 		questObjectiveText()
 
 		local item, name, link
@@ -401,15 +429,5 @@ S:AddCallback("Skin_Quest", function()
 		end
 	end)
 
-	hooksecurefunc("QuestInfo_ShowRequiredMoney", function()
-		local requiredMoney = GetQuestLogRequiredMoney()
-
-		if requiredMoney > 0 then
-			if requiredMoney > GetMoney() then
-				QuestInfoRequiredMoneyText:SetTextColor(0.6, 0.6, 0.6)
-			else
-				QuestInfoRequiredMoneyText:SetTextColor(1, 0.80, 0.10)
-			end
-		end
-	end)
+	hooksecurefunc("QuestInfo_ShowRequiredMoney", requiredMoneyText)
 end)

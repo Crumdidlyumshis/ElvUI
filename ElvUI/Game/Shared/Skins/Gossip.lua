@@ -3,7 +3,6 @@ local S = E:GetModule("Skins")
 
 --Lua functions
 local _G = _G
-local select = select
 local find, gsub = string.find, string.gsub
 --WoW API / Variables
 
@@ -21,8 +20,6 @@ S:AddCallback("Skin_Gossip", function()
 	S:SetUIPanelWindowInfo(GossipFrame, "width")
 	S:SetBackdropHitRect(GossipFrame)
 
-	GossipGreetingText:SetTextColor(1, 1, 1)
-
 	S:HandleCloseButton(GossipFrameCloseButton, GossipFrame.backdrop)
 
 	S:HandleScrollBar(GossipGreetingScrollFrameScrollBar)
@@ -31,7 +28,6 @@ S:AddCallback("Skin_Gossip", function()
 	for i = 1, NUMGOSSIPBUTTONS do
 		local button = _G["GossipTitleButton"..i]
 		S:HandleButtonHighlight(button)
-		select(3, button:GetRegions()):SetTextColor(1, 1, 1)
 	end
 
 	GossipFrameNpcNameText:ClearAllPoints()
@@ -45,7 +41,14 @@ S:AddCallback("Skin_Gossip", function()
 
 	GossipFrameGreetingGoodbyeButton:Point("BOTTOMRIGHT", -40, 8)
 
+	if not E.private.skins.parchmentRemoverEnable then
+		S:HandleParchment(GossipFrameGreetingPanel, GossipGreetingScrollFrame)
+	end
+
 	hooksecurefunc("GossipFrameUpdate", function()
+		local lightText = S:UseLightText()
+		S:SetParchmentText(GossipGreetingText, QuestFont)
+
 		for i = 1, GossipFrame.buttonIndex do
 			local button = _G["GossipTitleButton"..i]
 
@@ -53,7 +56,9 @@ S:AddCallback("Skin_Gossip", function()
 				button.highlightGradient:Height(button:GetHeight() * 0.95)
 			end
 
-			if button:GetText() and find(button:GetText(), "|cff000000") then
+			S:SetParchmentText(button:GetFontString(), QuestFont)
+
+			if lightText and button:GetText() and find(button:GetText(), "|cff000000") then
 				button:SetText(gsub(button:GetText(), "|cff000000", "|cffFFFF00"))
 			end
 		end
@@ -69,8 +74,24 @@ S:AddCallback("Skin_Gossip", function()
 	S:SetUIPanelWindowInfo(ItemTextFrame, "width")
 	S:SetBackdropHitRect(ItemTextFrame)
 
-	ItemTextPageText:SetTextColor(1, 1, 1)
-	ItemTextPageText.SetTextColor = E.noop
+	local settingColor
+	hooksecurefunc(ItemTextPageText, "SetTextColor", function(self)
+		if settingColor then return end
+
+		local material = ItemTextGetMaterial()
+		settingColor = true
+		self:SetTextColor(S:GetParchmentTextColor(material))
+		settingColor = nil
+
+		if S:UseLightText(material) then -- the font of the books has no shadow of its own
+			self:SetShadowColor(0, 0, 0, 1)
+			self:SetShadowOffset(1, -1)
+		else
+			self:SetShadowColor(0, 0, 0, 0)
+		end
+
+		S:UpdateParchment(ItemTextFrame, material)
+	end)
 
 	S:HandleCloseButton(ItemTextCloseButton, ItemTextFrame.backdrop)
 
@@ -91,6 +112,10 @@ S:AddCallback("Skin_Gossip", function()
 
 	ItemTextScrollFrame:Width(283)
 	ItemTextScrollFrame:Point("TOPRIGHT", -61, -73)
+
+	if not E.private.skins.parchmentRemoverEnable then
+		S:HandleParchment(ItemTextFrame, ItemTextScrollFrame)
+	end
 
 	ItemTextScrollFrameScrollBar:Point("TOPLEFT", ItemTextScrollFrame, "TOPRIGHT", 3, -19)
 	ItemTextScrollFrameScrollBar:Point("BOTTOMLEFT", ItemTextScrollFrame, "BOTTOMRIGHT", 3, 19)

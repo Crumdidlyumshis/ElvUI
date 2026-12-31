@@ -1,7 +1,7 @@
 ## Title: |cff1784d1E|cff3399d1l|cff4daed1v|cff66c3d1U|cff80d8d1I|r |cffffffffOptions|r
 ## Notes: Powers the configuration window.|n|cffff3333Does not store any profile data.|r
 ## Author: Elv, Simpy - Backported by Bunny67, Loaal, Apollyonn, Crum
-## Version: 7.00
+## Version: 7.01
 ## Interface: 30300
 ## RequiredDeps: ElvUI
 ## LoadOnDemand: 1

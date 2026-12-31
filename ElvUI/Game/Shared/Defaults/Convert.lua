@@ -3,7 +3,7 @@ local E, L, V, P, G = unpack(ElvUI)
 -- The defaults were changed to match retail. A profile only holds what differs from the defaults,
 -- so the previous values are written into the profiles made before that, this keeps their look.
 local type, pairs, ipairs, tonumber = type, pairs, ipairs, tonumber
-local gmatch = string.gmatch
+local gmatch, find = string.gmatch, string.find
 
 -- GLOBALS: ElvDB
 
@@ -58,7 +58,6 @@ local general = {
 	{ 'unitframe.colors.power.FOCUS.r', 0.71 },
 	{ 'unitframe.modifiers.SHIFT', "Blacklist" },
 	{ 'tooltip.healthBar.short', true },
-	{ 'unitframe.thinBorders', false },
 }
 
 local units = { -- the last value is the list of units
@@ -186,11 +185,49 @@ local function KeepValue(db, path, value)
 	end
 end
 
+-- AUTO followed the anchor point, retail does not know it and breaks when such a profile gets imported
+function E:ConvertAuraGrowth(db)
+	local unitDB = db.unitframe and db.unitframe.units
+	if not unitDB then return end
+
+	for unit, defaults in pairs(P.unitframe.units) do
+		for _, auraType in ipairs({ 'buffs', 'debuffs' }) do
+			local auras = unitDB[unit] and unitDB[unit][auraType]
+			if auras then
+				local anchorPoint = auras.anchorPoint or defaults[auraType].anchorPoint
+				if auras.growthX == "AUTO" then
+					auras.growthX = find(anchorPoint, "LEFT") and "RIGHT" or "LEFT"
+				end
+				if auras.growthY == "AUTO" then
+					auras.growthY = find(anchorPoint, "TOP") and "UP" or "DOWN"
+				end
+			end
+		end
+	end
+end
+
+function E:ConvertProfiles() -- all of them, any can be exported
+	local fixBorders = ElvDB.RetailDefaults == 1
+	for _, db in pairs(ElvDB.profiles or {}) do
+		E:ConvertAuraGrowth(db)
+
+		-- KeepOldDefaults wrote this too at first, thin borders did not matter here but retail got thick ones
+		if fixBorders and db.unitframe and db.unitframe.thinBorders == false then
+			db.unitframe.thinBorders = nil
+		end
+	end
+
+	ElvDB.RetailDefaults = 2
+end
+
 function E:KeepOldDefaults()
 	if not ElvDB then ElvDB = {} end
-	if ElvDB.RetailDefaults then return end
+	if ElvDB.RetailDefaults then
+		if ElvDB.RetailDefaults == true then ElvDB.RetailDefaults = 1 end
+		return
+	end
 
-	ElvDB.RetailDefaults = true
+	ElvDB.RetailDefaults = 2
 
 	local profiles = ElvDB.profiles
 	if not profiles then return end

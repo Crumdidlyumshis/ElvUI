@@ -2,10 +2,16 @@ local E, L, V, P, G = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
 local _G = _G
+local next = next
 local unpack = unpack
 local hooksecurefunc = hooksecurefunc
 
-local IsPassiveSpell = IsPassiveSpell
+local CreateFrame = CreateFrame
+
+local function SetInkText(text) -- same ink as the retail spellbook
+	text:SetTextColor(0.14, 0.07, 0)
+	text:SetShadowColor(0, 0, 0, 0)
+end
 
 S:AddCallback('Skin_Spellbook', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.spellbook then return end
@@ -24,10 +30,24 @@ S:AddCallback('Skin_Spellbook', function()
 	_G.SpellBookPageText:ClearAllPoints()
 	_G.SpellBookPageText:Point('RIGHT', _G.SpellBookPrevPageButton, 'LEFT', -5, -1)
 
-	if E.private.skins.parchmentRemoverEnable then
+	local parchmentRemover = E.private.skins.parchmentRemoverEnable
+	if parchmentRemover then
 		_G.SpellBookPageText:SetTextColor(0.6, 0.6, 0.6)
 	else
-		_G.SpellBookPageText:SetTextColor(1, 1, 1)
+		local page = CreateFrame('Frame', nil, _G.SpellBookFrame)
+		page:Point('TOPLEFT', 19, -73)
+		page:Point('BOTTOMRIGHT', -40, 84)
+
+		S:HandleParchment(_G.SpellBookFrame, page)
+		SetInkText(_G.SpellBookPageText)
+
+		for _, button in next, { _G.SpellBookPrevPageButton, _G.SpellBookNextPageButton } do
+			for _, region in next, { button:GetRegions() } do
+				if region:IsObjectType('FontString') then
+					SetInkText(region)
+				end
+			end
+		end
 	end
 
 	S:HandleCloseButton(_G.SpellBookFrameCloseButton or _G.SpellBookCloseButton, _G.SpellBookFrame.backdrop)
@@ -53,8 +73,16 @@ S:AddCallback('Skin_Spellbook', function()
 
 	hooksecurefunc('SpellButton_UpdateButton', function(self)
 		local name = self:GetName()
-		_G[name..'SpellName']:SetTextColor(1, 0.80, 0.10)
-		_G[name..'SubSpellName']:SetTextColor(0.5, 0.5, 0.5)
+		local spellName, subSpellName = _G[name..'SpellName'], _G[name..'SubSpellName']
+
+		if parchmentRemover then
+			spellName:SetTextColor(1, 0.80, 0.10)
+			subSpellName:SetTextColor(0.5, 0.5, 0.5)
+		else
+			SetInkText(spellName)
+			SetInkText(subSpellName)
+		end
+
 		_G[name..'Highlight']:SetTexture(1, 1, 1, 0.3)
 	end)
 

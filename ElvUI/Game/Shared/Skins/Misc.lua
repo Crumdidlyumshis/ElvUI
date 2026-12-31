@@ -113,6 +113,33 @@ S:AddCallback('Skin_Misc', function()
 	_G.BNToastFrameCloseButton:Size(32)
 	S:HandleCloseButton(_G.BNToastFrameCloseButton, _G.BNToastFrame)
 
+	-- BNet Report Frame
+	_G.BNetReportFrame:SetTemplate('Transparent')
+	_G.BNetReportFrameComment:StripTextures()
+	_G.BNetReportFrameComment:SetTemplate()
+
+	S:HandleScrollBar(_G.BNetReportFrameCommentScrollFrameScrollBar)
+	S:HandleButton(_G.BNetReportFrameReportButton)
+	S:HandleButton(_G.BNetReportFrameCancelButton)
+
+	-- BN Conversation Invite
+	_G.BNConversationInviteDialog:SetTemplate('Transparent')
+	_G.BNConversationInviteDialogHeader:SetTexture()
+	_G.BNConversationInviteDialogList:SetTemplate()
+	_G.BNConversationInviteDialogListScrollFrame:StripTextures()
+
+	S:HandleScrollBar(_G.BNConversationInviteDialogListScrollFrameScrollBar)
+	S:HandleButton(_G.BNConversationInviteDialogInviteButton)
+	S:HandleButton(_G.BNConversationInviteDialogCancelButton)
+
+	for i = 1, _G.BN_CONVERSATION_INVITE_NUM_DISPLAYED do
+		for _, child in next, { _G['BNConversationInviteDialogListFriend'..i]:GetChildren() } do
+			if child:IsObjectType('CheckButton') then
+				S:HandleCheckBox(child)
+			end
+		end
+	end
+
 	-- Ready Check Frame
 	local ReadyCheckFrame = _G.ReadyCheckFrame
 	ReadyCheckFrame:EnableMouse(true)

@@ -100,6 +100,10 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 		local eventTexture = _G["CalendarDayButton"..i.."EventTexture"]
 		local overlayFrame = _G["CalendarDayButton"..i.."OverlayFrame"]
 
+		if E.private.skins.parchmentRemoverEnable then
+			button:DisableDrawLayer("BACKGROUND")
+		end
+
 		button:OffsetFrameLevel(1)
 		button:Size(91 - E.Border)
 		button:SetTemplate("Default", nil, true)
@@ -299,6 +303,7 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	S:HandleCloseButton(CalendarViewRaidCloseButton, CalendarViewRaidFrame)
 
 	CalendarViewRaidTitleFrame:StripTextures()
+	S:HandleScrollBar(CalendarViewRaidScrollFrameScrollBar)
 
 	-- Holiday View
 	CalendarViewHolidayFrame:StripTextures(true)
@@ -306,6 +311,7 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	CalendarViewHolidayFrame:Point("TOPLEFT", CalendarFrame, "TOPRIGHT", -3, -7)
 	CalendarViewHolidayTitleFrame:StripTextures()
 	S:HandleCloseButton(CalendarViewHolidayCloseButton, CalendarViewHolidayFrame)
+	S:HandleScrollBar(CalendarViewHolidayScrollFrameScrollBar)
 
 	-- Event View
 	CalendarViewEventFrame:StripTextures()

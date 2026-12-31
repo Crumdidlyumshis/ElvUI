@@ -37,16 +37,17 @@ This UI will arrange your interface to be more flexible and practical.
 
 ## Installation:
 
-1. Download **[Latest Version](https://github.com/ElvUI-WotLK/ElvUI/releases/latest)**
+1. Download **[Latest Version](https://github.com/Crumdidlyumshis/ElvUI/releases)**
 2. Unpack the Zip file
 3. Open the folder "ElvUI-(#.##)"
-4. Copy (or drag and drop) **ElvUI** and **ElvUI_Options** into your Wow-Directory\Interface\AddOns
-5. Restart WoW
+4. Delete the old **ElvUI**, **ElvUI_OptionsUI**, **ElvUI_Options** and **ElvUI_Libraries** folders from your Wow-Directory\Interface\AddOns (your settings are kept)
+5. Copy (or drag and drop) **ElvUI**, **ElvUI_Libraries** and **ElvUI_Options** into your Wow-Directory\Interface\AddOns
+6. Restart WoW
 
 ## Plugins:
-[ElvUI_Enhanced](https://github.com/ElvUI-WotLK/ElvUI_Enhanced)
+[ElvUI_Enhanced](https://github.com/Crumdidlyumshis/ElvUI_Enhanced)
 <br />
-[ElvUI_AddOnSkins](https://github.com/ElvUI-WotLK/ElvUI_AddOnSkins)
+[ElvUI_AddOnSkins](https://github.com/Crumdidlyumshis/ElvUI_AddOnSkins)
 <br />
 [ElvUI_AuraBarsMovers](https://github.com/ElvUI-WotLK/ElvUI_AuraBarsMovers)
 <br />
@@ -62,19 +63,19 @@ This UI will arrange your interface to be more flexible and practical.
 <br />
 [ElvUI_DataTextColors](https://github.com/ElvUI-WotLK/ElvUI_DataTextColors)
 <br />
-[ElvUI_EnhancedFriendsList](https://github.com/ElvUI-WotLK/ElvUI_EnhancedFriendsList)
+[ElvUI_EnhancedFriendsList](https://github.com/Crumdidlyumshis/ElvUI_EnhancedFriendsList)
 <br />
 [ElvUI_ExtraActionBars](https://github.com/ElvUI-WotLK/ElvUI_ExtraActionBars)
 <br />
-[ElvUI_LocPlus](https://github.com/ElvUI-WotLK/ElvUI_LocPlus)
+[ElvUI_LocPlus](https://github.com/Crumdidlyumshis/ElvUI_LocPlus)
 <br />
 [ElvUI_MicrobarEnhancement](https://github.com/ElvUI-WotLK/ElvUI_MicrobarEnhancement)
 <br />
-[ElvUI_RaidMarkers](https://github.com/ElvUI-WotLK/ElvUI_RaidMarkers)
+[ElvUI_RaidMarkers](https://github.com/Crumdidlyumshis/ElvUI_RaidMarkers)
 <br />
-[ElvUI_SwingBar](https://github.com/ElvUI-WotLK/ElvUI_SwingBar)
+[ElvUI_SwingBar](https://github.com/Crumdidlyumshis/ElvUI_SwingBar)
 <br />
-[ElvUI_VisualProcs](https://github.com/ElvUI-WotLK/ElvUI_VisualProcs)
+[ElvUI_VisualProcs](https://github.com/Crumdidlyumshis/ElvUI_VisualProcs)
 <br />
 
 -- Please Note: These plugins will not function without ElvUI installed.
@@ -132,7 +133,7 @@ ElvUI supports and contains language specific code for the following gameclients
 ## FAQ:
 
 ### I would like to report a bug. What i need to do?
-Make sure you're using the latest version of [ElvUI](https://github.com/ElvUI-WotLK/ElvUI/releases/latest)
+Make sure you're using the latest version of [ElvUI](https://github.com/Crumdidlyumshis/ElvUI/releases)
 <br />
 Describe your issue in as much detail as possible.
 <br />
@@ -147,7 +148,7 @@ The more info you provide, the better and faster support you will receive.
 ### I would like to request a feature. Where do I go?
 This repository has been created to reproduce the original ElvUI functions.
 <br />
-If you want to request a feature, post in the [ElvUI_Enhanced](https://github.com/ElvUI-WotLK/ElvUI_Enhanced/issues)
+If you want to request a feature, post in the [ElvUI](https://github.com/Crumdidlyumshis/ElvUI/issues)
 <br />
 If you want to request for a change to an existing **ElvUI** function, post in the [ElvUI_CustomTweaks](https://github.com/ElvUI-WotLK/ElvUI_CustomTweaks/issues)
 
@@ -164,7 +165,7 @@ The only purpose of ElvUI-WotLK is to improve the backported version of ElvUI an
 ## FAQ RU:
 
 ### Я хочу сообщить о баге. Что мне нужно делать?
-Убедитесь что вы используете последнюю версию [ElvUI](https://github.com/ElvUI-WotLK/ElvUI/releases/latest)
+Убедитесь что вы используете последнюю версию [ElvUI](https://github.com/Crumdidlyumshis/ElvUI/releases)
 <br />
 Детально опишите свою проблему.
 <br />
@@ -179,7 +180,7 @@ The only purpose of ElvUI-WotLK is to improve the backported version of ElvUI an
 ### Я хотел бы попросить о добавлении возможности в ElvUI. Где написать?
 Данный репозиторий создан с целью воспроизведения оригинального функционал ElvUI.
 <br />
-Запросы на добавление нового функционала рассматриваются в репозитории [ElvUI_Enhanced](https://github.com/ElvUI-WotLK/ElvUI_Enhanced/issues)
+Запросы на добавление нового функционала рассматриваются в репозитории [ElvUI](https://github.com/Crumdidlyumshis/ElvUI/issues)
 <br />
 Запросы на изменение существующего функционала **ElvUI** рассматриваются в репозитории [ElvUI_CustomTweaks](https://github.com/ElvUI-WotLK/ElvUI_CustomTweaks/issues)
 
@@ -196,7 +197,7 @@ The only purpose of ElvUI-WotLK is to improve the backported version of ElvUI an
 ## FAQ  中文:
 
 ### 我想要报告一个问题，我需要做什么？
-确保你正在使用的是最新版本的[ElvUI]。(https://github.com/ElvUI-WotLK/ElvUI/releases/latest)
+确保你正在使用的是最新版本的[ElvUI]。(https://github.com/Crumdidlyumshis/ElvUI/releases)
 <br />
 请尽可能清楚的描述你所遇到的问题。
 <br />
@@ -211,7 +212,7 @@ The only purpose of ElvUI-WotLK is to improve the backported version of ElvUI an
 ### 我想要你们为ELvUI增加一个功能，我应该怎么做？
 本资料库的创建是为了复制源生的**ElvUI**功能。
 <br />
-如果你想要请求一个新的功能，将你的请求发布在[ElvUI_Enhanced](https://github.com/ElvUI-WotLK/ElvUI_Enhanced/issues)
+如果你想要请求一个新的功能，将你的请求发布在[ElvUI](https://github.com/Crumdidlyumshis/ElvUI/issues)
 <br />
 如果你想要请求对现有**ElvUI**的功能进行修改，那么将你的请求发布在[ElvUI_CustomTweaks](https://github.com/ElvUI-WotLK/ElvUI_CustomTweaks/issues)
 

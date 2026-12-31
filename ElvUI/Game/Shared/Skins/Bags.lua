@@ -210,7 +210,8 @@ S:AddCallback("Skin_Bags", function()
 		icon:SetTexCoords()
 
 		highlight:SetInside()
-		highlight:SetTexture(unpack(E.media.rgbvaluecolor), 0.3)
+		local r, g, b = unpack(E.media.rgbvaluecolor)
+		highlight:SetTexture(r, g, b, 0.3)
 	end
 
 	BankFrame.bagBackdrop = CreateFrame("Frame", "BankFrameBagBackdrop", BankFrame)

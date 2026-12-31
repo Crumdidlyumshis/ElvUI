@@ -74,7 +74,18 @@ S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", fun
 	TradeSkillSkillIcon:StyleButton(nil, true)
 	TradeSkillSkillIcon:SetTemplate("Default")
 
-	TradeSkillRequirementLabel:SetTextColor(1, 0.80, 0.10)
+	-- the recipe page, like the crafting page on retail
+	local parchmentRemover = E.private.skins.parchmentRemoverEnable
+	if parchmentRemover then
+		TradeSkillRequirementLabel:SetTextColor(1, 0.80, 0.10)
+	else
+		S:HandleParchment(TradeSkillDetailScrollFrame, TradeSkillDetailScrollFrame)
+
+		S:SetParchmentText(TradeSkillRequirementLabel, GameFontHighlightSmall)
+		S:SetParchmentText(TradeSkillRequirementText, GameFontHighlightSmall)
+		S:SetParchmentText(TradeSkillDescription, GameFontHighlightSmall)
+		S:SetParchmentText(TradeSkillReagentLabel, GameFontNormalSmall)
+	end
 
 	for i = 1, MAX_TRADE_SKILL_REAGENTS do
 		local reagent = _G["TradeSkillReagent"..i]
@@ -195,9 +206,19 @@ S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", fun
 
 				TradeSkillSkillIcon:SetBackdropBorderColor(r, g, b)
 				TradeSkillSkillName:SetTextColor(r, g, b)
+
+				if not parchmentRemover then -- the quality colors need the shadow on the page
+					TradeSkillSkillName:SetShadowColor(0, 0, 0, 1)
+					TradeSkillSkillName:SetShadowOffset(1, -1)
+				end
 			else
 				TradeSkillSkillIcon:SetBackdropBorderColor(unpack(E.media.bordercolor))
-				TradeSkillSkillName:SetTextColor(1, 1, 1)
+
+				if parchmentRemover then
+					TradeSkillSkillName:SetTextColor(1, 1, 1)
+				else
+					S:SetParchmentText(TradeSkillSkillName, GameFontNormal, nil, true)
+				end
 			end
 		end
 

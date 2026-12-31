@@ -1,7 +1,7 @@
 ## Title: |cff1784d1E|cff3399d1l|cff4daed1v|cff66c3d1U|cff80d8d1I|r |cffffffffLibraries|r
 ## Notes: Libraries that power ElvUI
 ## Author: Elv, Simpy - Backported by Bunny67, Loaal, Apollyonn, Crum
-## Version: 7.00
+## Version: 7.01
 ## Interface: 30300
 ## X-oUF: ElvUF
 

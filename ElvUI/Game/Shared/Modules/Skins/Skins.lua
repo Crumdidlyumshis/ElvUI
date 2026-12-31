@@ -9,6 +9,7 @@ local unpack, assert, type, gsub, rad, strfind = unpack, assert, type, gsub, rad
 
 local CreateFrame = CreateFrame
 local IsAddOnLoaded = IsAddOnLoaded
+local GetMaterialTextColors = GetMaterialTextColors
 local UIPanelWindows = UIPanelWindows
 local UpdateUIPanelPositions = UpdateUIPanelPositions
 
@@ -403,25 +404,6 @@ do -- WIM replaces Blizzard globals we need to rehook
 
 		hooksecurefunc('UIDropDownMenu_CreateFrames', function(level, index) S:DropDownMenu_CreateFrames(prefix, level, index) end)
 		hooksecurefunc('ToggleDropDownMenu', function(level) S:DropDownMenu_Toggle(prefix, level, textX, textY) end)
-	end
-end
-
-function S:SkinTalentListButtons(frame)
-	local name = frame and frame:GetName()
-	if name then
-		local bcl = _G[name..'BtnCornerLeft']
-		local bcr = _G[name..'BtnCornerRight']
-		local bbb = _G[name..'ButtonBottomBorder']
-		if bcl then bcl:SetTexture() end
-		if bcr then bcr:SetTexture() end
-		if bbb then bbb:SetTexture() end
-	end
-
-	if frame.Inset then
-		S:HandleInsetFrame(frame.Inset)
-
-		frame.Inset:Point('TOPLEFT', 4, -60)
-		frame.Inset:Point('BOTTOMRIGHT', -6, 26)
 	end
 end
 
@@ -897,19 +879,6 @@ function S:HandleBlizzardRegions(frame, name, kill, zero)
 				object:Hide()
 			end
 		end
-	end
-end
-
-function S:HandleTooltip(tooltip, scale, showHook)
-	S:HandleBlizzardRegions(tooltip)
-	tooltip:SetTemplate(true)
-
-	if showHook then
-		tooltip:HookScript('OnShow', function(tt) S:SetTemplate(tt) end)
-	end
-
-	if scale then
-		tooltip:SetScale(S.UIScale)
 	end
 end
 
@@ -1773,6 +1742,91 @@ function S:CallLoadedAddon(addonName, object)
 	end
 
 	S.addonsToLoad[addonName] = nil
+end
+
+-- 3.3.5 has no QuestBG, the page is split over both halves of the quest log art
+function S:HandleParchment(frame, anchor, inset)
+	if not inset then inset = 0 end
+
+	local left = frame:CreateTexture(nil, 'BACKGROUND')
+	left:SetTexture([[Interface\QuestFrame\UI-QuestLogDualPane-Left]])
+	left:SetTexCoord(0.68359375, 1, 0.150390625, 0.802734375)
+	left:SetPoint('TOPLEFT', anchor, inset, -inset)
+	left:SetPoint('BOTTOMLEFT', anchor, inset, inset)
+
+	local right = frame:CreateTexture(nil, 'BACKGROUND')
+	right:SetTexture([[Interface\QuestFrame\UI-QuestLogDualPane-Right]])
+	right:SetTexCoord(0, 0.53125, 0.150390625, 0.802734375)
+	right:SetPoint('TOPLEFT', left, 'TOPRIGHT')
+	right:SetPoint('BOTTOMRIGHT', anchor, -inset, inset)
+
+	local function updateWidth(_, width)
+		if width > inset * 2 then -- not sized yet
+			left:SetWidth((width - inset * 2) * 0.5436)
+		end
+	end
+
+	updateWidth(anchor, anchor:GetWidth())
+	anchor:HookScript('OnSizeChanged', updateWidth)
+
+	frame.parchment = { left, right }
+end
+
+function S:UpdateParchment(frame, material) -- other materials (stone, marble) have no page here
+	if not frame.parchment then return end
+
+	for _, texture in ipairs(frame.parchment) do
+		if not material or material == 'Parchment' then
+			texture:Show()
+		else
+			texture:Hide()
+		end
+	end
+end
+
+function S:UseLightText(material)
+	return S.db.parchmentRemoverEnable or (material and material ~= 'Parchment') or false
+end
+
+function S:GetParchmentTextColor(material, title)
+	if S:UseLightText(material) then
+		if title then
+			return 1, 0.80, 0.10
+		end
+
+		return 1, 1, 1
+	end
+
+	local textColor, titleColor = GetMaterialTextColors(material or 'Parchment')
+	return unpack(title and titleColor or textColor)
+end
+
+-- the dark ink is not readable with a black outline or shadow, only the page leaves them out
+function S:SetParchmentFont(fontString, font, material)
+	local lightText = S:UseLightText(material)
+	if lightText and not fontString.parchmentInk then return end
+
+	local path, size, style = font:GetFont()
+	if not lightText then style = '' end
+
+	local oldPath, oldSize, oldStyle = fontString:GetFont()
+	if oldPath ~= path or oldSize ~= size or (oldStyle or '') ~= (style or '') then
+		fontString:SetFont(path, size, style)
+	end
+
+	if lightText then
+		fontString:SetShadowColor(font:GetShadowColor())
+		fontString:SetShadowOffset(font:GetShadowOffset())
+	else
+		fontString:SetShadowColor(0, 0, 0, 0)
+	end
+
+	fontString.parchmentInk = not lightText
+end
+
+function S:SetParchmentText(fontString, font, material, title)
+	fontString:SetTextColor(S:GetParchmentTextColor(material, title))
+	S:SetParchmentFont(fontString, font, material)
 end
 
 function S:Initialize()

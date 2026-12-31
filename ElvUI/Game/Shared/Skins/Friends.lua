@@ -86,6 +86,53 @@ S:AddCallback("Skin_Friends", function()
 	FriendsFrameSendMessageButton:Height(22)
 	FriendsFrameSendMessageButton:Point("BOTTOMRIGHT", FriendsFrame, -40, 84)
 
+	-- Add Friend Frame
+	AddFriendFrame:SetTemplate("Transparent")
+
+	S:HandleButton(AddFriendInfoFrameContinueButton)
+	S:HandleButton(AddFriendEntryFrameAcceptButton)
+	S:HandleButton(AddFriendEntryFrameCancelButton)
+
+	S:HandleEditBox(AddFriendNameEditBox)
+
+	AddFriendNoteFrame:StripTextures()
+	AddFriendNoteFrame:SetTemplate("Default")
+	S:HandleScrollBar(AddFriendNoteFrameScrollFrameScrollBar)
+
+	-- Pending invites
+	for i = 1, PENDING_INVITES_TO_DISPLAY do
+		local button = _G["FriendsFramePendingButton"..i]
+		button:StripTextures()
+		button:SetTemplate("Transparent")
+
+		S:HandleButton(_G["FriendsFramePendingButton"..i.."AcceptButton"])
+		S:HandleButton(_G["FriendsFramePendingButton"..i.."DeclineButton"])
+	end
+
+	S:HandleButton(PendingListInfoFrameContinueButton)
+	S:HandleScrollBar(FriendsFramePendingScrollFrameScrollBar)
+
+	-- View Friends BN Frame
+	FriendsFriendsFrame:SetTemplate("Transparent")
+
+	S:HandleDropDownBox(FriendsFriendsFrameDropDown, 150)
+
+	FriendsFriendsList:SetTemplate("Default")
+
+	for i = 1, FRIENDS_FRIENDS_TO_DISPLAY do
+		S:HandleButtonHighlight(_G["FriendsFriendsButton"..i])
+	end
+
+	FriendsFriendsScrollFrame:StripTextures()
+	S:HandleScrollBar(FriendsFriendsScrollFrameScrollBar)
+
+	FriendsFriendsNoteFrame:StripTextures()
+	FriendsFriendsNoteFrame:SetTemplate("Default")
+	S:HandleScrollBar(FriendsFriendsNoteFrameScrollFrameScrollBar)
+
+	S:HandleButton(FriendsFriendsSendRequestButton)
+	S:HandleButton(FriendsFriendsCloseButton)
+
 	-- Ignore List Frame
 	S:HandleScrollBar(FriendsFrameIgnoreScrollFrameScrollBar)
 

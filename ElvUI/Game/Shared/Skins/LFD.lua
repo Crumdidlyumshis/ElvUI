@@ -3,6 +3,7 @@ local S = E:GetModule("Skins")
 
 --Lua functions
 local _G = _G
+local select = select
 local unpack = unpack
 --WoW API / Variables
 local GetItemInfo = GetItemInfo
@@ -129,13 +130,11 @@ S:AddCallback("Skin_LFD", function()
 			skinLFDRandomDungeonLoot(frame)
 
 			local link = getLFGDungeonRewardLinkFix(dungeonID, i)
-			if link then
-				local _, _, quality = GetItemInfo(link)
-				if quality and quality > 1 then
-					local r, g, b = E:GetItemQualityColor(quality)
-					frame.backdrop:SetBackdropBorderColor(r, g, b)
-					name:SetTextColor(r, g, b)
-				end
+			local quality = link and select(3, GetItemInfo(link))
+			if quality and quality > 1 then
+				local r, g, b = E:GetItemQualityColor(quality)
+				frame.backdrop:SetBackdropBorderColor(r, g, b)
+				name:SetTextColor(r, g, b)
 			else
 				frame.backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
 				name:SetTextColor(1, 1, 1)
@@ -181,26 +180,6 @@ S:AddCallback("Skin_LFD", function()
 	S:HandleButton(LFDDungeonReadyDialogEnterDungeonButton)
 	LFDDungeonReadyDialogLeaveQueueButton:Point("BOTTOMLEFT", LFDDungeonReadyDialog, "BOTTOM", 7, 10)
 	S:HandleButton(LFDDungeonReadyDialogLeaveQueueButton)
-
---[[
-	LFDDungeonReadyDialogRoleIcon:Size(57)
-	LFDDungeonReadyDialogRoleIcon:Point("BOTTOM", 1, 54)
-	LFDDungeonReadyDialogRoleIcon:SetTemplate("Default")
-	LFDDungeonReadyDialogRoleIconTexture:SetInside()
-
-	function GetTexCoordsForRole(role)
-		if role == "GUIDE" then
-			return 0.0625, 0.1953125, 0.05859375, 0.19140625
-		elseif role == "TANK" then
-			return 0.0625, 0.1953125, 0.3203125, 0.453125
-		elseif role == "HEALER" ) then
-			return 0.32421875, 0.45703125, 0.0546875, 0.1875
-		elseif role == "DAMAGER" then
-			return 0.32421875, 0.453125, 0.31640625, 0.4453125
-		end
-	end
-	GameTooltip:SetLFGDungeonReward(287, 1)
---]]
 
 	local function skinLFDDungeonReadyDialogReward(button)
 		if button.isSkinned then return end

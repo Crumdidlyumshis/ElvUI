@@ -437,12 +437,12 @@ S:AddCallbackForAddon("Blizzard_AuctionUI", "Skin_Blizzard_AuctionUI", function(
 
 	AuctionDressUpFrame:SetScript("OnShow", function()
 		S:SetUIPanelWindowInfo(AuctionFrame, "width", nil, 188)
-		PlaySound(839) -- igCharacterInfoOpen
+		PlaySound("igCharacterInfoOpen")
 	end)
 
 	AuctionDressUpFrame:SetScript("OnHide", function()
 		S:SetUIPanelWindowInfo(AuctionFrame, "width")
-		PlaySound(840) -- igCharacterInfoClose
+		PlaySound("igCharacterInfoClose")
 	end)
 
 	-- Progress Frame

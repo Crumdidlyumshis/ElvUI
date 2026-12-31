@@ -48,6 +48,11 @@ S:AddCallback("Skin_WorldMap", function()
 
 	WorldMapQuestRewardScrollFrameTrack:SetTexture()
 
+	if not E.private.skins.parchmentRemoverEnable then
+		S:HandleParchment(WorldMapQuestDetailScrollFrame.backdrop, WorldMapQuestDetailScrollFrame.backdrop, E.Border)
+		S:HandleParchment(WorldMapQuestRewardScrollFrame.backdrop, WorldMapQuestRewardScrollFrame.backdrop, E.Border)
+	end
+
 	WorldMapQuestScrollFrame:Point("TOPLEFT", WorldMapDetailFrame, "TOPRIGHT", 6, -1)
 	WorldMapQuestScrollFrame:CreateBackdrop("Transparent")
 	WorldMapQuestScrollFrame.backdrop:Point("TOPLEFT", 0, 2)

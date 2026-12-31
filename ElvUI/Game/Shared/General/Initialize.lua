@@ -106,7 +106,7 @@ function E:ParseVersionString(addon)
 end
 
 do
-	E.Libs = { version = 7.00 } -- E:ParseVersionString('ElvUI_Libraries') will add later
+	E.Libs = { version = 7.01 } -- E:ParseVersionString('ElvUI_Libraries') will add later
 	E.LibsMinor = {}
 	function E:AddLib(name, major, minor)
 		if not name then return end
@@ -394,6 +394,7 @@ function E:OnInitialize()
 	ElvData = nil --Depreciated
 
 	E:KeepOldDefaults()
+	E:ConvertProfiles()
 
 	E.db = E:CopyTable({}, E.DF.profile)
 	E.global = E:CopyTable({}, E.DF.global)

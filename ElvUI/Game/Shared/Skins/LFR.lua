@@ -54,6 +54,9 @@ S:AddCallback("Skin_LFR", function()
 
 	LFRQueueFrameSpecificListScrollFrame:StripTextures()
 
+	LFRBrowseFrameListScrollFrame:StripTextures()
+	S:HandleScrollBar(LFRBrowseFrameListScrollFrameScrollBar)
+
 	for i = 1, 7 do
 		local button = "LFRBrowseFrameColumnHeader"..i
 		_G[button.."Left"]:Kill()

@@ -29,4 +29,5 @@
 	<Script file='Shared\Maps.lua'/>
 	<Script file='Shared\Search.lua'/>
 	<Script file='Shared\Tags.lua'/>
+	<Script file='Shared\WhatsNew.lua'/>
 </Ui>
