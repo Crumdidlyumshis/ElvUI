@@ -101,7 +101,6 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 
 	local frames = {
 		"AchievementFrame",
-	--	"AchievementFrameCategories",
 		"AchievementFrameSummaryCategoriesHeader",
 		"AchievementFrameSummaryAchievementsHeader",
 		"AchievementFrameComparisonHeader",
@@ -259,18 +258,6 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 		getmetatable(self).__index.Hide(self)
 	end
 
---[[
-	AchievementFrameComparisonContainerScrollBar.Show = function(self)
-		AchievementFrameComparison:SetWidth(626)
-		AchievementFrameComparisonSummaryPlayer:SetWidth(498)
-		for _, button in ipairs(AchievementFrameComparisonContainer.buttons) do
-			button:SetWidth(616)
-			button.player:SetWidth(498)
-		end
-		getmetatable(self).__index.Show(self)
-	end
-]]
-
 	AchievementFrameComparisonContainerScrollBar.Hide = function(self)
 		AchievementFrameComparison:SetWidth(647)
 		AchievementFrameComparisonSummaryPlayer:SetWidth(519)
@@ -280,16 +267,6 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 		end
 		getmetatable(self).__index.Hide(self)
 	end
-
---[[
-	AchievementFrameComparisonStatsContainerScrollBar.Show = function(self)
-		AchievementFrameComparison:SetWidth(626)
-		for _, button in ipairs(AchievementFrameComparisonStatsContainer.buttons) do
-			button:SetWidth(616)
-		end
-		getmetatable(self).__index.Show(self)
-	end
-]]
 
 	AchievementFrameComparisonStatsContainerScrollBar.Hide = function(self)
 		AchievementFrameComparison:SetWidth(647)

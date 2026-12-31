@@ -407,25 +407,6 @@ do -- WIM replaces Blizzard globals we need to rehook
 	end
 end
 
-function S:SkinTalentListButtons(frame)
-	local name = frame and frame:GetName()
-	if name then
-		local bcl = _G[name..'BtnCornerLeft']
-		local bcr = _G[name..'BtnCornerRight']
-		local bbb = _G[name..'ButtonBottomBorder']
-		if bcl then bcl:SetTexture() end
-		if bcr then bcr:SetTexture() end
-		if bbb then bbb:SetTexture() end
-	end
-
-	if frame.Inset then
-		S:HandleInsetFrame(frame.Inset)
-
-		frame.Inset:Point('TOPLEFT', 4, -60)
-		frame.Inset:Point('BOTTOMRIGHT', -6, 26)
-	end
-end
-
 do
 	local keys = {
 		'zoomInButton',
@@ -898,19 +879,6 @@ function S:HandleBlizzardRegions(frame, name, kill, zero)
 				object:Hide()
 			end
 		end
-	end
-end
-
-function S:HandleTooltip(tooltip, scale, showHook)
-	S:HandleBlizzardRegions(tooltip)
-	tooltip:SetTemplate(true)
-
-	if showHook then
-		tooltip:HookScript('OnShow', function(tt) S:SetTemplate(tt) end)
-	end
-
-	if scale then
-		tooltip:SetScale(S.UIScale)
 	end
 end
 
