@@ -65,7 +65,7 @@ S:AddCallback('Skin_Spellbook', function()
 		if parchmentRemover then
 			subSpellName:SetTextColor(0.5, 0.5, 0.5)
 		else
-			subSpellName:SetTextColor(S:GetParchmentTextColor(subSpellName))
+			S:SetParchmentText(subSpellName, spellName)
 		end
 
 		_G[name..'Highlight']:SetTexture(1, 1, 1, 0.3)

@@ -80,9 +80,8 @@ S:AddCallback("Skin_Gossip", function()
 		if settingColor then return end
 
 		local material = ItemTextGetMaterial()
-		local r, g, b = S:GetParchmentTextColor(ItemTextFontNormal, material)
 		settingColor = true
-		self:SetTextColor(r, g, b)
+		S:SetParchmentText(self, QuestFont, material)
 		settingColor = nil
 
 		S:UpdateParchment(ItemTextFrame, material)

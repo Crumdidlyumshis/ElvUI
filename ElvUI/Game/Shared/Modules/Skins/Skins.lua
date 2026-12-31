@@ -1808,6 +1808,18 @@ function S:GetParchmentTextColor(font, material, title)
 	return unpack(title and titleColor or textColor)
 end
 
+-- for text with a font that has no shadow of its own, it follows the color of another font
+function S:SetParchmentText(fontString, font, material)
+	fontString:SetTextColor(S:GetParchmentTextColor(font, material))
+
+	if S:UseLightText(font, material) then
+		fontString:SetShadowColor(0, 0, 0, 1)
+		fontString:SetShadowOffset(1, -1)
+	else
+		fontString:SetShadowColor(0, 0, 0, 0)
+	end
+end
+
 function S:Initialize()
 	S.Initialized = true
 
