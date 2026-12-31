@@ -108,6 +108,7 @@ S:AddCallbackForAddon("Blizzard_GMSurveyUI", "Skin_Blizzard_GMSurveyUI", functio
 
 	GMSurveyCommentFrame:StripTextures()
 	GMSurveyCommentFrame:SetTemplate("Transparent")
+	S:HandleScrollBar(GMSurveyCommentScrollFrameScrollBar)
 
 	GMSurveyScrollFrameScrollBar:Point("TOPLEFT", GMSurveyScrollFrame, "TOPRIGHT", 5, -19)
 	GMSurveyScrollFrameScrollBar:Point("BOTTOMLEFT", GMSurveyScrollFrame, "BOTTOMRIGHT", 5, 18)

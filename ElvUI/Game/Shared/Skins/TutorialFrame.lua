@@ -18,8 +18,6 @@ S:AddCallback("Skin_Tutorial", function()
 	TutorialFrameAlertButtonIcon:SetTexCoords()
 
 	TutorialFrameBackground:Hide()
---	TutorialFrameTop:Hide()
---	TutorialFrameBottom:Hide()
 	TutorialFrame:DisableDrawLayer("BORDER")
 
 	TutorialFrame:CreateBackdrop("Transparent")
@@ -41,6 +39,7 @@ S:AddCallback("Skin_Tutorial", function()
 	TutorialFramePrevButton:GetRegions():Point("LEFT", TutorialFramePrevButton, "RIGHT", 3, 0)
 
 	S:HandleButton(TutorialFrameOkayButton)
+	S:HandleScrollBar(TutorialFrameTextScrollFrameScrollBar)
 
 	TutorialFrameCallOut:Kill()
 end)

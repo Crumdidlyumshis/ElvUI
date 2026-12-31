@@ -76,6 +76,9 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"AudioOptionsSoundPanelPlayback",
 		"AudioOptionsSoundPanelHardware",
 		"AudioOptionsSoundPanelVolume",
+		"AudioOptionsVoicePanelTalking",
+		"AudioOptionsVoicePanelBinding",
+		"AudioOptionsVoicePanelListening",
 
 		"VideoOptionsFrameCategoryFrame",
 		"VideoOptionsFramePanelContainer",
@@ -222,6 +225,13 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"InterfaceOptionsUnitFramePanelFullSizeFocusFrame",
 		"InterfaceOptionsFeaturesPanelPreviewTalentChanges",
 		"InterfaceOptionsFeaturesPanelEquipmentManager",
+		"InterfaceOptionsBattlenetPanelOnlineFriends",
+		"InterfaceOptionsBattlenetPanelOfflineFriends",
+		"InterfaceOptionsBattlenetPanelBroadcasts",
+		"InterfaceOptionsBattlenetPanelFriendRequests",
+		"InterfaceOptionsBattlenetPanelConversations",
+		"InterfaceOptionsBattlenetPanelShowToastWindow",
+		"InterfaceOptionsLanguagesPanelUseEnglishAudio",
 
 		"AudioOptionsSoundPanelEnableSound",
 		"AudioOptionsSoundPanelSoundEffects",
@@ -236,6 +246,9 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"AudioOptionsSoundPanelHRTF",
 		"AudioOptionsSoundPanelEnableDSPs",
 		"AudioOptionsSoundPanelUseHardware",
+		"AudioOptionsVoicePanelEnableVoice",
+		"AudioOptionsVoicePanelEnableMicrophone",
+		"AudioOptionsVoicePanelPushToTalkSound",
 
 		"VideoOptionsResolutionPanelVSync",
 		"VideoOptionsResolutionPanelTripleBuffer",
@@ -250,6 +263,8 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"VideoOptionsEffectsPanelFullScreenGlow",
 		"VideoOptionsEffectsPanelDeathEffect",
 		"VideoOptionsEffectsPanelProjectedTextures",
+		"VideoOptionsStereoPanelEnabled",
+		"VideoOptionsStereoPanelHardwareCursor",
 	}
 	for _, checkbox in ipairs(checkboxes) do
 		checkbox = _G[checkbox]
@@ -263,6 +278,7 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"InterfaceOptionsCameraPanelFollowSpeedSlider",
 		"InterfaceOptionsMousePanelMouseLookSpeedSlider",
 		"InterfaceOptionsMousePanelMouseSensitivitySlider",
+		"InterfaceOptionsBattlenetPanelToastDurationSlider",
 
 		"AudioOptionsSoundPanelSoundQuality",
 		"AudioOptionsSoundPanelSoundChannels",
@@ -270,6 +286,12 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"AudioOptionsSoundPanelSoundVolume",
 		"AudioOptionsSoundPanelMusicVolume",
 		"AudioOptionsSoundPanelAmbienceVolume",
+		"AudioOptionsVoicePanelMicrophoneVolume",
+		"AudioOptionsVoicePanelVoiceActivateSlider",
+		"AudioOptionsVoicePanelSpeakerVolume",
+		"AudioOptionsVoicePanelSoundFade",
+		"AudioOptionsVoicePanelMusicFade",
+		"AudioOptionsVoicePanelAmbienceFade",
 
 		"VideoOptionsResolutionPanelUIScaleSlider",
 		"VideoOptionsEffectsPanelQualitySlider",
@@ -285,6 +307,8 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"VideoOptionsEffectsPanelWeatherIntensity",
 		"VideoOptionsEffectsPanelPlayerTexture",
 		"VideoOptionsResolutionPanelGammaSlider",
+		"VideoOptionsStereoPanelConvergence",
+		"VideoOptionsStereoPanelEyeSeparation",
 	}
 	for _, slider in ipairs(sliders) do
 		S:HandleSliderFrame(_G[slider])
@@ -299,6 +323,9 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"AudioOptionsFrameDefaults",
 		"AudioOptionsFrameOkay",
 		"AudioOptionsFrameCancel",
+		"AudioOptionsVoicePanelChatMode1KeyBindingButton",
+		"RecordLoopbackSoundButton",
+		"PlayLoopbackSoundButton",
 
 		"VideoOptionsFrameDefaults",
 		"VideoOptionsFrameOkay",
@@ -318,12 +345,16 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		"InterfaceOptionsDisplayPanelWorldPVPObjectiveDisplay",
 		"InterfaceOptionsSocialPanelChatStyle",
 		"InterfaceOptionsSocialPanelTimestamps",
+		"InterfaceOptionsSocialPanelConversationMode",
 		"InterfaceOptionsCombatTextPanelFCTDropDown",
 		"InterfaceOptionsCameraPanelStyleDropDown",
 		"InterfaceOptionsMousePanelClickMoveStyleDropDown",
 		"InterfaceOptionsLanguagesPanelLocaleDropDown",
 
 		"AudioOptionsSoundPanelHardwareDropDown",
+		"AudioOptionsVoicePanelInputDeviceDropDown",
+		"AudioOptionsVoicePanelChatModeDropDown",
+		"AudioOptionsVoicePanelOutputDeviceDropDown",
 
 		"VideoOptionsResolutionPanelResolutionDropDown",
 		"VideoOptionsResolutionPanelRefreshDropDown",
