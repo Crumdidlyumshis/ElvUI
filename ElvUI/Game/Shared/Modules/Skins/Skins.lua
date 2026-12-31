@@ -9,6 +9,7 @@ local unpack, assert, type, gsub, rad, strfind = unpack, assert, type, gsub, rad
 
 local CreateFrame = CreateFrame
 local IsAddOnLoaded = IsAddOnLoaded
+local GetMaterialTextColors = GetMaterialTextColors
 local UIPanelWindows = UIPanelWindows
 local UpdateUIPanelPositions = UpdateUIPanelPositions
 
@@ -1773,6 +1774,60 @@ function S:CallLoadedAddon(addonName, object)
 	end
 
 	S.addonsToLoad[addonName] = nil
+end
+
+-- 3.3.5 has no QuestBG, the page is split over both halves of the quest log art
+function S:HandleParchment(frame, scrollFrame)
+	local left = frame:CreateTexture(nil, 'BACKGROUND')
+	left:SetTexture([[Interface\QuestFrame\UI-QuestLogDualPane-Left]])
+	left:SetTexCoord(0.68359375, 1, 0.150390625, 0.802734375)
+	left:SetPoint('TOPLEFT', scrollFrame)
+	left:SetPoint('BOTTOMLEFT', scrollFrame)
+	left:SetWidth(scrollFrame:GetWidth() * 0.5436)
+
+	local right = frame:CreateTexture(nil, 'BACKGROUND')
+	right:SetTexture([[Interface\QuestFrame\UI-QuestLogDualPane-Right]])
+	right:SetTexCoord(0, 0.53125, 0.150390625, 0.802734375)
+	right:SetPoint('TOPLEFT', left, 'TOPRIGHT')
+	right:SetPoint('BOTTOMRIGHT', scrollFrame)
+
+	frame.parchment = { left, right }
+end
+
+function S:UpdateParchment(frame, material) -- other materials (stone, marble) have no page here
+	if not frame.parchment then return end
+
+	for _, texture in ipairs(frame.parchment) do
+		if not material or material == 'Parchment' then
+			texture:Show()
+		else
+			texture:Hide()
+		end
+	end
+end
+
+-- the dark ink is not readable with a black outline or shadow
+function S:UseLightText(font, material)
+	if S.db.parchmentRemoverEnable or (material and material ~= 'Parchment') then return true end
+
+	local _, _, style = font:GetFont()
+	if style and strfind(style, 'OUTLINE') then return true end
+
+	local r, g, b, a = font:GetShadowColor()
+	return a and a > 0 and (r + g + b) == 0 or false
+end
+
+function S:GetParchmentTextColor(font, material, title, light)
+	if light or S:UseLightText(font, material) then
+		if title then
+			return 1, 0.80, 0.10
+		end
+
+		return 1, 1, 1
+	end
+
+	local textColor, titleColor = GetMaterialTextColors(material or 'Parchment')
+	return unpack(title and titleColor or textColor)
 end
 
 function S:Initialize()

@@ -66,7 +66,8 @@ S:AddCallback("Skin_AchievementUI_HybridScrollButton", function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.achievement then return end
 
 	hooksecurefunc("HybridScrollFrame_CreateButtons", function(frame, template)
-		if template == "AchievementCategoryTemplate" then
+		local parchmentRemover = E.private.skins.parchmentRemoverEnable
+		if template == "AchievementCategoryTemplate" and parchmentRemover then
 			for _, button in ipairs(frame.buttons) do
 				if not button.isSkinned then
 					button:StripTextures(true)
@@ -78,12 +79,12 @@ S:AddCallback("Skin_AchievementUI_HybridScrollButton", function()
 			for _, achievement in ipairs(frame.buttons) do
 				skinAchievement(achievement, true)
 			end
-		elseif template == "ComparisonTemplate" then
+		elseif template == "ComparisonTemplate" and parchmentRemover then
 			for _, achievement in ipairs(frame.buttons) do
 				skinAchievement(achievement.player)
 				skinAchievement(achievement.friend)
 			end
-		elseif template == "StatTemplate" then
+		elseif template == "StatTemplate" and parchmentRemover then
 			for _, stats in ipairs(frame.buttons) do
 				if not stats.isSkinned then
 				--	stats:StripTextures(true)
@@ -101,12 +102,8 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 	local frames = {
 		"AchievementFrame",
 	--	"AchievementFrameCategories",
-		"AchievementFrameSummary",
 		"AchievementFrameSummaryCategoriesHeader",
 		"AchievementFrameSummaryAchievementsHeader",
-		"AchievementFrameStatsBG",
-		"AchievementFrameAchievements",
-		"AchievementFrameComparison",
 		"AchievementFrameComparisonHeader",
 		"AchievementFrameComparisonSummaryPlayer",
 		"AchievementFrameComparisonSummaryFriend"
@@ -114,6 +111,15 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 
 	for _, frame in ipairs(frames) do
 		_G[frame]:StripTextures(true)
+	end
+
+	if E.private.skins.parchmentRemoverEnable then
+		AchievementFrameSummary:StripTextures(true)
+		AchievementFrameStatsBG:StripTextures(true)
+		AchievementFrameAchievements:StripTextures(true)
+		AchievementFrameComparison:StripTextures(true)
+	else
+		select(3, AchievementFrameAchievements:GetRegions()):Hide()
 	end
 
 	local nonameFrames = {
