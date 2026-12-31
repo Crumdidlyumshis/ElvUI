@@ -353,6 +353,7 @@ L["Stack Size"] = true
 L["Stance Bar"] = true
 L["Steps"] = true
 L["Sticky Frames"] = true
+L["Support"] = "Assistenza"
 L["System"] = true
 L["Talent/Loot Specialization"] = true
 L["Target Aura Bars"] = true

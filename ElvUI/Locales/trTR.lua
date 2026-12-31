@@ -355,6 +355,7 @@ L["Stack Size"] = "Yiginlan Boyutu"
 L["Stance Bar"] = "Durus Cubugu"
 L["Steps"] = "Adimlar"
 L["Sticky Frames"] = "Yapiskan Cerceveler"
+L["Support"] = "Destek"
 L["System"] = "Sistem"
 L["Talent/Loot Specialization"] = "Yetenek/Ganimet Uzmanligi"
 L["Target Aura Bars"] = true

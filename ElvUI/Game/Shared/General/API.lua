@@ -76,6 +76,7 @@ local MAX_PLAYER_LEVEL_TABLE = MAX_PLAYER_LEVEL_TABLE
 
 local GameMenuButtonLogout = GameMenuButtonLogout
 local GameMenuButtonAddOns = GameMenuButtonAddOns
+local GameMenuButtonMacros = GameMenuButtonMacros
 local GameMenuFrame = GameMenuFrame
 local UIErrorsFrame = UIErrorsFrame
 -- GLOBALS: ElvDB, ElvUI
@@ -981,6 +982,14 @@ function E:ClickGameMenu()
 	end
 end
 
+function E:ClickGameMenuSupport()
+	if not InCombatLockdown() then
+		HideUIPanel(GameMenuFrame)
+	end
+
+	_G.ToggleHelpFrame()
+end
+
 function E:ScaleGameMenu()
 	GameMenuFrame:SetScale(E.db.general.gameMenuScale or 1)
 end
@@ -997,6 +1006,17 @@ function E:SetupGameMenu()
 	button:Size(GameMenuButtonLogout:GetSize())
 	button:Point('TOPLEFT', GameMenuButtonAddOns, 'BOTTOMLEFT', 0, -1)
 	hooksecurefunc(GameMenuFrame, 'Show', E.PositionGameMenuButton)
+
+	-- 3.3.5a has no Support button, retail has it above Macros
+	local support = CreateFrame('Button', 'ElvUI_GameMenuSupport', GameMenuFrame, 'GameMenuButtonTemplate')
+	support:SetText(L["Support"])
+	support:SetScript('OnClick', E.ClickGameMenuSupport)
+	support:SetPoint(GameMenuButtonMacros:GetPoint())
+	GameMenuFrame.Support = support
+
+	GameMenuButtonMacros:ClearAllPoints()
+	GameMenuButtonMacros:SetPoint('TOP', support, 'BOTTOM', 0, -1)
+	GameMenuFrame:SetHeight(GameMenuFrame:GetHeight() + support:GetHeight() + 1)
 end
 
 function E:CompatibleTooltip(tt) -- knock off compatibility

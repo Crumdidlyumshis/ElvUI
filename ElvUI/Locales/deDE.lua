@@ -354,6 +354,7 @@ L["Stack Size"] = "Stapelgröße"
 L["Stance Bar"] = "Haltungsleiste"
 L["Steps"] = "Schritte"
 L["Sticky Frames"] = "Anheftende Fenster"
+L["Support"] = "Support"
 L["System"] = true --No need to translate
 L["Talent/Loot Specialization"] = "Talent-/Lootspezialisierung"
 L["Target Aura Bars"] = "Ziel Aurenleisten"
