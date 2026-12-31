@@ -215,6 +215,7 @@ S:AddCallback("Skin_Quest", function()
 		S:HandleParchment(QuestFrameRewardPanel, QuestRewardScrollFrame)
 		S:HandleParchment(QuestFrameProgressPanel, QuestProgressScrollFrame)
 		S:HandleParchment(QuestFrameGreetingPanel, QuestGreetingScrollFrame)
+		S:HandleParchment(QuestLogDetailScrollFrame, QuestLogDetailScrollFrame)
 
 		hooksecurefunc("QuestFrame_SetMaterial", function(frame, material)
 			S:UpdateParchment(frame, material)
@@ -331,13 +332,9 @@ S:AddCallback("Skin_Quest", function()
 		end
 	end)
 
-	local function useLightText(font) -- the quest logs have no page
-		return QuestInfoFrame.questLog or S:UseLightText(font, QuestInfoFrame.material)
-	end
-
 	local function requiredMoneyText()
 		local requiredMoney = GetQuestLogRequiredMoney()
-		if requiredMoney > 0 and useLightText(QuestFontNormalSmall) then
+		if requiredMoney > 0 and S:UseLightText(QuestFontNormalSmall, QuestInfoFrame.material) then
 			if requiredMoney > GetMoney() then
 				QuestInfoRequiredMoneyText:SetTextColor(0.6, 0.6, 0.6)
 			else
@@ -347,7 +344,7 @@ S:AddCallback("Skin_Quest", function()
 	end
 
 	local function questObjectiveText()
-		if not useLightText(QuestFontNormalSmall) then return end
+		if not S:UseLightText(QuestFontNormalSmall, QuestInfoFrame.material) then return end
 
 		local numObjectives = GetNumQuestLeaderBoards()
 		local _, objType, finished, objective
@@ -370,14 +367,14 @@ S:AddCallback("Skin_Quest", function()
 	end
 
 	hooksecurefunc("QuestInfo_Display", function()
-		local material, questLog = QuestInfoFrame.material, QuestInfoFrame.questLog
-		local r, g, b = S:GetParchmentTextColor(QuestTitleFont, material, true, questLog)
+		local material = QuestInfoFrame.material
+		local r, g, b = S:GetParchmentTextColor(QuestTitleFont, material, true)
 		QuestInfoTitleHeader:SetTextColor(r, g, b)
 		QuestInfoDescriptionHeader:SetTextColor(r, g, b)
 		QuestInfoObjectivesHeader:SetTextColor(r, g, b)
 		QuestInfoRewardsHeader:SetTextColor(r, g, b)
 
-		r, g, b = S:GetParchmentTextColor(QuestFont, material, nil, questLog)
+		r, g, b = S:GetParchmentTextColor(QuestFont, material)
 		QuestInfoDescriptionText:SetTextColor(r, g, b)
 		QuestInfoObjectivesText:SetTextColor(r, g, b)
 		QuestInfoGroupSize:SetTextColor(r, g, b)
@@ -391,7 +388,7 @@ S:AddCallback("Skin_Quest", function()
 		QuestInfoXPFrameReceiveText:SetTextColor(r, g, b)
 		QuestInfoReputationText:SetTextColor(r, g, b)
 
-		r, g, b = S:GetParchmentTextColor(QuestFontNormalSmall, material, nil, questLog)
+		r, g, b = S:GetParchmentTextColor(QuestFontNormalSmall, material)
 		QuestInfoTimerText:SetTextColor(r, g, b)
 		QuestInfoAnchor:SetTextColor(r, g, b)
 

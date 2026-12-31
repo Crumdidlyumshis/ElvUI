@@ -5,7 +5,7 @@ local _G = _G
 local unpack = unpack
 local hooksecurefunc = hooksecurefunc
 
-local IsPassiveSpell = IsPassiveSpell
+local CreateFrame = CreateFrame
 
 S:AddCallback('Skin_Spellbook', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.spellbook then return end
@@ -24,10 +24,16 @@ S:AddCallback('Skin_Spellbook', function()
 	_G.SpellBookPageText:ClearAllPoints()
 	_G.SpellBookPageText:Point('RIGHT', _G.SpellBookPrevPageButton, 'LEFT', -5, -1)
 
-	if E.private.skins.parchmentRemoverEnable then
+	local parchmentRemover = E.private.skins.parchmentRemoverEnable
+	if parchmentRemover then
 		_G.SpellBookPageText:SetTextColor(0.6, 0.6, 0.6)
 	else
-		_G.SpellBookPageText:SetTextColor(1, 1, 1)
+		local page = CreateFrame('Frame', nil, _G.SpellBookFrame)
+		page:Point('TOPLEFT', 19, -73)
+		page:Point('BOTTOMRIGHT', -40, 84)
+
+		S:HandleParchment(_G.SpellBookFrame, page)
+		_G.SpellBookPageText:SetTextColor(S:GetParchmentTextColor(_G.SpellBookPageText))
 	end
 
 	S:HandleCloseButton(_G.SpellBookFrameCloseButton or _G.SpellBookCloseButton, _G.SpellBookFrame.backdrop)
@@ -53,8 +59,15 @@ S:AddCallback('Skin_Spellbook', function()
 
 	hooksecurefunc('SpellButton_UpdateButton', function(self)
 		local name = self:GetName()
-		_G[name..'SpellName']:SetTextColor(1, 0.80, 0.10)
-		_G[name..'SubSpellName']:SetTextColor(0.5, 0.5, 0.5)
+		local spellName, subSpellName = _G[name..'SpellName'], _G[name..'SubSpellName']
+		spellName:SetTextColor(S:GetParchmentTextColor(spellName, nil, true))
+
+		if parchmentRemover then
+			subSpellName:SetTextColor(0.5, 0.5, 0.5)
+		else
+			subSpellName:SetTextColor(S:GetParchmentTextColor(subSpellName))
+		end
+
 		_G[name..'Highlight']:SetTexture(1, 1, 1, 0.3)
 	end)
 

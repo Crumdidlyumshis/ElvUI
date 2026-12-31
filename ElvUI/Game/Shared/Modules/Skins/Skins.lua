@@ -1777,19 +1777,29 @@ function S:CallLoadedAddon(addonName, object)
 end
 
 -- 3.3.5 has no QuestBG, the page is split over both halves of the quest log art
-function S:HandleParchment(frame, scrollFrame)
+function S:HandleParchment(frame, anchor, inset)
+	if not inset then inset = 0 end
+
 	local left = frame:CreateTexture(nil, 'BACKGROUND')
 	left:SetTexture([[Interface\QuestFrame\UI-QuestLogDualPane-Left]])
 	left:SetTexCoord(0.68359375, 1, 0.150390625, 0.802734375)
-	left:SetPoint('TOPLEFT', scrollFrame)
-	left:SetPoint('BOTTOMLEFT', scrollFrame)
-	left:SetWidth(scrollFrame:GetWidth() * 0.5436)
+	left:SetPoint('TOPLEFT', anchor, inset, -inset)
+	left:SetPoint('BOTTOMLEFT', anchor, inset, inset)
 
 	local right = frame:CreateTexture(nil, 'BACKGROUND')
 	right:SetTexture([[Interface\QuestFrame\UI-QuestLogDualPane-Right]])
 	right:SetTexCoord(0, 0.53125, 0.150390625, 0.802734375)
 	right:SetPoint('TOPLEFT', left, 'TOPRIGHT')
-	right:SetPoint('BOTTOMRIGHT', scrollFrame)
+	right:SetPoint('BOTTOMRIGHT', anchor, -inset, inset)
+
+	local function updateWidth(_, width)
+		if width > inset * 2 then -- not sized yet
+			left:SetWidth((width - inset * 2) * 0.5436)
+		end
+	end
+
+	updateWidth(anchor, anchor:GetWidth())
+	anchor:HookScript('OnSizeChanged', updateWidth)
 
 	frame.parchment = { left, right }
 end
@@ -1817,8 +1827,8 @@ function S:UseLightText(font, material)
 	return a and a > 0 and (r + g + b) == 0 or false
 end
 
-function S:GetParchmentTextColor(font, material, title, light)
-	if light or S:UseLightText(font, material) then
+function S:GetParchmentTextColor(font, material, title)
+	if S:UseLightText(font, material) then
 		if title then
 			return 1, 0.80, 0.10
 		end
