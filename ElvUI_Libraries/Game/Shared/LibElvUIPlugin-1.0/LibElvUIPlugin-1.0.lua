@@ -1,4 +1,4 @@
-local MAJOR, MINOR = "LibElvUIPlugin-1.0", 42
+local MAJOR, MINOR = "LibElvUIPlugin-1.0", 50
 local lib = _G.LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 -- GLOBALS: ElvUI
@@ -17,12 +17,12 @@ Plugin Table Format:  (for reference only).
 	}
 
 LibElvUIPlugin API:
-	RegisterPlugin(name, callback, isLib, libVersion)
+	RegisterPlugin(name, callback, isLib, version)
 	-- Registers a module with the given name and option callback:
-		name		- name of plugin
-		verion		- version number
+		name		- name of the plugin
+		callback	- callback to call when ElvUI_Options is loaded
 		isLib		- plugin is a library
-		libVersion	- plugin library version (optional, defaults to 1)
+		version		- optional, version of the plugin (pulls version info from metadata, libraries can define their own)
 
 	HookInitialize(table, function)
 	-- Posthook ElvUI Initialize function:
@@ -98,7 +98,7 @@ local function checkElvUI()
 	end
 end
 
-function lib:RegisterPlugin(name, callback, isLib, libVersion)
+function lib:RegisterPlugin(name, callback, isLib, version)
 	checkElvUI()
 
 	local plugin = {
@@ -113,9 +113,9 @@ function lib:RegisterPlugin(name, callback, isLib, libVersion)
 
 	if isLib then
 		plugin.isLib = true
-		plugin.version = libVersion or 1
+		plugin.version = version or 1
 	else
-		plugin.version = (name == MAJOR and MINOR) or GetAddOnMetadata(name, "Version") or UNKNOWN
+		plugin.version = (name == MAJOR and MINOR) or version or GetAddOnMetadata(name, "Version") or UNKNOWN
 	end
 
 	lib.plugins[name] = plugin
@@ -200,19 +200,15 @@ do	-- this will handle `8.1.5.0015` into `8.150015` etc
 	end
 end
 
-function lib:VersionCheck(event, prefix, msg, _, senderOne, senderTwo)
-	if event == "CHAT_MSG_ADDON" and prefix == lib.prefix then
-		local sender = strfind(senderOne, "-") and senderOne or senderTwo
-		if sender and msg and not strmatch(msg, "%s-$") then
-			if not lib.myName then lib.myName = format("%s-%s", E.myname, E:ShortenRealm(E.myrealm)) end
-			if sender == lib.myName then return end
-
-			if not E.pluginRecievedOutOfDateMessage then
+function lib:VersionCheck(event, prefix, msg, _, sender)
+	if event == "CHAT_MSG_ADDON" then
+		if prefix == lib.prefix and not E.pluginRecievedOutOfDateMessage then
+			if (sender and sender ~= E.myname) and (msg and not strmatch(msg, "^%s-$")) then -- 3.3.5a sends no realm for players of your own
 				for name, version in gmatch(msg, "([^=]+)=([%d%p]+);") do
 					local plugin = (version and name) and lib.plugins[name]
 					if plugin and plugin.version then
-						local Pver, ver = lib:StripVersion(plugin.version), lib:StripVersion(version)
-						if (ver and Pver) and (ver > Pver) then
+						local pver, ver = lib:StripVersion(plugin.version), lib:StripVersion(version)
+						if (ver and pver) and (ver > pver) then
 							plugin.old, plugin.newversion = true, version
 							E:Print(format(MSG_OUTDATED, plugin.title or plugin.name, plugin.version, plugin.newversion))
 							E.pluginRecievedOutOfDateMessage = true
