@@ -352,11 +352,13 @@ P.bags = {
 	clearSearchOnClose = false,
 	disableBagSort = false,
 	disableBankSort = false,
+	showAssignedColor = true,
 	strata = 'HIGH',
 	qualityColors = true,
 	specialtyColors = true,
 	showBindType = false,
 	transparent = false,
+	showAssignedIcon = true,
 	colors = {
 		profession = {
 			ammoPouch		= { r = 1.00, g = 0.69, b = 0.41, a = 1 },
@@ -370,6 +372,13 @@ P.bags = {
 			mining			= { r = 0.54, g = 0.40, b = 0.04, a = 1 },
 			quiver			= { r = 1.00, g = 0.69, b = 0.41, a = 1 },
 			soulBag			= { r = 1.00, g = 0.69, b = 0.41, a = 1 },
+		},
+		assignment = {
+			equipment		= { r = 0.00, g = 0.50, b = 0.47, a = 1 },
+			consumables		= { r = 0.45, g = 0.74, b = 0.52, a = 1 },
+			tradegoods		= { r = 0.74, g = 0.23, b = 0.49, a = 1 },
+			quest			= { r = 0.60, g = 0.20, b = 0.20, a = 1 },
+			junk			= { r = 0.26, g = 0.26, b = 0.26, a = 1 },
 		},
 		items = {
 			questStarter	= { r = 1.00, g = 0.96, b = 0.41, a = 1 },

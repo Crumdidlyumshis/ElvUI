@@ -39,6 +39,8 @@ local whatsNew = {
 	bags = {
 		'bagBar.justBackpack',
 		'bagBar.showCount',
+		'colorGroup.assignment',
+		'colorGroup.general.showAssignedColor',
 		'general.autoToggle',
 		'general.spinnerGroup'
 	},

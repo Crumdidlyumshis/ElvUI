@@ -91,6 +91,41 @@ local DEFAULT_ICON = [[Interface\PaperDoll\UI-PaperDoll-Slot-Bag]]
 local READY_TEX = [[Interface\RaidFrame\ReadyCheck-Ready]]
 local NOT_READY_TEX = [[Interface\RaidFrame\ReadyCheck-NotReady]]
 
+-- 3.3.5a has no flags for bags, they are saved for each character
+local FILTER_FLAG_IGNORE = 1
+local FILTER_FLAG_EQUIPMENT = 2
+local FILTER_FLAG_CONSUMABLES = 3
+local FILTER_FLAG_TRADE_GOODS = 4
+local FILTER_FLAG_JUNK = 5
+local FILTER_FLAG_QUEST = 6
+local FILTER_FLAG_JUNKSELL = 7
+
+local BAG_FILTER_LABELS = {
+	[FILTER_FLAG_EQUIPMENT] = L["BAG_FILTER_EQUIPMENT"],
+	[FILTER_FLAG_CONSUMABLES] = L["BAG_FILTER_CONSUMABLES"],
+	[FILTER_FLAG_TRADE_GOODS] = L["BAG_FILTER_TRADE_GOODS"],
+	[FILTER_FLAG_JUNK] = L["BAG_FILTER_JUNK"],
+	[FILTER_FLAG_QUEST] = L["BAG_FILTER_QUEST_ITEMS"],
+}
+
+B.Dropdown = {}
+
+B.GearFilters = {
+	FILTER_FLAG_EQUIPMENT,
+	FILTER_FLAG_CONSUMABLES,
+	FILTER_FLAG_TRADE_GOODS,
+	FILTER_FLAG_JUNK,
+	FILTER_FLAG_QUEST
+}
+
+B.BAG_FILTER_ICONS = {
+	[FILTER_FLAG_EQUIPMENT] = E.Media.Textures.ChestPlate,		-- Interface\ICONS\INV_Chest_Plate10
+	[FILTER_FLAG_CONSUMABLES] = E.Media.Textures.GreenPotion,	-- Interface\ICONS\INV_Potion_93
+	[FILTER_FLAG_TRADE_GOODS] = E.Media.Textures.FabricSilk,	-- Interface\ICONS\INV_Fabric_Silk_02
+	[FILTER_FLAG_JUNK] = E.Media.Textures.GoldCoins,			-- Interface\ICONS\INV_Misc_Coin_01
+	[FILTER_FLAG_QUEST] = E.Media.Textures.Scroll,				-- Interface\ICONS\INV_Scroll_03
+}
+
 local honorID, arenaID = 43308, 43307 -- itemid for Honor and Arena points
 local honorTex = [[Interface\TargetingFrame\UI-PVP-]]..E.myfaction
 local arenaTex = [[Interface\PVPFrame\PVP-ArenaPoints-Icon]]
@@ -131,7 +166,7 @@ do
 	end
 end
 
--- GLOBALS: ElvUIBags, ElvUIBagMover, ElvUIBankMover
+-- GLOBALS: ElvCharacterDB, ElvUIBags, ElvUIBagMover, ElvUIBankMover
 
 local MAX_CONTAINER_ITEMS = 38
 local ITEMCLASS_QUEST = select(12, GetAuctionItemClasses())
@@ -463,7 +498,7 @@ function B:UpdateSlotColors(slot, isQuestItem, questId, isActiveQuest)
 		r, g, b = qR, qG, qB
 	else
 		local bag = slot.bagFrame.Bags[slot.BagID]
-		local colors = bag and (B.db.specialtyColors and B.ProfessionColors[bag.type])
+		local colors = bag and ((B.db.specialtyColors and B.ProfessionColors[bag.type]) or (B.db.showAssignedColor and B.AssignmentColors[bag.assigned]))
 		if colors then
 			r, g, b, a = colors.r, colors.g, colors.b, colors.a
 		end
@@ -681,15 +716,15 @@ function B:Holder_OnDragStart()
 	PickupBagFromSlot(self.isBank and ContainerIDToInventoryID(self.BagID) or self:GetID())
 end
 
-function B:Holder_OnClick()
+function B:Holder_OnClick(button)
 	if self.BagID == BACKPACK_CONTAINER then
-		B:BagItemAction(self, PutItemInBackpack)
+		B:BagItemAction(button, self, PutItemInBackpack)
 	elseif self.BagID == KEYRING_CONTAINER then
-		B:BagItemAction(self, PutKeyInKeyRing)
+		B:BagItemAction(button, self, PutKeyInKeyRing)
 	elseif self.isBank then
-		B:BagItemAction(self, PutItemInBag, ContainerIDToInventoryID(self.BagID))
+		B:BagItemAction(button, self, PutItemInBag, ContainerIDToInventoryID(self.BagID))
 	else
-		B:BagItemAction(self, PutItemInBag, self:GetID())
+		B:BagItemAction(button, self, PutItemInBag, self:GetID())
 	end
 end
 
@@ -717,6 +752,10 @@ function B:Holder_OnEnter()
 
 	GameTooltip:AddLine(' ')
 	GameTooltip:AddLine(L["Left Click to Toggle Bag"], .8, .8, .8)
+
+	if B:HasBagFlagsMenu(self.BagID) then
+		GameTooltip:AddLine(L["Right Click to Open Menu"], .8, .8, .8)
+	end
 
 	GameTooltip:Show()
 end
@@ -961,6 +1000,138 @@ function B:UpdateBankBagIcon(holder)
 	holder.icon:SetVertexColor(1, color, color)
 end
 
+function B:GetBagSlotFlag(bagID, flag)
+	local flags = ElvCharacterDB.BagFlags and ElvCharacterDB.BagFlags[bagID]
+	return flags and flags[flag]
+end
+
+function B:SetBagSlotFlag(bagID, flag, value)
+	if not ElvCharacterDB.BagFlags then ElvCharacterDB.BagFlags = {} end
+	if not ElvCharacterDB.BagFlags[bagID] then ElvCharacterDB.BagFlags[bagID] = {} end
+
+	local flags = ElvCharacterDB.BagFlags[bagID]
+	if BAG_FILTER_LABELS[flag] then -- a bag is only assigned to one type
+		for _, filter in next, B.GearFilters do
+			flags[filter] = nil
+		end
+	end
+
+	flags[flag] = value or nil
+
+	B:UpdateBagFlags(bagID)
+end
+
+function B:UpdateBagFlags(bagID)
+	if B.BagFrames then
+		for _, frame in pairs(B.BagFrames) do
+			local holder = frame.ContainerHolderByBagID[bagID]
+			if holder then
+				B:SetBagAssignments(holder, true)
+				B:UpdateBagSlots(frame, bagID)
+			end
+		end
+	end
+
+	if B.BagBar then
+		for _, button in ipairs(B.BagBar.buttons) do
+			if button.BagID == bagID then
+				B:GetBagAssignedInfo(button)
+			end
+		end
+	end
+end
+
+-- bags for professions or ammo only take their own items
+function B:HasBagFlagsMenu(bagID)
+	if not E.private.bags.enable or bagID == BANK_CONTAINER or bagID == KEYRING_CONTAINER then return end
+
+	local _, bagType = GetContainerNumFreeSlots(bagID)
+	return bagType == 0 and GetContainerNumSlots(bagID) > 0
+end
+
+function B:Dropdown_AddButton(menu, text, flag)
+	local holder = B.Dropdown.holder
+	local checked = B:GetBagSlotFlag(holder.BagID, flag)
+
+	tinsert(menu, { text = text, checked = checked, func = function() B:SetBagSlotFlag(holder.BagID, flag, not checked) end })
+end
+
+function B:OpenBagFlagsMenu(holder)
+	B.Dropdown.holder = holder
+
+	local menu = {}
+	if holder.BagID ~= BACKPACK_CONTAINER then
+		tinsert(menu, { text = L["Assign To:"], isTitle = true, notCheckable = true })
+
+		for _, flag in next, B.GearFilters do
+			B:Dropdown_AddButton(menu, BAG_FILTER_LABELS[flag], flag)
+		end
+	end
+
+	tinsert(menu, { text = L["Ignore This Bag:"], isTitle = true, notCheckable = true })
+	B:Dropdown_AddButton(menu, L["Sort Bags"], FILTER_FLAG_IGNORE)
+	B:Dropdown_AddButton(menu, L["Vendor Grays"], FILTER_FLAG_JUNKSELL)
+
+	_G.CloseDropDownMenus()
+	E:SetEasyMenuAnchor(E.EasyMenu, holder)
+	_G.EasyMenu(menu, E.EasyMenu, nil, nil, nil, 'MENU')
+end
+
+function B:IsSortIgnored(bagID)
+	return B:GetBagSlotFlag(bagID, FILTER_FLAG_IGNORE)
+end
+
+function B:GetFilterFlagInfo(bagID)
+	if not E.private.bags.enable or bagID == BACKPACK_CONTAINER or bagID == BANK_CONTAINER or bagID == KEYRING_CONTAINER then return end
+
+	local _, bagType = GetContainerNumFreeSlots(bagID)
+	if bagType and bagType ~= 0 then return end
+
+	for _, flag in next, B.GearFilters do
+		if B:GetBagSlotFlag(bagID, flag) then
+			return flag, B.BAG_FILTER_ICONS[flag], B.AssignmentColors[flag]
+		end
+	end
+end
+
+function B:GetBagAssignedInfo(holder)
+	local active, icon, color = B:GetFilterFlagInfo(holder.BagID)
+
+	if holder.filterIcon then
+		holder.filterIcon:SetTexture(icon)
+		holder.filterIcon.FilterBackdrop:SetShown(active and B.db.showAssignedIcon)
+	end
+
+	if active and color then
+		holder:SetBackdropBorderColor(color.r, color.g, color.b, color.a)
+		E:ForceBorderColor(holder, color.r, color.g, color.b, color.a)
+
+		return active
+	else
+		holder:SetBackdropBorderColor(unpack(E.media.bordercolor))
+		E:ForceBorderColor(holder)
+	end
+end
+
+function B:CreateFilterIcon(parent)
+	if parent.filterIcon then
+		return parent.filterIcon
+	end
+
+	--Create the texture showing the assignment type
+	local FilterBackdrop = CreateFrame('Frame', nil, parent)
+	FilterBackdrop:Point('TOPLEFT', parent, 'TOPLEFT', E.Border, -E.Border)
+	FilterBackdrop:SetTemplate()
+	FilterBackdrop:Size(20)
+	FilterBackdrop:Hide()
+
+	parent.filterIcon = FilterBackdrop:CreateTexture(nil, 'OVERLAY')
+	parent.filterIcon:SetTexture(E.Media.Textures.GreenPotion)
+	parent.filterIcon:SetTexCoords()
+	parent.filterIcon:SetInside()
+	parent.filterIcon.FilterBackdrop = FilterBackdrop
+end
+
 function B:SetBagAssignments(holder, skip)
 	if not holder then return true end
 
@@ -971,6 +1142,7 @@ function B:SetBagAssignments(holder, skip)
 		bag.type = B.BagIndice.keyring
 	else
 		bag.type = select(2, GetContainerNumFreeSlots(holder.BagID))
+		bag.assigned = B:GetBagAssignedInfo(holder)
 	end
 
 	if not skip and B:TotalSlotsChanged(frame) then
@@ -1157,7 +1329,7 @@ function B:GetGrays(vendor)
 	local value = 0
 
 	for bagID = 0, 4 do
-		for slotID = 1, B:GetContainerNumSlots(bagID) do
+		for slotID = 1, (B:GetBagSlotFlag(bagID, FILTER_FLAG_JUNKSELL) and 0) or B:GetContainerNumSlots(bagID) do
 			local info = B:GetContainerItemInfo(bagID, slotID)
 			local itemLink = info.hyperlink
 			if itemLink and not info.hasNoValue and not B.ExcludeGrays[info.itemID] then
@@ -1248,8 +1420,10 @@ function B:SetButtonTexture(button, texture, left, right, top, bottom)
 	Disabled:SetTexCoord(left, right, top, bottom)
 end
 
-function B:BagItemAction(holder, func, id)
-	if CursorHasItem() then
+function B:BagItemAction(button, holder, func, id)
+	if button == 'RightButton' and B:HasBagFlagsMenu(holder.BagID) then
+		B:OpenBagFlagsMenu(holder)
+	elseif CursorHasItem() then
 		if func then func(id) end
 	else
 		B:ToggleContainer(holder)
@@ -1362,6 +1536,7 @@ function B:ConstructContainerHolder(f, bagID, isBank, name, index)
 	holder.shownIcon:Point('BOTTOMLEFT', 1, 1)
 
 	B:SetBagShownTexture(holder.shownIcon, B.db.shownBags['bag'..bagID])
+	B:CreateFilterIcon(holder)
 
 	if bagID == BACKPACK_CONTAINER then
 		holder:SetScript('OnReceiveDrag', PutItemInBackpack)
@@ -2445,6 +2620,11 @@ B.BagIndice = {
 	keyring = 0x100,
 	gems = 0x200,
 	mining = 0x400,
+	equipment = FILTER_FLAG_EQUIPMENT,
+	consumables = FILTER_FLAG_CONSUMABLES,
+	tradegoods = FILTER_FLAG_TRADE_GOODS,
+	quest = FILTER_FLAG_QUEST,
+	junk = FILTER_FLAG_JUNK,
 }
 
 B.QuestKeys = {
@@ -2494,6 +2674,7 @@ function B:UpdateBagColors(table, indice, r, g, b)
 		colorTable = B.QuestColors[B.QuestKeys[indice]]
 	else
 		if table == 'profession' then table = 'ProfessionColors' end
+		if table == 'assignment' then table = 'AssignmentColors' end
 		colorTable = B[table][B.BagIndice[indice]]
 	end
 
@@ -2594,6 +2775,14 @@ end
 
 function B:Initialize()
 	BIND = B:GetBindLines()
+
+	B.AssignmentColors = {
+		[FILTER_FLAG_EQUIPMENT] = E:GetColorTable(B.db.colors.assignment.equipment),
+		[FILTER_FLAG_CONSUMABLES] = E:GetColorTable(B.db.colors.assignment.consumables),
+		[FILTER_FLAG_TRADE_GOODS] = E:GetColorTable(B.db.colors.assignment.tradegoods),
+		[FILTER_FLAG_QUEST] = E:GetColorTable(B.db.colors.assignment.quest),
+		[FILTER_FLAG_JUNK] = E:GetColorTable(B.db.colors.assignment.junk),
+	}
 
 	B.ProfessionColors = {
 		[0x1]		= E:GetColorTable(B.db.colors.profession.quiver),
