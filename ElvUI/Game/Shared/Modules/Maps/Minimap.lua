@@ -4,7 +4,7 @@ local AB = E:GetModule('ActionBars')
 local LSM = E.Libs.LSM
 
 local _G = _G
-local mod, floor = mod, math.floor
+local mod, floor, max = mod, math.floor, math.max
 local next = next
 local pcall = pcall
 local sort = sort
@@ -100,6 +100,22 @@ function M:SetScale(frame, scale)
 	frame:SetScale(scale)
 end
 
+-- the client moves one corner of the icon when it is clicked, which would shrink it
+function M:TrackingButton_ResetIcon()
+	_G.MiniMapTrackingIcon:SetInside(_G.MiniMapTracking)
+end
+
+-- the cluster of this client has no bar to hold the icons, so they are placed on it here
+function M:SetClusterIcon(frame, point, xOffset)
+	local scale = 16 / frame:GetHeight()
+
+	frame:SetParent(MinimapCluster)
+	frame:OffsetFrameLevel(5, MinimapCluster)
+	frame:ClearAllPoints()
+	frame:Point(point, M.ClusterHolder, xOffset / scale, 0)
+	M:SetScale(frame, scale)
+end
+
 function M:HandleTrackingButton()
 	local tracking = _G.MiniMapTracking
 	if not tracking then return end
@@ -112,10 +128,15 @@ function M:HandleTrackingButton()
 	if hidden or E.private.general.minimap.hideTracking then
 		tracking:Point('TOP', UIParent, 'BOTTOM') -- retail cant hide the parent otherwise the menu will error
 	else
-		local scale, position, xOffset, yOffset = M:GetIconSettings('tracking')
+		if M.db.clusterDisable then -- noCluster
+			local scale, position, xOffset, yOffset = M:GetIconSettings('tracking')
 
-		tracking:Point(position, Minimap, xOffset, yOffset)
-		M:SetScale(tracking, scale)
+			M:SetIconParent(tracking)
+			tracking:Point(position, Minimap, xOffset, yOffset)
+			M:SetScale(tracking, scale)
+		else
+			M:SetClusterIcon(tracking, 'LEFT', 3)
+		end
 
 		if _G.MiniMapTrackingButtonBorder then
 			_G.MiniMapTrackingButtonBorder:Hide()
@@ -143,10 +164,44 @@ function M:HideNonInstancePanels()
 	HideUIPanel(WorldMapFrame)
 end
 
+function M:ClearClockTextures()
+	local clock = _G.TimeManagerClockButton
+	if not clock then return end
+
+	for _, region in next, { clock:GetRegions() } do
+		if region:IsObjectType('Texture') then
+			region:SetAlpha(0)
+		end
+	end
+end
+
+function M:UpdateClockButton()
+	local ticker = _G.TimeManagerClockTicker
+	if ticker then
+		ticker:FontTemplate(LSM:Fetch('font', M.db.timeFont), M.db.timeFontSize, M.db.timeFontOutline)
+	end
+
+	local clock = _G.TimeManagerClockButton
+	if clock then
+		M:HandleClusterElement(clock)
+
+		clock:ClearAllPoints()
+		clock:Point('RIGHT', M.ClusterHolder, E.private.general.minimap.hideCalendar and -4 or -24, 0)
+		clock:Size(50, 18)
+
+		if ticker then
+			ticker:ClearAllPoints()
+			ticker:Point('RIGHT', clock)
+		end
+
+		M:ClearClockTextures()
+	end
+end
+
 function M:ADDON_LOADED(event, addon)
 	if addon == 'Blizzard_TimeManager' then
 		M:UnregisterEvent(event)
-		_G.TimeManagerClockButton:Kill()
+		M:UpdateClockButton()
 	end
 end
 
@@ -335,82 +390,86 @@ function M:UpdateIcons()
 		if lfgFrame then M:SaveIconParent(lfgFrame) end
 	end
 
-	local noCluster = E.db.general.minimap.clusterDisable
-	if not noCluster then
-		if M.ClusterHolder then
+	local noCluster = M.db.clusterDisable
+	if M.ClusterHolder then
+		if noCluster then
+			E:DisableMover(M.ClusterHolder.mover.name)
+		else
 			E:EnableMover(M.ClusterHolder.mover.name)
 		end
+	end
 
-		if difficulty then M:HandleDifficulty(difficulty, true) end
+	M.HandleTrackingButton()
 
-		if gameTime then M:SetIconParent(gameTime) end
-		if mailFrame then M:SetIconParent(mailFrame) end
-		if battlefieldFrame then M:SetIconParent(battlefieldFrame) end
-	else
-		if M.ClusterHolder then
-			E:DisableMover(M.ClusterHolder.mover.name)
+	local hidden = not Minimap:IsShown()
+	if gameTime then
+		if hidden or E.private.general.minimap.hideCalendar then
+			gameTime:SetParent(E.HiddenFrame)
+		elseif not noCluster then
+			M:SetClusterIcon(gameTime, 'RIGHT', -3)
+		else
+			local scale, position, xOffset, yOffset = M:GetIconSettings('calendar')
+			gameTime:ClearAllPoints()
+			gameTime:Point(position, Minimap, xOffset, yOffset)
+			gameTime:SetParent(Minimap)
+			gameTime:OffsetFrameLevel(2, _G.MinimapBackdrop)
+			M:SetIconParent(gameTime)
+			M:SetScale(gameTime, scale)
+		end
+	end
+
+	if mailFrame then
+		if hidden then
+			mailFrame:SetParent(E.HiddenFrame)
+		else
+			local scale, position, xOffset, yOffset = M:GetIconSettings('mail')
+			mailFrame:ClearAllPoints()
+			mailFrame:Point(position, Minimap, xOffset, yOffset)
+			M:SetIconParent(mailFrame)
+			M:SetScale(mailFrame, scale)
+		end
+	end
+
+	if battlefieldFrame then
+		if hidden then
+			battlefieldFrame:SetParent(E.HiddenFrame)
+		else
+			local scale, position, xOffset, yOffset = M:GetIconSettings('battlefield')
+			battlefieldFrame:ClearAllPoints()
+			battlefieldFrame:Point(position, Minimap, xOffset, yOffset)
+			M:SetIconParent(battlefieldFrame)
+			M:SetScale(battlefieldFrame, scale)
 		end
 
-		M.HandleTrackingButton()
+		if _G.BattlegroundShine then _G.BattlegroundShine:Hide() end
+		if _G.MiniMapBattlefieldBorder then _G.MiniMapBattlefieldBorder:Hide() end
+		if _G.MiniMapBattlefieldIcon then _G.MiniMapBattlefieldIcon:SetTexCoords() end
+	end
 
-		local hidden = not Minimap:IsShown()
-		if gameTime then
-			if hidden or E.private.general.minimap.hideCalendar then
-				gameTime:SetParent(E.HiddenFrame)
-			else
-				local scale, position, xOffset, yOffset = M:GetIconSettings('calendar')
-				gameTime:ClearAllPoints()
-				gameTime:Point(position, Minimap, xOffset, yOffset)
-				gameTime:SetParent(Minimap)
-				gameTime:OffsetFrameLevel(2, _G.MinimapBackdrop)
-				M:SetIconParent(gameTime)
-				M:SetScale(gameTime, scale)
-			end
+	if difficulty then
+		M:HandleDifficulty(difficulty, not noCluster and not hidden, hidden)
+	end
+
+	if lfgFrame and not E:GetModule('Misc').QueueStatus then -- else it has its own mover
+		if hidden then
+			lfgFrame:SetParent(E.HiddenFrame)
+		else
+			local scale, position, xOffset, yOffset = M:GetIconSettings('lfgEye')
+			lfgFrame:ClearAllPoints()
+			lfgFrame:Point(position, Minimap, xOffset, yOffset)
+			M:SetIconParent(lfgFrame)
+			M:SetScale(lfgFrame, scale)
 		end
+	end
+end
 
-		if mailFrame then
-			if hidden then
-				mailFrame:SetParent(E.HiddenFrame)
-			else
-				local scale, position, xOffset, yOffset = M:GetIconSettings('mail')
-				mailFrame:ClearAllPoints()
-				mailFrame:Point(position, Minimap, xOffset, yOffset)
-				M:SetIconParent(mailFrame)
-				M:SetScale(mailFrame, scale)
-			end
-		end
+function M:HandleClusterElement(element)
+	if not element then return end
 
-		if battlefieldFrame then
-			if hidden then
-				battlefieldFrame:SetParent(E.HiddenFrame)
-			else
-				local scale, position, xOffset, yOffset = M:GetIconSettings('battlefield')
-				battlefieldFrame:ClearAllPoints()
-				battlefieldFrame:Point(position, Minimap, xOffset, yOffset)
-				M:SetIconParent(battlefieldFrame)
-				M:SetScale(battlefieldFrame, scale)
-			end
-
-			if _G.BattlegroundShine then _G.BattlegroundShine:Hide() end
-			if _G.MiniMapBattlefieldBorder then _G.MiniMapBattlefieldBorder:Hide() end
-			if _G.MiniMapBattlefieldIcon then _G.MiniMapBattlefieldIcon:SetTexCoords() end
-		end
-
-		if difficulty then
-			M:HandleDifficulty(difficulty, false, hidden)
-		end
-
-		if lfgFrame then
-			if hidden then
-				lfgFrame:SetParent(E.HiddenFrame)
-			else
-				local scale, position, xOffset, yOffset = M:GetIconSettings('lfgEye')
-				lfgFrame:ClearAllPoints()
-				lfgFrame:Point(position, Minimap, xOffset, yOffset)
-				M:SetIconParent(lfgFrame)
-				M:SetScale(lfgFrame, scale)
-			end
-		end
+	local current = element:GetParent()
+	local parent = M.db.clusterDisable and E.HiddenFrame or MinimapCluster
+	if current ~= parent then
+		element:SetParent(parent)
 	end
 end
 
@@ -449,8 +508,9 @@ function M:UpdateSettings()
 	local compassBorder = _G.MinimapCompassTexture
 	if classicBorder then
 		classicBorder:ClearAllPoints()
-		classicBorder:SetPoint('TOPRIGHT', Minimap, 0, 0)
-		classicBorder:SetTexCoord(0.165, 0.945, 0.125, 0.90)
+		classicBorder:SetPoint('CENTER', Minimap)
+		classicBorder:SetTexture(E.Media.Textures.MinimapCompass) -- ring of the retail client
+		classicBorder:SetTexCoord(0, 1, 0, 1)
 
 		if compassBorder then
 			compassBorder:SetAlpha(0)
@@ -467,7 +527,7 @@ function M:UpdateSettings()
 			if not classicBorder then
 				compass:Size(M.db.size, M.db.size * 1.05)
 			else
-				compass:Size(M.db.size)
+				compass:Size(M.db.size * 1.29) -- the ring is on the edge of the map with this
 			end
 		end
 	else
@@ -491,40 +551,29 @@ function M:UpdateSettings()
 
 	MinimapCluster:SetScale(mmScale)
 
-	local mcWidth = MinimapCluster:GetWidth()
-	local height, width = 20 * mmScale, (mcWidth - 30) * mmScale
+	local zoneButton = _G.MinimapZoneTextButton
+	M:HandleClusterElement(zoneButton)
+
+	-- as wide as the minimap, the text stays in the middle when there is room next to the icons
+	local height, width = 20 * mmScale, WIDTH + bWidth
 	M.ClusterHolder:SetSize(width, height)
-	M.ClusterBackdrop:SetSize(width, height)
 	M.ClusterBackdrop:SetShown(M.db.clusterBackdrop and not noCluster)
 
-	_G.MinimapZoneText:FontTemplate(locationFont, locaitonSize, locationOutline)
+	local zoneWidth = width / mmScale
+	local centered = zoneWidth >= 240
+	local textWidth = max(zoneWidth - (centered and 152 or 100), 20)
+	zoneButton:ClearAllPoints()
+	zoneButton:Point(centered and 'CENTER' or 'LEFT', M.ClusterHolder, centered and 0 or 22, 0)
+	zoneButton:Size(textWidth, 18)
 
-	if _G.TimeManagerClockTicker then
-		_G.TimeManagerClockTicker:FontTemplate(LSM:Fetch('font', E.db.general.minimap.timeFont), E.db.general.minimap.timeFontSize, E.db.general.minimap.timeFontOutline)
-	end
+	local zoneText = _G.MinimapZoneText
+	zoneText:FontTemplate(locationFont, locaitonSize, locationOutline)
+	zoneText:ClearAllPoints()
+	zoneText:Point('CENTER', zoneButton)
+	zoneText:Width(textWidth)
+	zoneText:Height(0)
 
-	if noCluster then
-		_G.MinimapZoneTextButton:Kill()
-		if _G.TimeManagerClockButton then
-			_G.TimeManagerClockButton:Kill()
-		else
-			M:RegisterEvent('ADDON_LOADED')
-		end
-	else
-		_G.MinimapZoneTextButton.Show = nil
-		_G.MinimapZoneTextButton:SetParent(MinimapCluster)
-		_G.MinimapZoneTextButton:RegisterEvent('UPDATE_BINDINGS')
-		_G.MinimapZoneTextButton:Show()
-
-		if _G.TimeManagerClockButton then
-			_G.TimeManagerClockButton.Show = nil
-			_G.TimeManagerClockButton:SetParent(MinimapCluster)
-			_G.TimeManagerClockButton:Show()
-		else
-			M:RegisterEvent('ADDON_LOADED')
-		end
-	end
-
+	M:UpdateClockButton() -- handle the time text on the cluster
 	M:UpdateAddonButtons()
 end
 
@@ -593,7 +642,7 @@ function M:SetMinimapMask(square)
 	if square then
 		Minimap:SetMaskTexture([[interface\chatframe\chatframebackground]])
 	else
-		Minimap:SetMaskTexture([[textures\minimapmask]])
+		Minimap:SetMaskTexture(E.private.general.minimap.enable and E.Media.Textures.MinimapMask or [[textures\minimapmask]]) -- the one of the client has blurry edges
 	end
 end
 
@@ -675,7 +724,7 @@ function M:Initialize()
 	M.MapHolder = mapHolder
 	M:SetScale(mapHolder, 1)
 
-	local clusterHolder = CreateFrame('Frame', 'ElvUI_MinimapClusterHolder', MinimapCluster)
+	local clusterHolder = CreateFrame('Frame', 'ElvUI_MinimapClusterHolder', E.UIParent)
 	clusterHolder.savedWidth, clusterHolder.savedHeight = MinimapCluster:GetSize()
 	clusterHolder:Point('TOPRIGHT', E.UIParent, -3, -3)
 	clusterHolder:SetSize(clusterHolder.savedWidth, clusterHolder.savedHeight)
@@ -684,14 +733,15 @@ function M:Initialize()
 	M.ClusterHolder = clusterHolder
 
 	local clusterBackdrop = CreateFrame('Frame', 'ElvUI_MinimapClusterBackdrop', MinimapCluster)
-	clusterBackdrop:Point('TOPRIGHT', 0, -1)
+	clusterBackdrop:SetAllPoints(clusterHolder)
 	clusterBackdrop:SetTemplate()
-	M:SetScale(clusterBackdrop, 1)
 	M.ClusterBackdrop = clusterBackdrop
 
 	M:ClusterPoint()
 	MinimapCluster:EnableMouse(false)
+	MinimapCluster:SetFrameStrata('LOW') -- same as the minimap, else the cluster is behind it
 	MinimapCluster:SetFrameLevel(20) -- set before minimap itself
+	clusterBackdrop:SetFrameLevel(20)
 	hooksecurefunc(MinimapCluster, 'SetPoint', M.ClusterPoint)
 	hooksecurefunc(MinimapCluster, 'SetSize', M.ClusterSize)
 
@@ -729,13 +779,11 @@ function M:Initialize()
 	Minimap:HookScript('OnLeave', M.Minimap_OnLeave)
 
 	local killFrames = {
-		_G.MinimapBorder,
 		_G.MinimapBorderTop,
 		_G.MinimapCompassTexture,
 		_G.MiniMapMailBorder,
 		_G.MinimapNorthTag,
 		_G.MiniMapWorldMapButton,
-		_G.MinimapZoneTextButton,
 		_G.MinimapZoomIn,
 		_G.MinimapZoomOut,
 	}
@@ -745,15 +793,23 @@ function M:Initialize()
 	--Create the new minimap tracking dropdown frame and initialize it
 	M.TrackingDropdown = M:CreateMinimapTrackingDropdown()
 
-	if _G.TimeManagerClockButton then
-		tinsert(killFrames, _G.TimeManagerClockButton)
-	end
+	_G.MiniMapTrackingButton:HookScript('OnMouseDown', M.TrackingButton_ResetIcon)
+	_G.MiniMapTrackingButton:HookScript('OnMouseUp', M.TrackingButton_ResetIcon)
+
+	_G.MiniMapTrackingButton:SetHighlightTexture(E.Media.Textures.White8x8)
+
+	local highlight = _G.MiniMapTrackingButton:GetHighlightTexture()
+	highlight:SetVertexColor(1, 1, 1, 0.3)
+	highlight:SetInside(_G.MiniMapTracking)
 
 	for _, frame in next, killFrames do
 		frame:Kill()
 	end
 
-	M:RegisterEvent('ADDON_LOADED')
+	if not _G.TimeManagerClockButton then
+		M:RegisterEvent('ADDON_LOADED')
+	end
+
 	M:UpdateSettings()
 end
 

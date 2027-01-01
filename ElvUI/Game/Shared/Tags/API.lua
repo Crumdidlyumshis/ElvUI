@@ -73,6 +73,7 @@ end
 Tags.SharedEvents.INSTANCE_ENCOUNTER_ENGAGE_UNIT = true
 Tags.SharedEvents.PARTY_MEMBER_DISABLE = true
 Tags.SharedEvents.PARTY_MEMBER_ENABLE = true
+Tags.SharedEvents.PET_UI_UPDATE = true
 Tags.SharedEvents.PLAYER_GUILD_UPDATE = true
 Tags.SharedEvents.PLAYER_TALENT_UPDATE = true
 Tags.SharedEvents.QUEST_LOG_UPDATE = true

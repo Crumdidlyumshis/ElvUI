@@ -80,7 +80,7 @@ Maps.args.minimap.args.icons = ACH:Group(L["Buttons"], nil, 50, nil, function(in
 Maps.args.minimap.args.icons.args.addons = ACH:Group(L["AddOn Buttons"], nil, 1, nil, nil, nil, function() return MM:IsButtonGrabberActive() end)
 Maps.args.minimap.args.icons.args.addons.args.enable = ACH:Toggle(L["Outside Minimap"], L["Keep addon buttons on the outside edge of the minimap. This is not used while the Minimap Button Grabber of ElvUI Enhanced is enabled."], 1)
 
-Maps.args.minimap.args.icons.args.lfgEye = ACH:Group(L["LFG Queue"], nil, 2)
+Maps.args.minimap.args.icons.args.lfgEye = ACH:Group(L["LFG Queue"], nil, 2, nil, nil, nil, nil, function() return E.private.general.queueStatus end)
 Maps.args.minimap.args.icons.args.lfgEye.args.position = ACH:Select(L["Position"], nil, 1, buttonPositions)
 Maps.args.minimap.args.icons.args.lfgEye.args.scale = ACH:Range(L["Scale"], nil, 2, buttonScale)
 Maps.args.minimap.args.icons.args.lfgEye.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, buttonOffsets)
@@ -102,7 +102,7 @@ Maps.args.minimap.args.icons.args.calendar.args.scale = ACH:Range(L["Scale"], ni
 Maps.args.minimap.args.icons.args.calendar.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, buttonOffsets, nil, nil, nil, function() return E.private.general.minimap.hideCalendar end)
 Maps.args.minimap.args.icons.args.calendar.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, buttonOffsets, nil, nil, nil, function() return E.private.general.minimap.hideCalendar end)
 
-Maps.args.minimap.args.icons.args.mail = ACH:Group(L["MAIL_LABEL"], nil, 5, nil, nil, nil, function() return not E.db.general.minimap.clusterDisable end)
+Maps.args.minimap.args.icons.args.mail = ACH:Group(L["MAIL_LABEL"], nil, 5)
 Maps.args.minimap.args.icons.args.mail.args.position = ACH:Select(L["Position"], nil, 1, buttonPositions)
 Maps.args.minimap.args.icons.args.mail.args.scale = ACH:Range(L["Scale"], nil, 2, buttonScale)
 Maps.args.minimap.args.icons.args.mail.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, buttonOffsets)

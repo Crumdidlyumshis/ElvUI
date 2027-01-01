@@ -277,7 +277,11 @@ local function OnUpdate(self, elapsed)
 		local _, _, worldPing = GetNetStats()
 		local fps = E.FPS.rate or 0
 
-		self.text:SetFormattedText(db.NoLabel and '%s%d|r | %s%d|r' or 'FPS: %s%d|r MS: %s%d|r', statusColor(fps), fps, statusColor(nil, worldPing), worldPing)
+		if db.NoLabel then
+			self.text:SetFormattedText('%s%d|r %s %s%d|r', statusColor(fps), fps, db.separator, statusColor(nil, worldPing), worldPing)
+		else
+			self.text:SetFormattedText('FPS: %s%d|r MS: %s%d|r', statusColor(fps), fps, statusColor(nil, worldPing), worldPing)
+		end
 
 		if not enteredFrame then return end
 

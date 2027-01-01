@@ -31,12 +31,13 @@ local RightClickMenu = {
 }
 
 local function OnEvent(self)
-    local _, instanceType, difficultyID, _, maxPlayers = GetInstanceInfo()
+    local _, instanceType, difficultyID, _, maxPlayers, playerDifficulty, isDynamic = GetInstanceInfo()
 
     if instanceType == 'none' then
         self.text:SetFormattedText('%s %s %s %s', dungTex, E:GetDifficultyText(), raidTex, E:GetDifficultyText(true))
     else
-        self.text:SetFormattedText('%s: %s %s %s', GetZoneText(), maxPlayers, _G.PLAYER, difficultyID > 1 and heroicTex or '')
+        local isHeroic = (instanceType == 'raid' and (difficultyID > 2 or (isDynamic and playerDifficulty == 1))) or (instanceType ~= 'raid' and difficultyID > 1)
+        self.text:SetFormattedText('%s: %s %s %s', GetZoneText(), maxPlayers, _G.PLAYER, isHeroic and heroicTex or '')
     end
 end
 

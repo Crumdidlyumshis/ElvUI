@@ -104,6 +104,8 @@ AddMedia('texture','NormTex2',		'ElvUI Norm',	'statusbar')
 AddMedia('texture','NormTex3',		'ElvUI Norm1',	'statusbar')
 AddMedia('texture','White8x8',		'ElvUI Blank', {'statusbar','background'})
 AddMedia('texture','Minimalist',	true,'statusbar')
+AddMedia('texture','MinimapCompass')
+AddMedia('texture','MinimapMask')
 AddMedia('texture','Melli',			true,'statusbar')
 
 for i = 0, 7 do -- mail icons

@@ -1601,6 +1601,7 @@ L["Sends your current profile to your target."] = "发送你的配置文件到�
 L["Sends your filter settings to your target."] = "发送你的过滤器配置到当前目标"
 L["Separate Panel Sizes"] = "分离框体尺寸"
 L["Separate"] = "光环分离"
+L["Separator"] = "分隔符"
 L["Set auras that are not from you to desaturated."] = "他人施放的光环褪色显示"
 L["Set Settings to Default"] = "恢复默认设置"
 L["Set the alpha level of portrait when frame is overlayed."] = "当框体被遮挡时头像的透明度"

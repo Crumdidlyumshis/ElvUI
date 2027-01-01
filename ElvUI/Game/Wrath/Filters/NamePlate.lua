@@ -41,6 +41,38 @@ G.nameplates.filters = {
 			alpha = 50
 		}
 	},
+	ElvUI_Below20 = {
+		triggers = {
+			healthThreshold = true,
+			underHealthThreshold = 0.2,
+			nameplateType = {
+				enable = true,
+				enemyNPC = true,
+				friendlyNPC = true
+			}
+		},
+		actions = {
+			tags = {
+				name = '[healthcolor][name][ || >perhp<%]'
+			}
+		}
+	},
+	ElvUI_Below20_Players = {
+		triggers = {
+			healthThreshold = true,
+			underHealthThreshold = 0.2,
+			nameplateType = {
+				enable = true,
+				enemyPlayer = true,
+				friendlyPlayer = true
+			}
+		},
+		actions = {
+			tags = {
+				name = '[spec:icon< ][healthcolor][name][ || >perhp<%]'
+			}
+		}
+	},
 	ElvUI_Totem = {
 		triggers = {
 			totems = {

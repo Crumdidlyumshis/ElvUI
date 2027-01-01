@@ -137,6 +137,7 @@
 	<Script file='Misc\InfoItemLevel.lua'/>
 	<Script file='Misc\RaidUtility.lua'/>
 	<Script file='Misc\AFK.lua'/>
+	<Script file='Misc\QueueStatus.lua'/>
 
 	<Script file='Skins\Skins.lua'/>
 	<Script file='Skins\Ace3.lua'/>
