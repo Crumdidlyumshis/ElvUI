@@ -1538,6 +1538,7 @@ L["Sends your current profile to your target."] = "Sende dein momentanes Profil 
 L["Sends your filter settings to your target."] = "Sende deine Filter Einstellungen an dein Ziel."
 L["Separate Panel Sizes"] = "Getrennte Chatfenster Größenoptionen"
 L["Separate"] = "Seperat"
+L["Separator"] = "Trennzeichen"
 L["Set auras that are not from you to desaturated."] = "Verblasst Auren die nicht von dir sind."
 L["Set Settings to Default"] = "Setzte die Einstellungen auf Standard"
 L["Set the alpha level of portrait when frame is overlayed."] = "Setzt dass Alpha Level wenn die Portraits überblendet sind."

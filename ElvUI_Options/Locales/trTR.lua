@@ -1540,6 +1540,7 @@ L["Sends your current profile to your target."] = "Mevcut profilinizi hedefinize
 L["Sends your filter settings to your target."] = "Filtre ayarlarinizi hedefinize gonderir."
 L["Separate Panel Sizes"] = "Ayri Panel Boyutlari"
 L["Separate"] = "Ayri"
+L["Separator"] = true
 L["Set auras that are not from you to desaturated."] = "Sizden olmayan auralari doymamisliga ayarlayin."
 L["Set Settings to Default"] = "Ayarlari Varsayilan Yap"
 L["Set the alpha level of portrait when frame is overlayed."] = "Cerceve bindirildiginde portrenin alfa seviyesini ayarlayin."

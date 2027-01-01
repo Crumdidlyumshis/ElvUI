@@ -362,7 +362,7 @@ E.Options.args.nameplates = ACH:Group(L["Nameplates"], nil, 2, 'tab', function(i
 local NamePlates = E.Options.args.nameplates.args
 
 NamePlates.intro = ACH:Description(L["NAMEPLATE_DESC"], 0)
-NamePlates.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, function(info) return E.private.nameplates[info[#info]] end, function(info, value) E.private.nameplates[info[#info]] = value E:StaticPopup_Show('PRIVATE_RL') end)
+NamePlates.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, function(info) return E.private.nameplates[info[#info]] end, function(info, value) E.private.nameplates[info[#info]] = value E.ShowPopup = true end)
 NamePlates.statusbar = ACH:SharedMediaStatusbar(L["StatusBar Texture"], nil, 2, nil, nil, nil, function() return not E.NamePlates.Initialized end)
 NamePlates.resetFilters = ACH:Execute(L["Reset Aura Filters"], nil, 3, function() E:StaticPopup_Show('RESET_NP_AF') end, nil, nil, nil, nil, nil, function() return not E.NamePlates.Initialized end)
 

@@ -1539,6 +1539,7 @@ L["Sends your current profile to your target."] = "Envia seu perfil atual para s
 L["Sends your filter settings to your target."] = "Envia as configurações de filtro para seu alvo."
 L["Separate Panel Sizes"] = "Tamanhos de Paineis Separados"
 L["Separate"] = "Separar"
+L["Separator"] = "Separador"
 L["Set auras that are not from you to desaturated."] = "Define auras que não são suas para desaturar."
 L["Set Settings to Default"] = "Define as configurações para o padrão"
 L["Set the alpha level of portrait when frame is overlayed."] = "Define o nível de transparência para o retrato quando o quadro estiver sobreposicionado."

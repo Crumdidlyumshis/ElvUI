@@ -1549,6 +1549,7 @@ L["Sends your current profile to your target."] = "Отправить текущ
 L["Sends your filter settings to your target."] = "Отправить настройки ваших фильтров текущей цели."
 L["Separate Panel Sizes"] = "Раздельные размеры панелей"
 L["Separate"] = "Разделять"
+L["Separator"] = true
 L["Set auras that are not from you to desaturated."] = "Обесцвечивать иконки аур, наложенных другими игроками."
 L["Set Settings to Default"] = "Сбросить параметры к стандартным"
 L["Set the alpha level of portrait when frame is overlayed."] = "Задает прозрачность портрета в режиме перекрытия."

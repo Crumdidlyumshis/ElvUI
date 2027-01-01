@@ -1563,6 +1563,7 @@ L["Sends your current profile to your target."] = "대상에게 지금 활성화
 L["Sends your filter settings to your target."] = "대셍에게 지금 사용하고 있는 필터 설정을 전송합니다."
 L["Separate Panel Sizes"] = "좌우패널 크기 따로설정"
 L["Separate"] = "시전자 구분 정렬"
+L["Separator"] = true
 L["Set auras that are not from you to desaturated."] = "내 오라(버프/디버프)을 제외하고 흑백처리 합니다."
 L["Set Settings to Default"] = "설정을 기본값으로 지정"
 L["Set the alpha level of portrait when frame is overlayed."] = "초상화가 생명력바에 투영되게할 때 ,초상화의 투명도 레벨을 설정합니다."

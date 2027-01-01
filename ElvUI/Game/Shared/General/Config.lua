@@ -702,6 +702,23 @@ function E:Config_ButtonOnLeave()
 	E.ConfigTooltip:Hide()
 end
 
+function E:Config_UpdateReloadIndicator(frame)
+	local indicator = frame and frame.topHolder and frame.topHolder.reloadIndicator
+	if not indicator then return end
+
+	if E.ShowPopup then
+		indicator:Show()
+	else
+		indicator:Hide()
+	end
+end
+
+function E:Config_ReloadOnHide()
+	if E.ConfigTooltip:IsOwned(self) then
+		E.ConfigTooltip:Hide()
+	end
+end
+
 function E:Config_RepositionOnEnter()
 	if self.highlight then
 		self.highlight:Show()
@@ -914,6 +931,7 @@ function E:Config_DialogOpened(name)
 	local frame = E:Config_GetWindow()
 	if frame and frame.leftHolder then
 		E:Config_WindowOpened(frame)
+		E:Config_UpdateReloadIndicator(frame)
 	end
 end
 
@@ -1628,6 +1646,24 @@ function E:ToggleOptions(msg)
 
 			E:Config_CreateLeftButtons(frame, unskinned, E.Options.args)
 			E:Config_CreateBottomButtons(frame, unskinned)
+
+			local reload = CreateFrame('Frame', nil, top)
+			reload:Size(20)
+			reload:Point('RIGHT', bottom.RepositionWindow, 'LEFT', -6, 0)
+			reload:EnableMouse(true)
+			reload.desc = '|cffffd100'..L["Reload Required"]..'|r\n'..L["Some changes require a UI reload to take effect. You can continue adjusting settings. A reload prompt will appear when you close this window."]
+			reload:SetScript('OnEnter', E.Config_ButtonOnEnter)
+			reload:SetScript('OnLeave', E.Config_ButtonOnLeave)
+			reload:SetScript('OnHide', E.Config_ReloadOnHide)
+			reload:Hide()
+
+			local reloadTexture = reload:CreateTexture(nil, 'ARTWORK')
+			reloadTexture:SetTexture(E.Media.CombatIcons.ALERT)
+			reloadTexture:SetAllPoints()
+			reload.texture = reloadTexture
+			top.reloadIndicator = reload
+
+			E:Config_UpdateReloadIndicator(frame)
 			E:Config_UpdateLeftScroller(frame)
 			E:Config_WindowOpened(frame)
 		end
