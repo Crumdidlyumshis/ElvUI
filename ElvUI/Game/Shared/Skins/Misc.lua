@@ -5,6 +5,7 @@ local _G = _G
 local next = next
 local select = select
 local type = type
+local max = max
 local unpack = unpack
 
 local CreateFrame = CreateFrame
@@ -217,8 +218,18 @@ S:AddCallback('Skin_Misc', function()
 			menu:HookScript('OnShow', menuBackdrop)
 
 			local name = menu:GetName()
+			local isChatMenu = menu == _G.ChatMenu
+			local width = isChatMenu and max(menu:GetWidth(), 172) -- as wide as retail
+			if width then menu:SetWidth(width) end
+
 			for _, child in next, { menu:GetChildren() } do
 				if child:GetName() and child:GetName():find(name..'Button') then
+					if isChatMenu then
+						child:SetWidth(width - 24) -- without the border
+					else
+						child:SetNormalFontObject(_G.GameFontHighlightLeft)
+					end
+
 					S:HandleButtonHighlight(child, unpack(E.media.rgbvaluecolor))
 
 					if child.nested then -- opens a sub menu
