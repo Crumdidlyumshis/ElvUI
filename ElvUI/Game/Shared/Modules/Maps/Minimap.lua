@@ -454,8 +454,9 @@ function M:UpdateSettings()
 	local compassBorder = _G.MinimapCompassTexture
 	if classicBorder then
 		classicBorder:ClearAllPoints()
-		classicBorder:SetPoint('TOPRIGHT', Minimap, 0, 0)
-		classicBorder:SetTexCoord(0.165, 0.945, 0.125, 0.90)
+		classicBorder:SetPoint('CENTER', Minimap, -0.002 * M.db.size, 0.0134 * M.db.size) -- the ring is not in the middle of its texture
+		classicBorder:SetTexture(E.Media.Textures.MinimapCompass) -- ring of the retail client
+		classicBorder:SetTexCoord(0, 1, 0, 1)
 
 		if compassBorder then
 			compassBorder:SetAlpha(0)
@@ -472,7 +473,7 @@ function M:UpdateSettings()
 			if not classicBorder then
 				compass:Size(M.db.size, M.db.size * 1.05)
 			else
-				compass:Size(M.db.size * 1.35) -- retail scales it, textures have no scale here
+				compass:Size(M.db.size * 1.1445) -- the ring is on the edge of the map with this
 			end
 		end
 	else
@@ -598,7 +599,7 @@ function M:SetMinimapMask(square)
 	if square then
 		Minimap:SetMaskTexture([[interface\chatframe\chatframebackground]])
 	else
-		Minimap:SetMaskTexture([[textures\minimapmask]])
+		Minimap:SetMaskTexture(E.private.general.minimap.enable and E.Media.Textures.MinimapMask or [[textures\minimapmask]]) -- the one of the client has blurry edges
 	end
 end
 
