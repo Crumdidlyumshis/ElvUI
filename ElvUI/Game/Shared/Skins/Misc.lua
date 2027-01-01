@@ -220,6 +220,17 @@ S:AddCallback('Skin_Misc', function()
 			for _, child in next, { menu:GetChildren() } do
 				if child:GetName() and child:GetName():find(name..'Button') then
 					S:HandleButtonHighlight(child, unpack(E.media.rgbvaluecolor))
+
+					if child.nested then -- opens a sub menu
+						local arrow = child:CreateTexture(nil, 'ARTWORK')
+						arrow:SetTexture(E.Media.Textures.ArrowUp)
+						arrow:SetRotation(S.ArrowRotation.right)
+						arrow:SetVertexColor(unpack(E.media.rgbvaluecolor))
+						arrow:Size(12)
+						arrow:Point('RIGHT')
+
+						_G[child:GetName()..'ShortcutText']:Point('RIGHT', -16, 0)
+					end
 				end
 			end
 		end
