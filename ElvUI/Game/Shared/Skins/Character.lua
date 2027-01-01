@@ -9,6 +9,7 @@ local getmetatable = getmetatable
 local hooksecurefunc = hooksecurefunc
 
 local CreateFrame = CreateFrame
+local GetCurrencyListSize = GetCurrencyListSize
 local GetInventoryItemQuality = GetInventoryItemQuality
 local GetInventoryItemTexture = GetInventoryItemTexture
 local GetItemInfo = GetItemInfo
@@ -97,7 +98,11 @@ local function HandleTabs()
 		end
 
 		if IsAddOnLoaded('Blizzard_TokenUI') and index == 5 then
-			tab:Show()
+			if GetCurrencyListSize() > 0 then
+				tab:Show()
+			else -- nothing to show on it
+				tab:Hide()
+			end
 		end
 
 		lastTab = tab
@@ -777,11 +782,7 @@ S:AddCallback('Skin_Character', function()
 	-- Reposition Tabs
 	HandleTabs()
 
-	hooksecurefunc('PetPaperDollFrame_UpdateIsAvailable', function()
-		if not PetPaperDollFrame.hidden then
-			HandleTabs()
-		end
-	end)
+	hooksecurefunc('PetPaperDollFrame_UpdateIsAvailable', HandleTabs)
 
 	-- Handle other HD interface frames
 	if E:IsHDPatch() then
