@@ -5,7 +5,7 @@ local LAI = E.Libs.LAI
 local LCG = E.Libs.CustomGlow
 
 --Lua functions
-local ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring = ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack, tostring
+local ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack = ipairs, next, pairs, rawget, rawset, select, setmetatable, tonumber, type, unpack
 local tinsert, sort, twipe = table.insert, table.sort, table.wipe
 local huge, max, min = math.huge, math.max, math.min
 local gsub, match = string.gsub, string.match
@@ -90,14 +90,6 @@ NP.TriggerConditions = {
 		[1] = 'badTransition',
 		[2] = 'goodTransition',
 		[3] = 'bad'
-	},
-	difficulties = {
-		-- dungeons
-		[1] = "normal",
-		[2] = "heroic",
-		-- raids
-		[14] = "normal",
-		[15] = "heroic",
 	},
 	totems = {},
 	uniqueUnits = {}
@@ -562,16 +554,20 @@ end
 function NP:StyleFilterCooldownCheck(names, mustHaveAll)
 	local total, count = 0, 0
 	local _, gcd = GetSpellCooldown(61304)
+	if not gcd then gcd = 1.5 end
 
 	for name, value in pairs(names) do
 		if value == "ONCD" or value == "OFFCD" then --only if they are turned on
-			total = total + 1 --keep track of the names
+			local spellID = tonumber(name)
+			local _, duration = GetSpellCooldown((spellID and GetSpellInfo(spellID)) or name)
+			if duration then -- GetSpellCooldown will return nil if not known by your class
+				total = total + 1 --keep track of the names
 
-			local _, duration = GetSpellCooldown(name)
-			if (duration > gcd and value == "ONCD")
-			or (duration <= gcd and value == "OFFCD") then
-				count = count + 1
-				--print(((duration > gcd and value == "ONCD") and name.."passes because it is on cd.") or ((duration <= gcd and value == "OFFCD") and name.." passes because it is off cd."))
+				if (duration > gcd and value == "ONCD")
+				or (duration <= gcd and value == "OFFCD") then
+					count = count + 1
+					--print(((duration > gcd and value == "ONCD") and name.."passes because it is on cd.") or ((duration <= gcd and value == "OFFCD") and name.." passes because it is off cd."))
+				end
 			end
 		end
 	end
@@ -946,6 +942,28 @@ function NP:StyleFilterThreatUpdate(frame, unit)
 	return frame.ThreatStatus, isTank, offTank
 end
 
+function NP:StyleFilterDifficulty()
+	local _, instanceType, difficultyID, _, _, playerDifficulty, isDynamic = GetInstanceInfo()
+	if instanceType == "raid" then -- 1 and 2 are normal, 3 and 4 are heroic
+		return (difficultyID > 2 or (isDynamic and playerDifficulty == 1)) and "heroic" or "normal"
+	else
+		return difficultyID == 2 and "heroic" or "normal"
+	end
+end
+
+-- enemies only tell the name of the spell, so a spell id has to match by its name
+function NP:StyleFilterCastingSpell(spells, spellName)
+	if not spellName then return end
+	if spells[spellName] then return true end
+
+	for spell, value in pairs(spells) do
+		local spellID = value and tonumber(spell)
+		if spellID and GetSpellInfo(spellID) == spellName then
+			return true
+		end
+	end
+end
+
 function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	local passed -- skip StyleFilterPass when triggers are empty
 	local unit = NP:StyleFilterUnit(frame)
@@ -968,9 +986,16 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 		local health = (trigger.healthUsePlayer and UnitHealth("player")) or frame.oldHealthBar:GetValue() or 0
 		local maxHealth = (trigger.healthUsePlayer and UnitHealthMax("player")) or select(2, frame.oldHealthBar:GetMinMaxValues()) or 0
 		local percHealth = (maxHealth and (maxHealth > 0) and health/maxHealth) or 0
-		local underHealthThreshold = trigger.underHealthThreshold and (trigger.underHealthThreshold ~= 0) and (trigger.underHealthThreshold > percHealth)
-		local overHealthThreshold = trigger.overHealthThreshold and (trigger.overHealthThreshold ~= 0) and (trigger.overHealthThreshold < percHealth)
-		if underHealthThreshold or overHealthThreshold then passed = true else return end
+
+		local underHealth = trigger.underHealthThreshold and (trigger.underHealthThreshold ~= 0)
+		local overHealth = trigger.overHealthThreshold and (trigger.overHealthThreshold ~= 0)
+
+		local underThreshold = underHealth and (trigger.underHealthThreshold > percHealth)
+		local overThreshold = overHealth and (trigger.overHealthThreshold < percHealth)
+
+		if underHealth and overHealth then
+			if underThreshold and overThreshold then passed = true else return end
+		elseif underThreshold or overThreshold then passed = true else return end
 	end
 
 	-- Power
@@ -980,9 +1005,16 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 		local power, maxPower = UnitPower(powerUnit), UnitPowerMax(powerUnit)
 		local percPower = (maxPower and (maxPower > 0) and power/maxPower) or 0
-		local underPowerThreshold = trigger.underPowerThreshold and (trigger.underPowerThreshold ~= 0) and (trigger.underPowerThreshold > percPower)
-		local overPowerThreshold = trigger.overPowerThreshold and (trigger.overPowerThreshold ~= 0) and (trigger.overPowerThreshold < percPower)
-		if underPowerThreshold or overPowerThreshold then passed = true else return end
+
+		local underPower = trigger.underPowerThreshold and (trigger.underPowerThreshold ~= 0)
+		local overPower = trigger.overPowerThreshold and (trigger.overPowerThreshold ~= 0)
+
+		local underThreshold = underPower and (trigger.underPowerThreshold > percPower)
+		local overThreshold = overPower and (trigger.overPowerThreshold < percPower)
+
+		if underPower and overPower then
+			if underThreshold and overThreshold then passed = true else return end
+		elseif underThreshold or overThreshold then passed = true else return end
 	end
 
 	-- Target Existence
@@ -1261,7 +1293,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Instance Type
 	if trigger.instanceType.none or trigger.instanceType.party or trigger.instanceType.raid or trigger.instanceType.arena or trigger.instanceType.pvp then
-		local _, instanceType, difficultyID = GetInstanceInfo()
+		local _, instanceType = GetInstanceInfo()
 		if trigger.instanceType[instanceType] then
 			passed = true
 
@@ -1269,7 +1301,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 			if instanceType == "raid" or instanceType == "party" then
 				local D = trigger.instanceDifficulty[(instanceType == "party" and "dungeon") or instanceType]
 				for _, value in pairs(D) do
-					if value and not D[NP.TriggerConditions.difficulties[difficultyID]] then return end
+					if value and not D[NP:StyleFilterDifficulty()] then return end
 				end
 			end
 		else return end
@@ -1319,23 +1351,26 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 		local b, c = frame.CastBar, trigger.casting
 
 		-- Spell
-		if b.spellName then
-			if c.spells and next(c.spells) then
-				for _, value in pairs(c.spells) do
-					if value then -- only run if at least one is selected
-						local _, _, _, _, _, _, spellID = GetSpellInfo(b.spellName)
-						local castingSpell = (spellID and c.spells[tostring(spellID)]) or c.spells[b.spellName]
-						if (c.notSpell and not castingSpell) or (castingSpell and not c.notSpell) then passed = true else return end
-						break -- we can execute this once on the first enabled option then kill the loop
-					end
+		if c.spells then
+			for _, value in pairs(c.spells) do
+				if value then -- only run if at least one is selected
+					local castingSpell = NP:StyleFilterCastingSpell(c.spells, b.spellName)
+					if (c.notSpell and not castingSpell) or (castingSpell and not c.notSpell) then passed = true else return end
+					break -- we can execute this once on the first enabled option then kill the loop
 				end
 			end
 		end
 
-		-- Status
-		if c.isCasting or c.isChanneling or c.notCasting or c.notChanneling then
-			if (c.isCasting and b.casting) or (c.isChanneling and b.channeling)
-			or (c.notCasting and not b.casting) or (c.notChanneling and not b.channeling) then passed = true else return end
+		-- Not Status
+		if c.notCasting or c.notChanneling then
+			if c.notCasting and c.notChanneling then
+				if not b.casting and not b.channeling then passed = true else return end
+			elseif (c.notCasting and not b.casting) or (c.notChanneling and not b.channeling) then passed = true else return end
+		end
+
+		-- Is Status
+		if c.isCasting or c.isChanneling then
+			if (c.isCasting and b.casting) or (c.isChanneling and b.channeling) then passed = true else return end
 		end
 
 		-- Interruptible
@@ -1552,6 +1587,7 @@ function NP:StyleFilterConfigure()
 
 				NP.StyleFilterTriggerEvents.UpdateElement_All = 1
 				NP.StyleFilterTriggerEvents.NAME_PLATE_UNIT_ADDED = 1
+				NP.StyleFilterTriggerEvents.FAKE_AuraWaitTimer = 0 -- for minTimeLeft and maxTimeLeft aura trigger, and the last change of an aura
 
 				if t.casting then
 					if next(t.casting.spells) then
@@ -1572,7 +1608,7 @@ function NP:StyleFilterConfigure()
 				end
 
 				-- real events
-				NP.StyleFilterTriggerEvents.PLAYER_TARGET_CHANGED = true
+				NP.StyleFilterTriggerEvents.PLAYER_TARGET_CHANGED = 1
 
 				if t.healthThreshold then
 					NP.StyleFilterTriggerEvents.UNIT_HEALTH = 1
@@ -1596,15 +1632,15 @@ function NP:StyleFilterConfigure()
 				end end end
 
 				if t.inCombat or t.outOfCombat then
-					NP.StyleFilterTriggerEvents.PLAYER_REGEN_DISABLED = true
-					NP.StyleFilterTriggerEvents.PLAYER_REGEN_ENABLED = true
+					NP.StyleFilterTriggerEvents.PLAYER_REGEN_DISABLED = 1
+					NP.StyleFilterTriggerEvents.PLAYER_REGEN_ENABLED = 1
 				end
 
 				if (t.amountBelow and t.amountBelow > 0) or (t.amountAbove and t.amountAbove > 0) then
 					NP.StyleFilterTriggerEvents.FAKE_PlateAmount = 1
 				end
 
-				if t.class and next(t.class) then
+				if (t.class and next(t.class)) or (t.role and (t.role.tank or t.role.healer or t.role.damager)) then
 					NP.StyleFilterTriggerEvents.ACTIVE_TALENT_GROUP_CHANGED = 1
 					NP.StyleFilterTriggerEvents.PLAYER_TALENT_UPDATE = 1
 				end
@@ -1702,7 +1738,6 @@ function NP:StyleFilterConfigure()
 					for _, value in pairs(t.buffs.names) do
 						if value then
 							NP.StyleFilterTriggerEvents.UNIT_AURA = true
-							NP.StyleFilterTriggerEvents.FAKE_AuraWaitTimer = 0 -- for minTimeLeft and maxTimeLeft aura trigger
 							break
 				end end end
 
@@ -1710,7 +1745,6 @@ function NP:StyleFilterConfigure()
 					for _, value in pairs(t.debuffs.names) do
 						if value then
 							NP.StyleFilterTriggerEvents.UNIT_AURA = true
-							NP.StyleFilterTriggerEvents.FAKE_AuraWaitTimer = 0 -- for minTimeLeft and maxTimeLeft aura trigger
 							break
 				end end end
 			end

@@ -16,13 +16,11 @@ local strfind, strmatch, strlower, strsplit, strsub = strfind, strmatch, strlowe
 local utf8sub, utf8len = string.utf8sub, string.utf8len
 
 local GetQuestDifficultyColor = GetQuestDifficultyColor
-local GetCurrentTitle = GetCurrentTitle
 local GetInstanceInfo = GetInstanceInfo
 local GetPVPRankInfo = GetPVPRankInfo
 local GetPVPTimer = GetPVPTimer
 local GetRaidRosterInfo = GetRaidRosterInfo
 local GetTime = GetTime
-local GetTitleName = GetTitleName
 local GetUnitSpeed = GetUnitSpeed
 local HasPetUI = HasPetUI
 local IsInInstance = IsInInstance
@@ -688,8 +686,16 @@ E:AddTag('name:title', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', functi
 end)
 
 E:AddTag('title', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
-	if UnitIsPlayer(unit) then
-		return GetTitleName(GetCurrentTitle())
+	if not UnitIsPlayer(unit) then return end
+
+	-- GetCurrentTitle only knows the one of the player, so take the name out of the full name
+	local name, fullName = UnitName(unit), UnitPVPName(unit)
+	if not name or not fullName then return end
+
+	local first, last = strfind(fullName, name, 1, true)
+	local title = first and strmatch(strsub(fullName, 1, first - 1)..strsub(fullName, last + 1), '^[%s,]*(.-)%s*$')
+	if title and title ~= '' then
+		return title
 	end
 end)
 
@@ -1154,28 +1160,30 @@ local emotionsDiscord = {
 E:AddTag('happiness:full', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 	local hasPetUI, isHunterPet = HasPetUI()
 	if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
-		return _G['PET_HAPPINESS'..GetPetHappiness()]
+		local happiness = GetPetHappiness()
+		return happiness and _G['PET_HAPPINESS'..happiness]
 	end
 end)
 
 E:AddTag('happiness:icon', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 	local hasPetUI, isHunterPet = HasPetUI()
 	if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
-		return emotionsIcons[GetPetHappiness()]
+		return emotionsIcons[GetPetHappiness() or 0]
 	end
 end)
 
 E:AddTag('happiness:discord', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 	local hasPetUI, isHunterPet = HasPetUI()
 	if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
-		return emotionsDiscord[GetPetHappiness()]
+		return emotionsDiscord[GetPetHappiness() or 0]
 	end
 end)
 
 E:AddTag('happiness:color', 'UNIT_HAPPINESS PET_UI_UPDATE', function(unit)
 	local hasPetUI, isHunterPet = HasPetUI()
 	if hasPetUI and isHunterPet and UnitIsUnit('pet', unit) then
-		return Hex(_COLORS.happiness[GetPetHappiness()])
+		local happiness = GetPetHappiness()
+		return happiness and Hex(_COLORS.happiness[happiness])
 	end
 end)
 
@@ -1200,7 +1208,7 @@ E:AddTag('pvp:rank', 'UNIT_NAME_UPDATE', function(unit)
 		local rank = UnitPVPRank(unit)
 		local _, num = GetPVPRankInfo(rank, unit)
 
-		if num > 0 then
+		if num and num > 0 then
 			return num
 		end
 	end
@@ -1212,7 +1220,7 @@ E:AddTag('pvp:icon', 'UNIT_NAME_UPDATE', function(unit)
 		local rank = UnitPVPRank(unit)
 		local _, num = GetPVPRankInfo(rank, unit)
 
-		if num > 0 then
+		if num and num > 0 then
 			return format(rankIcon, num)
 		end
 	end
