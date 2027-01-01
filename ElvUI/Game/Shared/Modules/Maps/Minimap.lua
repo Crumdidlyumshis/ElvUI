@@ -100,6 +100,11 @@ function M:SetScale(frame, scale)
 	frame:SetScale(scale)
 end
 
+-- the client moves one corner of the icon when it is clicked, which would shrink it
+function M:TrackingButton_ResetIcon()
+	_G.MiniMapTrackingIcon:SetInside(_G.MiniMapTracking)
+end
+
 function M:HandleTrackingButton()
 	local tracking = _G.MiniMapTracking
 	if not tracking then return end
@@ -744,6 +749,9 @@ function M:Initialize()
 
 	--Create the new minimap tracking dropdown frame and initialize it
 	M.TrackingDropdown = M:CreateMinimapTrackingDropdown()
+
+	_G.MiniMapTrackingButton:HookScript('OnMouseDown', M.TrackingButton_ResetIcon)
+	_G.MiniMapTrackingButton:HookScript('OnMouseUp', M.TrackingButton_ResetIcon)
 
 	if _G.TimeManagerClockButton then
 		tinsert(killFrames, _G.TimeManagerClockButton)
