@@ -431,7 +431,7 @@ local function ValidateUnit(r, guid)
 		local name = r.name .. (r.realm and "-" or "") .. (r.realm or "")
 		local index = UnitInRaid(name)
 		if (index) then
-			r.unit = "raid"..index
+			r.unit = "raid"..(index + 1) -- UnitInRaid starts at 0
 			return true
 		else
 			if (UnitGUID("player") == guid) then

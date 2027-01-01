@@ -5,20 +5,28 @@ local LC = E.Libs.Compat
 
 local _G = _G
 local unpack, next, mod, floor = unpack, next, mod, floor
-local strsub, format, gsub, tostring, type = strsub, format, gsub, tostring, type
+local strsub, format, gsub, type = strsub, format, gsub, type
+local tostring = tostring
 local strfind, tinsert, wipe, sort = strfind, tinsert, wipe, sort
 
 local CloseDropDownMenus = CloseDropDownMenus
 local ConvertToRaid = ConvertToRaid
 local CreateFrame = CreateFrame
+local DemoteAssistant = DemoteAssistant
 local DoReadyCheck = DoReadyCheck
 local GameTooltip_Hide = GameTooltip_Hide
 local GetDungeonDifficulty = GetDungeonDifficulty
-local GetInstanceInfo = GetInstanceInfo
+local GetPartyAssignment = GetPartyAssignment
 local GetRaidDifficulty = GetRaidDifficulty
 local GetRaidRosterInfo = GetRaidRosterInfo
+local GetRaidTargetIndex = GetRaidTargetIndex
 local GetTexCoordsByGrid = GetTexCoordsByGrid
+local HasLFGRestrictions = HasLFGRestrictions
 local InCombatLockdown = InCombatLockdown
+local IsInInstance = IsInInstance
+local PlaySound = PlaySound
+local PromoteToAssistant = PromoteToAssistant
+local SendAddonMessage = SendAddonMessage
 local SendChatMessage = SendChatMessage
 local SecureHandlerSetFrameRef = SecureHandlerSetFrameRef
 local SecureHandler_OnClick = SecureHandler_OnClick
@@ -26,7 +34,7 @@ local ToggleFriendsFrame = ToggleFriendsFrame
 local SetDungeonDifficulty = SetDungeonDifficulty
 local SetRaidDifficulty = SetRaidDifficulty
 local SetRaidTarget = SetRaidTarget
-local ResetInstances = ResetInstances
+local StaticPopup_Show = StaticPopup_Show
 local UnitClass = UnitClass
 local UnitExists = UnitExists
 local UnitName = UnitName
@@ -40,20 +48,20 @@ local UnitIsGroupAssistant = LC.UnitIsGroupAssistant
 
 local PRIEST_COLOR = RAID_CLASS_COLORS.PRIEST
 local NUM_RAID_GROUPS = NUM_RAID_GROUPS
-local PANEL_HEIGHT = 152
+local PANEL_HEIGHT = 156
 local PANEL_WIDTH = 250
 local BUTTON_HEIGHT = 20
 local TARGET_SIZE = 22
 
-local countdownInProgress = false
-local countdownTimer = nil
+local COUNTDOWN_PREFIX = 'ELVUI_COUNTDOWN'
+local countdownTimer, countdownLeft
 
 local groupMenuList = {
 	{ text = _G.DUNGEON_DIFFICULTY, isTitle = true, notCheckable = true },
 	{ text = _G.DUNGEON_DIFFICULTY1, checked = function() return GetDungeonDifficulty() == 1 end, func = function() SetDungeonDifficulty(1) end },
 	{ text = _G.DUNGEON_DIFFICULTY2, checked = function() return GetDungeonDifficulty() == 2 end, func = function() SetDungeonDifficulty(2) end },
 	{ text = '', isTitle = true, notCheckable = true },
-	{ text = _G.RESET_INSTANCES, notCheckable = true, func = function() ResetInstances() end},
+	{ text = _G.RESET_INSTANCES, notCheckable = true, func = function() StaticPopup_Show('CONFIRM_RESET_INSTANCES') end },
 }
 
 local raidMenuList = {
@@ -63,7 +71,7 @@ local raidMenuList = {
     { text = _G.RAID_DIFFICULTY3, checked = function() return GetRaidDifficulty() == 3 end, func = function() SetRaidDifficulty(3) end },
     { text = _G.RAID_DIFFICULTY4, checked = function() return GetRaidDifficulty() == 4 end, func = function() SetRaidDifficulty(4) end },
 	{ text = '', isTitle = true, notCheckable = true },
-	{ text = _G.RESET_INSTANCES, notCheckable = true, func = function() ResetInstances() end},
+	{ text = _G.RESET_INSTANCES, notCheckable = true, func = function() StaticPopup_Show('CONFIRM_RESET_INSTANCES') end },
 }
 
 local roleIcons = {
@@ -72,7 +80,7 @@ local roleIcons = {
 	DAMAGER = E:TextureString(E.Media.Textures.DPS, ':15:15')
 }
 
-local openMenu = {}
+local openMenu
 local raidMarkers = {}
 local roleRoster = {}
 local roleCount = {}
@@ -84,6 +92,7 @@ local roles = {
 
 local buttonEvents = {
 	'RAID_ROSTER_UPDATE',
+	'PARTY_MEMBERS_CHANGED',
 	'PARTY_LEADER_CHANGED'
 }
 
@@ -102,7 +111,7 @@ ShowButton:SetClampRectInsets(0, 0, -1, 1)
 ShowButton:Hide()
 
 function RU:FixSecureClicks(button)
-	button:RegisterForClicks('AnyDown', 'AnyUp')
+	button:RegisterForClicks('AnyUp') -- down and up would toggle it twice
 end
 
 function RU:SetEnabled(button, enabled, isLeader)
@@ -133,7 +142,7 @@ function RU:CleanButton(button)
 end
 
 function RU:NotInPVP()
-	local _, instanceType = GetInstanceInfo()
+	local _, instanceType = IsInInstance()
 	return instanceType ~= 'pvp' and instanceType ~= 'arena'
 end
 
@@ -243,6 +252,7 @@ function RU:CreateCheckBox(name, parent, template, size, point, relativeto, poin
 		S:HandleCheckBox(box)
 	end
 
+	box.Text = box.Text or _G[box:GetName()..'Text']
 	if box.Text then
 		box.Text:Point('LEFT', box, 'RIGHT', 2, 0)
 		box.Text:SetText(box.label)
@@ -534,7 +544,9 @@ end
 
 function RU:OnClick_RoleCheckButton()
 	if self.enabled and RU:InGroup() then
-		local tank, healer, damager = RU:GetRoleCount()
+		RU:UpdateRoleCount()
+
+		local tank, healer, damager = roleCount.TANK or 0, roleCount.HEALER or 0, roleCount.DAMAGER or 0
 		local total = tank + healer + damager
 		E:Print(format("%s %s: %d | %s %s: %d | %s %s: %d", roleIcons.TANK, _G.TANK, tank, roleIcons.HEALER, _G.HEALER, healer, roleIcons.DAMAGER, _G.DAMAGER, damager))
 		E:Print(format('%s: %d', L["Total"], total))
@@ -542,9 +554,9 @@ function RU:OnClick_RoleCheckButton()
 end
 
 function RU:OnClick_RaidCountdownButton()
-    if RU:InGroup() and (RU:IsLeader() or RU:HasPermission()) and not countdownInProgress then
-        RU:DoCountdown(10)
-    end
+	if self.enabled and RU:InGroup() then
+		RU:DoCountdown(10)
+	end
 end
 
 function RU:OnEvent_RaidCountdownButton()
@@ -556,11 +568,11 @@ function RU:OnClick_RaidControlButton()
 end
 
 function RU:OnEvent_MainTankButton()
-	RU:SetEnabled(self, RU:HasPermission())
+	RU:SetEnabled(self, IsInRaid() and RU:HasPermission())
 end
 
 function RU:OnEvent_MainAssistButton()
-	RU:SetEnabled(self, RU:HasPermission())
+	RU:SetEnabled(self, IsInRaid() and RU:HasPermission())
 end
 
 function RU:UpdateDifficultyDropdown()
@@ -580,16 +592,32 @@ function RU:UpdateDifficultyDropdown()
     end
 end
 
+-- same rules as the menu of the player frame
+function RU:CanChangeDifficulty()
+	return UnitIsGroupLeader('player') and not IsInInstance() and not HasLFGRestrictions()
+end
+
 function RU:ToggleDropdownMenu(dropdown)
-    if not dropdown.menuList then return end
-    if openMenu == dropdown then
-        CloseDropDownMenus()
+	if not dropdown.menuList then return end
+
+	local isOpen = openMenu == dropdown and _G.DropDownList1:IsShown()
+	CloseDropDownMenus()
+
+	if isOpen then
 		openMenu = nil
-    else
-        E:SetEasyMenuAnchor(E.EasyMenu, dropdown)
-        _G.EasyMenu(dropdown.menuList, E.EasyMenu, nil, nil, nil, 'MENU')
-		openMenu = dropdown
-    end
+		return
+	end
+
+	local disabled = not RU:CanChangeDifficulty()
+	for _, info in next, dropdown.menuList do
+		if info.func then
+			info.disabled = disabled
+		end
+	end
+
+	E:SetEasyMenuAnchor(E.EasyMenu, dropdown)
+	_G.EasyMenu(dropdown.menuList, E.EasyMenu, nil, nil, nil, 'MENU')
+	openMenu = dropdown
 end
 
 function RU:OnSelect_DungeonDifficulty(dropdown, text)
@@ -600,6 +628,42 @@ end
 
 function RU.OnEvent_DungeonDifficulty(self, event, ...)
 	RU:UpdateDifficultyDropdown()
+end
+
+function RU:IsEveryoneAssistant()
+	if not IsInRaid() then return false end
+
+	for i = 1, GetNumGroupMembers() do
+		local name, rank = GetRaidRosterInfo(i)
+		if name and rank == 0 then
+			return false
+		end
+	end
+
+	return true
+end
+
+-- there is no setting for this on 3.3.5, so promote or demote the current members
+function RU:OnClick_EveryoneAssist()
+	if IsInRaid() and RU:IsLeader() then
+		PlaySound('igMainMenuOptionCheckBoxOn')
+
+		local promote = self:GetChecked()
+		for i = 1, GetNumGroupMembers() do
+			local name, rank = GetRaidRosterInfo(i)
+			if name and promote and rank == 0 then
+				PromoteToAssistant(name)
+			elseif name and not promote and rank == 1 then
+				DemoteAssistant(name)
+			end
+		end
+	else
+		self:SetChecked(RU:IsEveryoneAssistant())
+	end
+end
+
+function RU:OnEvent_EveryoneAssist()
+	RU:SetEnabled(self, RU:IsEveryoneAssistant(), IsInRaid() and RU:IsLeader() or false)
 end
 
 function RU:OnClick_ModeControl()
@@ -706,7 +770,10 @@ function RU:PositionSections()
 	local point = E:GetScreenQuadrant(ShowButton)
 	local bottom = point and strfind(point, 'BOTTOM')
 
-	RU:ReanchorSection(_G.RaidUtilityTargetIcons, bottom)
+	if not InCombatLockdown() then
+		RU:ReanchorSection(_G.RaidUtilityTargetIcons, bottom)
+	end
+
 	RU:ReanchorSection(_G.RaidUtilityRoleIcons, bottom, _G.RaidUtilityTargetIcons)
 end
 
@@ -741,77 +808,50 @@ function RU:OnEvent_RoleIcons(event)
 end
 
 function RU:SendMessageCount(message)
-	local message = type(message) == 'number' and tostring(message) or L[message]
+	SendChatMessage(tostring(message), IsInRaid() and 'RAID_WARNING' or 'PARTY')
+end
 
-	if IsInRaid() then
-		SendChatMessage(message, 'RAID_WARNING')
-	elseif RU:InGroup() then
-		SendChatMessage(message, 'PARTY')
-	else
-		E:GetRoleCount(message)
+function RU:CountdownMessage(count, duration)
+	if count == duration then
+		local target = GetRaidTargetIndex('target')
+		RU:SendMessageCount(target and format(L["Pulling %s in %d seconds!"], format('{rt%d}', target), count) or format(L["Pulling in %d seconds!"], count))
+	elseif count == 5 then
+		RU:SendMessageCount(format(L["%d more seconds!"], count))
+	elseif count == 0 then
+		RU:SendMessageCount(L["Pulling!"])
+	elseif count <= 3 then
+		RU:SendMessageCount(count)
+	end
+end
+
+function RU:StopCountdown()
+	if countdownTimer then
+		E:CancelTimer(countdownTimer)
+		countdownTimer = nil
 	end
 end
 
 function RU:DoCountdown(duration)
-    if countdownInProgress then return end
+	if countdownTimer then return end
 
-	local target = GetRaidTargetIndex('target')
-    local count = duration
-    local function countdown()
-        if count > 0 then
-			if count == 10 then
-				RU:SendMessageCount(format(L["Pulling %s in %d seconds!"], target and format('{rt%s}', target) or '', count))
-			elseif count == 5 then
-				RU:SendMessageCount(format(L["%d more seconds!"], count))
-			elseif count <= 3 then
-				RU:SendMessageCount(count)
-			end
-            count = count - 1
-            countdownTimer = E:ScheduleTimer(countdown, 1)
-        else
-			RU:SendMessageCount(L["Pulling!"])
+	countdownLeft = duration
+	countdownTimer = E:ScheduleRepeatingTimer(function()
+		if not (RU:InGroup() and RU:HasPermission()) then
+			RU:StopCountdown()
+			return
+		end
 
-            countdownInProgress = false
-            countdownTimer = nil
-        end
-    end
+		countdownLeft = countdownLeft - 1
+		RU:CountdownMessage(countdownLeft, duration)
 
-    countdown()
-end
+		if countdownLeft <= 0 then
+			RU:StopCountdown()
+		end
+	end, 1)
 
-function RU:GetRoleCount()
-	local tanks, healers, damage = 0, 0, 0
-    local numMembers = GetNumGroupMembers()
-    local isRaid = (numMembers > 0) and IsInRaid()
-
-    local function checkRole(unit)
-        if GetPartyAssignment('MAINTANK', unit) then
-            tanks = tanks + 1
-        elseif GetPartyAssignment('MAINASSIST', unit) then
-            tanks = tanks + 1  -- Often, main assist is a second tank
-        else
-            -- Check if it's a healer class
-            local _, class = UnitClass(unit)
-            if class == 'PRIEST' or class == 'DRUID' or class == 'SHAMAN' or class == 'PALADIN' then
-                healers = healers + 1
-            else
-                damage = damage + 1
-            end
-        end
-    end
-
-    if isRaid then
-        for i = 1, numMembers do
-            checkRole('raid'..i)
-        end
-    else
-        for i = 1, numMembers do
-            checkRole('party'..i)
-        end
-        checkRole('player')  -- Don't forget to check the player in a party
-    end
-
-    return tanks, healers, damage
+	-- there is no C_PartyInfo.DoCountdown on 3.3.5, ElvUI_Enhanced shows the numbers to everyone who gets this
+	SendAddonMessage(COUNTDOWN_PREFIX, duration, IsInRaid() and 'RAID' or 'PARTY')
+	RU:CountdownMessage(duration, duration)
 end
 
 function RU:Initialize()
@@ -826,7 +866,7 @@ function RU:Initialize()
 	local RaidUtilityPanel = CreateFrame('Frame', 'RaidUtilityPanel', E.UIParent, 'SecureHandlerBaseTemplate')
 	RaidUtilityPanel:SetScript('OnMouseUp', RU.OnClick_RaidUtilityPanel)
 	RaidUtilityPanel:SetTemplate('Transparent')
-	RaidUtilityPanel:Size(PANEL_WIDTH, PANEL_HEIGHT - 25)
+	RaidUtilityPanel:Size(PANEL_WIDTH, PANEL_HEIGHT)
 	RaidUtilityPanel:Point('TOP', E.UIParent, 'TOP', -400, 1)
 	RaidUtilityPanel:SetFrameLevel(3)
 	RaidUtilityPanel.toggled = false
@@ -885,7 +925,6 @@ function RU:Initialize()
 	RU:FixSecureClicks(MainAssistButton)
 
 	local RaidCountdownButton = RU:CreateUtilButton('RaidUtility_CountdownButton', RaidUtilityPanel, nil, BUTTON_WIDTH * 0.5, BUTTON_HEIGHT, 'TOPLEFT', MainTankButton, 'BOTTOMLEFT', 0, -5, L["Countdown"], nil, buttonEvents, RU.OnEvent_RaidCountdownButton, RU.OnClick_RaidCountdownButton)
-	RaidCountdownButton:SetScript('OnClick', RU.OnClick_CountdownButton)
 
 	RU:CreateUtilButton('RaidUtility_ModeControl', RaidUtilityPanel, nil, BUTTON_WIDTH * 0.5, BUTTON_HEIGHT, 'TOPLEFT', RaidCountdownButton, 'TOPRIGHT', 5, 0, _G.CONVERT_TO_RAID, nil, buttonEvents, RU.OnEvent_ModeControl, RU.OnClick_ModeControl)
 
@@ -893,8 +932,10 @@ function RU:Initialize()
 	RU:CreateRoleIcons()
 
 	local menuList = IsInRaid() and raidMenuList or groupMenuList
-	RU:CreateDropdown('RaidUtility_DungeonDifficulty', RaidUtilityPanel, 'UIDropDownMenuTemplate', BUTTON_WIDTH * 0.5 + 28.5, 'TOPLEFT', RaidCountdownButton, 'BOTTOMLEFT', -20, -2, L["Difficulty"], E:GetDifficultyText(IsInRaid()), { 'CHAT_MSG_SYSTEM', 'RAID_ROSTER_UPDATE' }, RU.OnEvent_DungeonDifficulty, RU.OnSelect_DungeonDifficulty, menuList)
+	RU:CreateDropdown('RaidUtility_DungeonDifficulty', RaidUtilityPanel, 'UIDropDownMenuTemplate', BUTTON_WIDTH * 0.5 + 28.5, 'TOPLEFT', RaidCountdownButton, 'BOTTOMLEFT', -20, -2, L["Difficulty"], E:GetDifficultyText(IsInRaid()), { 'CHAT_MSG_SYSTEM', 'RAID_ROSTER_UPDATE', 'PARTY_MEMBERS_CHANGED', 'PARTY_LEADER_CHANGED', 'PLAYER_DIFFICULTY_CHANGED' }, RU.OnEvent_DungeonDifficulty, RU.OnSelect_DungeonDifficulty, menuList)
 	RU:UpdateDifficultyDropdown() -- Ensure the correct menu is set initially
+
+	RU:CreateCheckBox('RaidUtility_EveryoneAssist', RaidUtilityPanel, 'UICheckButtonTemplate', BUTTON_HEIGHT + 4, 'TOPLEFT', RaidCountdownButton, 'BOTTOMLEFT', -4, -30, L["Make Everyone Assistant"], buttonEvents, RU.OnEvent_EveryoneAssist, RU.OnClick_EveryoneAssist)
 
 	-- Automatically show/hide the frame if we have RaidLeader or RaidOfficer
 	RU:RegisterEvent('RAID_ROSTER_UPDATE', 'ToggleRaidUtil')

@@ -41,7 +41,7 @@ function BL:GuildBank_ItemLevel(button)
             button:SetBackdropBorderColor(unpack(E.media.bordercolor))
         end
 
-		local canShowItemLevel = B:IsItemEligibleForItemLevelDisplay(classID, subclassID, itemEquipLoc, rarity)
+		local canShowItemLevel = B:IsItemEligibleForItemLevelDisplay(itemEquipLoc, rarity)
 		if canShowItemLevel and db.itemLevel then
 			local custom = db.itemLevelCustomColorEnable and db.itemLevelCustomColor
 			if custom  then

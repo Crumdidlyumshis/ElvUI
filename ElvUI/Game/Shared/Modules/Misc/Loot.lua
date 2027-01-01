@@ -20,13 +20,12 @@
 local E, L, V, P, G = unpack(ElvUI)
 local M = E:GetModule('Misc')
 local LCG = E.Libs.CustomGlow
-local LC = E.Libs.Compat
+local B = E:GetModule('Bags')
 
 local _G = _G
 local tinsert = tinsert
-local next = next
+local next, select = next, select
 local max = math.max
-local find = string.find
 
 local CloseLoot = CloseLoot
 local CreateFrame = CreateFrame
@@ -35,12 +34,14 @@ local CursorUpdate = CursorUpdate
 local GameTooltip = GameTooltip
 local GetCursorPosition = GetCursorPosition
 local GetCVar = GetCVar
-local GetLootSlotInfo = LC.GetLootSlotInfo
+local GetItemInfo = GetItemInfo
+local GetLootSlotInfo = GetLootSlotInfo
 local GetLootSlotLink = GetLootSlotLink
 local GetNumLootItems = GetNumLootItems
 local IsFishingLoot = IsFishingLoot
 local IsModifiedClick = IsModifiedClick
 local LootSlot = LootSlot
+local LootSlotIsCoin = LootSlotIsCoin
 local LootSlotIsItem = LootSlotIsItem
 local ResetCursor = ResetCursor
 local ToggleDropDownMenu = ToggleDropDownMenu
@@ -204,11 +205,91 @@ function M:LOOT_CLOSED()
 	end
 end
 
+local function GetQuestInfo(itemLink)
+	if itemLink then
+		return B:GetItemQuestInfo(itemLink, select(6, GetItemInfo(itemLink)))
+	end
+end
+
+local function UpdateSlots()
+	local max_quality, max_width = 0, 0
+	local numItems = GetNumLootItems()
+	if numItems > 0 then
+		for i = 1, numItems do
+			local slot = lootFrame.slots[i] or CreateSlot(i)
+			local texture, item, count, quality = GetLootSlotInfo(i)
+			local r, g, b = E:GetItemQualityColor(quality or 0)
+
+			if item and LootSlotIsCoin(i) then
+				item = item:gsub('\n', ', ')
+			end
+
+			slot.count:SetShown(count and count > 1)
+			slot.count:SetText(count or '')
+
+			slot.drop:SetShown(quality and quality > 1)
+			slot.drop:SetVertexColor(r, g, b)
+
+			slot.quality = quality
+			slot.name:SetText(item)
+			slot.name:SetTextColor(r, g, b)
+			slot.icon:SetTexture(texture)
+
+			max_width = max(max_width, slot.name:GetStringWidth())
+
+			if quality then
+				max_quality = max(max_quality, quality)
+			end
+
+			local questTexture = slot.questTexture
+			local isQuestItem, isActive = GetQuestInfo(GetLootSlotLink(i))
+			if isQuestItem and not isActive then
+				questTexture:Show()
+				LCG.ShowOverlayGlow(slot.iconFrame)
+			elseif isQuestItem then
+				questTexture:Hide()
+				LCG.ShowOverlayGlow(slot.iconFrame)
+			else
+				questTexture:Hide()
+				LCG.HideOverlayGlow(slot.iconFrame)
+			end
+
+			-- Check for FasterLooting scripts or w/e (if bag is full)
+			if texture then
+				slot:Enable()
+				slot:Show()
+			end
+		end
+	else
+		local slot = lootFrame.slots[1] or CreateSlot(1)
+		local r, g, b = E:GetItemQualityColor(0)
+
+		slot.name:SetText(L["No Loot"])
+		slot.name:SetTextColor(r, g, b)
+		slot.icon:SetTexture([[Interface\PaperDoll\UI-PaperDoll-Slot-Bag]])
+
+		max_width = max(max_width, slot.name:GetStringWidth())
+
+		slot.count:Hide()
+		slot.drop:Hide()
+		slot.questTexture:Hide()
+		LCG.HideOverlayGlow(slot.iconFrame)
+		slot:Disable()
+		slot:Show()
+	end
+
+	AnchorSlots(lootFrame)
+
+	local r, g, b = E:GetItemQualityColor(max_quality)
+	lootFrame:SetBackdropBorderColor(r, g, b, 0.8)
+	lootFrame:Width(max(max_width + 60, lootFrame.title:GetStringWidth()  + 5))
+end
+
 function M:LOOT_OPENED(_, autoloot)
 	lootFrame:Show()
 
 	if not lootFrame:IsShown() then
-		CloseLoot(not autoloot)
+		CloseLoot(autoloot == 0)
 	end
 
 	if IsFishingLoot() then
@@ -235,74 +316,13 @@ function M:LOOT_OPENED(_, autoloot)
 		E:EnableMover('LootFrameMover')
 	end
 
-	local max_quality, max_width = 0, 0
-	local numItems = GetNumLootItems()
-	if numItems > 0 then
-		for i = 1, numItems do
-			local slot = lootFrame.slots[i] or CreateSlot(i)
-			local texture, item, count, quality, _, isQuestItem, questID, isActive = GetLootSlotInfo(i)
-			local r, g, b = E:GetItemQualityColor(quality or 0)
+	UpdateSlots()
+end
 
-			if texture and find(texture, 'INV_Misc_Coin') then
-				item = item:gsub('\n', ', ')
-			end
+function M:LOOT_SLOT_CHANGED()
+	if not lootFrame:IsShown() then return end
 
-			slot.count:SetShown(count and count > 1)
-			slot.count:SetText(count or '')
-
-			slot.drop:SetShown(quality and quality > 1)
-			slot.drop:SetVertexColor(r, g, b)
-
-			slot.quality = quality
-			slot.name:SetText(item)
-			slot.name:SetTextColor(r, g, b)
-			slot.icon:SetTexture(texture)
-
-			max_width = max(max_width, slot.name:GetStringWidth())
-
-			if quality then
-				max_quality = max(max_quality, quality)
-			end
-
-			local questTexture = slot.questTexture
-			if questID and not isActive then
-				questTexture:Show()
-				LCG.ShowOverlayGlow(slot.iconFrame)
-			elseif questID or isQuestItem then
-				questTexture:Hide()
-				LCG.ShowOverlayGlow(slot.iconFrame)
-			else
-				questTexture:Hide()
-				LCG.HideOverlayGlow(slot.iconFrame)
-			end
-
-			-- Check for FasterLooting scripts or w/e (if bag is full)
-			if texture then
-				slot:Enable()
-				slot:Show()
-			end
-		end
-	else
-		local slot = lootFrame.slots[1] or CreateSlot(1)
-		local r, g, b = E:GetItemQualityColor(0)
-
-		slot.name:SetText(L["No Loot"])
-		slot.name:SetTextColor(r, g, b)
-		slot.icon:SetTexture([[Interface\PaperDoll\UI-PaperDoll-Slot-Bag]])
-
-		max_width = max(max_width, slot.name:GetStringWidth())
-
-		slot.count:Hide()
-		slot.drop:Hide()
-		slot:Disable()
-		slot:Show()
-	end
-
-	AnchorSlots(lootFrame)
-
-	local r, g, b = E:GetItemQualityColor(max_quality)
-	lootFrame:SetBackdropBorderColor(r, g, b, 0.8)
-	lootFrame:Width(max(max_width + 60, lootFrame.title:GetStringWidth()  + 5))
+	UpdateSlots()
 end
 
 function M:OPEN_MASTER_LOOT_LIST()
@@ -337,6 +357,7 @@ function M:LoadLoot()
 	E.frames[lootFrame] = nil
 
 	M:RegisterEvent('LOOT_OPENED')
+	M:RegisterEvent('LOOT_SLOT_CHANGED')
 	M:RegisterEvent('LOOT_SLOT_CLEARED')
 	M:RegisterEvent('LOOT_CLOSED')
 	M:RegisterEvent('OPEN_MASTER_LOOT_LIST')

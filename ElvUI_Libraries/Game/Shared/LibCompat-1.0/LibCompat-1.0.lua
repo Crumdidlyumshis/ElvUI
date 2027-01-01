@@ -6,7 +6,7 @@
 -- Only holds what ElvUI uses, so it has its own name: other addons bring the full library.
 --
 
-local MAJOR, MINOR = "LibCompat-1.0-ElvUI", 1
+local MAJOR, MINOR = "LibCompat-1.0-ElvUI", 3
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -21,7 +21,6 @@ local wipe = wipe
 local CreateFrame = CreateFrame
 
 local IsInGroup, IsInRaid
-local GetUnitIdFromGUID
 local BreakUpLargeNumbers
 
 -------------------------------------------------------------------------------
@@ -82,7 +81,6 @@ end
 
 do
 	local GetNumRaidMembers, GetNumPartyMembers = GetNumRaidMembers, GetNumPartyMembers
-	local UnitExists, UnitGUID = UnitExists, UnitGUID
 
 	function IsInRaid()
 		return (GetNumRaidMembers() > 0)
@@ -100,95 +98,6 @@ do
 		return GetNumPartyMembers()
 	end
 
-	local UnitIterator
-	do
-		local rmem, pmem, step, count
-
-		local function SelfIterator(excPets)
-			while step do
-				local unit, owner
-				if step == 1 then
-					unit, owner, step = "player", nil, 2
-				elseif step == 2 then
-					if not excPets then
-						unit, owner = "playerpet", "player"
-					end
-					step = nil
-				end
-				if unit and UnitExists(unit) then
-					return unit, owner
-				end
-			end
-		end
-
-		local function PartyIterator(excPets)
-			while step do
-				local unit, owner
-				if step <= 2 then
-					unit, owner = SelfIterator(excPets)
-					step = step or 3
-				elseif step == 3 then
-					unit, owner, step = format("party%d", count), nil, 4
-				elseif step == 4 then
-					if not excPets then
-						unit, owner = format("partypet%d", count), format("party%d", count)
-					end
-					count = count + 1
-					step = count <= pmem and 3 or nil
-				end
-				if unit and UnitExists(unit) then
-					return unit, owner
-				end
-			end
-		end
-
-		local function RaidIterator(excPets)
-			while step do
-				local unit, owner
-				if step == 1 then
-					unit, owner, step = format("raid%d", count), nil, 2
-				elseif step == 2 then
-					if not excPets then
-						unit, owner = format("raidpet%d", count), format("raid%d", count)
-					end
-					count = count + 1
-					step = count <= rmem and 1 or nil
-				end
-				if unit and UnitExists(unit) then
-					return unit, owner
-				end
-			end
-		end
-
-		function UnitIterator(excPets)
-			rmem, step = GetNumRaidMembers(), 1
-			if rmem == 0 then
-				pmem = GetNumPartyMembers()
-				if pmem == 0 then
-					return SelfIterator, excPets
-				end
-				count = 1
-				return PartyIterator, excPets
-			end
-			count = 1
-			return RaidIterator, excPets
-		end
-	end
-
-	function GetUnitIdFromGUID(guid)
-		for unit, owner in UnitIterator() do
-			if UnitGUID(unit) == guid then
-				return unit
-			elseif UnitExists(unit .. "target") and UnitGUID(unit .. "target") == guid then
-				return unit .. "target"
-			elseif owner and UnitGUID(owner) == guid then
-				return owner
-			elseif owner and UnitGUID(owner .. "target") == guid then
-				return owner .. "target"
-			end
-		end
-	end
-
 	lib.IsInRaid = IsInRaid
 	lib.IsInGroup = IsInGroup
 	lib.GetNumGroupMembers = GetNumGroupMembers
@@ -199,7 +108,8 @@ end
 
 do
 	local IsRaidLeader, IsPartyLeader = IsRaidLeader, IsPartyLeader
-	local GetPartyLeaderIndex, GetRaidRosterInfo = GetPartyLeaderIndex, GetRaidRosterInfo
+	local UnitInParty, UnitInRaid = UnitInParty, UnitInRaid
+	local UnitIsPartyLeader, UnitIsRaidOfficer = UnitIsPartyLeader, UnitIsRaidOfficer
 
 	local function UnitIsGroupLeader(unit)
 		if not IsInGroup() then
@@ -207,29 +117,12 @@ do
 		elseif unit == "player" then
 			return (IsInRaid() and IsRaidLeader() or IsPartyLeader())
 		else
-			local index = unit:match("%d+")
-			if not index then -- to allow other units to be checked
-				unit = GetUnitIdFromGUID(UnitGUID(unit))
-				index = unit and unit:match("%d+")
-			end
-			if IsInRaid() then
-				return (index and select(2, GetRaidRosterInfo(index)) == 2)
-			end
-			return (index and GetPartyLeaderIndex() == tonumber(index))
+			return (UnitInRaid(unit) or UnitInParty(unit)) and UnitIsPartyLeader(unit)
 		end
 	end
 
 	local function UnitIsGroupAssistant(unit)
-		if not IsInRaid() then
-			return false
-		else
-			local index = unit:match("%d+")
-			if not index then -- to allow other units to be checked
-				unit = GetUnitIdFromGUID(UnitGUID(unit))
-				index = unit and unit:match("%d+")
-			end
-			return (index and select(2, GetRaidRosterInfo(index)) == 1)
-		end
+		return IsInRaid() and UnitInRaid(unit) and UnitIsRaidOfficer(unit) and not UnitIsGroupLeader(unit)
 	end
 
 	lib.UnitIsGroupLeader = UnitIsGroupLeader
@@ -798,54 +691,6 @@ do
 		end
 	end
 
-	local oldGetLootSlotInfo = GetLootSlotInfo
-	local questItemCache = {}
-	local function GetLootSlotInfo(slot)
-		local isQuestItem, questID, isActive = false, nil, false
-		local texture, item, count, quality, locked = oldGetLootSlotInfo(slot)
-		local link = GetLootSlotLink(slot)
-		if link then
-			local name, _, _, _, _, itemType, itemSubType = GetItemInfo(link)
-			if itemType == 'Quest' or itemSubType == 'Quest' then
-				isQuestItem = true
-
-				if not questItemCache[name] then
-					for i = 1, GetNumQuestLogEntries() do
-						local _, _, _, _, isHeader, _, _, _, questId = GetQuestLogTitle(i)
-						if not isHeader then
-							for j = 1, GetNumQuestLeaderBoards(i) do
-								local text = GetQuestLogLeaderBoard(j, i)
-								local nameText = strmatch(text, '(.+):')
-								if name == nameText then
-									questItemCache[name] = {
-										questID = questId,
-										isActive = true
-									}
-									break
-								end
-							end
-						end
-						if questItemCache[name] then break end
-					end
-				end
-
-				questID, isActive = questItemCache[name] and questItemCache[name].questID, questItemCache[name] and questItemCache[name].isActive
-			end
-		end
-
-		return texture, item, count, quality, locked, isQuestItem, questID, isActive
-	end
-
-	-- Function to clear the quest item cache when quests change
-	local function clearQuestItemCache()
-		wipe(questItemCache)
-	end
-
-	-- Register events to clear the cache
-	local frame = CreateFrame('Frame')
-	frame:RegisterEvent('QUEST_LOG_UPDATE')
-	frame:SetScript('OnEvent', clearQuestItemCache)
-
 	local function GetEffectivePlayerMaxLevel()
 		return MAX_PLAYER_LEVEL_TABLE[GetExpansionLevel()]
 	end
@@ -858,6 +703,5 @@ do
 	lib.GetPhysicalScreenSize = GetPhysicalScreenSize
 	lib.GetAverageItemLevel = GetAverageItemLevel
 	lib.GetItemLevelColor = GetItemLevelColor
-	lib.GetLootSlotInfo = GetLootSlotInfo
 	lib.IsLevelAtEffectiveMaxLevel = IsLevelAtEffectiveMaxLevel
 end

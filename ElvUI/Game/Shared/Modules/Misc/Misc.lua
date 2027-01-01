@@ -210,6 +210,8 @@ function M:DisbandRaidGroup()
 
 	local myIndex = UnitInRaid('player')
 	if myIndex then
+		myIndex = myIndex + 1 -- starts at 0 on 3.3.5
+
 		local _, myRank = GetRaidRosterInfo(myIndex)
 		if myRank == 2 then -- real raid leader
 			for i = 1, GetNumGroupMembers() do

@@ -563,26 +563,22 @@ function B:GetBindTypeText(itemLink, bagID, slotID)
 end
 
 function B:GetItemQuestInfo(itemLink, itemType, itemSubType)
-	if itemType == ITEMCLASS_QUEST or itemSubType == ITEMCLASS_QUEST then
-		return true, true
-	else
-		local isQuestItem, isStarterItem
-		local info = E.ScanTooltip:GetHyperlinkInfo(itemLink)
-		if info then
-			for i = 1, BIND do
-				local line = info.lines[i]
-				local text = line and line.leftText
+	local isQuestItem, isStarterItem = itemType == ITEMCLASS_QUEST or itemSubType == ITEMCLASS_QUEST
+	local info = E.ScanTooltip:GetHyperlinkInfo(itemLink)
+	if info then
+		for i = 1, BIND do
+			local line = info.lines[i]
+			local text = line and line.leftText
 
-				if not text or text == '' then break end
-				if not isQuestItem and line == _G.ITEM_BIND_QUEST then isQuestItem = true end
-				if not isStarterItem and line == _G.ITEM_STARTS_QUEST then isStarterItem = true end
-			end
+			if not text or text == '' then break end
+			if not isQuestItem and text == _G.ITEM_BIND_QUEST then isQuestItem = true end
+			if not isStarterItem and text == _G.ITEM_STARTS_QUEST then isStarterItem = true end
 		end
-
-		E.ScanTooltip:Hide()
-
-		return isQuestItem or isStarterItem, not isStarterItem
 	end
+
+	E.ScanTooltip:Hide()
+
+	return isQuestItem or isStarterItem, not isStarterItem
 end
 
 function B:UpdateItemLevel(slot)
