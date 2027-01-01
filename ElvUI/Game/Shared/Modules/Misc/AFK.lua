@@ -182,6 +182,7 @@ function AFK:SetAnimation(key)
 	model.isIdle = nil
 	model.animID = options.id
 	model.animTime = 0
+	model.animPass = 1
 
 	model:SetFacing(options.facing)
 end
@@ -396,7 +397,7 @@ function AFK:Model_OnUpdate(elapsed)
 
 	self.animTime = self.animTime + (elapsed * 1000)
 
-	if self.animTime >= partLength then -- finished this pass
+	if self.animTime >= partLength * self.animPass then -- finished this pass
 		if (GetTime() - self.startTime) >= (self.duration or 0) then
 			self.isIdle = true -- the client returns to standing by itself
 
@@ -405,7 +406,8 @@ function AFK:Model_OnUpdate(elapsed)
 			return
 		end
 
-		self.animTime = self.animTime % partLength
+		-- keep the time going, the client repeats it with the length of the model in use (other model packs can differ)
+		self.animPass = floor(self.animTime / partLength) + 1
 	end
 
 	-- the client puts a unit back to standing on every update, so move the sequence along ourselves
