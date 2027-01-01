@@ -1201,7 +1201,7 @@ do
 			elseif type(info) == 'table' then
 				if info.r or info.g or info.b then
 					auraBarColors[spell] = { color = { r = info.r or 1, g = info.g or 1, b = info.b or 1 }, enable = true }
-				elseif info.color then -- azil created a void hole, delete it -x-
+				elseif info.color then -- remove nested colors
 					if info.color.color then info.color.color = nil end
 					if info.color.enable then info.color.enable = nil end
 					if info.color.a then info.color.a = nil end -- alpha isnt supported by this
