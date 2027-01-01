@@ -1665,6 +1665,7 @@ L["Stack Counter"] = "層數計數"
 L["Stack Threshold"] = "層數閾值"
 L["Start Near Center"] = "由中心開始"
 L["Status Bar"] = "狀態條"
+L["Status Text"] = "狀態文字"
 L["StatusBar Color"] = true
 L["Statusbar Fill Orientation"] = "狀態條填充方向"
 L["StatusBar Texture"] = "狀態條材質"

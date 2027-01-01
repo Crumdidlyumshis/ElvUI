@@ -304,6 +304,7 @@ L["Quest Log XP:"] = "EXP de Registro de Misiones"
 L["Quest Log"] = "Registro de Misiones"
 L["Quest Objective Frame"] = "Marco de Objetivo de Misión"
 L["Quest Timer Frame"] = "Marco de Temporizador de Misión"
+L["Queue Status"] = true
 L["R"] = "B"
 L["Raid %d Frames"] = "Marco de Banda %d"
 L["Raid Menu"] = "Menú de Banda"

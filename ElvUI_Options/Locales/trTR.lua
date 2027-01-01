@@ -1653,6 +1653,7 @@ L["Stack Counter"] = "Yigin Sayaci"
 L["Stack Threshold"] = "Yigin Esigi"
 L["Start Near Center"] = "Merkeze Yakin Baslat"
 L["Status Bar"] = "Durum cubugu"
+L["Status Text"] = true
 L["StatusBar Color"] = true
 L["Statusbar Fill Orientation"] = "Durum cubugu Doldurma Yonu"
 L["StatusBar Texture"] = "Durum cubugu Dokusu"

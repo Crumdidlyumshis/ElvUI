@@ -450,7 +450,7 @@ function M:UpdateIcons()
 		M:HandleDifficulty(difficulty, not noCluster and not hidden, hidden)
 	end
 
-	if lfgFrame then
+	if lfgFrame and not E:GetModule('Misc').QueueStatus then -- else it has its own mover
 		if hidden then
 			lfgFrame:SetParent(E.HiddenFrame)
 		else

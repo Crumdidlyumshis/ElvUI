@@ -306,6 +306,7 @@ L["Quest Log XP:"] = "XP du journal de quêtes :"
 L["Quest Log"] = "Journal de quêtes"
 L["Quest Objective Frame"] = "Cadre d'objectif de quête"
 L["Quest Timer Frame"] = "Cadre de minuterie de quête"
+L["Queue Status"] = true
 L["R"] = true
 L["Raid %d Frames"] = "Cadres de raid %d"
 L["Raid Menu"] = "Menu de raid"

@@ -1696,6 +1696,7 @@ L["Stack Counter"] = true
 L["Stack Threshold"] = true
 L["Start Near Center"] = true
 L["Status Bar"] = true
+L["Status Text"] = true
 L["StatusBar Color"] = true
 L["Statusbar Fill Orientation"] = true
 L["StatusBar Texture"] = true

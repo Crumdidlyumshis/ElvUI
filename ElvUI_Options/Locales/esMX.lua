@@ -1652,6 +1652,7 @@ L["Stack Counter"] = true
 L["Stack Threshold"] = true
 L["Start Near Center"] = "Comenzar Cerca del Centro"
 L["Status Bar"] = true
+L["Status Text"] = true
 L["StatusBar Color"] = true
 L["Statusbar Fill Orientation"] = true
 L["StatusBar Texture"] = "Textura de la Barra de Estado"

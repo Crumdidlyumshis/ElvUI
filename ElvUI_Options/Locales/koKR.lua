@@ -1674,6 +1674,7 @@ L["Stack Counter"] = "중첩 표시"
 L["Stack Threshold"] = "중첩 기준점"
 L["Start Near Center"] = "가운데 정렬"
 L["Status Bar"] = "상태 표시줄"
+L["Status Text"] = true
 L["StatusBar Color"] = "시간표시 바 색상"
 L["Statusbar Fill Orientation"] = "막대 진행 방향"
 L["StatusBar Texture"] = "진행막대 텍스처"

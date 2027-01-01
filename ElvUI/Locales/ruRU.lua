@@ -304,6 +304,7 @@ L["Quest Log XP:"] = "Опыт в журнале заданий (всего):"
 L["Quest Log"] = "Список заданий"
 L["Quest Objective Frame"] = "Фрейм журнала задач"
 L["Quest Timer Frame"] = "Фрейм таймера задания"
+L["Queue Status"] = true
 L["R"] = "Р"
 L["Raid %d Frames"] = "Рейд %d"
 L["Raid Menu"] = "Рейдовое меню"

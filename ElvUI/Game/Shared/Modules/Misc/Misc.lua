@@ -330,6 +330,7 @@ function M:Initialize()
 	M:LoadLoot()
 	M:ToggleItemLevelInfo(true)
 	M:ZoneTextToggle()
+	M:LoadQueueStatus()
 
 	M:RegisterEvent('MERCHANT_SHOW')
 	M:RegisterEvent('RESURRECT_REQUEST')

@@ -307,6 +307,7 @@ L["Quest Log XP:"] = true
 L["Quest Log"] = true
 L["Quest Objective Frame"] = true
 L["Quest Timer Frame"] = true
+L["Queue Status"] = true
 L["R"] = true
 L["Raid %d Frames"] = true
 L["Raid Menu"] = true

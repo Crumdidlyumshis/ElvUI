@@ -218,6 +218,18 @@ P.general = {
 		spacing = 4,
 		keepSizeRatio = true,
 	},
+	queueStatus = {
+		enable = true,
+		scale = 0.5,
+		position = 'BOTTOMRIGHT',
+		xOffset = -2,
+		yOffset = 2,
+		font = 'Expressway',
+		fontSize = 11,
+		fontOutline = 'OUTLINE',
+		frameStrata = 'MEDIUM',
+		frameLevel = 20
+	},
 	guildBank = {
 		itemQuality = true,
 		itemLevel = true,

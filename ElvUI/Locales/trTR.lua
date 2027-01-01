@@ -306,6 +306,7 @@ L["Quest Log XP:"] = "Gorev Gunlugu Deneyim Puani:"
 L["Quest Log"] = true
 L["Quest Objective Frame"] = "Gorev Objektif Cercevesi"
 L["Quest Timer Frame"] = "Gorev Zamanlayici Cercevesi"
+L["Queue Status"] = true
 L["R"] = true
 L["Raid %d Frames"] = "Baskin Cerceveleri %d"
 L["Raid Menu"] = "Baskin Menusu"

@@ -8,6 +8,7 @@ local type = type
 -- settings which are new since the last release, these get the icon the Whats New button is looking for
 local whatsNew = {
 	general = {
+		'blizzardImprovements.queueStatus',
 		'general.tagUpdateRate',
 		'fonts.errortext',
 		'fonts.mailbody',

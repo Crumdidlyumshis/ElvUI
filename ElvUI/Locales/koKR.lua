@@ -304,6 +304,7 @@ L["Quest Log XP:"] = "퀘스트 기록 경험치"
 L["Quest Log"] = "퀘스트 일지"
 L["Quest Objective Frame"] = "퀘스트 목표 프레임"
 L["Quest Timer Frame"] = "퀘스트 타임 프레임"
+L["Queue Status"] = true
 L["R"] = "공대"
 --L["Raid %d Frames"] = true
 L["Raid Menu"] = "공대 매뉴"
