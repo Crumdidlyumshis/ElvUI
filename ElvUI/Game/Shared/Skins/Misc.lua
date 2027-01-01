@@ -237,8 +237,8 @@ S:AddCallback('Skin_Misc', function()
 						arrow:SetTexture(E.Media.Textures.ArrowUp)
 						arrow:SetRotation(S.ArrowRotation.right)
 						arrow:SetVertexColor(unpack(E.media.rgbvaluecolor))
-						arrow:Size(12)
-						arrow:Point('RIGHT')
+						arrow:Size(17) -- rotating makes it smaller, this looks like 12
+						arrow:Point('RIGHT', 4, 0)
 
 						_G[child:GetName()..'ShortcutText']:Point('RIGHT', -16, 0)
 					end
