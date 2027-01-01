@@ -627,6 +627,12 @@ function E:StaticPopup_OnUpdate(elapsed)
 	local info = E.PopupDialogs[self.which]
 	if not info then return end
 
+	if self.needsResize then
+		self.needsResize = nil
+
+		E:StaticPopup_Resize(self, self.which)
+	end
+
 	if self.timeleft and self.timeleft > 0 then
 		self.timeleft = self.timeleft - elapsed
 
@@ -1202,6 +1208,10 @@ function E:StaticPopup_Show(which, text_arg1, text_arg2, data, insertedFrame)
 	E:StaticPopup_Resize(dialog, which)
 	E:StaticPopup_SetUpPosition(dialog)
 	dialog:Show()
+
+	-- 3.3.5 can measure the text too short while it is hidden, the last line ends up behind the buttons
+	dialog.needsResize = true
+	E:StaticPopup_Resize(dialog, which)
 
 	if info.sound then
 		PlaySound(info.sound)
