@@ -211,21 +211,10 @@ S:AddCallback('Skin_Misc', function()
 			s:SetTemplate('Transparent')
 		end
 
-		local chatMenuBackdrop = function(s)
-			s:SetTemplate('Transparent')
-
-			s:ClearAllPoints()
-			s:Point('BOTTOMLEFT', _G.ChatFrame1, 'TOPLEFT', 0, 30)
-		end
-
-		for index, menu in next, { _G.ChatMenu, _G.EmoteMenu, _G.LanguageMenu, _G.VoiceMacroMenu } do
+		for _, menu in next, { _G.ChatMenu, _G.EmoteMenu, _G.LanguageMenu, _G.VoiceMacroMenu } do
 			menu:StripTextures()
 
-			if index == 1 then -- ChatMenu
-				menu:HookScript('OnShow', chatMenuBackdrop)
-			else
-				menu:HookScript('OnShow', menuBackdrop)
-			end
+			menu:HookScript('OnShow', menuBackdrop)
 
 			local name = menu:GetName()
 			for _, child in next, { menu:GetChildren() } do
