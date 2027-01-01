@@ -208,8 +208,16 @@ S:AddCallback('Skin_Misc', function()
 
 	-- Chat Menu
 	do
+		local rowHeight = 20 -- same as retail
 		local menuBackdrop = function(s)
 			s:SetTemplate('Transparent')
+
+			-- the language menu resets these when it is filled
+			for i = 1, s.numButtons do
+				_G[s:GetName()..'Button'..i]:SetHeight(rowHeight)
+			end
+
+			s:SetHeight(s.numButtons * rowHeight + 24)
 		end
 
 		for _, menu in next, { _G.ChatMenu, _G.EmoteMenu, _G.LanguageMenu, _G.VoiceMacroMenu } do
@@ -224,6 +232,9 @@ S:AddCallback('Skin_Misc', function()
 
 			for _, child in next, { menu:GetChildren() } do
 				if child:GetName() and child:GetName():find(name..'Button') then
+					child:SetHeight(rowHeight)
+					child:SetPoint('TOP', menu, 'TOP', 0, -(child:GetID() - 1) * rowHeight - 12)
+
 					if isChatMenu then
 						child:SetWidth(width - 24) -- without the border
 					else
