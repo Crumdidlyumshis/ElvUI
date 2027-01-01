@@ -5459,7 +5459,6 @@ E.LayoutMoverPositions = {
 		TotemTrackerMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,491,4',
 		VehicleLeaveButton = 'BOTTOM,ElvUIParent,BOTTOM,0,301',
 		VehicleSeatMover = 'TOPLEFT,ElvUIParent,TOPLEFT,4,-4',
-		VOICECHAT = 'TOPLEFT,ElvUIParent,TOPLEFT,369,-210',
 	},
 	dpsCaster = {
 		ElvUF_PlayerCastbarMover = "BOTTOM,ElvUIParent,BOTTOM,0,243",
@@ -5469,8 +5468,7 @@ E.LayoutMoverPositions = {
 		ElvUF_PlayerCastbarMover = "BOTTOM,ElvUIParent,BOTTOM,0,243",
 		ElvUF_TargetCastbarMover = "BOTTOM,ElvUIParent,BOTTOM,0,97",
 		ElvUF_RaidMover = "BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,202,373",
-		LootFrameMover = "TOPLEFT,ElvUIParent,TOPLEFT,250,-104",
-		VOICECHAT = 'TOPLEFT,ElvUIParent,TOPLEFT,250,-82'
+		LootFrameMover = "TOPLEFT,ElvUIParent,TOPLEFT,250,-104"
 	},
 	anniversary = {
 		AlertFrameMover = 'TOP,ElvUIParent,TOP,0,-95',
@@ -5542,7 +5540,6 @@ E.LayoutMoverPositions = {
 		TotemBarMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,560,31',
 		TotemTrackerMover = 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,534,4',
 		UIErrorsFrameMover = 'TOP,ElvUIParent,TOP,0,-195',
-		VOICECHAT = 'TOPLEFT,ElvUIParent,TOPLEFT,487,-290',
 		VehicleLeaveButton = 'BOTTOM,ElvUIParent,BOTTOM,0,145',
 		VehicleSeatMover = 'BOTTOMRIGHT,ElvUIParent,BOTTOMRIGHT,-587,23',
 		ZoneAbility = 'BOTTOM,ElvUIParent,BOTTOM,-323,139',
