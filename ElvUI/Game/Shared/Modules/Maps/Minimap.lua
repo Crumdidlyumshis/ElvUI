@@ -472,7 +472,7 @@ function M:UpdateSettings()
 			if not classicBorder then
 				compass:Size(M.db.size, M.db.size * 1.05)
 			else
-				compass:Size(M.db.size)
+				compass:Size(M.db.size * 1.35) -- retail scales it, textures have no scale here
 			end
 		end
 	else
@@ -734,7 +734,6 @@ function M:Initialize()
 	Minimap:HookScript('OnLeave', M.Minimap_OnLeave)
 
 	local killFrames = {
-		_G.MinimapBorder,
 		_G.MinimapBorderTop,
 		_G.MinimapCompassTexture,
 		_G.MiniMapMailBorder,
