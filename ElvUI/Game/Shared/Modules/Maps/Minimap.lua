@@ -753,6 +753,12 @@ function M:Initialize()
 	_G.MiniMapTrackingButton:HookScript('OnMouseDown', M.TrackingButton_ResetIcon)
 	_G.MiniMapTrackingButton:HookScript('OnMouseUp', M.TrackingButton_ResetIcon)
 
+	_G.MiniMapTrackingButton:SetHighlightTexture(E.Media.Textures.White8x8)
+
+	local highlight = _G.MiniMapTrackingButton:GetHighlightTexture()
+	highlight:SetVertexColor(1, 1, 1, 0.3)
+	highlight:SetInside(_G.MiniMapTracking)
+
 	if _G.TimeManagerClockButton then
 		tinsert(killFrames, _G.TimeManagerClockButton)
 	end
