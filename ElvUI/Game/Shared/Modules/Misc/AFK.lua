@@ -201,6 +201,8 @@ end
 
 function AFK:SetAFK(status)
 	if status then
+		if AFK.isAFK then return end -- already up, a second start would restart the dance later
+
 		AFK:CameraSpin(status)
 
 		CloseAllWindows()
