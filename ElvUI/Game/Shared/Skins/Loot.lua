@@ -1,23 +1,23 @@
 local E, L, V, P, G = unpack(ElvUI)
 local S = E:GetModule('Skins')
 local LCG = E.Libs.CustomGlow
-local LC = E.Libs.Compat
+local B = E:GetModule('Bags')
 
 local _G = _G
-local unpack, select = unpack, select
+local next, unpack, select = next, unpack, select
 
+local hooksecurefunc = hooksecurefunc
+local GetItemInfo = GetItemInfo
 local GetLootRollItemInfo = GetLootRollItemInfo
-local GetLootSlotInfo = LC.GetLootSlotInfo
+local GetLootSlotInfo = GetLootSlotInfo
+local GetLootSlotLink = GetLootSlotLink
 local IsFishingLoot = IsFishingLoot
-local LootSlotIsCoin = LootSlotIsCoin
-local LootSlotIsItem = LootSlotIsItem
 local UnitIsDead = UnitIsDead
 local UnitIsFriend = UnitIsFriend
 local UnitName = UnitName
 
 local ITEMS = ITEMS
 local LOOT = LOOT
-local LOOTFRAME_NUMBUTTONS = LOOTFRAME_NUMBUTTONS
 
 function S:LootFrame()
 	if E.private.general.loot then return end
@@ -51,9 +51,6 @@ function S:LootFrame()
 		local numLootItems = LootFrame.numLootItems
 		--Logic to determine how many items to show per page
 		local numLootToShow = _G.LOOTFRAME_NUMBUTTONS
-		if LootFrame.AutoLootTable then
-			numLootItems = #LootFrame.AutoLootTable
-		end
 		if numLootItems > _G.LOOTFRAME_NUMBUTTONS then
 			numLootToShow = numLootToShow - 1 -- Make space for the page buttons
 		end
@@ -61,23 +58,7 @@ function S:LootFrame()
 		local button = _G['LootButton'..index]
 		local slot = (numLootToShow * (LootFrame.page - 1)) + index
 		if button and button:IsShown() then
-			local texture, _, quality, isQuestItem, questId, isActive
-			if LootFrame.AutoLootTable then
-				local entry = LootFrame.AutoLootTable[slot]
-				if entry.hide then
-					button:Hide()
-					return
-				else
-					texture = entry.texture
-					quality = entry.quality
-					isQuestItem = entry.isQuestItem
-					questId = entry.questId
-					isActive = entry.isActive
-				end
-			else
-				texture, _, _, quality, _, isQuestItem, questId, isActive = GetLootSlotInfo(slot)
-			end
-
+			local texture, _, _, quality = GetLootSlotInfo(slot)
 			if texture then
 				if quality and quality > 1 then
 					button.backdrop:SetBackdropBorderColor(E:GetItemQualityColor(quality))
@@ -85,9 +66,8 @@ function S:LootFrame()
 					button.backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
 				end
 
-				if questId and not isActive then
-					LCG.ShowOverlayGlow(button)
-				elseif questId or isQuestItem then
+				local itemLink = GetLootSlotLink(slot)
+				if itemLink and B:GetItemQuestInfo(itemLink, select(6, GetItemInfo(itemLink))) then
 					LCG.ShowOverlayGlow(button)
 				else
 					LCG.HideOverlayGlow(button)
@@ -110,4 +90,46 @@ function S:LootFrame()
 	S:HandleNextPrevButton(_G.LootFrameUpButton)
 end
 
+-- only when the loot rolls of ElvUI are turned off
+function S:GroupLootFrame()
+	if E.private.general.lootRoll then return end
+	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.loot then return end
+
+	for i = 1, _G.NUM_GROUP_LOOT_FRAMES do
+		local frame = _G['GroupLootFrame'..i]
+		local name = frame:GetName()
+		local iconFrame = _G[name..'IconFrame']
+		local status = _G[name..'Timer']
+
+		frame:StripTextures()
+		frame:EnableMouse(true)
+
+		iconFrame:SetTemplate()
+		iconFrame:StyleButton()
+		_G[name..'IconFrameIcon']:SetInside()
+		_G[name..'IconFrameIcon']:SetTexCoords()
+
+		status:StripTextures()
+		status:CreateBackdrop()
+		status:SetStatusBarTexture(E.media.normTex)
+		E:RegisterStatusBar(status)
+
+		S:HandleCloseButton(_G[name..'PassButton'], frame)
+
+		frame:HookScript('OnShow', function(roll) -- sets the backdrop again each time
+			local _, itemName, _, quality = GetLootRollItemInfo(roll.rollID)
+			if not itemName then return end
+
+			_G[name..'Corner']:SetTexture()
+			_G[name..'Decoration']:Hide()
+
+			local r, g, b = E:GetItemQualityColor(quality)
+			roll:SetTemplate('Transparent')
+			iconFrame:SetBackdropBorderColor(r, g, b)
+			status:SetStatusBarColor(r, g, b)
+		end)
+	end
+end
+
 S:AddCallback('LootFrame')
+S:AddCallback('GroupLootFrame')

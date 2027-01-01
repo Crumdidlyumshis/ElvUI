@@ -4,12 +4,11 @@ local M = E:GetModule("Misc")
 local LSM = E.Libs.LSM
 
 local _G = _G
-local unpack, next, pairs, ipairs = unpack, next, pairs, ipairs
-local find, format = string.find, string.format
+local unpack, next, ipairs = unpack, next, ipairs
+local find, format, gsub = string.find, string.format, string.gsub
 local tinsert, tremove, wipe = table.insert, table.remove, table.wipe
 
 local CreateFrame = CreateFrame
-local GetLocale = GetLocale
 local GameTooltip = GameTooltip
 local GetItemInfo = GetItemInfo
 local GetLootRollItemInfo = GetLootRollItemInfo
@@ -31,65 +30,36 @@ local PRIEST_COLOR = RAID_CLASS_COLORS.PRIEST
 
 M.RollBars = {}
 
-local locale = GetLocale()
-local rollMessages = locale == "deDE" and {
-	["(.*) passt automatisch bei (.+), weil [ersi]+ den Gegenstand nicht benutzen kann.$"] = 0,
-	["(.*) würfelt nicht für: (.+|r)$"] = 0,
-	["(.*) hat für (.+) 'Bedarf' ausgewählt"] = 1,
-	["(.*) hat für (.+) 'Gier' ausgewählt"] = 2,
-	["(.*) hat für '(.+)' Entzauberung gewählt."] = 3,
-} or locale == "frFR" and {
-	["(.*) a passé pour : (.+) parce qu'((il)|(elle)) ne peut pas ramasser cette objet.$"] = 0,
-	["(.*) a passé pour : (.+)"] = 0,
-	["(.*) a choisi Besoin pour : (.+)"] = 1,
-	["(.*) a choisi Cupidité pour : (.+)"] = 2,
-	["(.*) a choisi Désenchantement pour : (.+)"] = 3,
-} or locale == "zhCN" and {
-	["(.*)自动放弃了：(.+)，因为他无法拾取该物品$"] = 0,
-	["(.*)自动放弃了：(.+)，因为她无法拾取该物品$"] = 0,
-	["(.*)放弃了：(.+)"] = 0,
-	["(.*)选择了需求取向：(.+)"] = 1,
-	["(.*)选择了贪婪取向：(.+)"] = 2,
-	["(.*)选择了分解取向：(.+)"] = 3,
-} or locale == "zhTW" and {
-	["(.*)自動放棄:(.+)，因為他無法拾取該物品$"] = 0,
-	["(.*)自動放棄:(.+)，因為她無法拾取該物品$"] = 0,
-	["(.*)放棄了:(.+)"] = 0,
-	["(.*)選擇了需求:(.+)"] = 1,
-	["(.*)選擇了貪婪:(.+)"] = 2,
-	["(.*)選擇了分解:(.+)"] = 3,
-} or locale == "ruRU" and {
-	["(.*) автоматически передает предмет (.+), поскольку не может его забрать"] = 0,
-	["(.*) пропускает розыгрыш предмета \"(.+)\", поскольку не может его забрать"] = 0,
-	["(.*) отказывается от предмета (.+)%."] = 0,
-	["Разыгрывается: (.+)%. (.*): \"Мне это нужно\""] = 1,
-	["Разыгрывается: (.+)%. (.*): \"Не откажусь\""] = 2,
-	["Разыгрывается: (.+)%. (.*): \"Распылить\""] = 3,
-} or locale == "koKR" and {
-	["(.*)님이 획득할 수 없는 아이템이어서 자동으로 주사위 굴리기를 포기했습니다: (.+)"] = 0,
-	["(.*)님이 주사위 굴리기를 포기했습니다: (.+)"] = 0,
-	["(.*)님이 입찰을 선택했습니다: (.+)"] = 1,
-	["(.*)님이 차비를 선택했습니다: (.+)"] = 2,
-	["(.*)님이 마력 추출을 선택했습니다: (.+)"] = 3,
-} or locale == "esES" and {
-	["^(.*) pasó automáticamente de: (.+) porque no puede despojar este objeto.$"] = 0,
-	["^(.*) pasó de: (.+|r)$"] = 0,
-	["(.*) eligió Necesidad para: (.+)"] = 1,
-	["(.*) eligió Codicia para: (.+)"] = 2,
-	["(.*) eligió Desencantar para: (.+)"] = 3,
-} or locale == "esMX" and {
-	["^(.*) pasó automáticamente de: (.+) porque no puede despojar este objeto.$"] = 0,
-	["^(.*) pasó de: (.+|r)$"] = 0,
-	["(.*) eligió Necesidad para: (.+)"] = 1,
-	["(.*) eligió Codicia para: (.+)"] = 2,
-	["(.*) eligió Desencantar para: (.+)"] = 3,
-} or {
-	["^(.*) automatically passed on: (.+) because s?he cannot loot that item.$"] = 0,
-	["^(.*) passed on: (.+|r)$"] = 0,
-	["(.*) has selected Need for: (.+)"] = 1,
-	["(.*) has selected Greed for: (.+)"] = 2,
-	["(.*) has selected Disenchant for: (.+)"] = 3
-}
+-- there is no C_LootHistory on 3.3.5, read the choices from the chat with the messages of the client
+local function RollPattern(text)
+	if not text then return end
+
+	local swapped = find(text, '%%2%$s.*%%1%$s')
+	local pattern = gsub(text, '%%%d?%$?s', '\0')
+	pattern = gsub(pattern, '[%^%$%(%)%%%.%[%]%*%+%-%?]', '%%%0')
+	pattern = gsub(pattern, '%z', '(.+)')
+
+	return '^'..pattern..'$', swapped
+end
+
+local rollMessages = {}
+local function AddRollMessage(text, rollType)
+	local pattern, swapped = RollPattern(text)
+	if pattern then
+		tinsert(rollMessages, { pattern = pattern, swapped = swapped, rollType = rollType })
+	end
+end
+
+-- the order matters, the last one would match all of the messages about passing
+AddRollMessage(_G.LOOT_ROLL_ALL_PASSED)
+AddRollMessage(_G.LOOT_ROLL_PASSED_SELF_AUTO)
+AddRollMessage(_G.LOOT_ROLL_PASSED_SELF)
+AddRollMessage(_G.LOOT_ROLL_NEED, 1)
+AddRollMessage(_G.LOOT_ROLL_GREED, 2)
+AddRollMessage(_G.LOOT_ROLL_DISENCHANT, 3)
+AddRollMessage(_G.LOOT_ROLL_PASSED_AUTO, 0)
+AddRollMessage(_G.LOOT_ROLL_PASSED_AUTO_FEMALE, 0)
+AddRollMessage(_G.LOOT_ROLL_PASSED, 0)
 
 local waitingRolls = {}
 local rollTypes = {
@@ -354,6 +324,13 @@ end
 function M:CANCEL_LOOT_ROLL(event, rollID)
 	if self.rollID == rollID then
 		M:LootRoll_ClearBar(self, event)
+	else
+		for i, info in ipairs(waitingRolls) do
+			if info.rollID == rollID then
+				tremove(waitingRolls, i)
+				break
+			end
+		end
 	end
 end
 
@@ -370,8 +347,9 @@ function M:START_LOOT_ROLL(event, rollID, rollTime)
 	end
 
 	local bar = M:LootRoll_GetFrame()
-	if not bar then
-		return -- well this shouldn't happen
+	if not bar then -- all of them are in use, show it when one is free
+		tinsert(waitingRolls, { rollID = rollID, rollTime = rollTime })
+		return
 	end
 
 	local itemLink = GetLootRollItemLink(rollID)
@@ -391,7 +369,7 @@ function M:START_LOOT_ROLL(event, rollID, rollTime)
 	bar.button.icon:SetTexture(texture)
 	bar.button.stack:SetShown(count > 1)
 	bar.button.stack:SetText(count)
-	bar.button.ilvl:SetShown(B:IsItemEligibleForItemLevelDisplay(itemType, itemSubType, itemEquipLoc, quality))
+	bar.button.ilvl:SetShown(B:IsItemEligibleForItemLevelDisplay(itemEquipLoc, quality))
 	bar.button.ilvl:SetText(itemLevel)
 	bar.button.questIcon:SetShown(B:GetItemQuestInfo(itemLink, itemType, itemSubType))
 
@@ -422,7 +400,7 @@ function M:START_LOOT_ROLL(event, rollID, rollTime)
 
 	local bop = bindType == L["BoP"]
 	bar.bind:SetVertexColor(bop and 1 or .3, bop and .3 or 1, bop and .1 or .3)
-	bar.bind:SetText(B.BindText[bindType] or '')
+	bar.bind:SetText(bindType or '')
 
 	if db.qualityStatusBar then
 		bar.status:SetStatusBarColor(r, g, b, .7)
@@ -450,15 +428,16 @@ function M:START_LOOT_ROLL(event, rollID, rollTime)
 end
 
 function M:ParseRollChoice(msg)
-	for regex, rollType in pairs(rollMessages) do
-		local _, _, playerName, itemName = find(msg, regex)
+	for _, info in ipairs(rollMessages) do
+		local _, _, playerName, itemName = find(msg, info.pattern)
+		if playerName then
+			if not info.rollType then return end -- your own or the one for everybody
 
-		if playerName and itemName and playerName ~= 'Everyone' then
-			if locale == 'ruRU' and rollType ~= 0 then
+			if info.swapped then
 				playerName, itemName = itemName, playerName
 			end
 
-			return playerName, itemName, rollType
+			return playerName, itemName, info.rollType
 		end
 	end
 end

@@ -6,7 +6,7 @@
 -- Only holds what ElvUI uses, so it has its own name: other addons bring the full library.
 --
 
-local MAJOR, MINOR = "LibCompat-1.0-ElvUI", 2
+local MAJOR, MINOR = "LibCompat-1.0-ElvUI", 3
 local lib = LibStub:NewLibrary(MAJOR, MINOR)
 if not lib then return end
 
@@ -691,54 +691,6 @@ do
 		end
 	end
 
-	local oldGetLootSlotInfo = GetLootSlotInfo
-	local questItemCache = {}
-	local function GetLootSlotInfo(slot)
-		local isQuestItem, questID, isActive = false, nil, false
-		local texture, item, count, quality, locked = oldGetLootSlotInfo(slot)
-		local link = GetLootSlotLink(slot)
-		if link then
-			local name, _, _, _, _, itemType, itemSubType = GetItemInfo(link)
-			if itemType == 'Quest' or itemSubType == 'Quest' then
-				isQuestItem = true
-
-				if not questItemCache[name] then
-					for i = 1, GetNumQuestLogEntries() do
-						local _, _, _, _, isHeader, _, _, _, questId = GetQuestLogTitle(i)
-						if not isHeader then
-							for j = 1, GetNumQuestLeaderBoards(i) do
-								local text = GetQuestLogLeaderBoard(j, i)
-								local nameText = strmatch(text, '(.+):')
-								if name == nameText then
-									questItemCache[name] = {
-										questID = questId,
-										isActive = true
-									}
-									break
-								end
-							end
-						end
-						if questItemCache[name] then break end
-					end
-				end
-
-				questID, isActive = questItemCache[name] and questItemCache[name].questID, questItemCache[name] and questItemCache[name].isActive
-			end
-		end
-
-		return texture, item, count, quality, locked, isQuestItem, questID, isActive
-	end
-
-	-- Function to clear the quest item cache when quests change
-	local function clearQuestItemCache()
-		wipe(questItemCache)
-	end
-
-	-- Register events to clear the cache
-	local frame = CreateFrame('Frame')
-	frame:RegisterEvent('QUEST_LOG_UPDATE')
-	frame:SetScript('OnEvent', clearQuestItemCache)
-
 	local function GetEffectivePlayerMaxLevel()
 		return MAX_PLAYER_LEVEL_TABLE[GetExpansionLevel()]
 	end
@@ -751,6 +703,5 @@ do
 	lib.GetPhysicalScreenSize = GetPhysicalScreenSize
 	lib.GetAverageItemLevel = GetAverageItemLevel
 	lib.GetItemLevelColor = GetItemLevelColor
-	lib.GetLootSlotInfo = GetLootSlotInfo
 	lib.IsLevelAtEffectiveMaxLevel = IsLevelAtEffectiveMaxLevel
 end
