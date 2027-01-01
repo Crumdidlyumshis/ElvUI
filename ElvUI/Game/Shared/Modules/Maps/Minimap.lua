@@ -454,7 +454,7 @@ function M:UpdateSettings()
 	local compassBorder = _G.MinimapCompassTexture
 	if classicBorder then
 		classicBorder:ClearAllPoints()
-		classicBorder:SetPoint('CENTER', Minimap, -0.002 * M.db.size, 0.0134 * M.db.size) -- the ring is not in the middle of its texture
+		classicBorder:SetPoint('CENTER', Minimap)
 		classicBorder:SetTexture(E.Media.Textures.MinimapCompass) -- ring of the retail client
 		classicBorder:SetTexCoord(0, 1, 0, 1)
 
@@ -473,7 +473,7 @@ function M:UpdateSettings()
 			if not classicBorder then
 				compass:Size(M.db.size, M.db.size * 1.05)
 			else
-				compass:Size(M.db.size * 1.1445) -- the ring is on the edge of the map with this
+				compass:Size(M.db.size * 1.29) -- the ring is on the edge of the map with this
 			end
 		end
 	else
