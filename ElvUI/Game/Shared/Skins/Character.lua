@@ -109,6 +109,45 @@ local function HandleTabs()
 	end
 end
 
+-- titles like retail: a bar with the button on the right, the ones below a title only have white text
+local function UpdateFactionRow(row, rowType, hasRep)
+	local name = row:GetName()
+	local button = _G[name..'ExpandOrCollapseButton']
+	local title = _G[name..'FactionName']
+	local isTitle = rowType == 2
+
+	if isTitle then
+		row.backdrop:Show()
+
+		button:ClearAllPoints()
+		if hasRep then
+			button:SetPoint('RIGHT', _G[name..'ReputationBar'], 'LEFT', -12, 0)
+			button:SetHitRectInsets(1, -4, -2, -2)
+		else -- click anywhere on it
+			button:SetPoint('RIGHT', row, 'RIGHT', -12, 0)
+			button:SetHitRectInsets(-(row:GetWidth() - 25), -12, -3, -3)
+		end
+
+		button:SetNormalTexture(row.isCollapsed and E.Media.Textures.Plus or E.Media.Textures.Minus, true)
+		button:GetNormalTexture():SetVertexColor(1, 0.45, 0.35)
+
+		title:SetPoint('LEFT', row, 'LEFT', 10, 0)
+	else
+		row.backdrop:Hide()
+
+		if rowType == 3 then
+			button:ClearAllPoints()
+			button:SetPoint('LEFT', row, 'LEFT', 3, 0)
+			button:SetHitRectInsets(1, -4, -2, -2)
+			button:GetNormalTexture():SetVertexColor(1, 1, 1)
+
+			title:SetFontObject(_G.GameFontHighlightSmall)
+		end
+	end
+
+	getmetatable(title).__index.SetWidth(title, isTitle and not hasRep and 220 or 140)
+end
+
 local function HandleHappiness(frame)
 	local happiness = GetPetHappiness()
 	local _, isHunterPet = HasPetUI()
@@ -618,6 +657,10 @@ S:AddCallback('Skin_Character', function()
 		local factionName = _G['ReputationBar'..i..'FactionName']
 
 		factionBar:StripTextures()
+		factionBar:CreateBackdrop('Transparent')
+		factionBar.backdrop:SetInside(factionBar)
+		factionBar.backdrop:Hide()
+
 		factionStatusBar:StripTextures()
 		factionStatusBar:CreateBackdrop()
 		factionStatusBar:SetStatusBarTexture(E.media.normTex)
@@ -630,6 +673,8 @@ S:AddCallback('Skin_Character', function()
 		factionName:Point('LEFT', factionBar, 'LEFT', -150, 0)
 		factionName.SetWidth = E.noop
 	end
+
+	hooksecurefunc('ReputationFrame_SetRowType', UpdateFactionRow)
 
 	_G.ReputationListScrollFrame:StripTextures()
 	S:HandleScrollBar(_G.ReputationListScrollFrameScrollBar)
