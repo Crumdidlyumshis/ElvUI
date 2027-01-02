@@ -565,9 +565,7 @@ do
 				name = 'ElvUI ActionBars'
 			},
 			'Bartender4',
-			'Dominos',
-			'DragonUI',
-			'RetailUI'
+			'Dominos'
 		},
 		Bags = {
 			info = {
@@ -606,8 +604,7 @@ do
 			'TidyPlates',
 			'Healers-Have-To-Die',
 			'Kui_Nameplates',
-			'Aloft',
-			'DragonUI'
+			'Aloft'
 		},
 		ToolTip = {
 			info = {
@@ -624,19 +621,7 @@ do
 				name = 'ElvUI Minimap',
 			},
 			'Leatrix_Plus', -- has custom check in IsIncompatible
-			'SexyMap',
-			'DragonUI',
-			'RetailUI'
-		},
-		UnitFrames = {
-			info = {
-				enabled = function() return E.private.unitframe.enable end,
-				accept = function() E.private.unitframe.enable = false; ReloadUI() end,
-				name = 'ElvUI UnitFrames'
-			},
-			'DragonflightUI',
-			'DragonUI',
-			'RetailUI'
+			'SexyMap'
 		},
 	}
 
