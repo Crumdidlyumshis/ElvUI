@@ -4,7 +4,7 @@ local CH = E:GetModule('Chat')
 
 local _G = _G
 local floor, random = floor, random
-local next, unpack = next, unpack
+local unpack = unpack
 local tostring, pcall, type = tostring, pcall, type
 local format, strsub, strlower, strmatch, gsub = format, strsub, strlower, strmatch, gsub
 
@@ -46,39 +46,29 @@ local animations = {
 
 -- Length (ms) of the animations from the models, there is no way to ask the client for these on 3.3.5a.
 -- Most dances are split into parts, listed are the ones that last longer than a second and a half (or the longest one).
--- The client rolls which part to play, a part looks like this: { length, first roll, last roll, least repeats, most repeats }
+-- Each repeats without a visible seam but they do not fit together, so play one and another one after the break.
+-- The client rolls which part to play, a part looks like this: { length, first roll, last roll }
 local lengths = {
-	bloodelffemale = { wave = 2300, dance = { { 5867, 0, 10921, 1, 1 }, { 7234, 10922, 21843, 1, 1 }, { 4267, 21844, 32765, 1, 1 } }, salute = 2567, talk = { { 4000, 0, 16382, 1, 1 } }, shy = 2566, roar = 1900 },
-	bloodelfmale = { wave = 1333, dance = { { 7300, 0, 10921, 1, 1 }, { 6400, 10922, 13651, 1, 1 }, { 7134, 13652, 19112, 1, 1 }, { 3833, 30035, 32764, 1, 1 } }, salute = 1833, talk = 2000, shy = 3866, roar = 1500 },
-	draeneifemale = { wave = 2867, dance = { { 3667, 0, 4679, 1, 1 }, { 6000, 10922, 18721, 1, 1 }, { 7334, 21844, 32763, 1, 1 } }, salute = 3333, talk = 3000, shy = 3166, roar = 2167 },
-	draeneimale = { wave = 2666, dance = { { 3166, 0, 10921, 1, 1 }, { 7333, 10922, 21843, 2, 4 }, { 3266, 21844, 32765, 1, 3 } }, salute = 2666, talk = 3334, shy = 3333, roar = 3500 },
-	dwarffemale = { wave = 2000, dance = { { 1600, 10922, 21843, 1, 2 } }, salute = 1666, talk = 2000, shy = 4533, roar = 3300 },
-	dwarfmale = { wave = 2000, dance = { { 3000, 0, 8190, 1, 1 } }, salute = 1667, talk = 2000, shy = 4534, roar = 3000 },
-	gnomefemale = { wave = 2833, dance = { { 5500, 0, 3388, 1, 1 }, { 2967, 3389, 14687, 1, 1 }, { 6666, 14688, 25986, 1, 1 }, { 4166, 25987, 32765, 1, 1 } }, salute = 1500, talk = 4000, shy = 6600, roar = 2334 },
-	gnomemale = { wave = 2833, dance = { { 5534, 0, 3275, 1, 1 }, { 2167, 3276, 9828, 1, 2 }, { 2000, 11467, 13650, 1, 1 }, { 2000, 13651, 32766, 1, 1 } }, salute = 1500, talk = 4000, shy = 6166, roar = 2334 },
-	humanfemale = { wave = 2667, dance = { { 2133, 0, 10921, 1, 1 }, { 6333, 10922, 21843, 1, 1 } }, salute = 2000, talk = 2667, shy = 2000, roar = 3000 },
-	humanmale = { wave = 2667, dance = { { 2133, 0, 6552, 1, 1 }, { 2667, 6553, 13105, 1, 1 }, { 1733, 19659, 26211, 1, 1 }, { 2667, 26212, 32764, 1, 1 } }, salute = 1533, talk = 2000, shy = 4533, roar = 3333 },
-	nightelffemale = { wave = 2000, dance = { { 4800, 0, 10921, 1, 3 }, { 6733, 10922, 21843, 1, 1 }, { 4800, 21844, 32765, 1, 1 } }, salute = 2067, talk = 2100, shy = 3167, roar = 2067 },
+	bloodelffemale = { wave = 2300, dance = { { 5867, 0, 10921 }, { 7234, 10922, 21843 }, { 4267, 21844, 32765 } }, salute = 2567, talk = { { 4000, 0, 16382 } }, shy = 2566, roar = 1900 },
+	bloodelfmale = { wave = 1333, dance = { { 7300, 0, 10921 }, { 6400, 10922, 13651 }, { 7134, 13652, 19112 }, { 3833, 30035, 32764 } }, salute = 1833, talk = 2000, shy = 3866, roar = 1500 },
+	draeneifemale = { wave = 2867, dance = { { 3667, 0, 4679 }, { 6000, 10922, 18721 }, { 7334, 21844, 32763 } }, salute = 3333, talk = 3000, shy = 3166, roar = 2167 },
+	draeneimale = { wave = 2666, dance = { { 3166, 0, 10921 }, { 7333, 10922, 21843 }, { 3266, 21844, 32765 } }, salute = 2666, talk = 3334, shy = 3333, roar = 3500 },
+	dwarffemale = { wave = 2000, dance = { { 1600, 10922, 21843 } }, salute = 1666, talk = 2000, shy = 4533, roar = 3300 },
+	dwarfmale = { wave = 2000, dance = { { 3000, 0, 8190 } }, salute = 1667, talk = 2000, shy = 4534, roar = 3000 },
+	gnomefemale = { wave = 2833, dance = { { 5500, 0, 3388 }, { 2967, 3389, 14687 }, { 6666, 14688, 25986 }, { 4166, 25987, 32765 } }, salute = 1500, talk = 4000, shy = 6600, roar = 2334 },
+	gnomemale = { wave = 2833, dance = { { 5534, 0, 3275 }, { 2167, 3276, 9828 }, { 2000, 11467, 13650 }, { 2000, 13651, 32766 } }, salute = 1500, talk = 4000, shy = 6166, roar = 2334 },
+	humanfemale = { wave = 2667, dance = { { 2133, 0, 10921 }, { 6333, 10922, 21843 } }, salute = 2000, talk = 2667, shy = 2000, roar = 3000 },
+	humanmale = { wave = 2667, dance = { { 2133, 0, 6552 }, { 2667, 6553, 13105 }, { 1733, 19659, 26211 }, { 2667, 26212, 32764 } }, salute = 1533, talk = 2000, shy = 4533, roar = 3333 },
+	nightelffemale = { wave = 2000, dance = { { 4800, 0, 10921 }, { 6733, 10922, 21843 }, { 4800, 21844, 32765 } }, salute = 2067, talk = 2100, shy = 3167, roar = 2067 },
 	nightelfmale = { wave = 1334, dance = 8333, salute = 1733, talk = 2000, shy = 4000, roar = 2666 },
-	orcfemale = { wave = 1333, dance = { { 2667, 0, 10921, 1, 3 }, { 2000, 10922, 21843, 1, 4 } }, salute = 1667, talk = 2000, shy = 4533, roar = 3300 },
-	orcmale = { wave = 1667, dance = { { 2134, 0, 13108, 2, 4 }, { 2000, 19662, 22937, 1, 1 }, { 2000, 22938, 29490, 1, 2 }, { 1666, 29491, 32766, 1, 1 } }, salute = 1833, talk = 2000, shy = 4533, roar = 3000 },
+	orcfemale = { wave = 1333, dance = { { 2667, 0, 10921 }, { 2000, 10922, 21843 } }, salute = 1667, talk = 2000, shy = 4533, roar = 3300 },
+	orcmale = { wave = 1667, dance = { { 2134, 0, 13108 }, { 2000, 19662, 22937 }, { 2000, 22938, 29490 }, { 1666, 29491, 32766 } }, salute = 1833, talk = 2000, shy = 4533, roar = 3000 },
 	scourgefemale = { wave = 1500, dance = 4000, salute = 1666, talk = 2000, shy = 1334, roar = 2000 },
-	scourgemale = { wave = 2000, dance = { { 1867, 24573, 32763, 3, 6 } }, salute = 1833, talk = 2667, shy = 3500, roar = 3400 },
+	scourgemale = { wave = 2000, dance = { { 1867, 24573, 32763 } }, salute = 1833, talk = 2667, shy = 3500, roar = 3400 },
 	taurenfemale = { wave = 2500, dance = 10667, salute = 2000, talk = 2934, shy = 4533, roar = 3300 },
-	taurenmale = { wave = 2500, dance = { { 1334, 13653, 27305, 2, 5 } }, salute = 1833, talk = 2934, shy = 4534, roar = 2667 },
-	trollfemale = { wave = 2500, dance = { { 2133, 0, 8190, 2, 4 }, { 2533, 8191, 16381, 3, 5 }, { 2600, 16382, 24572, 1, 2 }, { 2666, 24573, 32763, 3, 4 } }, salute = 1833, talk = 2500, shy = 4000, roar = 2333 },
-	trollmale = { wave = 2667, dance = { { 5400, 0, 1091, 1, 1 }, { 2666, 1092, 19662, 1, 1 }, { 2667, 19663, 22938, 1, 1 }, { 2667, 22939, 26214, 1, 1 }, { 2666, 26215, 29490, 1, 1 }, { 2333, 29491, 32766, 1, 1 } }, salute = 2200, talk = 2500, shy = 4834, roar = 2667 }
-}
-
--- There is no blending between two parts, so only switch where the model is in almost the same pose in both of them:
--- { part, time, other part, its time }, works in both directions. The others change the part after standing for a while.
-local switches = {
-	gnomefemale = { { 1, 5445, 2, 2904 }, { 1, 5412, 3, 6633 }, { 1, 5445, 4, 4125 }, { 2, 0, 3, 0 }, { 2, 0, 4, 0 }, { 3, 0, 4, 33 } },
-	gnomemale = { { 1, 5478, 2, 2112 }, { 1, 2145, 3, 1353 }, { 1, 5478, 4, 0 }, { 2, 2112, 3, 1947 }, { 2, 2112, 4, 0 }, { 3, 0, 4, 1947 } },
-	humanmale = { { 1, 1881, 4, 825 } },
-	nightelffemale = { { 2, 6633, 3, 0 } },
-	orcmale = { { 2, 0, 4, 0 } },
-	trollmale = { { 1, 1947, 2, 1749 }, { 1, 3762, 3, 990 }, { 1, 165, 4, 2607 }, { 2, 0, 3, 2607 }, { 2, 0, 4, 2607 }, { 2, 264, 6, 264 }, { 3, 2607, 4, 2607 }, { 3, 2607, 5, 2475 }, { 5, 2574, 6, 2277 } }
+	taurenmale = { wave = 2500, dance = { { 1334, 13653, 27305 } }, salute = 1833, talk = 2934, shy = 4534, roar = 2667 },
+	trollfemale = { wave = 2500, dance = { { 2133, 0, 8190 }, { 2533, 8191, 16381 }, { 2600, 16382, 24572 }, { 2666, 24573, 32763 } }, salute = 1833, talk = 2500, shy = 4000, roar = 2333 },
+	trollmale = { wave = 2667, dance = { { 5400, 0, 1091 }, { 2666, 1092, 19662 }, { 2667, 19663, 22938 }, { 2667, 22939, 26214 }, { 2666, 26215, 29490 }, { 2333, 29491, 32766 } }, salute = 2200, talk = 2500, shy = 4834, roar = 2667 }
 }
 
 local ignoreKeys = {
@@ -179,38 +169,16 @@ function AFK:GetLength(model)
 	local name = type(path) == 'string' and strmatch(strlower(path), '([^\\/]+)%.%w+$')
 	local info = name and lengths[name]
 
-	return info and info[model.curAnimation], model.curAnimation == 'dance' and switches[name]
+	return info and info[model.curAnimation]
 end
 
-function AFK:SetPart(model, parts, links, index)
-	if not index then -- start with any other than the last one
-		index = random(#parts)
-
-		if index == model.lastPart then
-			index = (index % #parts) + 1
-		end
+function AFK:GetPart(parts, last) -- any other than the last one
+	local index = random(#parts)
+	if index == last then
+		index = (index % #parts) + 1
 	end
 
-	local part = parts[index]
-	model.part, model.lastPart = part, index
-	model.partRepeats = random(part[4], part[5])
-	model.nextPart = nil
-
-	if links then
-		local count = 0
-		for _, link in next, links do
-			local reverse = link[3] == index
-			if reverse or link[1] == index then
-				count = count + 1
-
-				if random(count) == 1 then
-					model.nextPart = reverse and link[1] or link[3]
-					model.leaveTime = reverse and link[4] or link[2]
-					model.enterTime = reverse and link[2] or link[4]
-				end
-			end
-		end
-	end
+	return parts[index], index
 end
 
 function AFK:SetAnimation(key)
@@ -432,17 +400,15 @@ end
 function AFK:Model_OnUpdate(elapsed)
 	if self.isIdle or not self.animID then return end
 
-	local length, links = AFK:GetLength(self)
+	local length = AFK:GetLength(self)
 	if not length then return end -- not a player model, shapeshifted for example
 
-	local parts = type(length) == 'table' and length
-	if parts and not self.part then
-		AFK:SetPart(self, parts, links)
+	if type(length) == 'table' and not self.part then
+		self.part, self.lastPart = AFK:GetPart(length, self.lastPart)
 	end
 
 	local part = self.part
 	local partLength = part and part[1] or length
-	local lastTime = self.animTime
 
 	self.animTime = self.animTime + (elapsed * 1000)
 
@@ -459,27 +425,6 @@ function AFK:Model_OnUpdate(elapsed)
 			self.animPass = floor(self.animTime / partLength) + 1 -- with the length of the model in use, other model packs can differ
 		else -- everything else stops on the last frame
 			self.animTime = self.animTime % partLength
-			lastTime = lastTime - partLength
-
-			if part then
-				self.partRepeats = self.partRepeats - 1
-			end
-		end
-	end
-
-	if self.nextPart and self.partRepeats <= 0 then
-		local leaveTime = self.leaveTime
-		if leaveTime > self.animTime then
-			leaveTime = leaveTime - partLength -- could be just before the end of the last pass
-		end
-
-		if leaveTime > lastTime then
-			local enterTime = self.enterTime + (self.animTime - leaveTime)
-
-			AFK:SetPart(self, parts, links, self.nextPart)
-			part = self.part
-
-			self.animTime = enterTime % part[1]
 		end
 	end
 
