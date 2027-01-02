@@ -12,6 +12,15 @@ local GetAchievementNumCriteria = GetAchievementNumCriteria
 local GetAchievementCriteriaInfo = GetAchievementCriteriaInfo
 local CRITERIA_TYPE_ACHIEVEMENT = CRITERIA_TYPE_ACHIEVEMENT
 
+local function SetupButtonHighlight(button, backdrop)
+	button:SetHighlightTexture(E.media.normTex)
+
+	local hl = button:GetHighlightTexture()
+	hl:SetTexCoord(0, 1, 0, 1)
+	hl:SetVertexColor(0.8, 0.8, 0.8, .25)
+	hl:SetInside(backdrop)
+end
+
 local achievementSaturate = function(self)
 	self:SetBackdropBorderColor(unpack(E.media.bordercolor))
 end
@@ -70,8 +79,8 @@ S:AddCallback("Skin_AchievementUI_HybridScrollButton", function()
 		if template == "AchievementCategoryTemplate" and parchmentRemover then
 			for _, button in ipairs(frame.buttons) do
 				if not button.isSkinned then
-					button:StripTextures(true)
-					button:StyleButton()
+					S:HandleFrame(button, true, nil, 0, -1)
+					SetupButtonHighlight(button, button.backdrop)
 					button.isSkinned = true
 				end
 			end
@@ -184,7 +193,7 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 
 	AchievementFrameFilterDropDown:Point("TOPRIGHT", AchievementFrame, "TOPRIGHT", -21, -5)
 
-	AchievementFrameCategories:SetTemplate("Default")
+	AchievementFrameCategories:SetTemplate("Transparent")
 	AchievementFrameCategories:Point("TOPLEFT", 8, -35)
 	AchievementFrameCategories:Point("BOTTOMLEFT", 21, 8)
 
