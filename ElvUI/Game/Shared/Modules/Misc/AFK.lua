@@ -406,8 +406,11 @@ function AFK:Model_OnUpdate(elapsed)
 			return
 		end
 
-		-- keep the time going, the client repeats it with the length of the model in use (other model packs can differ)
-		self.animPass = floor(self.animTime / partLength) + 1
+		if not part and self.curAnimation == 'dance' then -- keep the time going, the client repeats a dance with only one part
+			self.animPass = floor(self.animTime / partLength) + 1 -- with the length of the model in use, other model packs can differ
+		else -- everything else stops on the last frame
+			self.animTime = self.animTime % partLength
+		end
 	end
 
 	-- the client puts a unit back to standing on every update, so move the sequence along ourselves
