@@ -1916,7 +1916,6 @@ function B:ConstructContainerFrame(name, isBank)
 		f.keyButton = CreateFrame('Button', name..'KeyButton', f.holderFrame)
 		f.keyButton:Size(20)
 		f.keyButton:SetTemplate()
-		f.keyButton:Point('RIGHT', f.bagsButton, 'LEFT', -5, 0)
 		B:SetButtonTexture(f.keyButton, [[Interface\ICONS\INV_Misc_Key_03]])
 		f.keyButton:StyleButton(nil, true)
 		f.keyButton.ttText = BINDING_NAME_TOGGLEKEYRING
@@ -1928,7 +1927,6 @@ function B:ConstructContainerFrame(name, isBank)
 		f.vendorGraysButton = CreateFrame('Button', nil, f.holderFrame)
 		f.vendorGraysButton:Size(20)
 		f.vendorGraysButton:SetTemplate()
-		f.vendorGraysButton:Point('RIGHT', f.keyButton, 'LEFT', -5, 0)
 		B:SetButtonTexture(f.vendorGraysButton, [[Interface\ICONS\INV_Misc_Coin_01]])
 		f.vendorGraysButton:StyleButton(nil, true)
 		f.vendorGraysButton.ttText = L["Vendor/Delete Grays"]
@@ -1967,6 +1965,9 @@ function B:ConstructContainerFrame(name, isBank)
 
 			f.currencyButton[i] = currency
 		end
+
+		-- position buttons
+		B:PositionButtons(f)
 	end
 
 	tinsert(_G.UISpecialFrames, name)
