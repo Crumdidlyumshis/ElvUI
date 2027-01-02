@@ -100,11 +100,11 @@ function AB:GetMicroCoords(name, icons, character)
 
 	if name == 'PVPMicroButton' or (character and name == 'CharacterMicroButton') then
 		l, r, t, b = 0, 1, 0, 1
-	elseif icons then
+	elseif icons or AB.db.microbar.modernIcons then
 		local offset = AB.MICRO_OFFSETS[name]
 		if offset then
 			l, r = offset, offset + 0.065
-			t, b = icons and 0.41 or 0.038, icons and 0.72 or 0.35
+			t, b = icons and 0.41 or 0.038, icons and 0.72 or 0.35 -- modern icons are the first row
 		end
 	end
 
@@ -112,7 +112,7 @@ function AB:GetMicroCoords(name, icons, character)
 end
 
 function AB:HandleMicroCoords(button, name)
-	local l, r, t, b = AB:GetMicroCoords(name, AB.db.microbar.useIcons)
+	local l, r, t, b = AB:GetMicroCoords(name, AB.db.microbar.useIcons and not AB.db.microbar.modernIcons)
 
 	local normal = button.GetNormalTexture and button:GetNormalTexture()
 	if normal then
@@ -155,7 +155,7 @@ function AB:HandleMicroTextures(button, name)
 			pushed:SetVertexColor(color.r, color.g, color.b)
 		end
 	else
-		local icons = AB.db.microbar.useIcons
+		local icons = AB.db.microbar.useIcons or AB.db.microbar.modernIcons
 		local character = name == 'CharacterMicroButton' and E.Media.Textures.Black8x8
 		local faction = name == 'PVPMicroButton' and ((E.myfaction == 'Horde' and E.Media.Textures.PVPHorde) or E.Media.Textures.PVPAlliance)
 		local texture = faction or (not character and AB.MICRO_OFFSETS[name] and E.Media.Textures.MicroBar)
@@ -188,7 +188,12 @@ function AB:HandleMicroTextures(button, name)
 
 		local disabled = button.GetDisabledTexture and button:GetDisabledTexture()
 		if disabled then
-			disabled:SetTexture(texture)
+			if stock and stock.disabled then
+				disabled:SetTexture(stock.disabled)
+			else
+				disabled:SetTexture(texture or nil)
+			end
+
 			disabled:SetDesaturated(true)
 			disabled:SetInside(button.backdrop)
 		end
@@ -204,9 +209,11 @@ function AB:HandleMicroButton(button, name)
 	button:HookScript('OnLeave', onLeave)
 	button:SetHitRectInsets(0, 0, 0, 0)
 
+	local disabled = button:GetDisabledTexture()
 	AB.MICRO_CLASSIC[name] = {
 		pushed = button:GetPushedTexture():GetTexture(),
-		normal = button:GetNormalTexture():GetTexture()
+		normal = button:GetNormalTexture():GetTexture(),
+		disabled = disabled and disabled:GetTexture() or nil
 	}
 
 	AB:UpdateMicroButtonTexture(name)

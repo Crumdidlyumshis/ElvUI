@@ -61,6 +61,7 @@ L["Instance Difficulties"] = "Difficultés des instances"
 L["Log the main chat frames history. So when you reloadui or log in and out, you see the history from your last session."] = "Enregistre l'historique des fenêtres de discussion principales. Ainsi, lorsque vous rechargez l'interface utilisateur ou que vous vous connectez et déconnectez, vous voyez l'historique de votre dernière session."
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = "Durée minimale du compte à rebours (en secondes)."
+L["Modern Icons"] = "Icônes modernes"
 L["My Threat"] = "Ma menace"
 L["Name text based on hex code, missing hp class color"] = true
 L["Name text based on hex code, missing hp red"] = true

@@ -5010,6 +5010,7 @@ P.actionbar = {
 		enabled = false,
 		mouseover = false,
 		useIcons = true,
+		modernIcons = false,
 		buttonsPerRow = 12,
 		buttonSize = 20,
 		keepSizeRatio = false,
