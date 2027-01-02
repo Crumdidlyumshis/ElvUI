@@ -341,7 +341,7 @@ do -- WIM replaces Blizzard globals we need to rehook
 		S:DropDownMenu_SkinMenu(prefix, listName..'MenuBackdrop')
 	end
 
-	local BORDER_X, BORDER_Y = 8, 6 -- space around the rows, blizzard uses 15
+	local BORDER, BORDER_TOP, BORDER_BOTTOM = 8, 3, 10 -- space around the rows, blizzard uses 15
 
 	-- same font and space between the rows as retail, the globals of blizzard stay as they are to not taint the menus
 	function S:DropDownMenu_AddButton(prefix, info, level)
@@ -359,7 +359,7 @@ do -- WIM replaces Blizzard globals we need to rehook
 
 		local _, size = _G.GameFontHighlightLeft:GetFont()
 		local height, first = max(20, size + 6), index
-		if index * height + BORDER_Y * 2 > E.UIParent:GetHeight() then -- too long for the screen
+		if index * height + BORDER_TOP + BORDER_BOTTOM > E.UIParent:GetHeight() then -- too long for the screen
 			height, first = 16, 1
 		end
 
@@ -368,23 +368,23 @@ do -- WIM replaces Blizzard globals we need to rehook
 			local point, anchor, relativePoint = row:GetPoint()
 			if point then
 				row:SetHeight(height)
-				row:SetPoint(point, anchor, relativePoint, BORDER_X, -(i - 1) * height - BORDER_Y)
+				row:SetPoint(point, anchor, relativePoint, BORDER, -(i - 1) * height - BORDER_TOP)
 			end
 		end
 
-		listFrame:SetHeight(index * height + BORDER_Y * 2)
+		listFrame:SetHeight(index * height + BORDER_TOP + BORDER_BOTTOM)
 	end
 
 	function S:DropDownMenu_UpdateSize(prefix, level, toggled)
 		local listFrame = prefix and _G[prefix..(level or 1)]
 		if not listFrame or listFrame.noResize then return end
 
-		listFrame:SetWidth(_G[listFrame:GetName()..'Button1']:GetWidth() + BORDER_X * 2)
+		listFrame:SetWidth(_G[listFrame:GetName()..'Button1']:GetWidth() + BORDER * 2)
 
-		if toggled and level and level > 1 then -- keep the first row next to the one which opened it
+		if toggled and level and level > 1 then -- keep the first or last row next to the one which opened it
 			local point, anchor, relativePoint, x, y = listFrame:GetPoint()
 			if point then
-				listFrame:SetPoint(point, anchor, relativePoint, x, y > 0 and BORDER_Y or -BORDER_Y)
+				listFrame:SetPoint(point, anchor, relativePoint, x, y > 0 and BORDER_TOP or -BORDER_BOTTOM)
 			end
 		end
 	end
