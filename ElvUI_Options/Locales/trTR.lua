@@ -61,7 +61,6 @@ L["Instance Difficulties"] = true
 L["Log the main chat frames history. So when you reloadui or log in and out, you see the history from your last session."] = "Ana sohbet cerceveleri gecmisini gunluge kaydedin. Boylece, yeniden yuklediginizde veya oturum acip kapattiginizda, son oturumunuzun gecmisini gorursunuz."
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = true
-L["Modern Icons"] = "Modern Simgeler"
 L["My Threat"] = true
 L["Name text based on hex code, missing hp class color"] = true
 L["Name text based on hex code, missing hp red"] = true

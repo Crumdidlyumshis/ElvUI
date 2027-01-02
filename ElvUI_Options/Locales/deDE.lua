@@ -61,7 +61,6 @@ L["Instance Difficulties"] = "Schwierigkeitsgrade der Instanzen"
 L["Log the main chat frames history. So when you reloadui or log in and out, you see the history from your last session."] = "Sichert den Chatverlauf der Hauptchatfenster. Nach einem Neuladen der Benutzeroberfläche oder einem erneuten Einloggen siehst du den Chatverlauf der letzten Sitzung."
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = "Minimale Countdown-Dauer (in Sekunden)."
-L["Modern Icons"] = "Moderne Symbole"
 L["My Threat"] = "Meine Bedrohung"
 L["Name text based on hex code, missing hp class color"] = "Namenstext in Hex-Farbe, fehlende Gesundheit in Klassenfarbe"
 L["Name text based on hex code, missing hp red"] = "Namenstext in Hex-Farbe, fehlende Gesundheit rot"

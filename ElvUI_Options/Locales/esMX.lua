@@ -61,7 +61,6 @@ L["Instance Difficulties"] = true
 L["Log the main chat frames history. So when you reloadui or log in and out, you see the history from your last session."] = "Guardar el historial de los marcos de chat principales. Así cuando recargues la interfaz o reconectes verás el historial de chat de tu última sesión."
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = true
-L["Modern Icons"] = "Iconos modernos"
 L["My Threat"] = true
 L["Name text based on hex code, missing hp class color"] = true
 L["Name text based on hex code, missing hp red"] = true

@@ -61,7 +61,6 @@ L["Instance Difficulties"] = true
 L["Log the main chat frames history. So when you reloadui or log in and out, you see the history from your last session."] = "애드온 리로드나 로그아웃 이전의 채팅내역을 보존하여 접속했을 때 보여줍니다."
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = true
-L["Modern Icons"] = "현대식 아이콘"
 L["My Threat"] = true
 L["Name text based on hex code, missing hp class color"] = true
 L["Name text based on hex code, missing hp red"] = true

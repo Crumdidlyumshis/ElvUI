@@ -61,7 +61,6 @@ L["Instance Difficulties"] = "副本難度"
 L["Log the main chat frames history. So when you reloadui or log in and out, you see the history from your last session."] = "記錄對話歷史,當你重載,登錄和退出時會恢復你最後一次會話"
 L["Merge Crafting"] = true
 L["Minimum countdown duration (in seconds)."] = "最小倒計時時長(秒)"
-L["Modern Icons"] = "現代圖示"
 L["My Threat"] = "我的仇恨"
 L["Name text based on hex code, missing hp class color"] = "名稱文字基於十六進位代碼, 受傷時使用職業顏色"
 L["Name text based on hex code, missing hp red"] = "名稱文字基於十六進位代碼, 受傷時轉為紅色"
