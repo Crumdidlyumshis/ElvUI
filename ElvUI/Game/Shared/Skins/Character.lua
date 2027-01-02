@@ -130,6 +130,7 @@ local function UpdateFactionRow(row, rowType, hasRep)
 		end
 	else
 		row.headerBar:Hide()
+		row.listHighlight:Show()
 
 		if rowType == 3 then
 			button:ClearAllPoints()
@@ -232,6 +233,7 @@ local function UpdateCurrencySkins()
 				button.highlightTexture:SetInside(button.expandIcon)
 
 				S:HandleListHeader(button, 0, 1)
+				S:HandleListHighlight(button)
 			end
 
 			if button.isHeader then
@@ -242,6 +244,7 @@ local function UpdateCurrencySkins()
 				button.highlightTexture:Show()
 			else
 				button.headerBar:Hide()
+				button.listHighlight:Show()
 				button.highlightTexture:Hide()
 			end
 
@@ -644,6 +647,7 @@ S:AddCallback('Skin_Character', function()
 
 		factionBar:StripTextures()
 		S:HandleListHeader(factionBar)
+		S:HandleListHighlight(factionBar, nil, 4)
 
 		factionStatusBar:StripTextures()
 		factionStatusBar:CreateBackdrop()
@@ -715,6 +719,7 @@ S:AddCallback('Skin_Character', function()
 		E:RegisterStatusBar(statusBar)
 
 		statusBarBorder:StripTextures()
+		S:HandleListHighlight(statusBarBorder, statusBar)
 		statusBarBackground:SetTexture(nil)
 	end
 

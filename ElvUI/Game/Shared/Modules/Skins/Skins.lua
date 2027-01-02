@@ -1657,7 +1657,7 @@ do -- Handle collapse
 end
 
 do -- Handle list headers: a bar with the plus / minus on the right (Reputation, Currency and Skills share it like retail)
-	S.ListHeader = { textOffset = 10, iconOffset = -6, iconSize = 16, iconColor = { 1, 0.45, 0.35 } }
+	S.ListHeader = { textOffset = 10, iconOffset = -6, iconSize = 16, iconColor = { 1, 0.45, 0.35 }, highlightAlpha = 0.08 }
 
 	function S:HandleListHeader(row, xOffset, yOffset)
 		if row.headerBar then return end
@@ -1671,10 +1671,25 @@ do -- Handle list headers: a bar with the plus / minus on the right (Reputation,
 		row.headerBar = bar
 	end
 
+	function S:HandleListHighlight(row, anchor, xOffset) -- light bar on the row under the mouse
+		if row.listHighlight then return end
+
+		local highlight = row:CreateTexture(nil, 'HIGHLIGHT')
+		highlight:SetTexture(1, 1, 1, S.ListHeader.highlightAlpha)
+		highlight:SetPoint('TOPLEFT', anchor or row)
+		highlight:SetPoint('BOTTOMRIGHT', anchor or row, 'BOTTOMRIGHT', xOffset or 0, 0)
+
+		row.listHighlight = highlight
+	end
+
 	function S:UpdateListHeader(row, title, icon, collapsed, keepIconPoint)
 		local style = S.ListHeader
 
 		row.headerBar:Show()
+
+		if row.listHighlight then
+			row.listHighlight:Hide()
+		end
 
 		title:ClearAllPoints()
 		title:SetPoint('LEFT', row, 'LEFT', style.textOffset, 0)
