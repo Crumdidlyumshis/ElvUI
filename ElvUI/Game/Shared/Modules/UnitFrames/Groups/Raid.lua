@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 
 local CreateFrame = CreateFrame
@@ -9,20 +9,20 @@ local RegisterStateDriver = RegisterStateDriver
 local UnregisterStateDriver = UnregisterStateDriver
 
 function UF:Construct_RaidFrames()
-	self:SetScript("OnEnter", UF.UnitFrame_OnEnter)
-	self:SetScript("OnLeave", UF.UnitFrame_OnLeave)
+	self:SetScript('OnEnter', UF.UnitFrame_OnEnter)
+	self:SetScript('OnLeave', UF.UnitFrame_OnLeave)
 
-	self.RaisedElementParent = CreateFrame("Frame", nil, self)
-	self.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, self.RaisedElementParent)
+	self.RaisedElementParent = CreateFrame('Frame', nil, self)
+	self.RaisedElementParent.TextureParent = CreateFrame('Frame', nil, self.RaisedElementParent)
 	self.RaisedElementParent:OffsetFrameLevel(100, self)
 
-	self.Health = UF:Construct_HealthBar(self, true, true, "RIGHT")
+	self.Health = UF:Construct_HealthBar(self, true, true, 'RIGHT')
 
-	self.Power = UF:Construct_PowerBar(self, true, true, "LEFT")
+	self.Power = UF:Construct_PowerBar(self, true, true, 'LEFT')
 	self.Power.frequentUpdates = false
 
-	self.Portrait3D = UF:Construct_Portrait(self, "model")
-	self.Portrait2D = UF:Construct_Portrait(self, "texture")
+	self.Portrait3D = UF:Construct_Portrait(self, 'model')
+	self.Portrait2D = UF:Construct_Portrait(self, 'texture')
 
 	self.Name = UF:Construct_NameText(self)
 	self.Buffs = UF:Construct_Buffs(self)
@@ -50,7 +50,7 @@ function UF:Construct_RaidFrames()
 	self.customTexts = {}
 	self.InfoPanel = UF:Construct_InfoPanel(self)
 
-	self.unitframeType = "raid"
+	self.unitframeType = 'raid'
 	UF:Update_StatusBars()
 	UF:Update_FontStrings()
 
@@ -66,39 +66,39 @@ function UF:RaidSmartVisibility(event)
 		return
 	end
 
-	if event == "PLAYER_REGEN_ENABLED" then self:UnregisterEvent("PLAYER_REGEN_ENABLED") end
+	if event == 'PLAYER_REGEN_ENABLED' then self:UnregisterEvent('PLAYER_REGEN_ENABLED') end
 
 	if not InCombatLockdown() then
 		self.isInstanceForced = nil
 		local _, instanceType, _, _, maxPlayers = GetInstanceInfo()
-		if instanceType == "raid" or instanceType == "pvp" then
+		if instanceType == 'raid' or instanceType == 'pvp' then
 			local mapID = GetCurrentMapAreaID()
 			if UF.instanceMapIDs[mapID] then
 				maxPlayers = UF.instanceMapIDs[mapID]
 			end
 
-			UnregisterStateDriver(self, "visibility")
+			UnregisterStateDriver(self, 'visibility')
 
 			if maxPlayers < 40 then
 				self:Show()
 				self.isInstanceForced = true
 				self.blockVisibilityChanges = false
 				if ElvUF_Raid.numGroups ~= E:Round(maxPlayers/5) and event then
-					UF:CreateAndUpdateHeaderGroup("raid")
+					UF:CreateAndUpdateHeaderGroup('raid')
 				end
 			else
 				self.blockVisibilityChanges = true
 				self:Hide()
 			end
 		elseif self.db.visibility then
-			RegisterStateDriver(self, "visibility", self.db.visibility)
+			RegisterStateDriver(self, 'visibility', self.db.visibility)
 			self.blockVisibilityChanges = false
 			if ElvUF_Raid.numGroups ~= self.db.numGroups then
-				UF:CreateAndUpdateHeaderGroup("raid")
+				UF:CreateAndUpdateHeaderGroup('raid')
 			end
 		end
 	else
-		self:RegisterEvent("PLAYER_REGEN_ENABLED")
+		self:RegisterEvent('PLAYER_REGEN_ENABLED')
 		return
 	end
 end
@@ -111,13 +111,13 @@ function UF:Update_RaidHeader(header, db)
 
 	if not headerHolder.positioned then
 		headerHolder:ClearAllPoints()
-		headerHolder:Point("BOTTOMLEFT", E.UIParent, "BOTTOMLEFT", 4, 195)
+		headerHolder:Point('BOTTOMLEFT', E.UIParent, 'BOTTOMLEFT', 4, 195)
 
-		E:CreateMover(headerHolder, headerHolder:GetName().."Mover", L["Raid Frames"], nil, nil, nil, "ALL,RAID", nil, "unitframe,groupUnits,raid,generalGroup")
+		E:CreateMover(headerHolder, headerHolder:GetName()..'Mover', L["Raid Frames"], nil, nil, nil, 'ALL,RAID', nil, 'unitframe,groupUnits,raid,generalGroup')
 
-		headerHolder:RegisterEvent("PLAYER_LOGIN")
-		headerHolder:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-		headerHolder:SetScript("OnEvent", UF.RaidSmartVisibility)
+		headerHolder:RegisterEvent('PLAYER_LOGIN')
+		headerHolder:RegisterEvent('ZONE_CHANGED_NEW_AREA')
+		headerHolder:SetScript('OnEvent', UF.RaidSmartVisibility)
 		headerHolder.positioned = true
 	end
 
@@ -131,7 +131,7 @@ function UF:Update_RaidFrames(frame, db)
 		frame.db = db
 	end
 
-	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	frame.Portrait = frame.Portrait or (db.portrait.style == '3D' and frame.Portrait3D or frame.Portrait2D)
 	frame.colors = ElvUF.colors
 	UF:RegisterForClicks(frame, db)
 	UF:Configure_StrataAndLevel(frame, db)
@@ -153,8 +153,8 @@ function UF:Update_RaidFrames(frame, db)
 
 		frame.USE_POWERBAR = db.power.enable
 		frame.POWERBAR_DETACHED = db.power.detachFromFrame
-		frame.USE_INSET_POWERBAR = not frame.POWERBAR_DETACHED and db.power.width == "inset" and frame.USE_POWERBAR
-		frame.USE_MINI_POWERBAR = (not frame.POWERBAR_DETACHED and db.power.width == "spaced" and frame.USE_POWERBAR)
+		frame.USE_INSET_POWERBAR = not frame.POWERBAR_DETACHED and db.power.width == 'inset' and frame.USE_POWERBAR
+		frame.USE_MINI_POWERBAR = (not frame.POWERBAR_DETACHED and db.power.width == 'spaced' and frame.USE_POWERBAR)
 		frame.USE_POWERBAR_OFFSET = db.power.offset ~= 0 and frame.USE_POWERBAR and not frame.POWERBAR_DETACHED
 		frame.POWERBAR_OFFSET = frame.USE_POWERBAR_OFFSET and db.power.offset or 0
 
@@ -162,7 +162,7 @@ function UF:Update_RaidFrames(frame, db)
 		frame.POWERBAR_WIDTH = frame.USE_MINI_POWERBAR and (frame.UNIT_WIDTH - (frame.BORDER*2))/2 or (frame.POWERBAR_DETACHED and db.power.detachedWidth or (frame.UNIT_WIDTH - ((frame.BORDER+frame.SPACING)*2)))
 
 		frame.USE_PORTRAIT = db.portrait and db.portrait.enable
-		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == "MIDDLE")
+		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == 'MIDDLE')
 		frame.PORTRAIT_WIDTH = (frame.USE_PORTRAIT_OVERLAY or not frame.USE_PORTRAIT) and 0 or db.portrait.width
 
 		frame.CLASSBAR_YOFFSET = 0
@@ -177,8 +177,8 @@ function UF:Update_RaidFrames(frame, db)
 	if not InCombatLockdown() then
 		frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	else
-		frame:SetAttribute("initial-width", frame.UNIT_WIDTH)
-		frame:SetAttribute("initial-height", frame.UNIT_HEIGHT)
+		frame:SetAttribute('initial-width', frame.UNIT_WIDTH)
+		frame:SetAttribute('initial-height', frame.UNIT_HEIGHT)
 	end
 
 	UF:Configure_InfoPanel(frame)
@@ -243,7 +243,7 @@ function UF:Update_RaidFrames(frame, db)
 	--CustomTexts
 	UF:Configure_CustomTexts(frame)
 
-	frame:UpdateAllElements("ForceUpdate")
+	frame:UpdateAllElements('ForceUpdate')
 end
 
 UF.headerstoload.raid = true

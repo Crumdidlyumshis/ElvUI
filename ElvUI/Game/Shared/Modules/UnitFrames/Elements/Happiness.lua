@@ -1,22 +1,22 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
 
 function UF:Construct_Happiness(frame)
-	local HappinessIndicator = CreateFrame("Statusbar", nil, frame)
+	local HappinessIndicator = CreateFrame('Statusbar', nil, frame)
 
-	HappinessIndicator.backdrop = CreateFrame("Frame", nil, HappinessIndicator)
+	HappinessIndicator.backdrop = CreateFrame('Frame', nil, HappinessIndicator)
 	UF.statusbars[HappinessIndicator] = true
-	HappinessIndicator.backdrop:SetTemplate("Default", nil, nil, self.thinBorders, true)
+	HappinessIndicator.backdrop:SetTemplate('Default', nil, nil, self.thinBorders, true)
 	HappinessIndicator.backdrop:OffsetFrameLevel(-1, HappinessIndicator)
 	HappinessIndicator:SetInside(HappinessIndicator.backdrop)
-	HappinessIndicator:SetOrientation("VERTICAL")
+	HappinessIndicator:SetOrientation('VERTICAL')
 	HappinessIndicator:SetMinMaxValues(0, 100)
 	HappinessIndicator:SetFrameLevel(50)
 
-	HappinessIndicator.bg = HappinessIndicator:CreateTexture(nil, "BORDER")
+	HappinessIndicator.bg = HappinessIndicator:CreateTexture(nil, 'BORDER')
 	HappinessIndicator.bg:SetAllPoints(HappinessIndicator)
 	HappinessIndicator.bg:SetTexture(E.media.blankTex)
 	HappinessIndicator.bg.multiplier = 0.3
@@ -35,30 +35,30 @@ function UF:Configure_Happiness(frame)
 	frame.HAPPINESS_WIDTH = HappinessIndicator and frame.HAPPINESS_SHOWN and (db.happiness.width + (frame.BORDER*3)) or 0
 
 	if db.happiness.enable then
-		if not frame:IsElementEnabled("HappinessIndicator") then
-			frame:EnableElement("HappinessIndicator")
+		if not frame:IsElementEnabled('HappinessIndicator') then
+			frame:EnableElement('HappinessIndicator')
 		end
 
 		HappinessIndicator.backdrop:ClearAllPoints()
 		if db.power.enable and frame.POWERBAR_SHOWN and not frame.USE_MINI_POWERBAR and not frame.USE_INSET_POWERBAR and not frame.POWERBAR_DETACHED and not frame.USE_POWERBAR_OFFSET then
-			if frame.ORIENTATION == "RIGHT" then
-				HappinessIndicator.backdrop:Point("BOTTOMRIGHT", frame.Power, "BOTTOMLEFT", -frame.BORDER + (frame.BORDER - frame.SPACING*3), -frame.BORDER)
-				HappinessIndicator.backdrop:Point("TOPLEFT", frame.Health, "TOPLEFT", -frame.HAPPINESS_WIDTH, frame.BORDER)
+			if frame.ORIENTATION == 'RIGHT' then
+				HappinessIndicator.backdrop:Point('BOTTOMRIGHT', frame.Power, 'BOTTOMLEFT', -frame.BORDER + (frame.BORDER - frame.SPACING*3), -frame.BORDER)
+				HappinessIndicator.backdrop:Point('TOPLEFT', frame.Health, 'TOPLEFT', -frame.HAPPINESS_WIDTH, frame.BORDER)
 			else
-				HappinessIndicator.backdrop:Point("BOTTOMLEFT", frame.Power, "BOTTOMRIGHT", frame.BORDER + (-frame.BORDER + frame.SPACING*3), -frame.BORDER)
-				HappinessIndicator.backdrop:Point("TOPRIGHT", frame.Health, "TOPRIGHT", frame.HAPPINESS_WIDTH, frame.BORDER)
+				HappinessIndicator.backdrop:Point('BOTTOMLEFT', frame.Power, 'BOTTOMRIGHT', frame.BORDER + (-frame.BORDER + frame.SPACING*3), -frame.BORDER)
+				HappinessIndicator.backdrop:Point('TOPRIGHT', frame.Health, 'TOPRIGHT', frame.HAPPINESS_WIDTH, frame.BORDER)
 			end
 		else
-			if frame.ORIENTATION == "RIGHT" then
-				HappinessIndicator.backdrop:Point("BOTTOMRIGHT", frame.Health, "BOTTOMLEFT", -frame.BORDER + (frame.BORDER - frame.SPACING*3), -frame.BORDER)
-				HappinessIndicator.backdrop:Point("TOPLEFT", frame.Health, "TOPLEFT", -frame.HAPPINESS_WIDTH, frame.BORDER)
+			if frame.ORIENTATION == 'RIGHT' then
+				HappinessIndicator.backdrop:Point('BOTTOMRIGHT', frame.Health, 'BOTTOMLEFT', -frame.BORDER + (frame.BORDER - frame.SPACING*3), -frame.BORDER)
+				HappinessIndicator.backdrop:Point('TOPLEFT', frame.Health, 'TOPLEFT', -frame.HAPPINESS_WIDTH, frame.BORDER)
 			else
-				HappinessIndicator.backdrop:Point("BOTTOMLEFT", frame.Health, "BOTTOMRIGHT", frame.BORDER + (-frame.BORDER + frame.SPACING*3), -frame.BORDER)
-				HappinessIndicator.backdrop:Point("TOPRIGHT", frame.Health, "TOPRIGHT", frame.HAPPINESS_WIDTH, frame.BORDER)
+				HappinessIndicator.backdrop:Point('BOTTOMLEFT', frame.Health, 'BOTTOMRIGHT', frame.BORDER + (-frame.BORDER + frame.SPACING*3), -frame.BORDER)
+				HappinessIndicator.backdrop:Point('TOPRIGHT', frame.Health, 'TOPRIGHT', frame.HAPPINESS_WIDTH, frame.BORDER)
 			end
 		end
-	elseif frame:IsElementEnabled("HappinessIndicator") then
-		frame:DisableElement("HappinessIndicator")
+	elseif frame:IsElementEnabled('HappinessIndicator') then
+		frame:DisableElement('HappinessIndicator')
 	end
 end
 

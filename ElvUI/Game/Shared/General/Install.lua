@@ -493,7 +493,7 @@ function E:LayoutAnniversary()
 	E.db.nameplates.units.ENEMY_NPC.debuffs.yOffset = 27
 	E.db.nameplates.units.ENEMY_NPC.health.height = 6
 	E.db.nameplates.units.ENEMY_NPC.health.text.enable = false
-	E.db.nameplates.units.ENEMY_NPC.health.text.format = ""
+	E.db.nameplates.units.ENEMY_NPC.health.text.format = ''
 	E.db.nameplates.units.ENEMY_NPC.health.text.position = 'TOPRIGHT'
 	E.db.nameplates.units.ENEMY_NPC.health.text.yOffset = -9
 	E.db.nameplates.units.ENEMY_NPC.level.yOffset = -9
@@ -524,7 +524,7 @@ function E:LayoutAnniversary()
 	E.db.nameplates.units.ENEMY_PLAYER.debuffs.yOffset = 42
 	E.db.nameplates.units.ENEMY_PLAYER.health.height = 6
 	E.db.nameplates.units.ENEMY_PLAYER.health.text.enable = false
-	E.db.nameplates.units.ENEMY_PLAYER.health.text.format = ""
+	E.db.nameplates.units.ENEMY_PLAYER.health.text.format = ''
 	E.db.nameplates.units.ENEMY_PLAYER.health.text.position = 'TOPRIGHT'
 	E.db.nameplates.units.ENEMY_PLAYER.health.text.yOffset = -9
 	E.db.nameplates.units.ENEMY_PLAYER.level.format = '[difficultycolor][level][shortclassification]'
@@ -565,7 +565,7 @@ function E:LayoutAnniversary()
 	E.db.nameplates.units.FRIENDLY_PLAYER.debuffs.yOffset = 42
 	E.db.nameplates.units.FRIENDLY_PLAYER.health.height = 6
 	E.db.nameplates.units.FRIENDLY_PLAYER.health.text.enable = false
-	E.db.nameplates.units.FRIENDLY_PLAYER.health.text.format = ""
+	E.db.nameplates.units.FRIENDLY_PLAYER.health.text.format = ''
 	E.db.nameplates.units.FRIENDLY_PLAYER.health.text.position = 'TOPRIGHT'
 	E.db.nameplates.units.FRIENDLY_PLAYER.health.text.yOffset = -9
 	E.db.nameplates.units.FRIENDLY_PLAYER.level.format = '[difficultycolor][level][shortclassification]'

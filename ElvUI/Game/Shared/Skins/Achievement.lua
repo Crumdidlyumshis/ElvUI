@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 --Lua functions
 local _G = _G
@@ -27,13 +27,13 @@ end
 local function skinAchievement(achievement, biggerIcon)
 	if achievement.isSkinned then return end
 
-	_G[achievement:GetName().."Background"]:Kill()
+	_G[achievement:GetName()..'Background']:Kill()
 	achievement:StripTextures()
-	achievement:SetTemplate("Default", true)
+	achievement:SetTemplate('Default', true)
 	achievement.icon:SetTemplate()
 	achievement.icon:Size(biggerIcon and 54 or 36)
 	achievement.icon:ClearAllPoints()
-	achievement.icon:Point("TOPLEFT", biggerIcon and 8 or 6, biggerIcon and -7 or -6)
+	achievement.icon:Point('TOPLEFT', biggerIcon and 8 or 6, biggerIcon and -7 or -6)
 	achievement.icon.bling:SetTexture()
 	achievement.icon.frame:SetTexture()
 	achievement.icon.texture:SetTexCoords()
@@ -41,8 +41,8 @@ local function skinAchievement(achievement, biggerIcon)
 
 	if achievement.highlight then
 		achievement.highlight:StripTextures()
-		achievement:HookScript("OnEnter", S.SetModifiedBackdrop)
-		achievement:HookScript("OnLeave", S.SetOriginalBackdrop)
+		achievement:HookScript('OnEnter', S.SetModifiedBackdrop)
+		achievement:HookScript('OnLeave', S.SetOriginalBackdrop)
 	end
 
 	if achievement.label then
@@ -62,21 +62,21 @@ local function skinAchievement(achievement, biggerIcon)
 		S:HandleCheckBox(achievement.tracked, true)
 		achievement.tracked:Size(14)
 		achievement.tracked:ClearAllPoints()
-		achievement.tracked:Point("TOPLEFT", achievement.icon, "BOTTOMLEFT", 0, -2)
+		achievement.tracked:Point('TOPLEFT', achievement.icon, 'BOTTOMLEFT', 0, -2)
 	end
 
-	hooksecurefunc(achievement, "Saturate", achievementSaturate)
-	hooksecurefunc(achievement, "Desaturate", achievementSaturate)
+	hooksecurefunc(achievement, 'Saturate', achievementSaturate)
+	hooksecurefunc(achievement, 'Desaturate', achievementSaturate)
 
 	achievement.isSkinned = true
 end
 
-S:AddCallback("Skin_AchievementUI_HybridScrollButton", function()
+S:AddCallback('Skin_AchievementUI_HybridScrollButton', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.achievement then return end
 
-	hooksecurefunc("HybridScrollFrame_CreateButtons", function(frame, template)
+	hooksecurefunc('HybridScrollFrame_CreateButtons', function(frame, template)
 		local parchmentRemover = E.private.skins.parchmentRemoverEnable
-		if template == "AchievementCategoryTemplate" and parchmentRemover then
+		if template == 'AchievementCategoryTemplate' and parchmentRemover then
 			for _, button in ipairs(frame.buttons) do
 				if not button.isSkinned then
 					S:HandleFrame(button) -- a backdrop frame would cover the text in this list
@@ -84,16 +84,16 @@ S:AddCallback("Skin_AchievementUI_HybridScrollButton", function()
 					button.isSkinned = true
 				end
 			end
-		elseif template == "AchievementTemplate" then
+		elseif template == 'AchievementTemplate' then
 			for _, achievement in ipairs(frame.buttons) do
 				skinAchievement(achievement, true)
 			end
-		elseif template == "ComparisonTemplate" and parchmentRemover then
+		elseif template == 'ComparisonTemplate' and parchmentRemover then
 			for _, achievement in ipairs(frame.buttons) do
 				skinAchievement(achievement.player)
 				skinAchievement(achievement.friend)
 			end
-		elseif template == "StatTemplate" and parchmentRemover then
+		elseif template == 'StatTemplate' and parchmentRemover then
 			for _, stats in ipairs(frame.buttons) do
 				if not stats.isSkinned then
 				--	stats:StripTextures(true)
@@ -105,16 +105,16 @@ S:AddCallback("Skin_AchievementUI_HybridScrollButton", function()
 	end)
 end)
 
-S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", function()
+S:AddCallbackForAddon('Blizzard_AchievementUI', 'Skin_Blizzard_AchievementUI', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.achievement then return end
 
 	local frames = {
-		"AchievementFrame",
-		"AchievementFrameSummaryCategoriesHeader",
-		"AchievementFrameSummaryAchievementsHeader",
-		"AchievementFrameComparisonHeader",
-		"AchievementFrameComparisonSummaryPlayer",
-		"AchievementFrameComparisonSummaryFriend"
+		'AchievementFrame',
+		'AchievementFrameSummaryCategoriesHeader',
+		'AchievementFrameSummaryAchievementsHeader',
+		'AchievementFrameComparisonHeader',
+		'AchievementFrameComparisonSummaryPlayer',
+		'AchievementFrameComparisonSummaryFriend'
 	}
 
 	for _, frame in ipairs(frames) do
@@ -131,10 +131,10 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 	end
 
 	local nonameFrames = {
-		"AchievementFrameStats",
-		"AchievementFrameSummary",
-		"AchievementFrameAchievements",
-		"AchievementFrameComparison"
+		'AchievementFrameStats',
+		'AchievementFrameSummary',
+		'AchievementFrameAchievements',
+		'AchievementFrameComparison'
 	}
 
 	for _, frame in ipairs(nonameFrames) do
@@ -156,14 +156,14 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 			end
 		end
 
-		S:SetUIPanelWindowInfo(AchievementFrame, "xoffset", 11, nil, true)
-		S:SetUIPanelWindowInfo(AchievementFrame, "yoffset", -12, nil, true)
-		S:SetUIPanelWindowInfo(AchievementFrame, "width", nil, -11)
+		S:SetUIPanelWindowInfo(AchievementFrame, 'xoffset', 11, nil, true)
+		S:SetUIPanelWindowInfo(AchievementFrame, 'yoffset', -12, nil, true)
+		S:SetUIPanelWindowInfo(AchievementFrame, 'width', nil, -11)
 	end
 
-	AchievementFrame:HookScript("OnShow", updatePanelInfo)
-	AchievementFrameComparison:HookScript("OnShow", updatePanelInfo)
-	AchievementFrameComparison:HookScript("OnHide", updatePanelInfo)
+	AchievementFrame:HookScript('OnShow', updatePanelInfo)
+	AchievementFrameComparison:HookScript('OnShow', updatePanelInfo)
+	AchievementFrameComparison:HookScript('OnHide', updatePanelInfo)
 
 	S:HandleCloseButton(AchievementFrameCloseButton, AchievementFrame.backdrop)
 
@@ -177,11 +177,11 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 
 	AchievementFrameHeaderTitle:SetParent(AchievementFrame)
 	AchievementFrameHeaderTitle:ClearAllPoints()
-	AchievementFrameHeaderTitle:Point("TOPLEFT", -29, -9)
+	AchievementFrameHeaderTitle:Point('TOPLEFT', -29, -9)
 
 	AchievementFrameHeaderPoints:SetParent(AchievementFrame)
 	AchievementFrameHeaderPoints:ClearAllPoints()
-	AchievementFrameHeaderPoints:Point("LEFT", AchievementFrameHeaderTitle, "RIGHT", 2, 0)
+	AchievementFrameHeaderPoints:Point('LEFT', AchievementFrameHeaderTitle, 'RIGHT', 2, 0)
 
 	AchievementFrameHeaderShield:SetParent(AchievementFrame)
 
@@ -189,51 +189,51 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 	AchievementFrameHeader.Show = E.noop
 
 	AchievementFrame:Size(737, 485)
-	AchievementFrame:SetTemplate("Transparent")
+	AchievementFrame:SetTemplate('Transparent')
 
-	AchievementFrameFilterDropDown:Point("TOPRIGHT", AchievementFrame, "TOPRIGHT", -21, -5)
+	AchievementFrameFilterDropDown:Point('TOPRIGHT', AchievementFrame, 'TOPRIGHT', -21, -5)
 
-	AchievementFrameCategories:SetTemplate("Transparent")
-	AchievementFrameCategories:Point("TOPLEFT", 8, -35)
-	AchievementFrameCategories:Point("BOTTOMLEFT", 21, 8)
+	AchievementFrameCategories:SetTemplate('Transparent')
+	AchievementFrameCategories:Point('TOPLEFT', 8, -35)
+	AchievementFrameCategories:Point('BOTTOMLEFT', 21, 8)
 
-	AchievementFrameCategoriesContainerScrollBar:Point("TOPLEFT", AchievementFrameCategoriesContainer, "TOPRIGHT", 3, -14)
-	AchievementFrameCategoriesContainerScrollBar:Point("BOTTOMLEFT", AchievementFrameCategoriesContainer, "BOTTOMRIGHT", 3, 14)
+	AchievementFrameCategoriesContainerScrollBar:Point('TOPLEFT', AchievementFrameCategoriesContainer, 'TOPRIGHT', 3, -14)
+	AchievementFrameCategoriesContainerScrollBar:Point('BOTTOMLEFT', AchievementFrameCategoriesContainer, 'BOTTOMRIGHT', 3, 14)
 
-	AchievementFrameSummaryAchievements:Point("TOPLEFT", 5, -10)
-	AchievementFrameSummaryAchievements:Point("TOPRIGHT", -5, -30)
+	AchievementFrameSummaryAchievements:Point('TOPLEFT', 5, -10)
+	AchievementFrameSummaryAchievements:Point('TOPRIGHT', -5, -30)
 
-	AchievementFrameAchievements:SetTemplate("Transparent")
+	AchievementFrameAchievements:SetTemplate('Transparent')
 
-	AchievementFrameAchievementsContainer:Point("TOPLEFT", 2, -2)
-	AchievementFrameAchievementsContainer:Point("BOTTOMRIGHT", -2, 4)
+	AchievementFrameAchievementsContainer:Point('TOPLEFT', 2, -2)
+	AchievementFrameAchievementsContainer:Point('BOTTOMRIGHT', -2, 4)
 
-	AchievementFrameAchievementsContainerScrollBar:Point("TOPLEFT", AchievementFrameAchievementsContainer, "TOPRIGHT", 5, -17)
-	AchievementFrameAchievementsContainerScrollBar:Point("BOTTOMLEFT", AchievementFrameAchievementsContainer, "BOTTOMRIGHT", 5, 15)
+	AchievementFrameAchievementsContainerScrollBar:Point('TOPLEFT', AchievementFrameAchievementsContainer, 'TOPRIGHT', 5, -17)
+	AchievementFrameAchievementsContainerScrollBar:Point('BOTTOMLEFT', AchievementFrameAchievementsContainer, 'BOTTOMRIGHT', 5, 15)
 
-	AchievementFrameStats:SetTemplate("Transparent")
+	AchievementFrameStats:SetTemplate('Transparent')
 
-	AchievementFrameStatsContainerScrollBar:Point("TOPLEFT", AchievementFrameStatsContainer, "TOPRIGHT", 3, -16)
-	AchievementFrameStatsContainerScrollBar:Point("BOTTOMLEFT", AchievementFrameStatsContainer, "BOTTOMRIGHT", 3, 14)
+	AchievementFrameStatsContainerScrollBar:Point('TOPLEFT', AchievementFrameStatsContainer, 'TOPRIGHT', 3, -16)
+	AchievementFrameStatsContainerScrollBar:Point('BOTTOMLEFT', AchievementFrameStatsContainer, 'BOTTOMRIGHT', 3, 14)
 
-	AchievementFrameComparison:SetTemplate("Transparent")
+	AchievementFrameComparison:SetTemplate('Transparent')
 
-	AchievementFrameComparisonHeader:Point("BOTTOMRIGHT", AchievementFrameComparison, "TOPRIGHT", 50, -1)
+	AchievementFrameComparisonHeader:Point('BOTTOMRIGHT', AchievementFrameComparison, 'TOPRIGHT', 50, -1)
 
-	AchievementFrameComparison:Point("TOPLEFT", AchievementFrameCategories, "TOPRIGHT", 3, 0)
+	AchievementFrameComparison:Point('TOPLEFT', AchievementFrameCategories, 'TOPRIGHT', 3, 0)
 
 	AchievementFrameComparisonSummary:Height(30)
-	AchievementFrameComparisonSummary:Point("TOPLEFT", 4, -2)
+	AchievementFrameComparisonSummary:Point('TOPLEFT', 4, -2)
 
-	AchievementFrameComparisonContainer:Point("TOPLEFT", AchievementFrameComparisonSummary, "BOTTOMLEFT", 0, -3)
+	AchievementFrameComparisonContainer:Point('TOPLEFT', AchievementFrameComparisonSummary, 'BOTTOMLEFT', 0, -3)
 
-	AchievementFrameComparisonContainerScrollBar:Point("TOPLEFT", AchievementFrameComparisonSummary, "TOPRIGHT", 9, -17)
-	AchievementFrameComparisonContainerScrollBar:Point("BOTTOMLEFT", AchievementFrameComparisonContainer, "BOTTOMRIGHT", 9, 14)
+	AchievementFrameComparisonContainerScrollBar:Point('TOPLEFT', AchievementFrameComparisonSummary, 'TOPRIGHT', 9, -17)
+	AchievementFrameComparisonContainerScrollBar:Point('BOTTOMLEFT', AchievementFrameComparisonContainer, 'BOTTOMRIGHT', 9, 14)
 
-	AchievementFrameComparisonStatsContainer:Point("TOPLEFT", 5, -3)
+	AchievementFrameComparisonStatsContainer:Point('TOPLEFT', 5, -3)
 
-	AchievementFrameComparisonStatsContainerScrollBar:Point("TOPLEFT", AchievementFrameComparisonStatsContainer, "TOPRIGHT", 3, -16)
-	AchievementFrameComparisonStatsContainerScrollBar:Point("BOTTOMLEFT", AchievementFrameComparisonStatsContainer, "BOTTOMRIGHT", 3, 14)
+	AchievementFrameComparisonStatsContainerScrollBar:Point('TOPLEFT', AchievementFrameComparisonStatsContainer, 'TOPRIGHT', 3, -16)
+	AchievementFrameComparisonStatsContainerScrollBar:Point('BOTTOMLEFT', AchievementFrameComparisonStatsContainer, 'BOTTOMRIGHT', 3, 14)
 
 	AchievementFrameAchievementsContainerScrollBar.Show = function(self)
 		AchievementFrameAchievements:SetWidth(500)
@@ -292,9 +292,9 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 			AchievementFrameCategories:SetWidth(176)
 			AchievementFrameCategoriesContainer:GetScrollChild():SetWidth(176)
 
-			AchievementFrameAchievements:SetPoint("TOPLEFT", "$parentCategories", "TOPRIGHT", 24, 0)
-			AchievementFrameStats:SetPoint("TOPLEFT", "$parentCategories", "TOPRIGHT", 24, 0)
-			AchievementFrameComparison:SetPoint("TOPLEFT", "$parentCategories", "TOPRIGHT", 24, 0)
+			AchievementFrameAchievements:SetPoint('TOPLEFT', '$parentCategories', 'TOPRIGHT', 24, 0)
+			AchievementFrameStats:SetPoint('TOPLEFT', '$parentCategories', 'TOPRIGHT', 24, 0)
+			AchievementFrameComparison:SetPoint('TOPLEFT', '$parentCategories', 'TOPRIGHT', 24, 0)
 
 			for _, button in ipairs(AchievementFrameCategoriesContainer.buttons) do
 				AchievementFrameCategories_DisplayButton(button, button.element)
@@ -308,9 +308,9 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 			AchievementFrameCategories:SetWidth(197)
 			AchievementFrameCategoriesContainer:GetScrollChild():SetWidth(197)
 
-			AchievementFrameAchievements:SetPoint("TOPLEFT", "$parentCategories", "TOPRIGHT", 3, 0)
-			AchievementFrameStats:SetPoint("TOPLEFT", "$parentCategories", "TOPRIGHT", 3, 0)
-			AchievementFrameComparison:SetPoint("TOPLEFT", "$parentCategories", "TOPRIGHT", 3, 0)
+			AchievementFrameAchievements:SetPoint('TOPLEFT', '$parentCategories', 'TOPRIGHT', 3, 0)
+			AchievementFrameStats:SetPoint('TOPLEFT', '$parentCategories', 'TOPRIGHT', 3, 0)
+			AchievementFrameComparison:SetPoint('TOPLEFT', '$parentCategories', 'TOPRIGHT', 3, 0)
 
 			for _, button in ipairs(AchievementFrameCategoriesContainer.buttons) do
 				AchievementFrameCategories_DisplayButton(button, button.element)
@@ -322,18 +322,18 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 	if AchievementFrameCategoriesContainer.update then
 		categoriesContainerScripts()
 	else
-		AchievementFrameCategories:HookScript("OnEvent", categoriesContainerScripts)
+		AchievementFrameCategories:HookScript('OnEvent', categoriesContainerScripts)
 	end
 
 	for i = 1, 2 do
-		local tab = _G["AchievementFrameTab"..i]
+		local tab = _G['AchievementFrameTab'..i]
 		S:HandleTab(tab)
-		tab.text:SetPoint("CENTER", 0, 2)
+		tab.text:SetPoint('CENTER', 0, 2)
 		tab.text.SetPoint = E.noop
 	end
 
-	AchievementFrameTab1:Point("BOTTOMLEFT", AchievementFrame, "BOTTOMLEFT", 0, -30)
-	AchievementFrameTab2:Point("LEFT", AchievementFrameTab1, "RIGHT", -15, 0)
+	AchievementFrameTab1:Point('BOTTOMLEFT', AchievementFrame, 'BOTTOMLEFT', 0, -30)
+	AchievementFrameTab2:Point('LEFT', AchievementFrameTab1, 'RIGHT', -15, 0)
 
 	local sbcR, sbcG, sbcB = 4/255, 179/255, 30/255
 
@@ -341,24 +341,24 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 		bar:StripTextures()
 		bar:SetStatusBarTexture(E.media.normTex)
 		bar:SetStatusBarColor(sbcR, sbcG, sbcB)
-		bar:CreateBackdrop("Default")
+		bar:CreateBackdrop('Default')
 		E:RegisterStatusBar(bar)
 
 		local barName = bar:GetName()
-		local title = _G[barName.."Title"]
-		local label = _G[barName.."Label"]
-		local text = _G[barName.."Text"]
+		local title = _G[barName..'Title']
+		local label = _G[barName..'Label']
+		local text = _G[barName..'Text']
 
 		if title then
-			title:Point("LEFT", 4, 0)
+			title:Point('LEFT', 4, 0)
 		end
 
 		if label then
-			label:Point("LEFT", 4, 0)
+			label:Point('LEFT', 4, 0)
 		end
 
 		if text then
-			text:Point("RIGHT", -4, 0)
+			text:Point('RIGHT', -4, 0)
 		end
 	end
 
@@ -366,13 +366,13 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 	skinStatusBar(AchievementFrameComparisonSummaryPlayerStatusBar)
 	skinStatusBar(AchievementFrameComparisonSummaryFriendStatusBar)
 	AchievementFrameComparisonSummaryFriendStatusBar.text:ClearAllPoints()
-	AchievementFrameComparisonSummaryFriendStatusBar.text:SetPoint("CENTER")
+	AchievementFrameComparisonSummaryFriendStatusBar.text:SetPoint('CENTER')
 
 	for i = 1, 8 do
-		local frame = _G["AchievementFrameSummaryCategoriesCategory"..i]
-		local button = _G["AchievementFrameSummaryCategoriesCategory"..i.."Button"]
-		local highlight = _G["AchievementFrameSummaryCategoriesCategory"..i.."ButtonHighlight"]
-		local middle = _G["AchievementFrameSummaryCategoriesCategory"..i.."ButtonHighlightMiddle"]
+		local frame = _G['AchievementFrameSummaryCategoriesCategory'..i]
+		local button = _G['AchievementFrameSummaryCategoriesCategory'..i..'Button']
+		local highlight = _G['AchievementFrameSummaryCategoriesCategory'..i..'ButtonHighlight']
+		local middle = _G['AchievementFrameSummaryCategoriesCategory'..i..'ButtonHighlightMiddle']
 
 		skinStatusBar(frame)
 		button:StripTextures()
@@ -383,56 +383,56 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 	end
 
 	for i = 1, 20 do
-		_G["AchievementFrameStatsContainerButton"..i]:StyleButton()
-		_G["AchievementFrameStatsContainerButton"..i.."BG"]:SetTexture(1, 1, 1, 0.2)
-		_G["AchievementFrameStatsContainerButton"..i.."HeaderLeft"]:Kill()
-		_G["AchievementFrameStatsContainerButton"..i.."HeaderRight"]:Kill()
-		_G["AchievementFrameStatsContainerButton"..i.."HeaderMiddle"]:Kill()
+		_G['AchievementFrameStatsContainerButton'..i]:StyleButton()
+		_G['AchievementFrameStatsContainerButton'..i..'BG']:SetTexture(1, 1, 1, 0.2)
+		_G['AchievementFrameStatsContainerButton'..i..'HeaderLeft']:Kill()
+		_G['AchievementFrameStatsContainerButton'..i..'HeaderRight']:Kill()
+		_G['AchievementFrameStatsContainerButton'..i..'HeaderMiddle']:Kill()
 
-		local frame = _G["AchievementFrameComparisonStatsContainerButton"..i]
+		local frame = _G['AchievementFrameComparisonStatsContainerButton'..i]
 		frame:StripTextures()
 		frame:StyleButton()
-		_G["AchievementFrameComparisonStatsContainerButton"..i.."BG"]:SetTexture(1, 1, 1, 0.2)
-		_G["AchievementFrameComparisonStatsContainerButton"..i.."HeaderLeft"]:Kill()
-		_G["AchievementFrameComparisonStatsContainerButton"..i.."HeaderRight"]:Kill()
-		_G["AchievementFrameComparisonStatsContainerButton"..i.."HeaderMiddle"]:Kill()
+		_G['AchievementFrameComparisonStatsContainerButton'..i..'BG']:SetTexture(1, 1, 1, 0.2)
+		_G['AchievementFrameComparisonStatsContainerButton'..i..'HeaderLeft']:Kill()
+		_G['AchievementFrameComparisonStatsContainerButton'..i..'HeaderRight']:Kill()
+		_G['AchievementFrameComparisonStatsContainerButton'..i..'HeaderMiddle']:Kill()
 	end
 
-	hooksecurefunc("AchievementFrameSummary_UpdateAchievements", function()
+	hooksecurefunc('AchievementFrameSummary_UpdateAchievements', function()
 		local frame, prevFrame
 
 		for i = 1, ACHIEVEMENTUI_MAX_SUMMARY_ACHIEVEMENTS do
-			frame = _G["AchievementFrameSummaryAchievement"..i]
+			frame = _G['AchievementFrameSummaryAchievement'..i]
 
 			skinAchievement(frame)
 
 			if i ~= 1 then
-				prevFrame = _G["AchievementFrameSummaryAchievement"..(i-1)]
-				frame:Point("TOPLEFT", prevFrame, "BOTTOMLEFT", 0, -1)
-				frame:Point("TOPRIGHT", prevFrame, "BOTTOMRIGHT", 0, 1)
+				prevFrame = _G['AchievementFrameSummaryAchievement'..(i-1)]
+				frame:Point('TOPLEFT', prevFrame, 'BOTTOMLEFT', 0, -1)
+				frame:Point('TOPRIGHT', prevFrame, 'BOTTOMRIGHT', 0, 1)
 			end
 
 			frame:SetBackdropBorderColor(unpack(E.media.bordercolor))
 		end
 	end)
 
-	hooksecurefunc("AchievementButton_GetProgressBar", function(index)
-		local frame = _G["AchievementFrameProgressBar"..index]
+	hooksecurefunc('AchievementButton_GetProgressBar', function(index)
+		local frame = _G['AchievementFrameProgressBar'..index]
 
 		if frame and not frame.skinned then
 			frame:StripTextures()
-			frame:SetTemplate("Default")
+			frame:SetTemplate('Default')
 			frame:Height(frame:GetHeight() + (E.Border + E.Spacing))
 			frame:SetStatusBarTexture(E.media.normTex)
 			frame:SetStatusBarColor(sbcR, sbcG, sbcB)
 			frame:GetStatusBarTexture():SetInside()
 			E:RegisterStatusBar(frame)
 
-			frame.text:Point("CENTER", 0, -1)
-			frame.text:SetJustifyH("CENTER")
+			frame.text:Point('CENTER', 0, -1)
+			frame.text:SetJustifyH('CENTER')
 
 			if index > 1 then
-				frame:Point("TOP", _G["AchievementFrameProgressBar"..index-1], "BOTTOM", 0, -5)
+				frame:Point('TOP', _G['AchievementFrameProgressBar'..index-1], 'BOTTOM', 0, -5)
 				frame.SetPoint = E.noop
 			end
 
@@ -440,7 +440,7 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 		end
 	end)
 
-	hooksecurefunc("AchievementObjectives_DisplayCriteria", function(objectivesFrame, id)
+	hooksecurefunc('AchievementObjectives_DisplayCriteria', function(objectivesFrame, id)
 		local numCriteria = GetAchievementNumCriteria(id)
 		local textStrings, metas = 0, 0
 
@@ -455,8 +455,8 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 				metaCriteria:StyleButton()
 				metaCriteria.border:Kill()
 				metaCriteria.icon:SetTexCoords()
-				metaCriteria.icon:Point("TOPLEFT", 2, -2)
-				metaCriteria.label:Point("LEFT", 26, 0)
+				metaCriteria.icon:Point('TOPLEFT', 2, -2)
+				metaCriteria.label:Point('LEFT', 26, 0)
 
 				if objectivesFrame.completed and completed then
 					metaCriteria.label:SetShadowOffset(0, 0)
@@ -486,35 +486,35 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 		end
 	end)
 
-	hooksecurefunc("AchievementObjectives_DisplayProgressiveAchievement", function(objectivesFrame, id)
+	hooksecurefunc('AchievementObjectives_DisplayProgressiveAchievement', function(objectivesFrame, id)
 		local mini
 
 		for i = 1, 12 do
-			mini = _G["AchievementFrameMiniAchievement"..i]
+			mini = _G['AchievementFrameMiniAchievement'..i]
 
 			if mini and not mini.isSkinned then
-				local icon = _G["AchievementFrameMiniAchievement"..i.."Icon"]
-				local points = _G["AchievementFrameMiniAchievement"..i.."Points"]
-				local border = _G["AchievementFrameMiniAchievement"..i.."Border"]
-				local shield = _G["AchievementFrameMiniAchievement"..i.."Shield"]
+				local icon = _G['AchievementFrameMiniAchievement'..i..'Icon']
+				local points = _G['AchievementFrameMiniAchievement'..i..'Points']
+				local border = _G['AchievementFrameMiniAchievement'..i..'Border']
+				local shield = _G['AchievementFrameMiniAchievement'..i..'Shield']
 
 				mini:SetTemplate()
 				mini:SetBackdropColor(0, 0, 0, 0)
 				mini:Size(32)
 
 				if i == 1 then
-					mini:Point("TOPLEFT", 6, -4)
+					mini:Point('TOPLEFT', 6, -4)
 				elseif i == 7 then
-					mini:Point("TOPLEFT", AchievementFrameMiniAchievement1, "BOTTOMLEFT", 0, -20)
+					mini:Point('TOPLEFT', AchievementFrameMiniAchievement1, 'BOTTOMLEFT', 0, -20)
 				else
-					mini:Point("TOPLEFT", _G["AchievementFrameMiniAchievement"..i - 1], "TOPRIGHT", 10, 0)
+					mini:Point('TOPLEFT', _G['AchievementFrameMiniAchievement'..i - 1], 'TOPRIGHT', 10, 0)
 				end
 				mini.SetPoint = E.noop
 
 				icon:SetTexCoords()
 				icon:SetInside()
 
-				points:Point("BOTTOMRIGHT", -8, -15)
+				points:Point('BOTTOMRIGHT', -8, -15)
 				points:SetTextColor(1, 0.80, 0.10)
 
 				border:Kill()

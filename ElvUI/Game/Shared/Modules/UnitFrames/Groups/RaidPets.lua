@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 
 local CreateFrame = CreateFrame
@@ -9,17 +9,17 @@ local RegisterStateDriver = RegisterStateDriver
 local UnregisterStateDriver = UnregisterStateDriver
 
 function UF:Construct_RaidpetFrames()
-	self:SetScript("OnEnter", UF.UnitFrame_OnEnter)
-	self:SetScript("OnLeave", UF.UnitFrame_OnLeave)
+	self:SetScript('OnEnter', UF.UnitFrame_OnEnter)
+	self:SetScript('OnLeave', UF.UnitFrame_OnLeave)
 
-	self.RaisedElementParent = CreateFrame("Frame", nil, self)
-	self.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, self.RaisedElementParent)
+	self.RaisedElementParent = CreateFrame('Frame', nil, self)
+	self.RaisedElementParent.TextureParent = CreateFrame('Frame', nil, self.RaisedElementParent)
 	self.RaisedElementParent:OffsetFrameLevel(100, self)
 
-	self.Health = UF:Construct_HealthBar(self, true, true, "RIGHT")
+	self.Health = UF:Construct_HealthBar(self, true, true, 'RIGHT')
 	self.Name = UF:Construct_NameText(self)
-	self.Portrait3D = UF:Construct_Portrait(self, "model")
-	self.Portrait2D = UF:Construct_Portrait(self, "texture")
+	self.Portrait3D = UF:Construct_Portrait(self, 'model')
+	self.Portrait2D = UF:Construct_Portrait(self, 'texture')
 	self.Buffs = UF:Construct_Buffs(self)
 	self.Debuffs = UF:Construct_Debuffs(self)
 	self.Auras = UF:Construct_Auras(self)
@@ -36,7 +36,7 @@ function UF:Construct_RaidpetFrames()
 	self.Cutaway = UF:Construct_Cutaway(self)
 	self.customTexts = {}
 
-	self.unitframeType = "raidpet"
+	self.unitframeType = 'raidpet'
 
 	UF:Update_StatusBars()
 	UF:Update_FontStrings()
@@ -50,18 +50,18 @@ end
 --I don't know if this function is needed or not? But the error I pm'ed you about was because of the missing OnEvent so I just added it.
 function UF:RaidPetsSmartVisibility(event)
 	if not self.db or (self.db and not self.db.enable) or (UF.db and not UF.db.smartRaidFilter) or self.isForced then return end
-	if event == "PLAYER_REGEN_ENABLED" then self:UnregisterEvent("PLAYER_REGEN_ENABLED") end
+	if event == 'PLAYER_REGEN_ENABLED' then self:UnregisterEvent('PLAYER_REGEN_ENABLED') end
 
 	if not InCombatLockdown() then
 		local _, instanceType = GetInstanceInfo()
-		if instanceType == "raid" then
-			UnregisterStateDriver(self, "visibility")
+		if instanceType == 'raid' then
+			UnregisterStateDriver(self, 'visibility')
 			self:Show()
 		elseif self.db.visibility then
-			RegisterStateDriver(self, "visibility", self.db.visibility)
+			RegisterStateDriver(self, 'visibility', self.db.visibility)
 		end
 	else
-		self:RegisterEvent("PLAYER_REGEN_ENABLED")
+		self:RegisterEvent('PLAYER_REGEN_ENABLED')
 		return
 	end
 end
@@ -74,14 +74,14 @@ function UF:Update_RaidpetHeader(header, db)
 
 	if not headerHolder.positioned then
 		headerHolder:ClearAllPoints()
-		headerHolder:Point("BOTTOMLEFT", E.UIParent, "BOTTOMLEFT", 4, 574)
+		headerHolder:Point('BOTTOMLEFT', E.UIParent, 'BOTTOMLEFT', 4, 574)
 
-		E:CreateMover(headerHolder, headerHolder:GetName().."Mover", L["Raid Pet Frames"], nil, nil, nil, "ALL,RAID10,RAID25,RAID40", nil, "unitframe,groupUnits,raidpet,generalGroup")
+		E:CreateMover(headerHolder, headerHolder:GetName()..'Mover', L["Raid Pet Frames"], nil, nil, nil, 'ALL,RAID10,RAID25,RAID40', nil, 'unitframe,groupUnits,raidpet,generalGroup')
 		headerHolder.positioned = true
 
-		headerHolder:RegisterEvent("PLAYER_LOGIN")
-		headerHolder:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-		headerHolder:SetScript("OnEvent", UF.RaidPetsSmartVisibility)
+		headerHolder:RegisterEvent('PLAYER_LOGIN')
+		headerHolder:RegisterEvent('ZONE_CHANGED_NEW_AREA')
+		headerHolder:SetScript('OnEvent', UF.RaidPetsSmartVisibility)
 	end
 
 	UF.RaidPetsSmartVisibility(headerHolder)
@@ -94,7 +94,7 @@ function UF:Update_RaidpetFrames(frame, db)
 		frame.db = db
 	end
 
-	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	frame.Portrait = frame.Portrait or (db.portrait.style == '3D' and frame.Portrait3D or frame.Portrait2D)
 	frame.colors = ElvUF.colors
 	UF:RegisterForClicks(frame, db)
 	UF:Configure_StrataAndLevel(frame, db)
@@ -124,7 +124,7 @@ function UF:Update_RaidpetFrames(frame, db)
 		frame.POWERBAR_WIDTH = 0
 
 		frame.USE_PORTRAIT = db.portrait and db.portrait.enable
-		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == "MIDDLE")
+		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == 'MIDDLE')
 		frame.PORTRAIT_WIDTH = (frame.USE_PORTRAIT_OVERLAY or not frame.USE_PORTRAIT) and 0 or db.portrait.width
 
 		frame.CLASSBAR_YOFFSET = 0
@@ -136,8 +136,8 @@ function UF:Update_RaidpetFrames(frame, db)
 	if not InCombatLockdown() then
 		frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 	else
-		frame:SetAttribute("initial-width", frame.UNIT_WIDTH)
-		frame:SetAttribute("initial-height", frame.UNIT_HEIGHT)
+		frame:SetAttribute('initial-width', frame.UNIT_WIDTH)
+		frame:SetAttribute('initial-height', frame.UNIT_HEIGHT)
 	end
 
 	--Health
@@ -181,8 +181,8 @@ function UF:Update_RaidpetFrames(frame, db)
 	--CustomTexts
 	UF:Configure_CustomTexts(frame)
 
-	frame:UpdateAllElements("ForceUpdate")
+	frame:UpdateAllElements('ForceUpdate')
 end
 
 --Added an additional argument at the end, specifying the header Template we want to use
-UF.headerstoload.raidpet = {nil, nil, "SecureGroupPetHeaderTemplate"}
+UF.headerstoload.raidpet = {nil, nil, 'SecureGroupPetHeaderTemplate'}

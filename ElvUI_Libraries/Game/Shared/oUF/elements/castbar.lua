@@ -108,7 +108,7 @@ end
 -- ElvUI block
 local UNIT_SPELLCAST_SENT = function (self, event, unit, _, _, target)
 	local castbar = self.Castbar
-	castbar.curTarget = (target and target ~= "") and target or nil
+	castbar.curTarget = (target and target ~= '') and target or nil
 end
 -- end block
 
@@ -157,7 +157,7 @@ local function CastStart(self, event, unit)
 		element.tradeSkillCastId = castID
 		element.tradeSkillMerge = true
 
-		if(unit == "player") then
+		if(unit == 'player') then
 			tradeskillCurrent = tradeskillCurrent + 1
 		end
 	end
@@ -530,31 +530,31 @@ function CastingBarFrame_SetUnit(self, unit, showTradeSkills, showShield)
 		self.fadeOut = nil
 
 		if(unit) then
-			self:RegisterEvent("UNIT_SPELLCAST_START")
-			self:RegisterEvent("UNIT_SPELLCAST_STOP")
-			self:RegisterEvent("UNIT_SPELLCAST_FAILED")
-			self:RegisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-			self:RegisterEvent("UNIT_SPELLCAST_DELAYED")
-			self:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
-			self:RegisterEvent("UNIT_SPELLCAST_CHANNEL_UPDATE")
-			self:RegisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
-			self:RegisterEvent("UNIT_SPELLCAST_INTERRUPTIBLE")
-			self:RegisterEvent("UNIT_SPELLCAST_NOT_INTERRUPTIBLE")
-			self:RegisterEvent("PLAYER_ENTERING_WORLD")
+			self:RegisterEvent('UNIT_SPELLCAST_START')
+			self:RegisterEvent('UNIT_SPELLCAST_STOP')
+			self:RegisterEvent('UNIT_SPELLCAST_FAILED')
+			self:RegisterEvent('UNIT_SPELLCAST_INTERRUPTED')
+			self:RegisterEvent('UNIT_SPELLCAST_DELAYED')
+			self:RegisterEvent('UNIT_SPELLCAST_CHANNEL_START')
+			self:RegisterEvent('UNIT_SPELLCAST_CHANNEL_UPDATE')
+			self:RegisterEvent('UNIT_SPELLCAST_CHANNEL_STOP')
+			self:RegisterEvent('UNIT_SPELLCAST_INTERRUPTIBLE')
+			self:RegisterEvent('UNIT_SPELLCAST_NOT_INTERRUPTIBLE')
+			self:RegisterEvent('PLAYER_ENTERING_WORLD')
 
-			CastingBarFrame_OnEvent(self, "PLAYER_ENTERING_WORLD")
+			CastingBarFrame_OnEvent(self, 'PLAYER_ENTERING_WORLD')
 		else
-			self:UnregisterEvent("UNIT_SPELLCAST_INTERRUPTED")
-			self:UnregisterEvent("UNIT_SPELLCAST_DELAYED")
-			self:UnregisterEvent("UNIT_SPELLCAST_CHANNEL_START")
-			self:UnregisterEvent("UNIT_SPELLCAST_CHANNEL_UPDATE")
-			self:UnregisterEvent("UNIT_SPELLCAST_CHANNEL_STOP")
-			self:UnregisterEvent("UNIT_SPELLCAST_INTERRUPTIBLE")
-			self:UnregisterEvent("UNIT_SPELLCAST_NOT_INTERRUPTIBLE")
-			self:UnregisterEvent("PLAYER_ENTERING_WORLD")
-			self:UnregisterEvent("UNIT_SPELLCAST_START")
-			self:UnregisterEvent("UNIT_SPELLCAST_STOP")
-			self:UnregisterEvent("UNIT_SPELLCAST_FAILED")
+			self:UnregisterEvent('UNIT_SPELLCAST_INTERRUPTED')
+			self:UnregisterEvent('UNIT_SPELLCAST_DELAYED')
+			self:UnregisterEvent('UNIT_SPELLCAST_CHANNEL_START')
+			self:UnregisterEvent('UNIT_SPELLCAST_CHANNEL_UPDATE')
+			self:UnregisterEvent('UNIT_SPELLCAST_CHANNEL_STOP')
+			self:UnregisterEvent('UNIT_SPELLCAST_INTERRUPTIBLE')
+			self:UnregisterEvent('UNIT_SPELLCAST_NOT_INTERRUPTIBLE')
+			self:UnregisterEvent('PLAYER_ENTERING_WORLD')
+			self:UnregisterEvent('UNIT_SPELLCAST_START')
+			self:UnregisterEvent('UNIT_SPELLCAST_STOP')
+			self:UnregisterEvent('UNIT_SPELLCAST_FAILED')
 
 			self:Hide()
 		end

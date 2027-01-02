@@ -477,9 +477,9 @@ function AB:UpdateVehicleShown(event, unit)
 	if unit ~= 'player' then return end
 
 	local button = _G.MainMenuBarVehicleLeaveButton
-	if event == "UNIT_ENTERED_VEHICLE" then
+	if event == 'UNIT_ENTERED_VEHICLE' then
 		button:Show()
-	elseif event == "UNIT_EXITED_VEHICLE" then
+	elseif event == 'UNIT_EXITED_VEHICLE' then
 		button:Hide()
 	end
 end
@@ -1138,7 +1138,7 @@ function AB:LAB_CooldownDone(button)
 	if not cd then return end
 
 	if not cd.cooldownDoneHooked then
-		cd:HookScript("OnHide", function(self)
+		cd:HookScript('OnHide', function(self)
 			local parent = self:GetParent()
 			if parent and parent.icon then
 				parent.icon:SetDesaturated(false)

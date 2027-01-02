@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 
 --Lua functions
@@ -20,12 +20,12 @@ function NP:Update_Name(frame, triggered)
 	if not triggered then
 		name:ClearAllPoints()
 		if self:IsHealthShown(frame) then
-			name:SetJustifyH("LEFT")
+			name:SetJustifyH('LEFT')
 			name:SetPoint(E.InversePoints[self.db.units[frame.UnitType].name.position], self:GetTextAnchor(frame, self.db.units[frame.UnitType].name.parent), self.db.units[frame.UnitType].name.position, self.db.units[frame.UnitType].name.xOffset, self.db.units[frame.UnitType].name.yOffset)
 			name:SetParent(frame.Health)
 		else
-			name:SetJustifyH("CENTER")
-			name:SetPoint("TOP", frame)
+			name:SetJustifyH('CENTER')
+			name:SetPoint('TOP', frame)
 			name:SetParent(frame)
 		end
 	end
@@ -39,7 +39,7 @@ function NP:Update_Name(frame, triggered)
 		useClassColor = self.db.units[frame.UnitType].name and self.db.units[frame.UnitType].name.useClassColor
 	end
 
-	if useClassColor and (frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER") then
+	if useClassColor and (frame.UnitType == 'FRIENDLY_PLAYER' or frame.UnitType == 'ENEMY_PLAYER') then
 		r, g, b = classColor.r, classColor.g, classColor.b
 	elseif triggered or self.db.units[frame.UnitType].nameOnly or (not self.db.units[frame.UnitType].health.enable and not frame.isTarget) then
 		local reactionType = frame.UnitReaction
@@ -48,7 +48,7 @@ function NP:Update_Name(frame, triggered)
 			if reactionType == 4 then
 				r, g, b = db.reactions.neutral.r, db.reactions.neutral.g, db.reactions.neutral.b
 			elseif reactionType > 4 then
-				if frame.UnitType == "FRIENDLY_PLAYER" then
+				if frame.UnitType == 'FRIENDLY_PLAYER' then
 					r, g, b = db.reactions.friendlyPlayer.r, db.reactions.friendlyPlayer.g, db.reactions.friendlyPlayer.b
 				else
 					r, g, b = db.reactions.good.r, db.reactions.good.g, db.reactions.good.b
@@ -80,26 +80,26 @@ end
 
 function NP:Configure_Name(frame)
 	local db = self.db.units[frame.UnitType].name
-	frame.Name:FontTemplate(LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
+	frame.Name:FontTemplate(LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
 end
 
 function NP:Configure_NameOnlyGlow(frame)
 	local name = frame.Name
 	name.NameOnlyGlow:ClearAllPoints()
-	name.NameOnlyGlow:SetPoint("TOPLEFT", frame.IconOnlyChanged and frame.IconFrame or name, -20, 8)
-	name.NameOnlyGlow:SetPoint("BOTTOMRIGHT", frame.IconOnlyChanged and frame.IconFrame or name, 20, -8)
+	name.NameOnlyGlow:SetPoint('TOPLEFT', frame.IconOnlyChanged and frame.IconFrame or name, -20, 8)
+	name.NameOnlyGlow:SetPoint('BOTTOMRIGHT', frame.IconOnlyChanged and frame.IconFrame or name, 20, -8)
 end
 
 function NP:Construct_Name(frame)
-	local name = frame:CreateFontString(nil, "OVERLAY")
-	name:SetJustifyV("BOTTOM")
+	local name = frame:CreateFontString(nil, 'OVERLAY')
+	name:SetJustifyV('BOTTOM')
 	name:SetWordWrap(false)
 
-	local g = frame:CreateTexture(nil, "BACKGROUND")
+	local g = frame:CreateTexture(nil, 'BACKGROUND')
 	g:SetTexture(E.Media.Textures.Spark)
 	g:Hide()
-	g:SetPoint("TOPLEFT", name, -20, 8)
-	g:SetPoint("BOTTOMRIGHT", name, 20, -8)
+	g:SetPoint('TOPLEFT', name, -20, 8)
+	g:SetPoint('BOTTOMRIGHT', name, 20, -8)
 
 	name.NameOnlyGlow = g
 

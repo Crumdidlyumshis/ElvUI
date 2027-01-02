@@ -1,6 +1,6 @@
 local _, ns = ...
 local oUF = ns.oUF or oUF
-assert(oUF, "oUF_GPS was unable to locate oUF install")
+assert(oUF, 'oUF_GPS was unable to locate oUF install')
 
 local atan2, cos, sin = math.atan2, math.cos, math.sin
 local tremove = table.remove
@@ -40,10 +40,10 @@ local function GetAngle(unit1, unit2)
 end
 
 local function UpdateElement(element, unit)
-	if not unit or UnitIsUnit(unit, "player") or not UnitIsConnected(unit) or not (UnitInParty(unit) or UnitInRaid(unit)) or (element.outOfRange and UnitInRange(unit)) then
+	if not unit or UnitIsUnit(unit, 'player') or not UnitIsConnected(unit) or not (UnitInParty(unit) or UnitInRaid(unit)) or (element.outOfRange and UnitInRange(unit)) then
 		element:Hide()
 	else
-		local angle = GetAngle("player", unit)
+		local angle = GetAngle('player', unit)
 
 		if angle then
 			RotateTexture(element.Texture, angle)
@@ -85,12 +85,12 @@ local function OnEnter(self)
 	if not self.__enabled then return end
 
 	self.__elapsed = 0
-	self:SetScript("OnUpdate", OnUpdateFrame)
+	self:SetScript('OnUpdate', OnUpdateFrame)
 end
 local function OnLeave(self)
 	if not self.__enabled then return end
 
-	self:SetScript("OnUpdate", nil)
+	self:SetScript('OnUpdate', nil)
 	self.GPS:Hide()
 end
 
@@ -98,7 +98,7 @@ local function disableHook(self, element)
 	if not element.__hooked then return end
 
 	self.__enabled = false
-	self:SetScript("OnUpdate", nil)
+	self:SetScript('OnUpdate', nil)
 end
 local function disableGlobal(self, element)
 	if not element.__global then return end
@@ -126,8 +126,8 @@ local function UpdateState(self, disable)
 			disableGlobal(self, element)
 
 			if not element.__hooked then
-				self:HookScript("OnEnter", OnEnter)
-				self:HookScript("OnLeave", OnLeave)
+				self:HookScript('OnEnter', OnEnter)
+				self:HookScript('OnLeave', OnLeave)
 
 				element.__hooked = true
 			end
@@ -141,8 +141,8 @@ local function UpdateState(self, disable)
 				element.__global = true
 
 				if not ListUpdateFrame then
-					ListUpdateFrame = CreateFrame("Frame")
-					ListUpdateFrame:SetScript("OnUpdate", OnUpdateList)
+					ListUpdateFrame = CreateFrame('Frame')
+					ListUpdateFrame:SetScript('OnUpdate', OnUpdateList)
 					ListUpdateFrame.elapsed = 0
 				end
 
@@ -175,4 +175,4 @@ local function Disable(self)
 	end
 end
 
-oUF:AddElement("GPS", nil, Enable, Disable)
+oUF:AddElement('GPS', nil, Enable, Disable)

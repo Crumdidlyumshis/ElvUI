@@ -346,7 +346,7 @@ E.StyleFilterDefaults = {
 		},
 		texture = {
 			enable = false,
-			texture = "ElvUI Norm"
+			texture = 'ElvUI Norm'
 		},
 		flash = {
 			enable = false,
@@ -359,22 +359,22 @@ E.StyleFilterDefaults = {
 			useColor = true, -- not a real option
 			frameLevel = 5, -- not a real option
 			color = {0.09, 0.52, 0.82, 0.9}, -- lib uses old index table
-			style = "Pixel Glow",
+			style = 'Pixel Glow',
 			speed = 0.3,
 			lines = 8,
 			size = 1
 		},
 		tags = {
-			name = "",
-			level = "",
-			title = "",
-			health = "",
-			power = ""
+			name = '',
+			level = '',
+			title = '',
+			health = '',
+			power = ''
 		},
 		sound = {
 			enable = false,
 			overlap = false,
-			soundFile = ""
+			soundFile = ''
 		},
 		hide = false,
 		nameOnly = false,

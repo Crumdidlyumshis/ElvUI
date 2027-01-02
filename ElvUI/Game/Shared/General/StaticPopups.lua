@@ -387,7 +387,7 @@ E.PopupDialogs.SCRIPT_PROFILE = {
 }
 
 E.PopupDialogs.DELETE_GRAYS = {
-	text = format("|cffff0000%s|r", L["Delete gray items?"]),
+	text = format('|cffff0000%s|r', L["Delete gray items?"]),
 	button1 = YES,
 	button2 = NO,
 	OnAccept = function()

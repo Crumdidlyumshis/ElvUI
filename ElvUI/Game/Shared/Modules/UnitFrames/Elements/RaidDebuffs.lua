@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 local unpack = unpack
@@ -7,22 +7,22 @@ local unpack = unpack
 local CreateFrame = CreateFrame
 
 function UF:Construct_RaidDebuffs(frame)
-	local rdebuff = CreateFrame("Frame", nil, frame.RaisedElementParent)
+	local rdebuff = CreateFrame('Frame', nil, frame.RaisedElementParent)
 	rdebuff:SetTemplate(nil, nil, nil, UF.thinBorders, true)
 	rdebuff:OffsetFrameLevel(20, frame.RaisedElementParent) --Make them appear above regular buffs or debuffs
 
 	local offset = UF.thinBorders and E.mult or E.Border
-	rdebuff.icon = rdebuff:CreateTexture(nil, "OVERLAY")
+	rdebuff.icon = rdebuff:CreateTexture(nil, 'OVERLAY')
 	rdebuff.icon:SetInside(rdebuff, offset, offset)
 
-	rdebuff.count = rdebuff:CreateFontString(nil, "OVERLAY")
-	rdebuff.count:FontTemplate(nil, 10, "OUTLINE")
-	rdebuff.count:Point("BOTTOMRIGHT", 0, 2)
+	rdebuff.count = rdebuff:CreateFontString(nil, 'OVERLAY')
+	rdebuff.count:FontTemplate(nil, 10, 'OUTLINE')
+	rdebuff.count:Point('BOTTOMRIGHT', 0, 2)
 	rdebuff.count:SetTextColor(1, .9, 0)
 
-	rdebuff.time = rdebuff:CreateFontString(nil, "OVERLAY")
-	rdebuff.time:FontTemplate(nil, 10, "OUTLINE")
-	rdebuff.time:Point("CENTER")
+	rdebuff.time = rdebuff:CreateFontString(nil, 'OVERLAY')
+	rdebuff.time:FontTemplate(nil, 10, 'OUTLINE')
+	rdebuff.time:Point('CENTER')
 	rdebuff.time:SetTextColor(1, .9, 0)
 
 	return rdebuff
@@ -36,16 +36,16 @@ function UF:Configure_RaidDebuffs(frame)
 	if db.rdebuffs.enable then
 		local stackColor = db.rdebuffs.stack.color
 		local durationColor = db.rdebuffs.duration.color
-		local rdebuffsFont = UF.LSM:Fetch("font", db.rdebuffs.font)
-		if not frame:IsElementEnabled("RaidDebuffs") then
-			frame:EnableElement("RaidDebuffs")
+		local rdebuffsFont = UF.LSM:Fetch('font', db.rdebuffs.font)
+		if not frame:IsElementEnabled('RaidDebuffs') then
+			frame:EnableElement('RaidDebuffs')
 		end
 
 		rdebuffs.showDispellableDebuff = db.rdebuffs.showDispellableDebuff
 		rdebuffs.onlyMatchSpellID = db.rdebuffs.onlyMatchSpellID
 		rdebuffs.forceShow = frame.forceShowAuras
 		rdebuffs:Size(db.rdebuffs.size)
-		rdebuffs:Point("BOTTOM", frame, "BOTTOM", db.rdebuffs.xOffset, db.rdebuffs.yOffset + frame.SPACING)
+		rdebuffs:Point('BOTTOM', frame, 'BOTTOM', db.rdebuffs.xOffset, db.rdebuffs.yOffset + frame.SPACING)
 
 		rdebuffs.icon:SetTexCoords()
 
@@ -58,8 +58,8 @@ function UF:Configure_RaidDebuffs(frame)
 		rdebuffs.time:ClearAllPoints()
 		rdebuffs.time:Point(db.rdebuffs.duration.position, db.rdebuffs.duration.xOffset, db.rdebuffs.duration.yOffset)
 		rdebuffs.time:SetTextColor(durationColor.r, durationColor.g, durationColor.b, durationColor.a)
-	elseif frame:IsElementEnabled("RaidDebuffs") then
-		frame:DisableElement("RaidDebuffs")
+	elseif frame:IsElementEnabled('RaidDebuffs') then
+		frame:DisableElement('RaidDebuffs')
 		rdebuffs:Hide()
 	end
 end

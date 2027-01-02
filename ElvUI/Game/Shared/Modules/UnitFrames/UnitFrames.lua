@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
-local TT = E:GetModule("Tooltip")
+local UF = E:GetModule('UnitFrames')
+local TT = E:GetModule('Tooltip')
 local LSM = E.Libs.LSM
 local ElvUF = E.oUF
 
@@ -40,16 +40,16 @@ UF.units = {}
 UF.statusbars = {}
 UF.fontstrings = {}
 UF.badHeaderPoints = {
-	["TOP"] = "BOTTOM",
-	["LEFT"] = "RIGHT",
-	["BOTTOM"] = "TOP",
-	["RIGHT"] = "LEFT"
+	['TOP'] = 'BOTTOM',
+	['LEFT'] = 'RIGHT',
+	['BOTTOM'] = 'TOP',
+	['RIGHT'] = 'LEFT'
 }
 
 UF.headerFunctions = {}
 UF.classMaxResourceBar = {
-	["DEATHKNIGHT"] = 6,
-	["DRUID"] = 1
+	['DEATHKNIGHT'] = 6,
+	['DRUID'] = 1
 }
 
 UF.instanceMapIDs = {
@@ -67,110 +67,110 @@ local function GetSorting(header, sortMethod)
 end
 
 UF.headerGroupBy = {
-	["CLASS"] = function(header)
-		local sortMethod, db = GetSorting(header, "NAME")
-		local groupingOrder = db and db.CLASS1 and strjoin(",", db.CLASS1, db.CLASS2, db.CLASS3, db.CLASS4, db.CLASS5, db.CLASS6, db.CLASS7, db.CLASS8, db.CLASS9, db.CLASS10)
-		header:SetAttribute("groupingOrder", groupingOrder or "DEATHKNIGHT,DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARLOCK,WARRIOR")
-		header:SetAttribute("sortMethod", sortMethod)
-		header:SetAttribute("groupBy", "CLASS")
+	['CLASS'] = function(header)
+		local sortMethod, db = GetSorting(header, 'NAME')
+		local groupingOrder = db and db.CLASS1 and strjoin(',', db.CLASS1, db.CLASS2, db.CLASS3, db.CLASS4, db.CLASS5, db.CLASS6, db.CLASS7, db.CLASS8, db.CLASS9, db.CLASS10)
+		header:SetAttribute('groupingOrder', groupingOrder or 'DEATHKNIGHT,DRUID,HUNTER,MAGE,PALADIN,PRIEST,ROGUE,SHAMAN,WARLOCK,WARRIOR')
+		header:SetAttribute('sortMethod', sortMethod)
+		header:SetAttribute('groupBy', 'CLASS')
 	end,
-	["MTMA"] = function(header)
-		header:SetAttribute("groupingOrder", "MAINTANK,MAINASSIST,NONE")
-		header:SetAttribute("sortMethod", (GetSorting(header, "NAME")))
-		header:SetAttribute("groupBy", "ROLE")
+	['MTMA'] = function(header)
+		header:SetAttribute('groupingOrder', 'MAINTANK,MAINASSIST,NONE')
+		header:SetAttribute('sortMethod', (GetSorting(header, 'NAME')))
+		header:SetAttribute('groupBy', 'ROLE')
 	end,
-	["NAME"] = function(header)
-		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
-		header:SetAttribute("sortMethod", "NAME")
-		header:SetAttribute("groupBy", nil)
+	['NAME'] = function(header)
+		header:SetAttribute('groupingOrder', '1,2,3,4,5,6,7,8')
+		header:SetAttribute('sortMethod', 'NAME')
+		header:SetAttribute('groupBy', nil)
 	end,
-	["GROUP"] = function(header)
-		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
-		header:SetAttribute("sortMethod", (GetSorting(header, "INDEX")))
-		header:SetAttribute("groupBy", "GROUP")
+	['GROUP'] = function(header)
+		header:SetAttribute('groupingOrder', '1,2,3,4,5,6,7,8')
+		header:SetAttribute('sortMethod', (GetSorting(header, 'INDEX')))
+		header:SetAttribute('groupBy', 'GROUP')
 	end,
-	["PETNAME"] = function(header)
-		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
-		header:SetAttribute("sortMethod", "NAME")
-		header:SetAttribute("groupBy", nil)
-		header:SetAttribute("filterOnPet", true) --This is the line that matters. Without this, it sorts based on the owners name
+	['PETNAME'] = function(header)
+		header:SetAttribute('groupingOrder', '1,2,3,4,5,6,7,8')
+		header:SetAttribute('sortMethod', 'NAME')
+		header:SetAttribute('groupBy', nil)
+		header:SetAttribute('filterOnPet', true) --This is the line that matters. Without this, it sorts based on the owners name
 	end,
-	["INDEX"] = function(header)
-		header:SetAttribute("groupingOrder", "1,2,3,4,5,6,7,8")
-		header:SetAttribute("sortMethod", "INDEX")
-		header:SetAttribute("groupBy", nil)
+	['INDEX'] = function(header)
+		header:SetAttribute('groupingOrder', '1,2,3,4,5,6,7,8')
+		header:SetAttribute('sortMethod', 'INDEX')
+		header:SetAttribute('groupBy', nil)
 	end,
 }
 
 local POINT_COLUMN_ANCHOR_TO_DIRECTION = {
-	["TOPTOP"] = "UP_RIGHT",
-	["BOTTOMBOTTOM"] = "TOP_RIGHT",
-	["LEFTLEFT"] = "RIGHT_UP",
-	["RIGHTRIGHT"] = "LEFT_UP",
-	["RIGHTTOP"] = "LEFT_DOWN",
-	["LEFTTOP"] = "RIGHT_DOWN",
-	["LEFTBOTTOM"] = "RIGHT_UP",
-	["RIGHTBOTTOM"] = "LEFT_UP",
-	["BOTTOMRIGHT"] = "UP_LEFT",
-	["BOTTOMLEFT"] = "UP_RIGHT",
-	["TOPRIGHT"] = "DOWN_LEFT",
-	["TOPLEFT"] = "DOWN_RIGHT"
+	['TOPTOP'] = 'UP_RIGHT',
+	['BOTTOMBOTTOM'] = 'TOP_RIGHT',
+	['LEFTLEFT'] = 'RIGHT_UP',
+	['RIGHTRIGHT'] = 'LEFT_UP',
+	['RIGHTTOP'] = 'LEFT_DOWN',
+	['LEFTTOP'] = 'RIGHT_DOWN',
+	['LEFTBOTTOM'] = 'RIGHT_UP',
+	['RIGHTBOTTOM'] = 'LEFT_UP',
+	['BOTTOMRIGHT'] = 'UP_LEFT',
+	['BOTTOMLEFT'] = 'UP_RIGHT',
+	['TOPRIGHT'] = 'DOWN_LEFT',
+	['TOPLEFT'] = 'DOWN_RIGHT'
 }
 
 local DIRECTION_TO_POINT = {
-	DOWN_RIGHT = "TOP",
-	DOWN_LEFT = "TOP",
-	UP_RIGHT = "BOTTOM",
-	UP_LEFT = "BOTTOM",
-	RIGHT_DOWN = "LEFT",
-	RIGHT_UP = "LEFT",
-	LEFT_DOWN = "RIGHT",
-	LEFT_UP = "RIGHT",
-	UP = "BOTTOM",
-	DOWN = "TOP"
+	DOWN_RIGHT = 'TOP',
+	DOWN_LEFT = 'TOP',
+	UP_RIGHT = 'BOTTOM',
+	UP_LEFT = 'BOTTOM',
+	RIGHT_DOWN = 'LEFT',
+	RIGHT_UP = 'LEFT',
+	LEFT_DOWN = 'RIGHT',
+	LEFT_UP = 'RIGHT',
+	UP = 'BOTTOM',
+	DOWN = 'TOP'
 }
 
 local DIRECTION_TO_GROUP_ANCHOR_POINT = {
-	DOWN_RIGHT = "TOPLEFT",
-	DOWN_LEFT = "TOPRIGHT",
-	UP_RIGHT = "BOTTOMLEFT",
-	UP_LEFT = "BOTTOMRIGHT",
-	RIGHT_DOWN = "TOPLEFT",
-	RIGHT_UP = "BOTTOMLEFT",
-	LEFT_DOWN = "TOPRIGHT",
-	LEFT_UP = "BOTTOMRIGHT",
-	OUT_RIGHT_UP = "BOTTOM",
-	OUT_LEFT_UP = "BOTTOM",
-	OUT_RIGHT_DOWN = "TOP",
-	OUT_LEFT_DOWN = "TOP",
-	OUT_UP_RIGHT = "LEFT",
-	OUT_UP_LEFT = "RIGHT",
-	OUT_DOWN_RIGHT = "LEFT",
-	OUT_DOWN_LEFT = "RIGHT"
+	DOWN_RIGHT = 'TOPLEFT',
+	DOWN_LEFT = 'TOPRIGHT',
+	UP_RIGHT = 'BOTTOMLEFT',
+	UP_LEFT = 'BOTTOMRIGHT',
+	RIGHT_DOWN = 'TOPLEFT',
+	RIGHT_UP = 'BOTTOMLEFT',
+	LEFT_DOWN = 'TOPRIGHT',
+	LEFT_UP = 'BOTTOMRIGHT',
+	OUT_RIGHT_UP = 'BOTTOM',
+	OUT_LEFT_UP = 'BOTTOM',
+	OUT_RIGHT_DOWN = 'TOP',
+	OUT_LEFT_DOWN = 'TOP',
+	OUT_UP_RIGHT = 'LEFT',
+	OUT_UP_LEFT = 'RIGHT',
+	OUT_DOWN_RIGHT = 'LEFT',
+	OUT_DOWN_LEFT = 'RIGHT'
 }
 
 local INVERTED_DIRECTION_TO_COLUMN_ANCHOR_POINT = {
-	DOWN_RIGHT = "RIGHT",
-	DOWN_LEFT = "LEFT",
-	UP_RIGHT = "RIGHT",
-	UP_LEFT = "LEFT",
-	RIGHT_DOWN = "BOTTOM",
-	RIGHT_UP = "TOP",
-	LEFT_DOWN = "BOTTOM",
-	LEFT_UP = "TOP",
-	UP = "TOP",
-	DOWN = "BOTTOM"
+	DOWN_RIGHT = 'RIGHT',
+	DOWN_LEFT = 'LEFT',
+	UP_RIGHT = 'RIGHT',
+	UP_LEFT = 'LEFT',
+	RIGHT_DOWN = 'BOTTOM',
+	RIGHT_UP = 'TOP',
+	LEFT_DOWN = 'BOTTOM',
+	LEFT_UP = 'TOP',
+	UP = 'TOP',
+	DOWN = 'BOTTOM'
 }
 
 local DIRECTION_TO_COLUMN_ANCHOR_POINT = {
-	DOWN_RIGHT = "LEFT",
-	DOWN_LEFT = "RIGHT",
-	UP_RIGHT = "LEFT",
-	UP_LEFT = "RIGHT",
-	RIGHT_DOWN = "TOP",
-	RIGHT_UP = "BOTTOM",
-	LEFT_DOWN = "TOP",
-	LEFT_UP = "BOTTOM"
+	DOWN_RIGHT = 'LEFT',
+	DOWN_LEFT = 'RIGHT',
+	UP_RIGHT = 'LEFT',
+	UP_LEFT = 'RIGHT',
+	RIGHT_DOWN = 'TOP',
+	RIGHT_UP = 'BOTTOM',
+	LEFT_DOWN = 'TOP',
+	LEFT_UP = 'BOTTOM'
 }
 
 local DIRECTION_TO_HORIZONTAL_SPACING_MULTIPLIER = {
@@ -203,12 +203,12 @@ function UF:ConvertGroupDB(group)
 		db.columnAnchorPoint = nil
 	end
 
-	if db.growthDirection == "UP" then
-		db.growthDirection = "UP_RIGHT"
+	if db.growthDirection == 'UP' then
+		db.growthDirection = 'UP_RIGHT'
 	end
 
-	if db.growthDirection == "DOWN" then
-		db.growthDirection = "DOWN_RIGHT"
+	if db.growthDirection == 'DOWN' then
+		db.growthDirection = 'DOWN_RIGHT'
 	end
 end
 
@@ -266,8 +266,8 @@ function UF:UnitFrame_OnLeave()
 end
 
 function UF:Construct_UF(frame, unit)
-	frame:SetScript("OnEnter", UF.UnitFrame_OnEnter)
-	frame:SetScript("OnLeave", UF.UnitFrame_OnLeave)
+	frame:SetScript('OnEnter', UF.UnitFrame_OnEnter)
+	frame:SetScript('OnLeave', UF.UnitFrame_OnLeave)
 
 	if self.thinBorders then
 		frame.SPACING = 0
@@ -281,18 +281,18 @@ function UF:Construct_UF(frame, unit)
 	frame.CLASSBAR_YOFFSET = 0 --placeholder
 	frame.BOTTOM_OFFSET = 0 --placeholder
 
-	frame.RaisedElementParent = CreateFrame("Frame", nil, frame)
-	frame.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, frame.RaisedElementParent)
+	frame.RaisedElementParent = CreateFrame('Frame', nil, frame)
+	frame.RaisedElementParent.TextureParent = CreateFrame('Frame', nil, frame.RaisedElementParent)
 	frame.RaisedElementParent:OffsetFrameLevel(100, frame)
 
 	if not self.groupunits[unit] then
 		local stringTitle = E:StringTitle(unit)
-		if find(stringTitle, "target") then
-			stringTitle = gsub(stringTitle, "target", "Target")
+		if find(stringTitle, 'target') then
+			stringTitle = gsub(stringTitle, 'target', 'Target')
 		end
-		self["Construct_"..stringTitle.."Frame"](self, frame, unit)
+		self['Construct_'..stringTitle..'Frame'](self, frame, unit)
 	else
-		UF["Construct_"..E:StringTitle(self.groupunits[unit]).."Frames"](self, frame, unit)
+		UF['Construct_'..E:StringTitle(self.groupunits[unit])..'Frames'](self, frame, unit)
 	end
 
 	self:Update_StatusBars()
@@ -302,7 +302,7 @@ function UF:Construct_UF(frame, unit)
 end
 
 function UF:GetObjectAnchorPoint(frame, point)
-	if not frame[point] or point == "Frame" then
+	if not frame[point] or point == 'Frame' then
 		return frame
 	elseif frame[point] and not frame[point]:IsShown() then
 		return frame.Health
@@ -314,15 +314,15 @@ end
 function UF:GetPositionOffset(position, offset)
 	if not offset then offset = 2 end
 	local x, y = 0, 0
-	if find(position, "LEFT") then
+	if find(position, 'LEFT') then
 		x = offset
-	elseif find(position, "RIGHT") then
+	elseif find(position, 'RIGHT') then
 		x = -offset
 	end
 
-	if find(position, "TOP") then
+	if find(position, 'TOP') then
 		y = -offset
-	elseif find(position, "BOTTOM") then
+	elseif find(position, 'BOTTOM') then
 		y = offset
 	end
 
@@ -331,15 +331,15 @@ end
 
 function UF:GetAuraOffset(p1, p2)
 	local x, y = 0, 0
-	if p1 == "RIGHT" and p2 == "LEFT" then
+	if p1 == 'RIGHT' and p2 == 'LEFT' then
 		x = -3
-	elseif p1 == "LEFT" and p2 == "RIGHT" then
+	elseif p1 == 'LEFT' and p2 == 'RIGHT' then
 		x = 3
 	end
 
-	if find(p1, "TOP") and find(p2, "BOTTOM") then
+	if find(p1, 'TOP') and find(p2, 'BOTTOM') then
 		y = -1
-	elseif find(p1, "BOTTOM") and find(p2, "TOP") then
+	elseif find(p1, 'BOTTOM') and find(p2, 'TOP') then
 		y = 1
 	end
 
@@ -351,21 +351,21 @@ function UF:GetAuraAnchorFrame(frame, attachTo, isConflict)
 		E:Print(format(L["%s frame(s) has a conflicting anchor point, please change either the buff or debuff anchor point so they are not attached to each other. Forcing the debuffs to be attached to the main unitframe until fixed."], E:StringTitle(frame:GetName())))
 	end
 
-	if isConflict or attachTo == "FRAME" then
+	if isConflict or attachTo == 'FRAME' then
 		return frame
-	elseif attachTo == "TRINKET" then
-		if select(2, IsInInstance()) == "arena" then
+	elseif attachTo == 'TRINKET' then
+		if select(2, IsInInstance()) == 'arena' then
 			return frame.Trinket
 		end
-	elseif attachTo == "AURAS" and frame.Auras then
+	elseif attachTo == 'AURAS' and frame.Auras then
 		return frame.Auras
-	elseif attachTo == "BUFFS" then
+	elseif attachTo == 'BUFFS' then
 		return frame.Buffs
-	elseif attachTo == "DEBUFFS" then
+	elseif attachTo == 'DEBUFFS' then
 		return frame.Debuffs
-	elseif attachTo == "HEALTH" then
+	elseif attachTo == 'HEALTH' then
 		return frame.Health
-	elseif attachTo == "POWER" and frame.Power then
+	elseif attachTo == 'POWER' and frame.Power then
 		return frame.Power
 	else
 		return frame
@@ -373,7 +373,7 @@ function UF:GetAuraAnchorFrame(frame, attachTo, isConflict)
 end
 
 function UF:ClearChildPoints(...)
-	for i = 1, select("#", ...) do
+	for i = 1, select('#', ...) do
 		local child = select(i, ...)
 		child:ClearAllPoints()
 	end
@@ -440,17 +440,17 @@ function UF:UpdateColors()
 end
 
 function UF:Update_StatusBars()
-	local statusBarTexture = LSM:Fetch("statusbar", self.db.statusbar)
+	local statusBarTexture = LSM:Fetch('statusbar', self.db.statusbar)
 	for statusbar in pairs(UF.statusbars) do
 		if statusbar then
 			local useBlank = statusbar.isTransparent
 			if statusbar.parent then useBlank = statusbar.parent.isTransparent end
-			if statusbar:IsObjectType("StatusBar") then
+			if statusbar:IsObjectType('StatusBar') then
 				if not useBlank then
 					statusbar:SetStatusBarTexture(statusBarTexture)
 					if statusbar.texture then statusbar.texture = statusBarTexture end --Update .texture on oUF Power element
 				end
-			elseif statusbar:IsObjectType("Texture") then
+			elseif statusbar:IsObjectType('Texture') then
 				statusbar:SetTexture(statusBarTexture)
 			end
 
@@ -461,21 +461,21 @@ end
 
 function UF:Update_StatusBar(statusbar, texture)
 	if not statusbar then return end
-	if not texture then texture = LSM:Fetch("statusbar", self.db.statusbar) end
+	if not texture then texture = LSM:Fetch('statusbar', self.db.statusbar) end
 
-	if statusbar:IsObjectType("StatusBar") then
+	if statusbar:IsObjectType('StatusBar') then
 		statusbar:SetStatusBarTexture(texture)
-	elseif statusbar:IsObjectType("Texture") then
+	elseif statusbar:IsObjectType('Texture') then
 		statusbar:SetTexture(texture)
 	end
 end
 
 function UF:Update_FontString(object)
-	object:FontTemplate(LSM:Fetch("font", self.db.font), self.db.fontSize, self.db.fontOutline)
+	object:FontTemplate(LSM:Fetch('font', self.db.font), self.db.fontSize, self.db.fontOutline)
 end
 
 function UF:Update_FontStrings()
-	local stringFont = LSM:Fetch("font", self.db.font)
+	local stringFont = LSM:Fetch('font', self.db.font)
 	for font in pairs(UF.fontstrings) do
 		font:FontTemplate(stringFont, self.db.fontSize, self.db.fontOutline)
 	end
@@ -496,35 +496,35 @@ end
 
 function UF:Configure_Fader(frame)
 	if frame.db and frame.db.enable and (frame.db.fader and frame.db.fader.enable) then
-		if not frame:IsElementEnabled("Fader") then
-			frame:EnableElement("Fader")
+		if not frame:IsElementEnabled('Fader') then
+			frame:EnableElement('Fader')
 		end
 
-		frame.Fader:SetOption("Hover", frame.db.fader.hover)
-		frame.Fader:SetOption("Combat", frame.db.fader.combat)
-		frame.Fader:SetOption("PlayerTarget", frame.db.fader.playertarget)
-		frame.Fader:SetOption("Focus", frame.db.fader.focus)
-		frame.Fader:SetOption("Health", frame.db.fader.health)
-		frame.Fader:SetOption("Power", frame.db.fader.power)
-		frame.Fader:SetOption("Vehicle", frame.db.fader.vehicle)
-		frame.Fader:SetOption("Casting", frame.db.fader.casting)
-		frame.Fader:SetOption("MinAlpha", frame.db.fader.minAlpha)
-		frame.Fader:SetOption("MaxAlpha", frame.db.fader.maxAlpha)
+		frame.Fader:SetOption('Hover', frame.db.fader.hover)
+		frame.Fader:SetOption('Combat', frame.db.fader.combat)
+		frame.Fader:SetOption('PlayerTarget', frame.db.fader.playertarget)
+		frame.Fader:SetOption('Focus', frame.db.fader.focus)
+		frame.Fader:SetOption('Health', frame.db.fader.health)
+		frame.Fader:SetOption('Power', frame.db.fader.power)
+		frame.Fader:SetOption('Vehicle', frame.db.fader.vehicle)
+		frame.Fader:SetOption('Casting', frame.db.fader.casting)
+		frame.Fader:SetOption('MinAlpha', frame.db.fader.minAlpha)
+		frame.Fader:SetOption('MaxAlpha', frame.db.fader.maxAlpha)
 
 		if frame ~= ElvUF_Player then
-			frame.Fader:SetOption("Range", frame.db.fader.range)
-			frame.Fader:SetOption("UnitTarget", frame.db.fader.unittarget)
+			frame.Fader:SetOption('Range', frame.db.fader.range)
+			frame.Fader:SetOption('UnitTarget', frame.db.fader.unittarget)
 		end
 
-		frame.Fader:SetOption("Smooth", (frame.db.fader.smooth > 0 and frame.db.fader.smooth) or nil)
-		frame.Fader:SetOption("Delay", (frame.db.fader.delay > 0 and frame.db.fader.delay) or nil)
+		frame.Fader:SetOption('Smooth', (frame.db.fader.smooth > 0 and frame.db.fader.smooth) or nil)
+		frame.Fader:SetOption('Delay', (frame.db.fader.delay > 0 and frame.db.fader.delay) or nil)
 
-		frame.Fader:SetOption("InstanceDifficulty", HandleDifficulties(frame.db.fader))
+		frame.Fader:SetOption('InstanceDifficulty', HandleDifficulties(frame.db.fader))
 
 		frame.Fader:ClearTimers()
 		frame.Fader.configTimer = E:ScheduleTimer(frame.Fader.ForceUpdate, 0.25, frame.Fader, true)
-	elseif frame:IsElementEnabled("Fader") then
-		frame:DisableElement("Fader")
+	elseif frame:IsElementEnabled('Fader') then
+		frame:DisableElement('Fader')
 		E:UIFrameFadeIn(frame, 1, frame:GetAlpha(), 1)
 	end
 end
@@ -535,7 +535,7 @@ function UF:Configure_FontString(obj)
 end
 
 function UF:Update_AllFrames()
-	if InCombatLockdown() then self:RegisterEvent("PLAYER_REGEN_ENABLED") return end
+	if InCombatLockdown() then self:RegisterEvent('PLAYER_REGEN_ENABLED') return end
 	if E.private.unitframe.enable ~= true then return end
 
 	self:UpdateColors()
@@ -569,17 +569,17 @@ function UF:Update_AllFrames()
 end
 
 function UF:CreateAndUpdateUFGroup(group, numGroup)
-	if InCombatLockdown() then self:RegisterEvent("PLAYER_REGEN_ENABLED") return end
+	if InCombatLockdown() then self:RegisterEvent('PLAYER_REGEN_ENABLED') return end
 
 	for i = 1, numGroup do
 		local unit = group..i
 		local frameName = E:StringTitle(unit)
-		frameName = gsub(frameName, "t(arget)", "T%1")
+		frameName = gsub(frameName, 't(arget)', 'T%1')
 		local frame = self[unit]
 
 		if not frame then
 			self.groupunits[unit] = group
-			frame = ElvUF:Spawn(unit, "ElvUF_"..frameName)
+			frame = ElvUF:Spawn(unit, 'ElvUF_'..frameName)
 			frame.index = i
 			frame:SetParent(ElvUF_Parent)
 			frame:SetID(i)
@@ -587,9 +587,9 @@ function UF:CreateAndUpdateUFGroup(group, numGroup)
 		end
 
 		frameName = E:StringTitle(group)
-		frameName = gsub(frameName, "t(arget)", "T%1")
+		frameName = gsub(frameName, 't(arget)', 'T%1')
 		frame.Update = function()
-			UF["Update_"..E:StringTitle(frameName).."Frames"](self, frame, self.db.units[group])
+			UF['Update_'..E:StringTitle(frameName)..'Frames'](self, frame, self.db.units[group])
 		end
 
 		if self.db.units[group].enable then
@@ -604,7 +604,7 @@ function UF:CreateAndUpdateUFGroup(group, numGroup)
 			frame:Disable()
 
 			-- for some reason the boss/arena 'uncheck disable' doesn't fire this, we need to so putting it here.
-			if group == "boss" or group == "arena" then
+			if group == 'boss' or group == 'arena' then
 				UF:Configure_Fader(frame)
 			end
 
@@ -614,7 +614,7 @@ function UF:CreateAndUpdateUFGroup(group, numGroup)
 end
 
 function UF:HeaderUpdateSpecificElement(group, elementName)
-	assert(self[group], "Invalid group specified.")
+	assert(self[group], 'Invalid group specified.')
 	for i = 1, self[group]:GetNumChildren() do
 		local frame = select(i, self[group]:GetChildren())
 		if frame and frame.Health then
@@ -647,14 +647,14 @@ function UF.groupPrototype:Configure_Groups(frame)
 			group:Hide()
 
 			UF:ConvertGroupDB(group)
-			if point == "LEFT" or point == "RIGHT" then
-				group:SetAttribute("xOffset", db.horizontalSpacing * DIRECTION_TO_HORIZONTAL_SPACING_MULTIPLIER[direction])
-				group:SetAttribute("yOffset", 0)
-				group:SetAttribute("columnSpacing", db.verticalSpacing)
+			if point == 'LEFT' or point == 'RIGHT' then
+				group:SetAttribute('xOffset', db.horizontalSpacing * DIRECTION_TO_HORIZONTAL_SPACING_MULTIPLIER[direction])
+				group:SetAttribute('yOffset', 0)
+				group:SetAttribute('columnSpacing', db.verticalSpacing)
 			else
-				group:SetAttribute("xOffset", 0)
-				group:SetAttribute("yOffset", db.verticalSpacing * DIRECTION_TO_VERTICAL_SPACING_MULTIPLIER[direction])
-				group:SetAttribute("columnSpacing", db.horizontalSpacing)
+				group:SetAttribute('xOffset', 0)
+				group:SetAttribute('yOffset', db.verticalSpacing * DIRECTION_TO_VERTICAL_SPACING_MULTIPLIER[direction])
+				group:SetAttribute('columnSpacing', db.horizontalSpacing)
 			end
 
 			--[[if not group.isForced then
@@ -668,30 +668,30 @@ function UF.groupPrototype:Configure_Groups(frame)
 
 			group:ClearAllPoints()
 			if db.raidWideSorting and db.invertGroupingOrder then
-				group:SetAttribute("columnAnchorPoint", INVERTED_DIRECTION_TO_COLUMN_ANCHOR_POINT[direction])
+				group:SetAttribute('columnAnchorPoint', INVERTED_DIRECTION_TO_COLUMN_ANCHOR_POINT[direction])
 			else
-				group:SetAttribute("columnAnchorPoint", DIRECTION_TO_COLUMN_ANCHOR_POINT[direction])
+				group:SetAttribute('columnAnchorPoint', DIRECTION_TO_COLUMN_ANCHOR_POINT[direction])
 			end
 
 			group:ClearChildPoints()
-			group:SetAttribute("point", point)
+			group:SetAttribute('point', point)
 
 			if not group.isForced then
-				group:SetAttribute("maxColumns", db.raidWideSorting and numGroups or 1)
-				group:SetAttribute("unitsPerColumn", db.raidWideSorting and (db.groupsPerRowCol * 5) or 5)
+				group:SetAttribute('maxColumns', db.raidWideSorting and numGroups or 1)
+				group:SetAttribute('unitsPerColumn', db.raidWideSorting and (db.groupsPerRowCol * 5) or 5)
 				if UF.headerGroupBy[db.groupBy] then
 					UF.headerGroupBy[db.groupBy](group)
 				else
-					UF.headerGroupBy["GROUP"](group)
+					UF.headerGroupBy['GROUP'](group)
 				end
-				group:SetAttribute("sortDir", db.sortDir)
-				group:SetAttribute("showPlayer", db.showPlayer)
+				group:SetAttribute('sortDir', db.sortDir)
+				group:SetAttribute('showPlayer', db.showPlayer)
 			end
 
 			if i == 1 and db.raidWideSorting then
-				group:SetAttribute("groupFilter", "1,2,3,4,5,6,7,8")
+				group:SetAttribute('groupFilter', '1,2,3,4,5,6,7,8')
 			else
-				group:SetAttribute("groupFilter", tostring(i))
+				group:SetAttribute('groupFilter', tostring(i))
 			end
 
 		--	group:Show()
@@ -700,10 +700,10 @@ function UF.groupPrototype:Configure_Groups(frame)
 		--MATH!! WOOT
 		point = DIRECTION_TO_GROUP_ANCHOR_POINT[direction]
 		if db.raidWideSorting and db.startFromCenter then
-			point = DIRECTION_TO_GROUP_ANCHOR_POINT["OUT_"..direction]
+			point = DIRECTION_TO_GROUP_ANCHOR_POINT['OUT_'..direction]
 		end
 		if (i - 1) % db.groupsPerRowCol == 0 then
-			if DIRECTION_TO_POINT[direction] == "LEFT" or DIRECTION_TO_POINT[direction] == "RIGHT" then
+			if DIRECTION_TO_POINT[direction] == 'LEFT' or DIRECTION_TO_POINT[direction] == 'RIGHT' then
 				if group then
 					group:Point(point, frame, point, 0, height * yMult)
 				end
@@ -718,7 +718,7 @@ function UF.groupPrototype:Configure_Groups(frame)
 				newCols = newCols + 1
 			end
 		else
-			if DIRECTION_TO_POINT[direction] == "LEFT" or DIRECTION_TO_POINT[direction] == "RIGHT" then
+			if DIRECTION_TO_POINT[direction] == 'LEFT' or DIRECTION_TO_POINT[direction] == 'RIGHT' then
 				if newRows == 1 then
 					if group then
 						group:Point(point, frame, point, width * xMult, 0)
@@ -777,7 +777,7 @@ function UF.groupPrototype:AdjustVisibility(frame)
 				if group.forceShow then
 					group:Hide()
 					UF:UnshowChildUnits(group, group:GetChildren())
-					group:SetAttribute("startingIndex", 1)
+					group:SetAttribute('startingIndex', 1)
 				else
 					group:Reset(frame.groupName)
 				end
@@ -811,62 +811,62 @@ end
 function UF.headerPrototype:Update()
 	local group = self.groupName
 	local db = UF.db.units[group]
-	UF["Update_"..E:StringTitle(group).."Header"](UF, self, db)
+	UF['Update_'..E:StringTitle(group)..'Header'](UF, self, db)
 
 	local i = 1
-	local child = self:GetAttribute("child"..i)
+	local child = self:GetAttribute('child'..i)
 
 	while child do
-		UF["Update_"..E:StringTitle(group).."Frames"](UF, child, db)
+		UF['Update_'..E:StringTitle(group)..'Frames'](UF, child, db)
 
-		if _G[child:GetName().."Pet"] then
-			UF["Update_"..E:StringTitle(group).."Frames"](UF, _G[child:GetName().."Pet"], db)
+		if _G[child:GetName()..'Pet'] then
+			UF['Update_'..E:StringTitle(group)..'Frames'](UF, _G[child:GetName()..'Pet'], db)
 		end
 
-		if _G[child:GetName().."Target"] then
-			UF["Update_"..E:StringTitle(group).."Frames"](UF, _G[child:GetName().."Target"], db)
+		if _G[child:GetName()..'Target'] then
+			UF['Update_'..E:StringTitle(group)..'Frames'](UF, _G[child:GetName()..'Target'], db)
 		end
 
 		i = i + 1
-		child = self:GetAttribute("child"..i)
+		child = self:GetAttribute('child'..i)
 	end
 end
 
 function UF.headerPrototype:Reset(group)
 	self:Hide()
 
-	self:SetAttribute("showPlayer", true)
+	self:SetAttribute('showPlayer', true)
 
-	self:SetAttribute("showSolo", true)
-	self:SetAttribute("showParty", true)
-	self:SetAttribute("showRaid", group ~= "party" and true or false)
+	self:SetAttribute('showSolo', true)
+	self:SetAttribute('showParty', true)
+	self:SetAttribute('showRaid', group ~= 'party' and true or false)
 
-	self:SetAttribute("columnSpacing", nil)
-	self:SetAttribute("columnAnchorPoint", nil)
-	self:SetAttribute("groupBy", nil)
-	self:SetAttribute("groupFilter", nil)
-	self:SetAttribute("groupingOrder", nil)
-	self:SetAttribute("maxColumns", nil)
-	self:SetAttribute("nameList", nil)
-	self:SetAttribute("point", nil)
-	self:SetAttribute("sortDir", nil)
-	self:SetAttribute("sortMethod", "NAME")
-	self:SetAttribute("startingIndex", nil)
-	self:SetAttribute("strictFiltering", nil)
-	self:SetAttribute("unitsPerColumn", nil)
-	self:SetAttribute("xOffset", nil)
-	self:SetAttribute("yOffset", nil)
+	self:SetAttribute('columnSpacing', nil)
+	self:SetAttribute('columnAnchorPoint', nil)
+	self:SetAttribute('groupBy', nil)
+	self:SetAttribute('groupFilter', nil)
+	self:SetAttribute('groupingOrder', nil)
+	self:SetAttribute('maxColumns', nil)
+	self:SetAttribute('nameList', nil)
+	self:SetAttribute('point', nil)
+	self:SetAttribute('sortDir', nil)
+	self:SetAttribute('sortMethod', 'NAME')
+	self:SetAttribute('startingIndex', nil)
+	self:SetAttribute('strictFiltering', nil)
+	self:SetAttribute('unitsPerColumn', nil)
+	self:SetAttribute('xOffset', nil)
+	self:SetAttribute('yOffset', nil)
 end
 
 function UF:CreateHeader(parent, groupFilter, overrideName, template, groupName, headerTemplate)
 	local group = parent.groupName or groupName
-	ElvUF:SetActiveStyle("ElvUF_"..E:StringTitle(group))
+	ElvUF:SetActiveStyle('ElvUF_'..E:StringTitle(group))
 	local header = ElvUF:SpawnHeader(overrideName, headerTemplate, nil,
-			"groupFilter", groupFilter,
-			"showParty", true,
-			"showRaid", group ~= "party" and true or false,
-			"showSolo", true,
-			template and "template", template)
+			'groupFilter', groupFilter,
+			'showParty', true,
+			'showRaid', group ~= 'party' and true or false,
+			'showSolo', true,
+			template and 'template', template)
 
 	header.groupName = group
 	header:SetParent(parent)
@@ -880,13 +880,13 @@ function UF:CreateHeader(parent, groupFilter, overrideName, template, groupName,
 end
 
 function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdate, headerTemplate)
-	if InCombatLockdown() then self:RegisterEvent("PLAYER_REGEN_ENABLED") return end
+	if InCombatLockdown() then self:RegisterEvent('PLAYER_REGEN_ENABLED') return end
 	local db = self.db.units[group]
 	local raidFilter = UF.db.smartRaidFilter
 	local numGroups = db.numGroups
 	if raidFilter and numGroups and (self[group] and not self[group].blockVisibilityChanges) then
 		local _, instanceType, _, _, maxPlayers = GetInstanceInfo()
-		if instanceType == "raid" or instanceType == "pvp" then
+		if instanceType == 'raid' or instanceType == 'pvp' then
 			local mapID = GetCurrentMapAreaID()
 			if UF.instanceMapIDs[mapID] then
 				maxPlayers = UF.instanceMapIDs[mapID]
@@ -900,11 +900,11 @@ function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdat
 
 	if not self[group] then
 		local stringTitle = E:StringTitle(group)
-		ElvUF:RegisterStyle("ElvUF_"..stringTitle, UF["Construct_"..stringTitle.."Frames"])
-		ElvUF:SetActiveStyle("ElvUF_"..stringTitle)
+		ElvUF:RegisterStyle('ElvUF_'..stringTitle, UF['Construct_'..stringTitle..'Frames'])
+		ElvUF:SetActiveStyle('ElvUF_'..stringTitle)
 
 		if db.numGroups then
-			self[group] = CreateFrame("Frame", "ElvUF_"..stringTitle, ElvUF_Parent, "SecureHandlerStateTemplate")
+			self[group] = CreateFrame('Frame', 'ElvUF_'..stringTitle, ElvUF_Parent, 'SecureHandlerStateTemplate')
 			self[group]:Hide()
 			self[group].groups = {}
 			self[group].groupName = group
@@ -915,7 +915,7 @@ function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdat
 				UF.headerFunctions[group][k] = v
 			end
 		else
-			self[group] = self:CreateHeader(ElvUF_Parent, groupFilter, "ElvUF_"..E:StringTitle(group), template, group, headerTemplate)
+			self[group] = self:CreateHeader(ElvUF_Parent, groupFilter, 'ElvUF_'..E:StringTitle(group), template, group, headerTemplate)
 		end
 
 		self[group].db = db
@@ -927,12 +927,12 @@ function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdat
 	if numGroups then
 		if db.raidWideSorting then
 			if not self[group].groups[1] then
-				self[group].groups[1] = self:CreateHeader(self[group], nil, "ElvUF_"..E:StringTitle(self[group].groupName).."Group1", template or self[group].template, nil, headerTemplate or self[group].headerTemplate)
+				self[group].groups[1] = self:CreateHeader(self[group], nil, 'ElvUF_'..E:StringTitle(self[group].groupName)..'Group1', template or self[group].template, nil, headerTemplate or self[group].headerTemplate)
 			end
 		else
 			while numGroups > #self[group].groups do
 				local index = tostring(#self[group].groups + 1)
-				tinsert(self[group].groups, self:CreateHeader(self[group], index, "ElvUF_"..E:StringTitle(self[group].groupName).."Group"..index, template or self[group].template, nil, headerTemplate or self[group].headerTemplate))
+				tinsert(self[group].groups, self:CreateHeader(self[group], index, 'ElvUF_'..E:StringTitle(self[group].groupName)..'Group'..index, template or self[group].template, nil, headerTemplate or self[group].headerTemplate))
 			end
 		end
 
@@ -941,7 +941,7 @@ function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdat
 		if headerUpdate or not self[group].mover then
 			UF.headerFunctions[group]:Configure_Groups(self[group])
 			if not self[group].isForced and not self[group].blockVisibilityChanges then
-				RegisterStateDriver(self[group], "visibility", db.visibility)
+				RegisterStateDriver(self[group], 'visibility', db.visibility)
 			end
 
 			if not self[group].mover then
@@ -959,7 +959,7 @@ function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdat
 				E:EnableMover(self[group].mover:GetName())
 			end
 		else
-			UnregisterStateDriver(self[group], "visibility")
+			UnregisterStateDriver(self[group], 'visibility')
 			self[group]:Hide()
 			if self[group].mover then
 				E:DisableMover(self[group].mover:GetName())
@@ -973,25 +973,25 @@ function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdat
 		UF.headerFunctions[group].Update = function()
 		--	local db = UF.db.units[group]
 			if db.enable ~= true then
-				UnregisterStateDriver(UF[group], "visibility")
+				UnregisterStateDriver(UF[group], 'visibility')
 				UF[group]:Hide()
 				if UF[group].mover then
 					E:DisableMover(UF[group].mover:GetName())
 				end
 				return
 			end
-			UF["Update_"..E:StringTitle(group).."Header"](UF, UF[group], db)
+			UF['Update_'..E:StringTitle(group)..'Header'](UF, UF[group], db)
 
 			for i = 1, UF[group]:GetNumChildren() do
 				local child = select(i, UF[group]:GetChildren())
-				UF["Update_"..E:StringTitle(group).."Frames"](UF, child, UF.db.units[group])
+				UF['Update_'..E:StringTitle(group)..'Frames'](UF, child, UF.db.units[group])
 
-				if _G[child:GetName().."Target"] then
-					UF["Update_"..E:StringTitle(group).."Frames"](UF, _G[child:GetName().."Target"], UF.db.units[group])
+				if _G[child:GetName()..'Target'] then
+					UF['Update_'..E:StringTitle(group)..'Frames'](UF, _G[child:GetName()..'Target'], UF.db.units[group])
 				end
 
-				if _G[child:GetName().."Pet"] then
-					UF["Update_"..E:StringTitle(group).."Frames"](UF, _G[child:GetName().."Pet"], UF.db.units[group])
+				if _G[child:GetName()..'Pet'] then
+					UF['Update_'..E:StringTitle(group)..'Frames'](UF, _G[child:GetName()..'Pet'], UF.db.units[group])
 				end
 			end
 
@@ -999,7 +999,7 @@ function UF:CreateAndUpdateHeaderGroup(group, groupFilter, template, headerUpdat
 		end
 
 		if headerUpdate then
-			UF["Update_"..E:StringTitle(group).."Header"](self, self[group], db)
+			UF['Update_'..E:StringTitle(group)..'Header'](self, self[group], db)
 		else
 			UF.headerFunctions[group]:Update(self[group])
 		end
@@ -1008,22 +1008,22 @@ end
 
 function UF:PLAYER_REGEN_ENABLED()
 	self:Update_AllFrames()
-	self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	self:UnregisterEvent('PLAYER_REGEN_ENABLED')
 end
 
 function UF:CreateAndUpdateUF(unit)
-	assert(unit, "No unit provided to create or update.")
-	if InCombatLockdown() then self:RegisterEvent("PLAYER_REGEN_ENABLED") return end
+	assert(unit, 'No unit provided to create or update.')
+	if InCombatLockdown() then self:RegisterEvent('PLAYER_REGEN_ENABLED') return end
 
 	local frameName = E:StringTitle(unit)
-	frameName = gsub(frameName, "t(arget)", "T%1")
+	frameName = gsub(frameName, 't(arget)', 'T%1')
 	if not self[unit] then
-		self[unit] = ElvUF:Spawn(unit, "ElvUF_"..frameName)
+		self[unit] = ElvUF:Spawn(unit, 'ElvUF_'..frameName)
 		self.units[unit] = unit
 	end
 
 	self[unit].Update = function()
-		UF["Update_"..frameName.."Frame"](self, self[unit], self.db.units[unit])
+		UF['Update_'..frameName..'Frame'](self, self[unit], self.db.units[unit])
 	end
 
 	if self[unit]:GetParent() ~= ElvUF_Parent then
@@ -1055,7 +1055,7 @@ function UF:LoadUnits()
 
 	for group, groupOptions in pairs(self.headerstoload) do
 		local groupFilter, template, headerTemplate
-		if type(groupOptions) == "table" then
+		if type(groupOptions) == 'table' then
 			groupFilter, template, headerTemplate = unpack(groupOptions)
 		end
 
@@ -1070,7 +1070,7 @@ function UF:RegisterRaidDebuffIndicator()
 		ORD:ResetDebuffData()
 
 		local _, instanceType = GetInstanceInfo()
-		if instanceType == "party" or instanceType == "raid" then
+		if instanceType == 'party' or instanceType == 'raid' then
 			local instance = E.global.unitframe.raidDebuffIndicator.instanceFilter
 			local instanceSpells = ((E.global.unitframe.aurafilters[instance] and E.global.unitframe.aurafilters[instance].spells) or E.global.unitframe.aurafilters.RaidDebuffs.spells)
 			ORD:RegisterDebuffs(instanceSpells)
@@ -1084,16 +1084,16 @@ end
 
 function UF:UpdateAllHeaders(event)
 	if InCombatLockdown() then
-		self:RegisterEvent("PLAYER_REGEN_ENABLED", "UpdateAllHeaders")
+		self:RegisterEvent('PLAYER_REGEN_ENABLED', 'UpdateAllHeaders')
 		return
 	end
 
-	if event == "PLAYER_REGEN_ENABLED" then
-		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	if event == 'PLAYER_REGEN_ENABLED' then
+		self:UnregisterEvent('PLAYER_REGEN_ENABLED')
 	end
 
 	if E.private.unitframe.disabledBlizzardFrames.party then
-		ElvUF:DisableBlizzard("party")
+		ElvUF:DisableBlizzard('party')
 	end
 
 	self:RegisterRaidDebuffIndicator()
@@ -1110,19 +1110,19 @@ function UF:UpdateAllHeaders(event)
 		end
 		self:CreateAndUpdateHeaderGroup(group, nil, nil, shouldUpdateHeader)
 
-		if group == "party" or group == "raid" or group == "raid40" then
+		if group == 'party' or group == 'raid' or group == 'raid40' then
 			--Update BuffIndicators on profile change as they might be using profile specific data
 			self:UpdateAuraWatchFromHeader(group)
 		end
 	end
 end
 
-local hiddenParent = CreateFrame("Frame")
+local hiddenParent = CreateFrame('Frame')
 hiddenParent:SetAllPoints()
 hiddenParent:Hide()
 local HandleFrame = function(baseName)
 	local frame
-	if type(baseName) == "string" then
+	if type(baseName) == 'string' then
 		frame = _G[baseName]
 	else
 		frame = baseName
@@ -1155,67 +1155,67 @@ end
 function ElvUF:DisableBlizzard(unit)
 	if (not unit) or InCombatLockdown() then return end
 
-	if (unit == "player") and E.private.unitframe.disabledBlizzardFrames.player then
+	if (unit == 'player') and E.private.unitframe.disabledBlizzardFrames.player then
 		HandleFrame(PlayerFrame)
 
 		-- For the damn vehicle support:
-		PlayerFrame:RegisterEvent("UNIT_ENTERING_VEHICLE")
-		PlayerFrame:RegisterEvent("UNIT_ENTERED_VEHICLE")
-		PlayerFrame:RegisterEvent("UNIT_EXITING_VEHICLE")
-		PlayerFrame:RegisterEvent("UNIT_EXITED_VEHICLE")
+		PlayerFrame:RegisterEvent('UNIT_ENTERING_VEHICLE')
+		PlayerFrame:RegisterEvent('UNIT_ENTERED_VEHICLE')
+		PlayerFrame:RegisterEvent('UNIT_EXITING_VEHICLE')
+		PlayerFrame:RegisterEvent('UNIT_EXITED_VEHICLE')
 
 		RuneFrame:SetParent(PlayerFrame)
-	elseif (unit == "pet") and E.private.unitframe.disabledBlizzardFrames.player then
+	elseif (unit == 'pet') and E.private.unitframe.disabledBlizzardFrames.player then
 		HandleFrame(PetFrame)
-	elseif (unit == "target") and E.private.unitframe.disabledBlizzardFrames.target then
+	elseif (unit == 'target') and E.private.unitframe.disabledBlizzardFrames.target then
 		HandleFrame(TargetFrame)
 		HandleFrame(ComboFrame)
-	elseif (unit == "focus") and E.private.unitframe.disabledBlizzardFrames.focus then
+	elseif (unit == 'focus') and E.private.unitframe.disabledBlizzardFrames.focus then
 		HandleFrame(FocusFrame)
 		HandleFrame(FocusFrameToT)
-	elseif (unit == "targettarget") and E.private.unitframe.disabledBlizzardFrames.target then
+	elseif (unit == 'targettarget') and E.private.unitframe.disabledBlizzardFrames.target then
 		HandleFrame(TargetFrameToT)
-	elseif (unit:match"(boss)%d?$" == "boss") and E.private.unitframe.disabledBlizzardFrames.boss then
-		local id = unit:match"boss(%d)"
+	elseif (unit:match'(boss)%d?$' == 'boss') and E.private.unitframe.disabledBlizzardFrames.boss then
+		local id = unit:match'boss(%d)'
 
 		if id then
-			HandleFrame("Boss"..id.."TargetFrame")
+			HandleFrame('Boss'..id..'TargetFrame')
 		else
 			for i = 1, MAX_BOSS_FRAMES do
-				HandleFrame(format("Boss%dTargetFrame", i))
+				HandleFrame(format('Boss%dTargetFrame', i))
 			end
 		end
-	elseif (unit:match"(party)%d?$" == "party") and E.private.unitframe.disabledBlizzardFrames.party then
-		local id = unit:match"party(%d)"
+	elseif (unit:match'(party)%d?$' == 'party') and E.private.unitframe.disabledBlizzardFrames.party then
+		local id = unit:match'party(%d)'
 
 		if id then
-			HandleFrame("PartyMemberFrame"..id)
+			HandleFrame('PartyMemberFrame'..id)
 		else
 			for i = 1, 4 do
-				HandleFrame(format("PartyMemberFrame%d", i))
+				HandleFrame(format('PartyMemberFrame%d', i))
 			end
 		end
 		HandleFrame(PartyMemberBackground)
-	elseif (unit:match"(arena)%d?$" == "arena") and E.private.unitframe.disabledBlizzardFrames.arena then
-		local id = unit:match"arena(%d)"
+	elseif (unit:match'(arena)%d?$' == 'arena') and E.private.unitframe.disabledBlizzardFrames.arena then
+		local id = unit:match'arena(%d)'
 
 		if id then
-			HandleFrame("ArenaEnemyFrame"..id)
-			HandleFrame("ArenaEnemyFrame"..id.."PetFrame")
+			HandleFrame('ArenaEnemyFrame'..id)
+			HandleFrame('ArenaEnemyFrame'..id..'PetFrame')
 		else
 			for i = 1, 5 do
-				HandleFrame(format("ArenaEnemyFrame%d", i))
-				HandleFrame(format("ArenaEnemyFrame%dPetFrame", i))
+				HandleFrame(format('ArenaEnemyFrame%d', i))
+				HandleFrame(format('ArenaEnemyFrame%dPetFrame', i))
 			end
 		end
 	end
 end
 
 function UF:ADDON_LOADED(_, addon)
-	if addon ~= "Blizzard_ArenaUI" then return end
+	if addon ~= 'Blizzard_ArenaUI' then return end
 
-	ElvUF:DisableBlizzard("arena")
-	self:UnregisterEvent("ADDON_LOADED")
+	ElvUF:DisableBlizzard('arena')
+	self:UnregisterEvent('ADDON_LOADED')
 end
 
 do
@@ -1227,7 +1227,7 @@ do
 			hasEnteredWorld = true
 		else
 			local _, instanceType = IsInInstance()
-			if instanceType ~= "none" then
+			if instanceType ~= 'none' then
 				--We need to update headers when we zone into an instance
 				UF:UpdateAllHeaders()
 			end
@@ -1271,16 +1271,16 @@ function UF:ToggleForceShowGroupFrames(group, numGroup)
 end
 
 local ignoreSettings = {
-	["position"] = true,
-	["priority"] = true
+	['position'] = true,
+	['priority'] = true
 }
 
 local ignoreSettingsGroup = {
-	["visibility"] = true
+	['visibility'] = true
 }
 
 local allowPass = {
-	["sizeOverride"] = true
+	['sizeOverride'] = true
 }
 
 function UF:MergeUnitSettings(fromUnit, toUnit, isGroupUnit)
@@ -1291,20 +1291,20 @@ function UF:MergeUnitSettings(fromUnit, toUnit, isGroupUnit)
 	end
 	if fromUnit ~= toUnit then
 		for option, value in pairs(db[fromUnit]) do
-			if type(value) ~= "table" and not filter[option] then
+			if type(value) ~= 'table' and not filter[option] then
 				if db[toUnit][option] ~= nil then
 					db[toUnit][option] = value
 				end
 			elseif not filter[option] then
-				if type(value) == "table" then
+				if type(value) == 'table' then
 					for opt, val in pairs(db[fromUnit][option]) do
 						--local val = db[fromUnit][option][opt]
-						if type(val) ~= "table" and not filter[opt] then
+						if type(val) ~= 'table' and not filter[opt] then
 							if db[toUnit][option] ~= nil and (db[toUnit][option][opt] ~= nil or allowPass[opt]) then
 								db[toUnit][option][opt] = val
 							end
 						elseif not filter[opt] then
-							if type(val) == "table" then
+							if type(val) == 'table' then
 								for o, v in pairs(db[fromUnit][option][opt]) do
 									if not filter[o] then
 										if db[toUnit][option] ~= nil and db[toUnit][option][opt] ~= nil and db[toUnit][option][opt][o] ~= nil then
@@ -1329,16 +1329,16 @@ do
 	local focusUnits = { arena=1, boss=1, tank=1, assist=1, target=1 }
 	function UF:RegisterForClicks(frame, db)
 		if focusUnits[frame.unitframeType] and not frame.isChild and db and not InCombatLockdown() then
-			if db.middleClickFocus and not IsAddOnLoaded("Clique") then
-				if frame:GetAttribute("type3") ~= "focus" then
-					frame:SetAttribute("type3", "focus")
+			if db.middleClickFocus and not IsAddOnLoaded('Clique') then
+				if frame:GetAttribute('type3') ~= 'focus' then
+					frame:SetAttribute('type3', 'focus')
 				end
-			elseif frame:GetAttribute("type3") == "focus" then
-				frame:SetAttribute("type3", nil)
+			elseif frame:GetAttribute('type3') == 'focus' then
+				frame:SetAttribute('type3', nil)
 			end
 		end
 
-		frame:RegisterForClicks(UF.db.targetOnMouseDown and "AnyDown" or "AnyUp")
+		frame:RegisterForClicks(UF.db.targetOnMouseDown and 'AnyDown' or 'AnyUp')
 	end
 end
 
@@ -1351,7 +1351,7 @@ function UF:Configure_StrataAndLevel(frame, db)
 		frame:SetFrameStrata(opt.frameStrata)
 	elseif frame.customStrata then
 		frame.customStrata = nil
-		frame:SetFrameStrata("LOW")
+		frame:SetFrameStrata('LOW')
 	end
 
 	if opt.useCustomLevel then
@@ -1388,7 +1388,7 @@ function UF:UpdateBackdropTextureColor(r, g, b)
 	end
 
 	local bg = self.bg or self.BG
-	if bg and bg:IsObjectType("Texture") and not bg.multiplier then
+	if bg and bg:IsObjectType('Texture') and not bg.multiplier then
 		if self.custom_backdrop then
 			bg:SetVertexColor(self.custom_backdrop.r, self.custom_backdrop.g, self.custom_backdrop.b)
 		else
@@ -1412,7 +1412,7 @@ do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our 
 		local minValue, maxValue = bar:GetMinMaxValues()
 		local progress = maxValue > minValue and max(0, min(1, (bar:GetValue() - minValue) / (maxValue - minValue))) or 0
 
-		if bar:GetOrientation() == "VERTICAL" then
+		if bar:GetOrientation() == 'VERTICAL' then
 			bar.ReverseTexture:SetTexCoord(0, 1, 0, progress)
 			bar.ReverseTexture:SetHeight(max(bar:GetHeight() * progress, 0.001))
 		else
@@ -1439,16 +1439,16 @@ do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our 
 
 	function UF:SetReverseFill(bar, reverse)
 		if reverse and not bar.ReverseTexture then
-			bar.ReverseTexture = bar:CreateTexture(nil, "ARTWORK")
+			bar.ReverseTexture = bar:CreateTexture(nil, 'ARTWORK')
 			bar.ReverseTexture:SetTexture(bar:GetStatusBarTexture():GetTexture())
 			bar.ReverseTexture:SetVertexColor(bar:GetStatusBarColor())
 
-			hooksecurefunc(bar, "SetStatusBarTexture", UpdateTexture)
-			hooksecurefunc(bar, "SetStatusBarColor", UpdateColor)
+			hooksecurefunc(bar, 'SetStatusBarTexture', UpdateTexture)
+			hooksecurefunc(bar, 'SetStatusBarColor', UpdateColor)
 
-			bar:HookScript("OnValueChanged", UpdateFill)
-			bar:HookScript("OnMinMaxChanged", UpdateFill)
-			bar:HookScript("OnSizeChanged", UpdateFill)
+			bar:HookScript('OnValueChanged', UpdateFill)
+			bar:HookScript('OnMinMaxChanged', UpdateFill)
+			bar:HookScript('OnSizeChanged', UpdateFill)
 		end
 
 		bar.reverseFill = reverse
@@ -1456,8 +1456,8 @@ do -- StatusBar:SetReverseFill does not exist on 3.3.5a, draw the fill with our 
 
 		if bar.ReverseTexture then
 			bar.ReverseTexture:ClearAllPoints()
-			bar.ReverseTexture:SetPoint("TOPRIGHT")
-			bar.ReverseTexture:SetPoint(bar:GetOrientation() == "VERTICAL" and "TOPLEFT" or "BOTTOMRIGHT")
+			bar.ReverseTexture:SetPoint('TOPRIGHT')
+			bar.ReverseTexture:SetPoint(bar:GetOrientation() == 'VERTICAL' and 'TOPLEFT' or 'BOTTOMRIGHT')
 			bar.ReverseTexture:SetShown(reverse)
 			bar.ReverseTexture:SetDrawLayer(bar:GetStatusBarTexture():GetDrawLayer())
 			UpdateFill(bar)
@@ -1471,18 +1471,18 @@ end
 
 function UF:SetStatusBarBackdropPoints(statusBar, statusBarTex, backdropTex, statusBarOrientation, reverseFill)
 	backdropTex:ClearAllPoints()
-	if statusBarOrientation == "VERTICAL" and reverseFill then
-		backdropTex:SetPoint("BOTTOMRIGHT", statusBar)
-		backdropTex:SetPoint("TOPLEFT", statusBarTex, "BOTTOMLEFT")
-	elseif statusBarOrientation == "VERTICAL" then
-		backdropTex:SetPoint("TOPLEFT", statusBar)
-		backdropTex:SetPoint("BOTTOMRIGHT", statusBarTex, "TOPRIGHT")
+	if statusBarOrientation == 'VERTICAL' and reverseFill then
+		backdropTex:SetPoint('BOTTOMRIGHT', statusBar)
+		backdropTex:SetPoint('TOPLEFT', statusBarTex, 'BOTTOMLEFT')
+	elseif statusBarOrientation == 'VERTICAL' then
+		backdropTex:SetPoint('TOPLEFT', statusBar)
+		backdropTex:SetPoint('BOTTOMRIGHT', statusBarTex, 'TOPRIGHT')
 	elseif reverseFill then
-		backdropTex:SetPoint("TOPLEFT", statusBar)
-		backdropTex:SetPoint("BOTTOMRIGHT", statusBarTex, "BOTTOMLEFT")
+		backdropTex:SetPoint('TOPLEFT', statusBar)
+		backdropTex:SetPoint('BOTTOMRIGHT', statusBarTex, 'BOTTOMLEFT')
 	else
-		backdropTex:SetPoint("TOPRIGHT", statusBar)
-		backdropTex:SetPoint("BOTTOMLEFT", statusBarTex, "BOTTOMRIGHT")
+		backdropTex:SetPoint('TOPRIGHT', statusBar)
+		backdropTex:SetPoint('BOTTOMLEFT', statusBarTex, 'BOTTOMRIGHT')
 	end
 end
 
@@ -1495,18 +1495,18 @@ function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, ad
 	local statusBarOrientation = statusBar:GetOrientation()
 
 	if not statusBar.hookedColor then
-		hooksecurefunc(statusBar, "SetStatusBarColor", UF.UpdateBackdropTextureColor)
+		hooksecurefunc(statusBar, 'SetStatusBarColor', UF.UpdateBackdropTextureColor)
 		statusBar.hookedColor = true
 	end
 
 	if isTransparent then
 		if statusBar.backdrop then
-			statusBar.backdrop:SetTemplate("Transparent", nil, nil, nil, true)
+			statusBar.backdrop:SetTemplate('Transparent', nil, nil, nil, true)
 		elseif statusBar:GetParent().template then
-			statusBar:GetParent():SetTemplate("Transparent", nil, nil, nil, true)
+			statusBar:GetParent():SetTemplate('Transparent', nil, nil, nil, true)
 		end
 
-		statusBar:SetStatusBarTexture("")
+		statusBar:SetStatusBarTexture('')
 		UF:Update_StatusBar(statusBar.bg or statusBar.BG, E.media.blankTex)
 
 		if statusBar.texture then statusBar.texture = statusBar:GetStatusBarTexture() end --Needed for Power element
@@ -1519,7 +1519,7 @@ function UF:ToggleTransparentStatusBar(isTransparent, statusBar, backdropTex, ad
 			statusBar:GetParent():SetTemplate(nil, nil, nil, self.thinBorders, true)
 		end
 
-		local texture = LSM:Fetch("statusbar", self.db.statusbar)
+		local texture = LSM:Fetch('statusbar', self.db.statusbar)
 		statusBar:SetStatusBarTexture(texture)
 		UF:Update_StatusBar(statusBar.bg or statusBar.BG, texture)
 
@@ -1534,25 +1534,25 @@ end
 
 function UF:TargetSound(unit)
 	if not UnitExists(unit) then
-		PlaySound("INTERFACESOUND_LOSTTARGETUNIT")
-	elseif UnitIsEnemy(unit, "player") then
-		PlaySound("igCreatureAggroSelect")
-	elseif UnitIsFriend(unit, "player") then
-		PlaySound("igCharacterNPCSelect")
+		PlaySound('INTERFACESOUND_LOSTTARGETUNIT')
+	elseif UnitIsEnemy(unit, 'player') then
+		PlaySound('igCreatureAggroSelect')
+	elseif UnitIsFriend(unit, 'player') then
+		PlaySound('igCharacterNPCSelect')
 	else
-		PlaySound("igCreatureNeutralSelect")
+		PlaySound('igCreatureNeutralSelect')
 	end
 end
 
 function UF:PLAYER_FOCUS_CHANGED()
 	if UF.db.targetSound then
-		UF:TargetSound("focus")
+		UF:TargetSound('focus')
 	end
 end
 
 function UF:PLAYER_TARGET_CHANGED()
 	if UF.db.targetSound then
-		UF:TargetSound("target")
+		UF:TargetSound('target')
 	end
 end
 
@@ -1566,22 +1566,22 @@ function UF:Initialize()
 	if E.private.unitframe.enable ~= true then return end
 	UF.Initialized = true
 
-	local ElvUF_Parent = CreateFrame("Frame", "ElvUF_Parent", E.UIParent, "SecureHandlerStateTemplate")
-	ElvUF_Parent:SetFrameStrata("LOW")
+	local ElvUF_Parent = CreateFrame('Frame', 'ElvUF_Parent', E.UIParent, 'SecureHandlerStateTemplate')
+	ElvUF_Parent:SetFrameStrata('LOW')
 
 	UF:UpdateColors()
-	ElvUF:RegisterStyle("ElvUF", function(frame, unit)
+	ElvUF:RegisterStyle('ElvUF', function(frame, unit)
 		UF:Construct_UF(frame, unit)
 	end)
 
 	UF:LoadUnits()
-	UF:RegisterEvent("PLAYER_ENTERING_WORLD")
-	UF:RegisterEvent("PLAYER_TARGET_CHANGED")
-	UF:RegisterEvent("PLAYER_FOCUS_CHANGED")
+	UF:RegisterEvent('PLAYER_ENTERING_WORLD')
+	UF:RegisterEvent('PLAYER_TARGET_CHANGED')
+	UF:RegisterEvent('PLAYER_FOCUS_CHANGED')
 
 	for k in pairs(UnitPopupMenus) do
 		for x, y in pairs(UnitPopupMenus[k]) do
-			if y == "SET_FOCUS" or y == "CLEAR_FOCUS" or y == "LOCK_FOCUS_FRAME" or y == "UNLOCK_FOCUS_FRAME" or (E.myclass == "HUNTER" and y == "PET_DISMISS") then
+			if y == 'SET_FOCUS' or y == 'CLEAR_FOCUS' or y == 'LOCK_FOCUS_FRAME' or y == 'UNLOCK_FOCUS_FRAME' or (E.myclass == 'HUNTER' and y == 'PET_DISMISS') then
 				tremove(UnitPopupMenus[k], x)
 			end
 		end
@@ -1618,12 +1618,12 @@ function UF:Initialize()
 	end
 
 	if E.private.unitframe.disabledBlizzardFrames.arena then
-		UF:SecureHook("UnitFrameThreatIndicator_Initialize")
+		UF:SecureHook('UnitFrameThreatIndicator_Initialize')
 
-		if not IsAddOnLoaded("Blizzard_ArenaUI") then
-			UF:RegisterEvent("ADDON_LOADED")
+		if not IsAddOnLoaded('Blizzard_ArenaUI') then
+			UF:RegisterEvent('ADDON_LOADED')
 		else
-			ElvUF:DisableBlizzard("arena")
+			ElvUF:DisableBlizzard('arena')
 		end
 	end
 

@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 local ElvUF = E.oUF
 local Tags = ElvUF.Tags
@@ -28,7 +28,7 @@ local UNKNOWN = UNKNOWN
 	Nameplates have no units on 3.3.5a. The target, mouseover and group members do have one, so their tags work like on unit frames.
 	Any other nameplate uses the unit below, for which the functions used by the tags return what the nameplate itself shows.
 ]]
-local PLATE_UNIT = "nameplate"
+local PLATE_UNIT = 'nameplate'
 local plate -- the nameplate which is updating its tags
 
 NP.GuildByName = {}
@@ -37,7 +37,7 @@ NP.ClassificationByName = {}
 NP.InfoByName = {}
 
 local function IsPlayerPlate()
-	return plate.UnitType == "FRIENDLY_PLAYER" or plate.UnitType == "ENEMY_PLAYER"
+	return plate.UnitType == 'FRIENDLY_PLAYER' or plate.UnitType == 'ENEMY_PLAYER'
 end
 
 local plateFuncs = {
@@ -49,7 +49,7 @@ local plateFuncs = {
 	end,
 	UnitLevel = function()
 		local level = NP:UnitLevel(plate)
-		return level == "??" and -1 or level
+		return level == '??' and -1 or level
 	end,
 	UnitHealth = function() return plate.oldHealthBar:GetValue() end,
 	UnitHealthMax = function()
@@ -135,17 +135,17 @@ local function UpdateTag(element)
 
 	if element.tagWrap then
 		local text = element:GetText()
-		if text and text ~= "" then
+		if text and text ~= '' then
 			element:SetFormattedText(element.tagWrap, text)
 		end
 	end
 end
 
 local function GetTagEvents(tagFormat)
-	local events = ""
-	for tag in gmatch(tagFormat, "%[(.-)%]") do
-		tag = gsub(gsub(gsub(tag, "{.*$", ""), "^.->", ""), "<.*$", "")
-		events = format("%s %s", events, Tags.Events[tag] or "")
+	local events = ''
+	for tag in gmatch(tagFormat, '%[(.-)%]') do
+		tag = gsub(gsub(gsub(tag, '{.*$', ''), '^.->', ''), '<.*$', '')
+		events = format('%s %s', events, Tags.Events[tag] or '')
 	end
 
 	return events
@@ -202,16 +202,16 @@ end
 
 -- without a unit the nameplate only shows a skull or the elite border, anything else is known from the last unit with that name
 function NP:UnitClassification(frame)
-	local isPlayer = frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER"
+	local isPlayer = frame.UnitType == 'FRIENDLY_PLAYER' or frame.UnitType == 'ENEMY_PLAYER'
 	local info = not isPlayer and NP.InfoByName[frame.UnitName]
 	local cached = info and info.classification
 	if frame.BossIcon:IsShown() then
-		return cached or "worldboss"
+		return cached or 'worldboss'
 	elseif frame.EliteIcon:IsShown() then
-		return (cached and cached ~= "normal" and cached ~= "trivial" and cached) or "elite"
+		return (cached and cached ~= 'normal' and cached ~= 'trivial' and cached) or 'elite'
 	end
 
-	return ((cached == "rare" or cached == "trivial") and cached) or "normal"
+	return ((cached == 'rare' or cached == 'trivial') and cached) or 'normal'
 end
 
 local function CacheInfo(unit, name)
@@ -221,8 +221,8 @@ local function CacheInfo(unit, name)
 		NP.InfoByName[name] = info
 	end
 
-	local classification, creatureType = UnitClassification(unit), E.CreatureTypes[UnitCreatureType(unit) or ""]
-	local faction, reputation = UnitFactionGroup(unit) or "Neutral", UnitReaction(unit, "player")
+	local classification, creatureType = UnitClassification(unit), E.CreatureTypes[UnitCreatureType(unit) or '']
+	local faction, reputation = UnitFactionGroup(unit) or 'Neutral', UnitReaction(unit, 'player')
 	local changed = info.classification ~= classification or info.creatureType ~= creatureType or info.faction ~= faction or info.reputation ~= reputation
 	info.classification, info.creatureType, info.faction, info.reputation = classification, creatureType, faction, reputation
 
@@ -255,7 +255,7 @@ function NP:CacheTitle(unit)
 			if frame.UnitName == name then
 				NP:Update_Tags(frame)
 				NP:Update_HealthColor(frame)
-				NP:StyleFilterUpdate(frame, "FAKE_UnitChanged")
+				NP:StyleFilterUpdate(frame, 'FAKE_UnitChanged')
 			end
 		end
 	end
@@ -278,7 +278,7 @@ function NP:Update_Title(frame)
 		title:SetPoint(E.InversePoints[db.position], NP:GetTextAnchor(frame, db.parent), db.position, db.xOffset, db.yOffset)
 		title:SetParent(frame.Health)
 	else
-		title:SetPoint("TOP", frame.Name, "BOTTOM")
+		title:SetPoint('TOP', frame.Name, 'BOTTOM')
 		title:SetParent(frame)
 	end
 
@@ -288,11 +288,11 @@ end
 
 function NP:Configure_Title(frame)
 	local db = NP.db.units[frame.UnitType].title
-	frame.Title:FontTemplate(LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
+	frame.Title:FontTemplate(LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
 end
 
 function NP:Construct_Title(frame)
-	local title = frame:CreateFontString(nil, "OVERLAY")
+	local title = frame:CreateFontString(nil, 'OVERLAY')
 	title:SetWordWrap(false)
 
 	return title

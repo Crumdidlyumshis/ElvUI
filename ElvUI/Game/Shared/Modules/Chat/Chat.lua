@@ -52,9 +52,9 @@ CH.PluginMessageFilters = {}
 CH.Smileys = {}
 CH.FontHeights = { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 }
 CH.RoleIcons = {
-	TANK = E:TextureString(E.Media.Textures.Tank, ":15:15:0:0:64:64:2:56:2:56"),
-	HEALER = E:TextureString(E.Media.Textures.Healer, ":15:15:0:0:64:64:2:56:2:56"),
-	DAMAGER = E:TextureString(E.Media.Textures.DPS, ":15:15")
+	TANK = E:TextureString(E.Media.Textures.Tank, ':15:15:0:0:64:64:2:56:2:56'),
+	HEALER = E:TextureString(E.Media.Textures.Healer, ':15:15:0:0:64:64:2:56:2:56'),
+	DAMAGER = E:TextureString(E.Media.Textures.DPS, ':15:15')
 }
 
 local lfgRoles = {}
@@ -1275,7 +1275,7 @@ local function HyperLinkedCPL()
 		msg = gsub(msg,'\11','||')
 		msg = gsub(msg,'\10c(%x-)\10H(.-)\10h(.-)\10h\10r','|c%1|H%2|h%3|h|r')
 
-		if msg ~= "" then
+		if msg ~= '' then
 			CH:SetChatEditBoxMessage(msg)
 		end
 	end
@@ -1475,19 +1475,19 @@ end
 
 -- Taken from retail LinkUtil.lua modified by Crum
 local function FormatLink(linkType, linkDisplayText, ...)
-	local linkFormatTable = { ("|H%s"):format(linkType), ... };
-	local returnLink = table.concat(linkFormatTable, ":");
+	local linkFormatTable = { ('|H%s'):format(linkType), ... };
+	local returnLink = table.concat(linkFormatTable, ':');
 	if linkDisplayText then
-		return returnLink .. ("|h%s|h"):format(linkDisplayText);
+		return returnLink .. ('|h%s|h'):format(linkDisplayText);
 	else
-		return returnLink .. "|h";
+		return returnLink .. '|h';
 	end
 end
 
 local function GetPlayerLink(characterName, linkDisplayText, lineID, chatType, chatTarget)
 	-- Use simplified link if possible
 	if lineID or chatType or chatTarget then
-		return FormatLink('player', linkDisplayText, characterName, lineID or 0, chatType or 0, chatTarget or "");
+		return FormatLink('player', linkDisplayText, characterName, lineID or 0, chatType or 0, chatTarget or '');
 	else
 		return FormatLink('player', linkDisplayText, characterName);
 	end
@@ -2501,7 +2501,7 @@ function CH:GetAnchorParents(chat)
 	local Left = (chat == CH.LeftChatWindow and _G.LeftChatPanel)
 	local Right = (chat == CH.RightChatWindow and _G.RightChatPanel)
 	local Chat, TabPanel = Left or Right or UIParent
-	if CH.db.panelTabBackdrop and not ((CH.db.panelBackdrop == 'HIDEBOTH') or (Left and CH.db.panelBackdrop == "RIGHT") or (Right and CH.db.panelBackdrop == "LEFT")) then
+	if CH.db.panelTabBackdrop and not ((CH.db.panelBackdrop == 'HIDEBOTH') or (Left and CH.db.panelBackdrop == 'RIGHT') or (Right and CH.db.panelBackdrop == 'LEFT')) then
 		TabPanel = (Left and _G.LeftChatTab) or (Right and _G.RightChatTab)
 	end
 

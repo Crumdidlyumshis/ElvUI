@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local LSM = E.Libs.LSM
 local ElvUF = E.oUF
 
@@ -16,19 +16,19 @@ local UnitCanAttack = UnitCanAttack
 local UnitName = UnitName
 
 local INVERT_ANCHORPOINT = {
-	TOPLEFT = "BOTTOMRIGHT",
-	LEFT = "RIGHT",
-	BOTTOMLEFT = "TOPRIGHT",
-	RIGHT = "LEFT",
-	TOPRIGHT = "BOTTOMLEFT",
-	BOTTOMRIGHT = "TOPLEFT",
-	CENTER = "CENTER",
-	TOP = "BOTTOM",
-	BOTTOM = "TOP"
+	TOPLEFT = 'BOTTOMRIGHT',
+	LEFT = 'RIGHT',
+	BOTTOMLEFT = 'TOPRIGHT',
+	RIGHT = 'LEFT',
+	TOPRIGHT = 'BOTTOMLEFT',
+	BOTTOMRIGHT = 'TOPLEFT',
+	CENTER = 'CENTER',
+	TOP = 'BOTTOM',
+	BOTTOM = 'TOP'
 }
 
 function UF:Construct_Castbar(frame, moverName)
-	local castbar = CreateFrame("StatusBar", nil, frame)
+	local castbar = CreateFrame('StatusBar', nil, frame)
 	castbar:OffsetFrameLevel(30, frame.RaisedElementParent) --Make it appear above everything else
 	self.statusbars[castbar] = true
 	castbar.CustomDelayText = self.CustomCastDelayText
@@ -42,54 +42,54 @@ function UF:Construct_Castbar(frame, moverName)
 	castbar:SetClampedToScreen(true)
 	castbar:CreateBackdrop(nil, nil, nil, self.thinBorders, true)
 
-	castbar.Time = castbar:CreateFontString(nil, "OVERLAY")
-	castbar.Time:Point("RIGHT", castbar, "RIGHT", -4, 0)
+	castbar.Time = castbar:CreateFontString(nil, 'OVERLAY')
+	castbar.Time:Point('RIGHT', castbar, 'RIGHT', -4, 0)
 	castbar.Time:SetTextColor(0.84, 0.75, 0.65)
-	castbar.Time:SetJustifyH("RIGHT")
+	castbar.Time:SetJustifyH('RIGHT')
 	castbar.Time:SetWordWrap(false)
 	castbar.Time:FontTemplate()
 
-	castbar.Text = castbar:CreateFontString(nil, "OVERLAY")
-	castbar.Text:Point("LEFT", castbar, "LEFT", 4, 0)
-	castbar.Text:Point("RIGHT", castbar.Time, "LEFT", -4, 0)
+	castbar.Text = castbar:CreateFontString(nil, 'OVERLAY')
+	castbar.Text:Point('LEFT', castbar, 'LEFT', 4, 0)
+	castbar.Text:Point('RIGHT', castbar.Time, 'LEFT', -4, 0)
 	castbar.Text:SetTextColor(0.84, 0.75, 0.65)
-	castbar.Text:SetJustifyH("LEFT")
+	castbar.Text:SetJustifyH('LEFT')
 	castbar.Text:SetWordWrap(false)
 	castbar.Text:FontTemplate()
 
 	--Set to castbar.SafeZone
-	castbar.LatencyTexture = castbar:CreateTexture(nil, "OVERLAY")
+	castbar.LatencyTexture = castbar:CreateTexture(nil, 'OVERLAY')
 	castbar.LatencyTexture:SetTexture(E.media.blankTex)
 	castbar.LatencyTexture:SetVertexColor(0.69, 0.31, 0.31, 0.75)
 
-	castbar.Spark_ = castbar:CreateTexture(nil, "OVERLAY")
+	castbar.Spark_ = castbar:CreateTexture(nil, 'OVERLAY')
 	castbar.Spark_:SetTexture(E.media.blankTex)
 	castbar.Spark_:SetVertexColor(0.9, 0.9, 0.9, 0.6)
-	castbar.Spark_:SetBlendMode("ADD")
+	castbar.Spark_:SetBlendMode('ADD')
 	castbar.Spark_:Width(2)
 
-	castbar.bg = castbar:CreateTexture(nil, "BORDER")
+	castbar.bg = castbar:CreateTexture(nil, 'BORDER')
 	castbar.bg:SetAllPoints()
 	castbar.bg:SetTexture(E.media.blankTex)
 	castbar.bg:Show()
 
-	local button = CreateFrame("Frame", nil, castbar)
-	local holder = CreateFrame("Frame", nil, castbar)
+	local button = CreateFrame('Frame', nil, castbar)
+	local holder = CreateFrame('Frame', nil, castbar)
 	button:SetTemplate(nil, nil, nil, self.thinBorders, true)
 
 	castbar.Holder = holder
 	--these are placeholder so the mover can be created.. it will be changed.
-	castbar.Holder:Point("TOPLEFT", frame, "BOTTOMLEFT", 0, -(frame.BORDER - frame.SPACING))
-	castbar:Point("BOTTOMLEFT", castbar.Holder, "BOTTOMLEFT", frame.BORDER, frame.BORDER)
-	button:Point("RIGHT", castbar, "LEFT", -E.Spacing*3, 0)
+	castbar.Holder:Point('TOPLEFT', frame, 'BOTTOMLEFT', 0, -(frame.BORDER - frame.SPACING))
+	castbar:Point('BOTTOMLEFT', castbar.Holder, 'BOTTOMLEFT', frame.BORDER, frame.BORDER)
+	button:Point('RIGHT', castbar, 'LEFT', -E.Spacing*3, 0)
 
 	if moverName then
 		local name = frame:GetName()
-		local configName = string.lower(string.gsub(name, "^ElvUF_", ""))
-		E:CreateMover(castbar.Holder, name.."CastbarMover", moverName, nil, -6, nil, "ALL,SOLO", nil, "unitframe,individualUnits,"..configName..",castbar")
+		local configName = string.lower(string.gsub(name, '^ElvUF_', ''))
+		E:CreateMover(castbar.Holder, name..'CastbarMover', moverName, nil, -6, nil, 'ALL,SOLO', nil, 'unitframe,individualUnits,'..configName..',castbar')
 	end
 
-	local icon = button:CreateTexture(nil, "ARTWORK")
+	local icon = button:CreateTexture(nil, 'ARTWORK')
 	local offset = frame.BORDER --use frame.BORDER since it may be different from E.Border due to forced thin borders
 	icon:SetInside(nil, offset, offset)
 	icon.bg = button
@@ -109,10 +109,10 @@ function UF:Configure_Castbar(frame)
 
 	if db.castbar.enable then
 		local overlay = db.castbar.overlayOnFrame
-		local anchor = ((overlay == "Health") or (overlay == "Power" and frame.USE_POWERBAR) or (overlay == "InfoPanel" and frame.USE_INFO_PANEL)) and frame[overlay]
+		local anchor = ((overlay == 'Health') or (overlay == 'Power' and frame.USE_POWERBAR) or (overlay == 'InfoPanel' and frame.USE_INFO_PANEL)) and frame[overlay]
 
-		if not frame:IsElementEnabled("Castbar") then
-			frame:EnableElement("Castbar")
+		if not frame:IsElementEnabled('Castbar') then
+			frame:EnableElement('Castbar')
 		end
 
 		castbar:Width(db.castbar.width - ((frame.BORDER+frame.SPACING)*2))
@@ -123,10 +123,10 @@ function UF:Configure_Castbar(frame)
 		local color = E.db.unitframe.colors.borderColor
 		castbar.ButtonIcon.bg:SetBackdropBorderColor(color.r, color.g, color.b)
 
-		local oSC = castbar.Holder:GetScript("OnSizeChanged")
+		local oSC = castbar.Holder:GetScript('OnSizeChanged')
 		if oSC then oSC(castbar.Holder) end
 
-		castbar:SetFrameStrata(db.castbar.strataAndLevel and db.castbar.strataAndLevel.useCustomStrata and db.castbar.strataAndLevel.frameStrata or "LOW")
+		castbar:SetFrameStrata(db.castbar.strataAndLevel and db.castbar.strataAndLevel.useCustomStrata and db.castbar.strataAndLevel.frameStrata or 'LOW')
 
 		if db.castbar.strataAndLevel and db.castbar.strataAndLevel.useCustomLevel then
 			castbar:SetFrameLevel(db.castbar.strataAndLevel.frameLevel)
@@ -140,7 +140,7 @@ function UF:Configure_Castbar(frame)
 		UF:SetReverseFill(castbar, db.castbar.reverse)
 
 		--Latency
-		if frame.unitframeType == "player" and db.castbar.latency then
+		if frame.unitframeType == 'player' and db.castbar.latency then
 			castbar.SafeZone = castbar.LatencyTexture
 			castbar.LatencyTexture:Show()
 		else
@@ -151,14 +151,14 @@ function UF:Configure_Castbar(frame)
 		--Font Options
 		local customFont = db.castbar.customTextFont
 		if customFont.enable then
-			castbar.Text:FontTemplate(LSM:Fetch("font", customFont.font), customFont.fontSize, customFont.fontStyle)
+			castbar.Text:FontTemplate(LSM:Fetch('font', customFont.font), customFont.fontSize, customFont.fontStyle)
 		else
 			UF:Update_FontString(castbar.Text)
 		end
 
 		customFont = db.castbar.customTimeFont
 		if customFont.enable then
-			castbar.Time:FontTemplate(LSM:Fetch("font", customFont.font), customFont.fontSize, customFont.fontStyle)
+			castbar.Time:FontTemplate(LSM:Fetch('font', customFont.font), customFont.fontSize, customFont.fontStyle)
 		else
 			UF:Update_FontString(castbar.Time)
 		end
@@ -167,8 +167,8 @@ function UF:Configure_Castbar(frame)
 		castbar.Text:SetTextColor(textColor.r, textColor.g, textColor.b)
 		castbar.Time:SetTextColor(textColor.r, textColor.g, textColor.b)
 
-		castbar.Text:Point("LEFT", castbar, "LEFT", db.castbar.xOffsetText, db.castbar.yOffsetText)
-		castbar.Time:Point("RIGHT", castbar, "RIGHT", db.castbar.xOffsetTime, db.castbar.yOffsetTime)
+		castbar.Text:Point('LEFT', castbar, 'LEFT', db.castbar.xOffsetText, db.castbar.yOffsetText)
+		castbar.Time:Point('RIGHT', castbar, 'RIGHT', db.castbar.xOffsetTime, db.castbar.yOffsetTime)
 
 		castbar.Text:SetAlpha(db.castbar.hideName and 0 or 1)
 		castbar.Time:SetAlpha(db.castbar.hideTime and 0 or 1)
@@ -181,7 +181,7 @@ function UF:Configure_Castbar(frame)
 			if not db.castbar.iconAttached then
 				castbar.Icon.bg:Size(db.castbar.iconSize)
 			else
-				if anchor and overlay == "InfoPanel" then
+				if anchor and overlay == 'InfoPanel' then
 					castbar.Icon.bg:Size(db.infoPanel.height - frame.SPACING*2)
 				elseif anchor then
 					castbar.Icon.bg:Size(anchor:GetHeight() + frame.BORDER*2)
@@ -215,12 +215,12 @@ function UF:Configure_Castbar(frame)
 				castbar:SetInside(anchor, 0, 0)
 			else
 				local iconWidth = db.castbar.icon and (castbar.Icon.bg:GetWidth() - frame.BORDER) or 0
-				if frame.ORIENTATION == "RIGHT" then
-					castbar:Point("TOPLEFT", anchor, "TOPLEFT")
-					castbar:Point("BOTTOMRIGHT", anchor, "BOTTOMRIGHT", -iconWidth - frame.SPACING*3, 0)
+				if frame.ORIENTATION == 'RIGHT' then
+					castbar:Point('TOPLEFT', anchor, 'TOPLEFT')
+					castbar:Point('BOTTOMRIGHT', anchor, 'BOTTOMRIGHT', -iconWidth - frame.SPACING*3, 0)
 				else
-					castbar:Point("TOPLEFT", anchor, "TOPLEFT", iconWidth + frame.SPACING*3, 0)
-					castbar:Point("BOTTOMRIGHT", anchor, "BOTTOMRIGHT")
+					castbar:Point('TOPLEFT', anchor, 'TOPLEFT', iconWidth + frame.SPACING*3, 0)
+					castbar:Point('BOTTOMRIGHT', anchor, 'BOTTOMRIGHT')
 				end
 			end
 
@@ -228,7 +228,7 @@ function UF:Configure_Castbar(frame)
 				E:DisableMover(castbar.Holder.mover:GetName())
 			end
 		else
-			local isMoved = E:HasMoverBeenMoved(frame:GetName().."CastbarMover") or not castbar.Holder.mover
+			local isMoved = E:HasMoverBeenMoved(frame:GetName()..'CastbarMover') or not castbar.Holder.mover
 			if not isMoved then
 				castbar.Holder.mover:ClearAllPoints()
 			end
@@ -240,15 +240,15 @@ function UF:Configure_Castbar(frame)
 			end
 
 			castbar:ClearAllPoints()
-			if frame.ORIENTATION ~= "RIGHT" then
-				castbar:Point("BOTTOMRIGHT", castbar.Holder, "BOTTOMRIGHT", -(frame.BORDER+frame.SPACING), frame.BORDER+frame.SPACING)
+			if frame.ORIENTATION ~= 'RIGHT' then
+				castbar:Point('BOTTOMRIGHT', castbar.Holder, 'BOTTOMRIGHT', -(frame.BORDER+frame.SPACING), frame.BORDER+frame.SPACING)
 				if not isMoved then
-					castbar.Holder.mover:Point("TOPRIGHT", frame, "BOTTOMRIGHT", 0, -(frame.BORDER - frame.SPACING))
+					castbar.Holder.mover:Point('TOPRIGHT', frame, 'BOTTOMRIGHT', 0, -(frame.BORDER - frame.SPACING))
 				end
 			else
-				castbar:Point("BOTTOMLEFT", castbar.Holder, "BOTTOMLEFT", frame.BORDER+frame.SPACING, frame.BORDER+frame.SPACING)
+				castbar:Point('BOTTOMLEFT', castbar.Holder, 'BOTTOMLEFT', frame.BORDER+frame.SPACING, frame.BORDER+frame.SPACING)
 				if not isMoved then
-					castbar.Holder.mover:Point("TOPLEFT", frame, "BOTTOMLEFT", 0, -(frame.BORDER - frame.SPACING))
+					castbar.Holder.mover:Point('TOPLEFT', frame, 'BOTTOMLEFT', 0, -(frame.BORDER - frame.SPACING))
 				end
 			end
 
@@ -258,16 +258,16 @@ function UF:Configure_Castbar(frame)
 		end
 
 		if not db.castbar.iconAttached and db.castbar.icon then
-			local attachPoint = db.castbar.iconAttachedTo == "Frame" and frame or frame.Castbar
+			local attachPoint = db.castbar.iconAttachedTo == 'Frame' and frame or frame.Castbar
 			local anchorPoint = db.castbar.iconPosition
 			castbar.Icon.bg:ClearAllPoints()
 			castbar.Icon.bg:Point(INVERT_ANCHORPOINT[anchorPoint], attachPoint, anchorPoint, db.castbar.iconXOffset, db.castbar.iconYOffset)
 		elseif db.castbar.icon then
 			castbar.Icon.bg:ClearAllPoints()
-			if frame.ORIENTATION == "RIGHT" then
-				castbar.Icon.bg:Point("LEFT", castbar, "RIGHT", frame.SPACING*3, 0)
+			if frame.ORIENTATION == 'RIGHT' then
+				castbar.Icon.bg:Point('LEFT', castbar, 'RIGHT', frame.SPACING*3, 0)
 			else
-				castbar.Icon.bg:Point("RIGHT", castbar, "LEFT", -frame.SPACING*3, 0)
+				castbar.Icon.bg:Point('RIGHT', castbar, 'LEFT', -frame.SPACING*3, 0)
 			end
 		end
 
@@ -295,8 +295,8 @@ function UF:Configure_Castbar(frame)
 			UF:ToggleTransparentStatusBar(UF.db.colors.transparentCastbar, castbar, castbar.bg, true, UF.db.colors.invertCastbar, db.castbar.reverse)
 		end
 	else
-		if not db.castbar.enable and frame:IsElementEnabled("Castbar") then
-			frame:DisableElement("Castbar")
+		if not db.castbar.enable and frame:IsElementEnabled('Castbar') then
+			frame:DisableElement('Castbar')
 
 			if castbar.Holder.mover then
 				E:DisableMover(castbar.Holder.mover:GetName())
@@ -311,24 +311,24 @@ function UF:CustomCastDelayText(duration)
 	db = db.castbar.format
 
 	if self.channeling then
-		if db == "CURRENT" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%.1f|r", abs(duration - self.max), self.delay)
-		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%.1f|r", abs(duration - self.max), self.max, self.delay)
-		elseif db == "REMAINING" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%.1f|r", duration, self.delay)
-		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%.1f|r", duration, self.max, self.delay)
+		if db == 'CURRENT' then
+			self.Time:SetFormattedText('%.1f |cffaf5050%.1f|r', abs(duration - self.max), self.delay)
+		elseif db == 'CURRENTMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%.1f|r', abs(duration - self.max), self.max, self.delay)
+		elseif db == 'REMAINING' then
+			self.Time:SetFormattedText('%.1f |cffaf5050%.1f|r', duration, self.delay)
+		elseif db == 'REMAININGMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%.1f|r', duration, self.max, self.delay)
 		end
 	else
-		if db == "CURRENT" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%s %.1f|r", duration, "+", self.delay)
-		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%s %.1f|r", duration, self.max, "+", self.delay)
-		elseif db == "REMAINING" then
-			self.Time:SetFormattedText("%.1f |cffaf5050%s %.1f|r", abs(duration - self.max), "+", self.delay)
-		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f |cffaf5050%s %.1f|r", abs(duration - self.max), self.max, "+", self.delay)
+		if db == 'CURRENT' then
+			self.Time:SetFormattedText('%.1f |cffaf5050%s %.1f|r', duration, '+', self.delay)
+		elseif db == 'CURRENTMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%s %.1f|r', duration, self.max, '+', self.delay)
+		elseif db == 'REMAINING' then
+			self.Time:SetFormattedText('%.1f |cffaf5050%s %.1f|r', abs(duration - self.max), '+', self.delay)
+		elseif db == 'REMAININGMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f |cffaf5050%s %.1f|r', abs(duration - self.max), self.max, '+', self.delay)
 		end
 	end
 end
@@ -339,24 +339,24 @@ function UF:CustomTimeText(duration)
 	db = db.castbar.format
 
 	if self.channeling then
-		if db == "CURRENT" then
-			self.Time:SetFormattedText("%.1f", abs(duration - self.max))
-		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f", abs(duration - self.max), self.max)
-		elseif db == "REMAINING" then
-			self.Time:SetFormattedText("%.1f", duration)
-		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f", duration, self.max)
+		if db == 'CURRENT' then
+			self.Time:SetFormattedText('%.1f', abs(duration - self.max))
+		elseif db == 'CURRENTMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f', abs(duration - self.max), self.max)
+		elseif db == 'REMAINING' then
+			self.Time:SetFormattedText('%.1f', duration)
+		elseif db == 'REMAININGMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f', duration, self.max)
 		end
 	else
-		if db == "CURRENT" then
-			self.Time:SetFormattedText("%.1f", duration)
-		elseif db == "CURRENTMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f", duration, self.max)
-		elseif db == "REMAINING" then
-			self.Time:SetFormattedText("%.1f", abs(duration - self.max))
-		elseif db == "REMAININGMAX" then
-			self.Time:SetFormattedText("%.1f / %.1f", abs(duration - self.max), self.max)
+		if db == 'CURRENT' then
+			self.Time:SetFormattedText('%.1f', duration)
+		elseif db == 'CURRENTMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f', duration, self.max)
+		elseif db == 'REMAINING' then
+			self.Time:SetFormattedText('%.1f', abs(duration - self.max))
+		elseif db == 'REMAININGMAX' then
+			self.Time:SetFormattedText('%.1f / %.1f', abs(duration - self.max), self.max)
 		end
 	end
 end
@@ -377,7 +377,7 @@ function UF:SetCastTicks(frame, numTicks)
 	for i = 1, numTicks - 1 do
 		local tick = frame.TickLines[i]
 		if not tick then
-			tick = frame:CreateTexture(nil, "OVERLAY")
+			tick = frame:CreateTexture(nil, 'OVERLAY')
 			tick:SetTexture(E.media.blankTex)
 			tick:Width(frame.tickWidth)
 			frame.TickLines[i] = tick
@@ -385,9 +385,9 @@ function UF:SetCastTicks(frame, numTicks)
 
 		tick:SetVertexColor(frame.tickColor.r, frame.tickColor.g, frame.tickColor.b, frame.tickColor.a)
 		tick:ClearAllPoints()
-		tick:Point("TOP")
-		tick:Point("BOTTOM")
-		tick:Point("RIGHT", frame, "LEFT", offset * i, 0)
+		tick:Point('TOP')
+		tick:Point('BOTTOM')
+		tick:Point('RIGHT', frame, 'LEFT', offset * i, 0)
 		tick:Show()
 	end
 end
@@ -397,7 +397,7 @@ function UF:GetInterruptColor(db, unit)
 	local customColor = db and db.castbar and db.castbar.customColor
 	local custom, r, g, b = customColor and customColor.enable and customColor, colors.castColor[1], colors.castColor[2], colors.castColor[3]
 
-	if self.notInterruptible and (UnitIsPlayer(unit) or (unit ~= "player" and UnitCanAttack("player", unit))) then
+	if self.notInterruptible and (UnitIsPlayer(unit) or (unit ~= 'player' and UnitCanAttack('player', unit))) then
 		if custom and custom.colorNoInterrupt then
 			return custom.colorNoInterrupt.r, custom.colorNoInterrupt.g, custom.colorNoInterrupt.b
 		else
@@ -408,7 +408,7 @@ function UF:GetInterruptColor(db, unit)
 		local t = Class and colors.class[Class]
 		if t then return t[1], t[2], t[3] end
 	elseif (custom and custom.useReactionColor) or (not custom and UF.db.colors.castReactionColor) then
-		local Reaction = UnitReaction(unit, "player")
+		local Reaction = UnitReaction(unit, 'player')
 		local t = Reaction and colors.reaction[Reaction]
 		if t then return t[1], t[2], t[3] end
 	elseif custom then
@@ -433,24 +433,24 @@ function UF:PostCastStart(unit)
 	local db = parent.db
 	if not db or not db.castbar then return end
 
-	if unit == "vehicle" then unit = "player" end
+	if unit == 'vehicle' then unit = 'player' end
 
 	local spellName = self.spellName
 	local length = db.castbar.nameLength
 	local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
-	local target = db.castbar.displayTarget and ((parent.unitframeType == "player" and self.curTarget) or (parent.unitframeType ~= "player" and UnitName(unit.."target")))
-	if target and target ~= "" and (parent.unitframeType == "player" or target ~= UnitName(unit)) then
+	local target = db.castbar.displayTarget and ((parent.unitframeType == 'player' and self.curTarget) or (parent.unitframeType ~= 'player' and UnitName(unit..'target')))
+	if target and target ~= '' and (parent.unitframeType == 'player' or target ~= UnitName(unit)) then
 		-- a name only works as a unit for group members on 3.3.5a
-		local targetUnit = (parent.unitframeType ~= "player" and unit.."target") or (target == UnitName("target") and "target") or target
+		local targetUnit = (parent.unitframeType ~= 'player' and unit..'target') or (target == UnitName('target') and 'target') or target
 		local color = db.castbar.displayTargetClass and UF:GetCasterColor(targetUnit)
-		self.Text:SetFormattedText("%s: |c%s%s|r", name, color or "FFdddddd", target)
+		self.Text:SetFormattedText('%s: |c%s%s|r', name, color or 'FFdddddd', target)
 	elseif name ~= spellName then
 		self.Text:SetText(name)
 	end
 
 	self.unit = unit
 
-	if self.channeling and db.castbar.ticks and unit == "player" then
+	if self.channeling and db.castbar.ticks and unit == 'player' then
 		local unitframe = E.global.unitframe
 		local baseTicks = unitframe.ChannelTicks[self.spellName]
 
@@ -465,9 +465,9 @@ function UF:PostCastStart(unit)
 	if self.SafeZone then
 		if db.castbar.reverse then
 			self.SafeZone:ClearAllPoints()
-			self.SafeZone:Point("TOP")
-			self.SafeZone:Point("BOTTOM")
-			self.SafeZone:Point(self.casting and "LEFT" or "RIGHT")
+			self.SafeZone:Point('TOP')
+			self.SafeZone:Point('BOTTOM')
+			self.SafeZone:Point(self.casting and 'LEFT' or 'RIGHT')
 		end
 
 		self.SafeZone:Show()
@@ -477,7 +477,7 @@ function UF:PostCastStart(unit)
 end
 
 function UF:PostCastStop(unit)
-	if self.hadTicks and unit == "player" then
+	if self.hadTicks and unit == 'player' then
 		UF:HideTicks(self)
 		self.hadTicks = false
 	end
@@ -495,7 +495,7 @@ function UF:PostCastFail()
 end
 
 function UF:PostCastInterruptible(unit)
-	if unit == "vehicle" or unit == "player" then return end
+	if unit == 'vehicle' or unit == 'player' then return end
 
 	local db = self:GetParent().db
 	if not db or not db.castbar then return end

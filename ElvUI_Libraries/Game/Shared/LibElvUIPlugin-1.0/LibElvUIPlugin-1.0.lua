@@ -94,7 +94,7 @@ local function checkElvUI()
 			E, L = unpack(ElvUI)
 		end
 
-		assert(E, "ElvUI not found.")
+		assert(E, 'ElvUI not found.')
 	end
 end
 
@@ -104,8 +104,8 @@ function lib:RegisterPlugin(name, callback, isLib, version)
 	local plugin = {
 		name = name,
 		callback = callback,
-		title = GetAddOnMetadata(name, "Title"),
-		author = GetAddOnMetadata(name, "Author")
+		title = GetAddOnMetadata(name, 'Title'),
+		author = GetAddOnMetadata(name, 'Author')
 	}
 
 	if plugin.title then plugin.title = strtrim(plugin.title) end
@@ -115,20 +115,20 @@ function lib:RegisterPlugin(name, callback, isLib, version)
 		plugin.isLib = true
 		plugin.version = version or 1
 	else
-		plugin.version = (name == MAJOR and MINOR) or version or GetAddOnMetadata(name, "Version") or UNKNOWN
+		plugin.version = (name == MAJOR and MINOR) or version or GetAddOnMetadata(name, 'Version') or UNKNOWN
 	end
 
 	lib.plugins[name] = plugin
 
 	if not lib.registeredPrefix then
-		lib.VCFrame:RegisterEvent("CHAT_MSG_ADDON")
+		lib.VCFrame:RegisterEvent('CHAT_MSG_ADDON')
 		lib.VCFrame:RegisterEvent("RAID_ROSTER_UPDATE")
 		lib.VCFrame:RegisterEvent("PARTY_MEMBERS_CHANGED")
-		lib.VCFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+		lib.VCFrame:RegisterEvent('PLAYER_ENTERING_WORLD')
 		lib.registeredPrefix = true
 	end
 
-	local loaded = IsAddOnLoaded("ElvUI_Options")
+	local loaded = IsAddOnLoaded('ElvUI_Options')
 	if not loaded then
 		lib.CFFrame:RegisterEvent("ADDON_LOADED")
 	elseif loaded then
@@ -177,10 +177,10 @@ function lib:OptionsLoaded(_, addon)
 end
 
 function lib:GenerateVersionCheckMessage()
-	local list = ""
+	local list = ''
 	for _, plugin in pairs(lib.plugins) do
 		if plugin.name ~= MAJOR then
-			list = list .. plugin.name .. "=" .. plugin.version .. ";"
+			list = list .. plugin.name .. '=' .. plugin.version .. ';'
 		end
 	end
 	return list
@@ -193,18 +193,18 @@ function lib:GetPluginOptions()
 end
 
 do	-- this will handle `8.1.5.0015` into `8.150015` etc
-	local verStrip = function(a, b) return a..gsub(b,"%.", "") end
+	local verStrip = function(a, b) return a..gsub(b,'%.', '') end
 	function lib:StripVersion(version)
-		local ver = gsub(version, "(%d-%.)([%d%.]+)", verStrip)
+		local ver = gsub(version, '(%d-%.)([%d%.]+)', verStrip)
 		return tonumber(ver)
 	end
 end
 
 function lib:VersionCheck(event, prefix, msg, _, sender)
-	if event == "CHAT_MSG_ADDON" then
+	if event == 'CHAT_MSG_ADDON' then
 		if prefix == lib.prefix and not E.pluginRecievedOutOfDateMessage then
-			if (sender and sender ~= E.myname) and (msg and not strmatch(msg, "^%s-$")) then -- 3.3.5a sends no realm for players of your own
-				for name, version in gmatch(msg, "([^=]+)=([%d%p]+);") do
+			if (sender and sender ~= E.myname) and (msg and not strmatch(msg, '^%s-$')) then -- 3.3.5a sends no realm for players of your own
+				for name, version in gmatch(msg, '([^=]+)=([%d%p]+);') do
 					local plugin = (version and name) and lib.plugins[name]
 					if plugin and plugin.version then
 						local pver, ver = lib:StripVersion(plugin.version), lib:StripVersion(version)
@@ -226,21 +226,21 @@ function lib:VersionCheck(event, prefix, msg, _, sender)
 			end
 			lib.groupSize = num
 		end
-	elseif event == "PLAYER_ENTERING_WORLD" then
+	elseif event == 'PLAYER_ENTERING_WORLD' then
 		lib:DelayedSendVersionCheck()
 	end
 end
 
 function lib:GeneratePluginList()
-	local list = ""
+	local list = ''
 	for _, plugin in pairs(lib.plugins) do
 		if plugin.name ~= MAJOR then
 			local color = (plugin.old and E:RGBToHex(1, 0, 0)) or E:RGBToHex(0, 1, 0)
 			list = list .. (plugin.title or plugin.name)
-			if plugin.author then list = list .. " " .. INFO_BY .. " " .. plugin.author end
-			list = list .. color .. (plugin.isLib and " " .. LIBRARY or " - " .. INFO_VERSION .. " " .. plugin.version)
-			if plugin.old then list = list .. " (" .. INFO_NEW .. plugin.newversion .. ")" end
-			list = list .. "|r\n"
+			if plugin.author then list = list .. ' ' .. INFO_BY .. ' ' .. plugin.author end
+			list = list .. color .. (plugin.isLib and ' ' .. LIBRARY or ' - ' .. INFO_VERSION .. ' ' .. plugin.version)
+			if plugin.old then list = list .. ' (' .. INFO_NEW .. plugin.newversion .. ')' end
+			list = list .. '|r\n'
 		end
 	end
 	return list
@@ -251,7 +251,7 @@ function lib:ClearSendMessageWait()
 end
 
 function lib:SendPluginVersionCheck(message)
-	if (not message) or strmatch(message, "^%s-$") then
+	if (not message) or strmatch(message, '^%s-$') then
 		lib.ClearSendMessageWait()
 		return
 	end
@@ -263,7 +263,7 @@ function lib:SendPluginVersionCheck(message)
 	elseif GetNumPartyMembers() > 0 then
 		ChatType = "PARTY"
 	elseif IsInGuild() then
-		ChatType = "GUILD"
+		ChatType = 'GUILD'
 	end
 
 	if not ChatType then
@@ -275,9 +275,9 @@ function lib:SendPluginVersionCheck(message)
 	if msgLength > maxChar then
 		local splitMessage
 		for _ = 1, ceil(msgLength / maxChar) do
-			splitMessage = strmatch(strsub(message, 1, maxChar), ".+;")
+			splitMessage = strmatch(strsub(message, 1, maxChar), '.+;')
 			if splitMessage then -- incase the string is over 250 but doesn't contain `;`
-				message = gsub(message, "^" .. E:EscapeString(splitMessage), "")
+				message = gsub(message, '^' .. E:EscapeString(splitMessage), '')
 				E:Delay(delay, SendAddonMessage, lib.prefix, splitMessage, ChatType)
 				delay = delay + 1
 			end
@@ -303,21 +303,21 @@ end
 function lib:HookInitialize(tbl, func)
 	if not (tbl and func) then return end
 
-	if type(func) == "string" then
+	if type(func) == 'string' then
 		func = tbl[func]
 	end
 
 	if not self.inits then
 		self.inits = {}
 		checkElvUI()
-		hooksecurefunc(E, "Initialize", self.Initialized)
+		hooksecurefunc(E, 'Initialize', self.Initialized)
 	end
 
 	tinsert(lib.inits, { tbl, func })
 end
 
-lib.VCFrame = CreateFrame("Frame")
-lib.VCFrame:SetScript("OnEvent", lib.VersionCheck)
+lib.VCFrame = CreateFrame('Frame')
+lib.VCFrame:SetScript('OnEvent', lib.VersionCheck)
 
-lib.CFFrame = CreateFrame("Frame")
-lib.CFFrame:SetScript("OnEvent", lib.OptionsLoaded)
+lib.CFFrame = CreateFrame('Frame')
+lib.CFFrame:SetScript('OnEvent', lib.OptionsLoaded)

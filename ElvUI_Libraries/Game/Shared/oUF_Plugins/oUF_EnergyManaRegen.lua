@@ -1,6 +1,6 @@
 local _, ns = ...
 local oUF = oUF or ns.oUF
-assert(oUF, "oUF_EnergyManaRegen was unable to locate oUF install")
+assert(oUF, 'oUF_EnergyManaRegen was unable to locate oUF install')
 
 local GetSpellInfo = GetSpellInfo
 local GetTime = GetTime
@@ -13,7 +13,7 @@ local Mp5Delay = 5
 local function onUpdate(element, elapsed)
 	element.timeLeft = element.timeLeft - elapsed
 
-	if element.timeLeft <= 0 or UnitPowerType("player") ~= MANA then
+	if element.timeLeft <= 0 or UnitPowerType('player') ~= MANA then
 		element:Hide()
 	else
 		element:SetValue(element.timeLeft)
@@ -21,10 +21,10 @@ local function onUpdate(element, elapsed)
 end
 
 local function OnUnitSpellcastSucceeded(self, _, unit, spell, rank)
-	if unit ~= "player" or not spell then return end
+	if unit ~= 'player' or not spell then return end
 
 	local _, _, _, cost, _, powerType = GetSpellInfo(spell, rank)
-	if not cost or cost <= 0 or powerType ~= MANA or UnitPowerType("player") ~= MANA then return end
+	if not cost or cost <= 0 or powerType ~= MANA or UnitPowerType('player') ~= MANA then return end
 
 	-- Spending mana starts the five second rule
 	local element = self.EnergyManaRegen
@@ -43,13 +43,13 @@ end
 
 local function Enable(self, unit)
 	local element = self.EnergyManaRegen
-	if element and unit == "player" then
+	if element and unit == 'player' then
 		element.__owner = self
 		element.timeLeft = nil
-		element:SetScript("OnUpdate", onUpdate)
+		element:SetScript('OnUpdate', onUpdate)
 		element:Hide()
 
-		self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED", OnUnitSpellcastSucceeded)
+		self:RegisterEvent('UNIT_SPELLCAST_SUCCEEDED', OnUnitSpellcastSucceeded)
 
 		return true
 	end
@@ -58,10 +58,10 @@ end
 local function Disable(self)
 	local element = self.EnergyManaRegen
 	if element then
-		self:UnregisterEvent("UNIT_SPELLCAST_SUCCEEDED", OnUnitSpellcastSucceeded)
+		self:UnregisterEvent('UNIT_SPELLCAST_SUCCEEDED', OnUnitSpellcastSucceeded)
 
 		element:Hide()
 	end
 end
 
-oUF:AddElement("EnergyManaRegen", Update, Enable, Disable)
+oUF:AddElement('EnergyManaRegen', Update, Enable, Disable)

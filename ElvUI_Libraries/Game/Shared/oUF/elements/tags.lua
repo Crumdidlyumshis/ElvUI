@@ -952,7 +952,7 @@ local function Untag(self, fs)
 end
 
 local function StripTag(tag) -- remove prefix, custom args, and suffix
-	return tag:gsub("%[[^%[%]]*>", "["):gsub("<[^%[%]]*%]", "]") -- ElvUI uses old tag format
+	return tag:gsub('%[[^%[%]]*>', "["):gsub('<[^%[%]]*%]', "]") -- ElvUI uses old tag format
 end
 
 oUF.Tags = {

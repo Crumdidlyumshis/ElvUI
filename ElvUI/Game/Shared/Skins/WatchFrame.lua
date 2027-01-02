@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 --Lua functions
 local _G = _G
@@ -12,31 +12,31 @@ local GetQuestIndexForWatch = GetQuestIndexForWatch
 local GetQuestLogTitle = GetQuestLogTitle
 local hooksecurefunc = hooksecurefunc
 
-S:AddCallback("Skin_WatchFrame", function()
+S:AddCallback('Skin_WatchFrame', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.watchframe then return end
 
 	-- WatchFrame Expand/Collapse Button
 	WatchFrameCollapseExpandButton:StripTextures()
 	WatchFrameCollapseExpandButton:Size(18)
-	WatchFrameCollapseExpandButton.tex = WatchFrameCollapseExpandButton:CreateTexture(nil, "OVERLAY")
+	WatchFrameCollapseExpandButton.tex = WatchFrameCollapseExpandButton:CreateTexture(nil, 'OVERLAY')
 	WatchFrameCollapseExpandButton.tex:SetTexture(E.Media.Textures.MinusButton)
 	WatchFrameCollapseExpandButton.tex:SetInside()
-	WatchFrameCollapseExpandButton:SetHighlightTexture([[Interface\Buttons\UI-PlusButton-Hilight]], "ADD")
-	WatchFrameCollapseExpandButton:SetFrameStrata("MEDIUM")
-	WatchFrameCollapseExpandButton:Point("TOPRIGHT", 0, -2)
+	WatchFrameCollapseExpandButton:SetHighlightTexture([[Interface\Buttons\UI-PlusButton-Hilight]], 'ADD')
+	WatchFrameCollapseExpandButton:SetFrameStrata('MEDIUM')
+	WatchFrameCollapseExpandButton:Point('TOPRIGHT', 0, -2)
 
-	hooksecurefunc("WatchFrame_Expand", function()
+	hooksecurefunc('WatchFrame_Expand', function()
 		WatchFrameCollapseExpandButton.tex:SetTexture(E.Media.Textures.MinusButton)
 		WatchFrame:Width(WATCHFRAME_EXPANDEDWIDTH)
 	end)
 
-	hooksecurefunc("WatchFrame_Collapse", function()
+	hooksecurefunc('WatchFrame_Collapse', function()
 		WatchFrameCollapseExpandButton.tex:SetTexture(E.Media.Textures.PlusButton)
 		WatchFrame:Width(WATCHFRAME_EXPANDEDWIDTH)
 	end)
 
 	-- WatchFrame Text
-	hooksecurefunc("WatchFrame_Update", function()
+	hooksecurefunc('WatchFrame_Update', function()
 		local questIndex, title, level, color
 
 		for i = 1, GetNumQuestWatches() do
@@ -60,12 +60,12 @@ S:AddCallback("Skin_WatchFrame", function()
 
 		-- WatchFrame Items
 		for i = 1, WATCHFRAME_NUM_ITEMS do
-			local button = _G["WatchFrameItem"..i]
+			local button = _G['WatchFrameItem'..i]
 
 			if button and not button.isSkinned then
-				local icon = _G["WatchFrameItem"..i.."IconTexture"]
-				local normal = _G["WatchFrameItem"..i.."NormalTexture"]
-				local cooldown = _G["WatchFrameItem"..i.."Cooldown"]
+				local icon = _G['WatchFrameItem'..i..'IconTexture']
+				local normal = _G['WatchFrameItem'..i..'NormalTexture']
+				local cooldown = _G['WatchFrameItem'..i..'Cooldown']
 
 				button:CreateBackdrop()
 				button.backdrop:SetAllPoints()
@@ -85,7 +85,7 @@ S:AddCallback("Skin_WatchFrame", function()
 	end)
 
 	-- WatchFrame Highlight
-	hooksecurefunc("WatchFrameLinkButtonTemplate_Highlight", function(self, onEnter)
+	hooksecurefunc('WatchFrameLinkButtonTemplate_Highlight', function(self, onEnter)
 		local line
 
 		for index = self.startLine, self.lastLine do
@@ -116,40 +116,40 @@ S:AddCallback("Skin_WatchFrame", function()
 		self.bg:SetBackdropBorderColor(unpack(E.media.bordercolor))
 	end
 
-	hooksecurefunc("QuestPOI_DisplayButton", function(parentName, buttonType, buttonIndex)
-		local poiButton = _G[format("poi%s%s_%d", parentName, buttonType, buttonIndex)]
+	hooksecurefunc('QuestPOI_DisplayButton', function(parentName, buttonType, buttonIndex)
+		local poiButton = _G[format('poi%s%s_%d', parentName, buttonType, buttonIndex)]
 
-		if poiButton and parentName == "WatchFrameLines" then
+		if poiButton and parentName == 'WatchFrameLines' then
 			if not poiButton.isSkinned then
-				poiButton.normalTexture:SetTexture("")
-				poiButton.pushedTexture:SetTexture("")
-				poiButton.highlightTexture:SetTexture("")
-				poiButton.selectionGlow:SetTexture("")
+				poiButton.normalTexture:SetTexture('')
+				poiButton.pushedTexture:SetTexture('')
+				poiButton.highlightTexture:SetTexture('')
+				poiButton.selectionGlow:SetTexture('')
 
 				poiButton:SetScale(1)
 				poiButton:SetHitRectInsets(6, 6, 6, 6)
 
-				poiButton.bg = CreateFrame("Frame", nil, poiButton)
-				poiButton.bg:SetTemplate("Default", true)
-				poiButton.bg:Point("TOPLEFT", 6, -6)
-				poiButton.bg:Point("BOTTOMRIGHT", -6, 6)
+				poiButton.bg = CreateFrame('Frame', nil, poiButton)
+				poiButton.bg:SetTemplate('Default', true)
+				poiButton.bg:Point('TOPLEFT', 6, -6)
+				poiButton.bg:Point('BOTTOMRIGHT', -6, 6)
 				poiButton.bg:OffsetFrameLevel(-1)
 
-				poiButton:HookScript("OnEnter", poi_OnEnter)
-				poiButton:HookScript("OnLeave", poi_OnLeave)
+				poiButton:HookScript('OnEnter', poi_OnEnter)
+				poiButton:HookScript('OnLeave', poi_OnLeave)
 
 				poiButton.isSkinned = true
 			end
 		end
 	end)
 
-	hooksecurefunc("QuestPOI_SelectButton", function(poiButton)
+	hooksecurefunc('QuestPOI_SelectButton', function(poiButton)
 		if poiButton and poiButton.bg then
 			poiButton.bg:SetBackdropColor(unpack(E.media.rgbvaluecolor))
 		end
 	end)
 
-	hooksecurefunc("QuestPOI_DeselectButton", function(poiButton)
+	hooksecurefunc('QuestPOI_DeselectButton', function(poiButton)
 		if poiButton and poiButton.bg then
 			poiButton.bg:SetBackdropColor(unpack(E.media.backdropcolor))
 		end

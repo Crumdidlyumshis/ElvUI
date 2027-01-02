@@ -20,7 +20,7 @@ local function SaveCombatLogArgs(...)
     end
 end
 
-local f = CreateFrame("Frame")
+local f = CreateFrame('Frame')
 f:RegisterEvent('COMBAT_LOG_EVENT_UNFILTERED')
 f:SetScript('OnEvent', function(_, _, ...)
     SaveCombatLogArgs(...)

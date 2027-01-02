@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local DB = E:GetModule("DataBars")
-local UF = E:GetModule("UnitFrames")
+local DB = E:GetModule('DataBars')
+local UF = E:GetModule('UnitFrames')
 local LSM = E.Libs.LSM
 
 local unpack, select = unpack, select
@@ -26,27 +26,27 @@ function DB:OnLeave()
 end
 
 function DB:CreateBar(name, key, updateFunc, onEnter, onClick, points)
-	local holder = CreateFrame("Frame", name.."Holder", E.UIParent)
-	holder:SetTemplate(DB.db.transparent and "Transparent")
-	holder:SetScript("OnEnter", onEnter)
-	holder:SetScript("OnLeave", DB.OnLeave)
-	holder:SetScript("OnMouseDown", onClick)
+	local holder = CreateFrame('Frame', name..'Holder', E.UIParent)
+	holder:SetTemplate(DB.db.transparent and 'Transparent')
+	holder:SetScript('OnEnter', onEnter)
+	holder:SetScript('OnLeave', DB.OnLeave)
+	holder:SetScript('OnMouseDown', onClick)
 
 	if points then
 		holder:ClearAllPoints()
 		holder:Point(unpack(points))
 	end
 
-	local bar = CreateFrame("StatusBar", name, holder)
+	local bar = CreateFrame('StatusBar', name, holder)
 	bar:SetStatusBarTexture(E.media.normTex)
 	bar:EnableMouse(false)
 	bar:SetInside()
 	bar:Hide()
 
 	bar.barTexture = bar:GetStatusBarTexture()
-	bar.text = bar:CreateFontString(nil, "OVERLAY", nil, 7)
+	bar.text = bar:CreateFontString(nil, 'OVERLAY', nil, 7)
 	bar.text:FontTemplate()
-	bar.text:Point("CENTER")
+	bar.text:Point('CENTER')
 
 	bar.holder = holder
 	bar.Update = updateFunc
@@ -63,7 +63,7 @@ function DB:CreateBarBubbles(bar)
 	bar.bubbles = {}
 
 	for i = 1, 19 do
-		bar.bubbles[i] = bar:CreateTexture(nil, "OVERLAY", nil, 0)
+		bar.bubbles[i] = bar:CreateTexture(nil, 'OVERLAY', nil, 0)
 		bar.bubbles[i]:SetTexture(0, 0, 0)
 	end
 end
@@ -72,7 +72,7 @@ function DB:UpdateBarBubbles(bar)
 	if not bar.bubbles then return end
 
 	local width, height = bar.db.width, bar.db.height
-	local vertical = bar:GetOrientation() ~= "HORIZONTAL"
+	local vertical = bar:GetOrientation() ~= 'HORIZONTAL'
 	local bubbleWidth, bubbleHeight = vertical and (width - 2) or 1, vertical and 1 or (height - 2)
 	local offset = (vertical and height or width) * 0.05
 
@@ -82,24 +82,24 @@ function DB:UpdateBarBubbles(bar)
 		bubble:Size(bubbleWidth, bubbleHeight)
 
 		if vertical then
-			bubble:Point("TOP", bar, "BOTTOM", 0, offset * i)
+			bubble:Point('TOP', bar, 'BOTTOM', 0, offset * i)
 		else
-			bubble:Point("RIGHT", bar, "LEFT", offset * i, 0)
+			bubble:Point('RIGHT', bar, 'LEFT', offset * i, 0)
 		end
 	end
 end
 
 function DB:UpdateAll()
-	local texture = DB.db.customTexture and LSM:Fetch("statusbar", DB.db.statusbar) or E.media.normTex
+	local texture = DB.db.customTexture and LSM:Fetch('statusbar', DB.db.statusbar) or E.media.normTex
 
 	for _, bar in pairs(DB.StatusBars) do
 		bar.holder.db = bar.db
 		bar.holder:Size(bar.db.width, bar.db.height)
-		bar.holder:SetTemplate(DB.db.transparent and "Transparent")
+		bar.holder:SetTemplate(DB.db.transparent and 'Transparent')
 		bar.holder:EnableMouse(not bar.db.clickThrough)
 		bar.holder:SetFrameLevel(bar.db.frameLevel)
 		bar.holder:SetFrameStrata(bar.db.frameStrata)
-		bar.text:FontTemplate(LSM:Fetch("font", bar.db.font), bar.db.fontSize, bar.db.fontOutline)
+		bar.text:FontTemplate(LSM:Fetch('font', bar.db.font), bar.db.fontSize, bar.db.fontOutline)
 		bar.text:ClearAllPoints()
 		bar.text:Point(bar.db.anchorPoint, bar.db.xOffset, bar.db.yOffset)
 
@@ -115,12 +115,12 @@ function DB:UpdateAll()
 			E:UnregisterObjectForVehicleLock(bar.holder)
 		end
 
-		if bar.db.orientation == "AUTOMATIC" then
-			bar:SetOrientation(bar.db.height > bar.db.width and "VERTICAL" or "HORIZONTAL")
+		if bar.db.orientation == 'AUTOMATIC' then
+			bar:SetOrientation(bar.db.height > bar.db.width and 'VERTICAL' or 'HORIZONTAL')
 			bar:SetRotatesTexture(bar.db.height > bar.db.width)
 		else
 			bar:SetOrientation(bar.db.orientation)
-			bar:SetRotatesTexture(bar.db.orientation ~= "HORIZONTAL")
+			bar:SetRotatesTexture(bar.db.orientation ~= 'HORIZONTAL')
 		end
 
 		UF:SetReverseFill(bar, bar.db.reverseFill)
@@ -129,7 +129,7 @@ function DB:UpdateAll()
 		local rotatesTexture = bar:GetRotatesTexture()
 
 		for _, child in ipairs({bar.holder:GetChildren()}) do
-			if child:IsObjectType("StatusBar") then
+			if child:IsObjectType('StatusBar') then
 				SetStatusBarTexture(child, texture)
 				child:SetOrientation(orientation)
 				child:SetRotatesTexture(rotatesTexture)
@@ -151,8 +151,8 @@ function DB:SetVisibility(bar)
 		bar:SetShown(bar.showBar)
 		bar.holder:SetShown(bar.showBar)
 	elseif bar.db.enable then
-		local hideBar = (bar == DB.StatusBars.Threat or bar.db.hideInCombat) and UnitAffectingCombat("player")
-		or (bar.db.hideOutsidePvP and (select(2, GetInstanceInfo()) ~= "pvp"))
+		local hideBar = (bar == DB.StatusBars.Threat or bar.db.hideInCombat) and UnitAffectingCombat('player')
+		or (bar.db.hideOutsidePvP and (select(2, GetInstanceInfo()) ~= 'pvp'))
 		or (bar.ShouldHide and bar:ShouldHide())
 
 		bar:SetShown(not hideBar)
@@ -174,7 +174,7 @@ function DB:ToggleAll()
 	DB:ReputationBar_Toggle()
 	DB:ThreatBar_Toggle()
 
-	if E.myclass == "HUNTER" then
+	if E.myclass == 'HUNTER' then
 		DB:PetExperienceBar_Toggle()
 	end
 end
@@ -184,7 +184,7 @@ function DB:CreateAll()
 	DB:ReputationBar()
 	DB:ThreatBar()
 
-	if E.myclass == "HUNTER" then
+	if E.myclass == 'HUNTER' then
 		DB:PetExperienceBar()
 	end
 end
@@ -198,11 +198,11 @@ function DB:Initialize()
 	DB:CreateAll()
 	DB:UpdateAll()
 
-	DB:RegisterEvent("PLAYER_LEVEL_UP", "HandleVisibility")
-	DB:RegisterEvent("PLAYER_ENTERING_WORLD", "HandleVisibility")
-	DB:RegisterEvent("PLAYER_REGEN_DISABLED", "HandleVisibility")
-	DB:RegisterEvent("PLAYER_REGEN_ENABLED", "HandleVisibility")
-	DB:RegisterEvent("PVP_TIMER_UPDATE", "HandleVisibility")
+	DB:RegisterEvent('PLAYER_LEVEL_UP', 'HandleVisibility')
+	DB:RegisterEvent('PLAYER_ENTERING_WORLD', 'HandleVisibility')
+	DB:RegisterEvent('PLAYER_REGEN_DISABLED', 'HandleVisibility')
+	DB:RegisterEvent('PLAYER_REGEN_ENABLED', 'HandleVisibility')
+	DB:RegisterEvent('PVP_TIMER_UPDATE', 'HandleVisibility')
 end
 
 E:RegisterModule(DB:GetName())

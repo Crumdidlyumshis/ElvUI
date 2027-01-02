@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 
 local _G, getfenv, setfenv = _G, getfenv, setfenv
@@ -421,16 +421,16 @@ function UF:PLAYER_REGEN_DISABLED()
 	end
 
 	for i = 1, 5 do
-		local arena = self["arena"..i]
+		local arena = self['arena'..i]
 		if arena and arena.isForced then
 			self:UnforceShow(arena)
 		end
 
-		local boss = self["boss"..i]
+		local boss = self['boss'..i]
 		if boss and boss.isForced then
 			self:UnforceShow(boss)
 		end
 	end
 end
 
-UF:RegisterEvent("PLAYER_REGEN_DISABLED")
+UF:RegisterEvent('PLAYER_REGEN_DISABLED')

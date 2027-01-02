@@ -118,7 +118,7 @@ local function OnEnter()
 	local startTime = _G.GetWintergraspWaitTime()
 	local _, instanceType = IsInInstance()
 
-	if instanceType ~= "none" then
+	if instanceType ~= 'none' then
 		startTime = QUEUE_TIME_UNAVAILABLE
 	elseif startTime == nil then
 		startTime = WINTERGRASP_IN_PROGRESS

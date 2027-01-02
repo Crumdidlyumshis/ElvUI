@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 
 --Lua functions
 --WoW API / Variables
@@ -9,9 +9,9 @@ function NP:Update_HealerIcon(frame)
 	if self.db.units[frame.UnitType].markHealers and self.Healers[frame.UnitName] then
 		icon:ClearAllPoints()
 		if frame.Health:IsShown() then
-			icon:SetPoint("RIGHT", frame.Health, "LEFT", -6, 0)
+			icon:SetPoint('RIGHT', frame.Health, 'LEFT', -6, 0)
 		else
-			icon:SetPoint("BOTTOM", frame.Name, "TOP", 0, 3)
+			icon:SetPoint('BOTTOM', frame.Name, 'TOP', 0, 3)
 		end
 
 		icon:Show()
@@ -21,8 +21,8 @@ function NP:Update_HealerIcon(frame)
 end
 
 function NP:Construct_HealerIcon(frame)
-	local texture = frame:CreateTexture(nil, "OVERLAY")
-	texture:SetPoint("RIGHT", frame.Health, "LEFT", -6, 0)
+	local texture = frame:CreateTexture(nil, 'OVERLAY')
+	texture:SetPoint('RIGHT', frame.Health, 'LEFT', -6, 0)
 	texture:SetSize(40, 40)
 	texture:SetTexture(E.Media.Textures.Healer)
 	texture:Hide()

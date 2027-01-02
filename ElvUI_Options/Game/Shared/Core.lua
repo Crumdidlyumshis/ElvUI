@@ -10,7 +10,7 @@ local ACH = E.Libs.ACH
 local L = E.Libs.ACL:GetLocale('ElvUI', E.global.general.locale)
 local C = {
 	version = E:ParseVersionString('ElvUI_Options'),
-	Blank = function() return "" end,
+	Blank = function() return '' end,
 	SearchCache = {},
 	SearchText = '',
 }
@@ -76,17 +76,17 @@ end
 
 do
 	C.StateSwitchGetText = function(_, TEXT)
-		local friend, enemy = strmatch(TEXT, "^Friendly:([^,]*)"), strmatch(TEXT, "^Enemy:([^,]*)")
+		local friend, enemy = strmatch(TEXT, '^Friendly:([^,]*)'), strmatch(TEXT, '^Enemy:([^,]*)')
 		local text, blockB, blockS, blockT = friend or enemy or TEXT
 		local SF, localized = E.global.unitframe.specialFilters[text], L[text]
-		if SF and localized and text:match("^block") then blockB, blockS, blockT = localized:match("^%[(.-)](%s?)(.+)") end
-		local filterText = (blockB and format("|cFF999999%s|r%s%s", blockB, blockS, blockT)) or localized or text
-		return (friend and format("|cFF33FF33%s|r %s", L["Friend"], filterText)) or (enemy and format("|cFFFF3333%s|r %s", ENEMY, filterText)) or filterText
+		if SF and localized and text:match('^block') then blockB, blockS, blockT = localized:match('^%[(.-)](%s?)(.+)') end
+		local filterText = (blockB and format('|cFF999999%s|r%s%s', blockB, blockS, blockT)) or localized or text
+		return (friend and format('|cFF33FF33%s|r %s', L["Friend"], filterText)) or (enemy and format('|cFFFF3333%s|r %s', ENEMY, filterText)) or filterText
 	end
 
 	local function filterMatch(s,v)
-		local m1, m2, m3, m4 = "^"..v.."$", "^"..v..",", ","..v.."$", ","..v..","
-		return (strmatch(s, m1) and m1) or (strmatch(s, m2) and m2) or (strmatch(s, m3) and m3) or (strmatch(s, m4) and v..",")
+		local m1, m2, m3, m4 = '^'..v..'$', '^'..v..',', ','..v..'$', ','..v..','
+		return (strmatch(s, m1) and m1) or (strmatch(s, m2) and m2) or (strmatch(s, m3) and m3) or (strmatch(s, m4) and v..',')
 	end
 
 	C.SetFilterPriority = function(db, groupName, auraType, value, remove, movehere, friendState)
@@ -95,31 +95,31 @@ do
 		if not filter then return end
 		local found = filterMatch(filter, E:EscapeString(value))
 		if found and movehere then
-			local tbl, sv, sm = {strsplit(",",filter)}
+			local tbl, sv, sm = {strsplit(',',filter)}
 			for i in ipairs(tbl) do
 				if tbl[i] == value then sv = i elseif tbl[i] == movehere then sm = i end
 				if sv and sm then break end
 			end
 			tremove(tbl, sm)
 			tinsert(tbl, sv, movehere)
-			db[groupName][auraType].priority = tconcat(tbl,",")
+			db[groupName][auraType].priority = tconcat(tbl,',')
 		elseif found and friendState then
-			local realValue = strmatch(value, "^Friendly:([^,]*)") or strmatch(value, "^Enemy:([^,]*)") or value
-			local friend = filterMatch(filter, E:EscapeString("Friendly:"..realValue))
-			local enemy = filterMatch(filter, E:EscapeString("Enemy:"..realValue))
+			local realValue = strmatch(value, '^Friendly:([^,]*)') or strmatch(value, '^Enemy:([^,]*)') or value
+			local friend = filterMatch(filter, E:EscapeString('Friendly:'..realValue))
+			local enemy = filterMatch(filter, E:EscapeString('Enemy:'..realValue))
 			local default = filterMatch(filter, E:EscapeString(realValue))
 
 			local state =
-				(friend and (not enemy) and format("%s%s","Enemy:",realValue))					--[x] friend [ ] enemy: > enemy
-			or	((not enemy and not friend) and format("%s%s","Friendly:",realValue))			--[ ] friend [ ] enemy: > friendly
-			or	(enemy and (not friend) and default and format("%s%s","Friendly:",realValue))	--[ ] friend [x] enemy: (default exists) > friendly
-			or	(enemy and (not friend) and strmatch(value, "^Enemy:") and realValue)			--[ ] friend [x] enemy: (no default) > realvalue
+				(friend and (not enemy) and format('%s%s','Enemy:',realValue))					--[x] friend [ ] enemy: > enemy
+			or	((not enemy and not friend) and format('%s%s','Friendly:',realValue))			--[ ] friend [ ] enemy: > friendly
+			or	(enemy and (not friend) and default and format('%s%s','Friendly:',realValue))	--[ ] friend [x] enemy: (default exists) > friendly
+			or	(enemy and (not friend) and strmatch(value, '^Enemy:') and realValue)			--[ ] friend [x] enemy: (no default) > realvalue
 			or	(friend and enemy and realValue)												--[x] friend [x] enemy: > default
 
 			if state then
 				local stateFound = filterMatch(filter, E:EscapeString(state))
 				if not stateFound then
-					local tbl, sv = {strsplit(",",filter)}
+					local tbl, sv = {strsplit(',',filter)}
 					for i in ipairs(tbl) do
 						if tbl[i] == value then
 							sv = i
@@ -128,13 +128,13 @@ do
 					end
 					tinsert(tbl, sv, state)
 					tremove(tbl, sv+1)
-					db[groupName][auraType].priority = tconcat(tbl,",")
+					db[groupName][auraType].priority = tconcat(tbl,',')
 				end
 			end
 		elseif found and remove then
-			db[groupName][auraType].priority = gsub(filter, found, "")
+			db[groupName][auraType].priority = gsub(filter, found, '')
 		elseif not found and not remove then
-			db[groupName][auraType].priority = (filter == "" and value) or (filter..","..value)
+			db[groupName][auraType].priority = (filter == '' and value) or (filter..','..value)
 		end
 	end
 end
@@ -146,12 +146,12 @@ end
 --Function we can call on profile change to update GUI
 function E:RefreshGUI()
 	C:RefreshCustomTexts()
-	E.Libs.AceConfigRegistry:NotifyChange("ElvUI")
+	E.Libs.AceConfigRegistry:NotifyChange('ElvUI')
 end
 
-E.Libs.AceConfig:RegisterOptionsTable("ElvUI", E.Options)
-E.Libs.AceConfigDialog:SetDefaultSize("ElvUI", E:Config_GetDefaultSize())
-E.Options.name = format("%s: |cff99ff33%s|r", L["Version"], E.version)
+E.Libs.AceConfig:RegisterOptionsTable('ElvUI', E.Options)
+E.Libs.AceConfigDialog:SetDefaultSize('ElvUI', E:Config_GetDefaultSize())
+E.Options.name = format('%s: |cff99ff33%s|r', L["Version"], E.version)
 
 local DEVELOPERS = {
 	'Tukz',

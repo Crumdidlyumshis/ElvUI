@@ -34,7 +34,7 @@ local function OnEnter()
 	DT.tooltip:AddDoubleLine(L["Item Level"], format('%0.2f', avg), 1, 1, 1, r, g, b)
 	DT.tooltip:AddDoubleLine(GMSURVEYRATING3, format('%0.2f', avgEquipped), 1, 1, 1, E:ColorizeItemLevel(avgEquipped - avg))
 	DT.tooltip:AddDoubleLine(L["PVP Item Level"], format('%0.2f', avgPvp), 1, 1, 1, E:ColorizeItemLevel(avgPvp - avg))
-	DT.tooltip:AddLine(" ")
+	DT.tooltip:AddLine(' ')
 
 	for _, k in ipairs(slotID) do
 		local info = E:GetGearSlotInfo('player', k)

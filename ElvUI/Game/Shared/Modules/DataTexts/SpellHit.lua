@@ -17,4 +17,4 @@ local function ApplySettings(_, hex)
 	displayString = strjoin('', L["Spell Hit"], ': ', hex, '%.2f%%|r')
 end
 
-DT:RegisterDatatext('Spell Hit', L["Enhancements"], { 'UNIT_STATS', 'UNIT_AURA' }, OnEvent, nil, nil, nil, nil, L['Spell Hit'], nil, ApplySettings)
+DT:RegisterDatatext('Spell Hit', L["Enhancements"], { 'UNIT_STATS', 'UNIT_AURA' }, OnEvent, nil, nil, nil, nil, L["Spell Hit"], nil, ApplySettings)

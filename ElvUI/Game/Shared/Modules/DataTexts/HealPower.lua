@@ -7,7 +7,7 @@ local GetSpellBonusHealing = GetSpellBonusHealing
 local displayString = ''
 
 local function OnEvent(self)
-	self.text:SetFormattedText(displayString, L['HP'], GetSpellBonusHealing())
+	self.text:SetFormattedText(displayString, L["HP"], GetSpellBonusHealing())
 end
 
 local function ApplySettings(_, hex)

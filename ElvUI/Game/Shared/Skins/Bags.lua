@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
-local B = E:GetModule("Bags")
+local S = E:GetModule('Skins')
+local B = E:GetModule('Bags')
 
 --Lua functions
 local _G = _G
@@ -17,35 +17,35 @@ local GetInventoryItemID = GetInventoryItemID
 
 local BANK_CONTAINER = BANK_CONTAINER
 
-S:AddCallback("Skin_Bags", function()
+S:AddCallback('Skin_Bags', function()
 	if E.private.bags.enable then return end
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.bags then return end
 
 	-- ContainerFrame
 	for i = 1, NUM_CONTAINER_FRAMES do
-		local frame = _G["ContainerFrame"..i]
-		local closeButton = _G["ContainerFrame"..i.."CloseButton"]
+		local frame = _G['ContainerFrame'..i]
+		local closeButton = _G['ContainerFrame'..i..'CloseButton']
 
 		frame:StripTextures(true)
-		frame:CreateBackdrop("Transparent")
-		frame.backdrop:Point("TOPLEFT", 9, -4)
-		frame.backdrop:Point("BOTTOMRIGHT", -4, 1)
+		frame:CreateBackdrop('Transparent')
+		frame.backdrop:Point('TOPLEFT', 9, -4)
+		frame.backdrop:Point('BOTTOMRIGHT', -4, 1)
 
-		S:HookScript(frame, "OnShow", function(self)
+		S:HookScript(frame, 'OnShow', function(self)
 			S:SetBackdropHitRect(self)
-			S:Unhook(self, "OnShow")
+			S:Unhook(self, 'OnShow')
 		end)
 
 		S:HandleCloseButton(closeButton, frame.backdrop)
 
 		for j = 1, MAX_CONTAINER_ITEMS do
-			local item = _G["ContainerFrame"..i.."Item"..j]
-			local icon = _G["ContainerFrame"..i.."Item"..j.."IconTexture"]
-			local questIcon = _G["ContainerFrame"..i.."Item"..j.."IconQuestTexture"]
-			local cooldown = _G["ContainerFrame"..i.."Item"..j.."Cooldown"]
+			local item = _G['ContainerFrame'..i..'Item'..j]
+			local icon = _G['ContainerFrame'..i..'Item'..j..'IconTexture']
+			local questIcon = _G['ContainerFrame'..i..'Item'..j..'IconQuestTexture']
+			local cooldown = _G['ContainerFrame'..i..'Item'..j..'Cooldown']
 
 			item:SetNormalTexture(nil)
-			item:SetTemplate("Default", true)
+			item:SetTemplate('Default', true)
 			item:StyleButton()
 
 			icon:SetInside()
@@ -56,7 +56,7 @@ S:AddCallback("Skin_Bags", function()
 			questIcon:SetTexCoord(0, 1, 0, 1)
 			questIcon:SetInside()
 
-			cooldown.CooldownOverride = "bags"
+			cooldown.CooldownOverride = 'bags'
 			E:RegisterCooldown(cooldown)
 		end
 	end
@@ -64,23 +64,23 @@ S:AddCallback("Skin_Bags", function()
 	BackpackTokenFrame:StripTextures()
 
 	for i = 1, MAX_WATCHED_TOKENS do
-		local token = _G["BackpackTokenFrameToken"..i]
+		local token = _G['BackpackTokenFrameToken'..i]
 
-		token:CreateBackdrop("Default")
+		token:CreateBackdrop('Default')
 		token.backdrop:SetOutside(token.icon)
 
 		token.icon:SetTexCoords()
-		token.icon:Point("LEFT", token.count, "RIGHT", 2, 0)
+		token.icon:Point('LEFT', token.count, 'RIGHT', 2, 0)
 		token.icon:Size(16)
 	end
 
 	local function setBagIcon(frame, texture)
 		if not frame.BagIcon then
-			local portraitButton = _G[frame:GetName().."PortraitButton"]
+			local portraitButton = _G[frame:GetName()..'PortraitButton']
 
 			portraitButton:CreateBackdrop()
 			portraitButton:Size(32)
-			portraitButton:Point("TOPLEFT", 12, -7)
+			portraitButton:Point('TOPLEFT', 12, -7)
 			portraitButton:StyleButton(nil, true)
 			portraitButton.hover:SetAllPoints()
 
@@ -97,11 +97,11 @@ S:AddCallback("Skin_Bags", function()
 		[0] = [[Interface\Buttons\Button-Backpack-Up]]
 	}
 
-	hooksecurefunc("ContainerFrame_GenerateFrame", function(frame)
+	hooksecurefunc('ContainerFrame_GenerateFrame', function(frame)
 		local id = frame:GetID()
 
 		if id > 0 then
-			local itemID = GetInventoryItemID("player", ContainerIDToInventoryID(id))
+			local itemID = GetInventoryItemID('player', ContainerIDToInventoryID(id))
 
 			if not bagIconCache[itemID] then
 				bagIconCache[itemID] = select(10, GetItemInfo(itemID))
@@ -113,15 +113,15 @@ S:AddCallback("Skin_Bags", function()
 		end
 	end)
 
-	hooksecurefunc("ContainerFrame_Update", function(frame)
+	hooksecurefunc('ContainerFrame_Update', function(frame)
 		local frameName = frame:GetName()
 		local id = frame:GetID()
 		local _, bagType = GetContainerNumFreeSlots(id)
 		local item, questIcon, link
 
 		for i = 1, frame.size do
-			item = _G[frameName.."Item"..i]
-			questIcon = _G[frameName.."Item"..i.."IconQuestTexture"]
+			item = _G[frameName..'Item'..i]
+			questIcon = _G[frameName..'Item'..i..'IconQuestTexture']
 			link = GetContainerItemLink(id, item:GetID())
 
 			questIcon:Hide()
@@ -156,28 +156,28 @@ S:AddCallback("Skin_Bags", function()
 
 	-- BankFrame
 	BankFrame:StripTextures(true)
-	BankFrame:CreateBackdrop("Transparent")
-	BankFrame.backdrop:Point("TOPLEFT", 11, -12)
-	BankFrame.backdrop:Point("BOTTOMRIGHT", -26, 76)
+	BankFrame:CreateBackdrop('Transparent')
+	BankFrame.backdrop:Point('TOPLEFT', 11, -12)
+	BankFrame.backdrop:Point('BOTTOMRIGHT', -26, 76)
 
-	S:HookScript(BankFrame, "OnShow", function(self)
-		S:SetUIPanelWindowInfo(self, "width")
+	S:HookScript(BankFrame, 'OnShow', function(self)
+		S:SetUIPanelWindowInfo(self, 'width')
 		S:SetBackdropHitRect(self)
-		S:Unhook(self, "OnShow")
+		S:Unhook(self, 'OnShow')
 	end)
 
 	S:HandleCloseButton(BankCloseButton, BankFrame.backdrop)
 
-	BankFrameItem1:Point("TOPLEFT", 39, -73)
+	BankFrameItem1:Point('TOPLEFT', 39, -73)
 
 	for i = 1, NUM_BANKGENERIC_SLOTS do
-		local button = _G["BankFrameItem"..i]
-		local icon = _G["BankFrameItem"..i.."IconTexture"]
-		local quest = _G["BankFrameItem"..i.."IconQuestTexture"]
-		local cooldown = _G["BankFrameItem"..i.."Cooldown"]
+		local button = _G['BankFrameItem'..i]
+		local icon = _G['BankFrameItem'..i..'IconTexture']
+		local quest = _G['BankFrameItem'..i..'IconQuestTexture']
+		local cooldown = _G['BankFrameItem'..i..'Cooldown']
 
 		button:SetNormalTexture(nil)
-		button:SetTemplate("Default", true)
+		button:SetTemplate('Default', true)
 		button:StyleButton()
 
 		icon:SetInside()
@@ -188,22 +188,22 @@ S:AddCallback("Skin_Bags", function()
 		quest:SetTexCoord(0, 1, 0, 1)
 		quest:SetInside()
 
-		cooldown.CooldownOverride = "bags"
+		cooldown.CooldownOverride = 'bags'
 		E:RegisterCooldown(cooldown)
 	end
 
-	BankFrame.itemBackdrop = CreateFrame("Frame", "BankFrameItemBackdrop", BankFrame)
-	BankFrame.itemBackdrop:SetTemplate("Default")
+	BankFrame.itemBackdrop = CreateFrame('Frame', 'BankFrameItemBackdrop', BankFrame)
+	BankFrame.itemBackdrop:SetTemplate('Default')
 	BankFrame.itemBackdrop:SetOutside(BankFrameItem1, 6, 6, BankFrameItem28)
 	BankFrame.itemBackdrop:OffsetFrameLevel(nil, BankFrame)
 
 	for i = 1, NUM_BANKBAGSLOTS do
-		local button = _G["BankFrameBag"..i]
-		local icon = _G["BankFrameBag"..i.."IconTexture"]
-		local highlight = _G["BankFrameBag"..i.."HighlightFrameTexture"]
+		local button = _G['BankFrameBag'..i]
+		local icon = _G['BankFrameBag'..i..'IconTexture']
+		local highlight = _G['BankFrameBag'..i..'HighlightFrameTexture']
 
 		button:SetNormalTexture(nil)
-		button:SetTemplate("Default", true)
+		button:SetTemplate('Default', true)
 		button:StyleButton()
 
 		icon:SetInside()
@@ -214,19 +214,19 @@ S:AddCallback("Skin_Bags", function()
 		highlight:SetTexture(r, g, b, 0.3)
 	end
 
-	BankFrame.bagBackdrop = CreateFrame("Frame", "BankFrameBagBackdrop", BankFrame)
-	BankFrame.bagBackdrop:SetTemplate("Default")
+	BankFrame.bagBackdrop = CreateFrame('Frame', 'BankFrameBagBackdrop', BankFrame)
+	BankFrame.bagBackdrop:SetTemplate('Default')
 	BankFrame.bagBackdrop:SetOutside(BankFrameBag1, 6, 6, BankFrameBag7)
 	BankFrame.bagBackdrop:OffsetFrameLevel(nil, BankFrame)
 
 	S:HandleButton(BankFramePurchaseButton)
-	BankFramePurchaseButton:Point("RIGHT", -4, -10)
+	BankFramePurchaseButton:Point('RIGHT', -4, -10)
 
-	hooksecurefunc("BankFrameItemButton_Update", function(button)
+	hooksecurefunc('BankFrameItemButton_Update', function(button)
 		local id = button:GetID()
 
 		if button.isBag then
-			local link = GetInventoryItemLink("player", ContainerIDToInventoryID(id))
+			local link = GetInventoryItemLink('player', ContainerIDToInventoryID(id))
 
 			if link then
 				local quality = select(3, GetItemInfo(link))
@@ -244,7 +244,7 @@ S:AddCallback("Skin_Bags", function()
 			end
 		else
 			local link = GetContainerItemLink(BANK_CONTAINER, id)
-			local questTexture = _G[button:GetName().."IconQuestTexture"]
+			local questTexture = _G[button:GetName()..'IconQuestTexture']
 
 			if questTexture then
 				questTexture:Hide()

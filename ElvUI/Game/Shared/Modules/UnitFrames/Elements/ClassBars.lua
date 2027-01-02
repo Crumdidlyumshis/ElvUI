@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 
 local select = select
@@ -31,7 +31,7 @@ function UF:Configure_ClassBar(frame)
 		frame.CLASSBAR_HEIGHT = 10
 		if db.classbar then db.classbar.height = 10 end
 		--Override visibility if Classbar is Additional Power in order to fix a bug when Auto Hide is enabled, height is higher than 30 and it goes from detached to not detached
-		local overrideVisibility = frame.ClassBar == "AdditionalPower"
+		local overrideVisibility = frame.ClassBar == 'AdditionalPower'
 		UF.ToggleResourceBar(bars, overrideVisibility) --Trigger update to health if needed
 	end
 
@@ -39,7 +39,7 @@ function UF:Configure_ClassBar(frame)
 	local CLASSBAR_WIDTH = frame.CLASSBAR_WIDTH
 
 	if frame.USE_MINI_CLASSBAR and not frame.CLASSBAR_DETACHED then
-		if frame.MAX_CLASS_BAR == 1 or frame.ClassBar == "AdditionalPower" then
+		if frame.MAX_CLASS_BAR == 1 or frame.ClassBar == 'AdditionalPower' then
 			CLASSBAR_WIDTH = CLASSBAR_WIDTH * 2/3
 		else
 			CLASSBAR_WIDTH = CLASSBAR_WIDTH * (frame.MAX_CLASS_BAR - 1) / frame.MAX_CLASS_BAR
@@ -54,7 +54,7 @@ function UF:Configure_ClassBar(frame)
 	local color = E.db.unitframe.colors.borderColor
 	bars.backdrop:SetBackdropBorderColor(color.r, color.g, color.b)
 
-	if frame.ClassBar == "Runes" then
+	if frame.ClassBar == 'Runes' then
 		if (not frame.USE_MINI_CLASSBAR) and frame.USE_CLASSBAR then
 			bars.backdrop:Show()
 		else
@@ -71,7 +71,7 @@ function UF:Configure_ClassBar(frame)
 				if frame.MAX_CLASS_BAR == 1 then
 					bars[i]:Width(CLASSBAR_WIDTH)
 				elseif frame.USE_MINI_CLASSBAR then
-					if frame.CLASSBAR_DETACHED and db.classbar.orientation == "VERTICAL" then
+					if frame.CLASSBAR_DETACHED and db.classbar.orientation == 'VERTICAL' then
 						bars[i]:Width(CLASSBAR_WIDTH)
 					else
 						bars[i]:Width((CLASSBAR_WIDTH - ((5 + (frame.BORDER * 2 + frame.SPACING * 2)) * (frame.MAX_CLASS_BAR - 1))) / frame.MAX_CLASS_BAR) --Width accounts for 5px spacing between each button, excluding borders
@@ -83,38 +83,38 @@ function UF:Configure_ClassBar(frame)
 				bars[i]:GetStatusBarTexture():SetHorizTile(false)
 				bars[i]:ClearAllPoints()
 				if i == 1 then
-					bars[i]:Point("LEFT", bars)
+					bars[i]:Point('LEFT', bars)
 				else
 					if frame.USE_MINI_CLASSBAR then
-						if frame.CLASSBAR_DETACHED and db.classbar.orientation == "VERTICAL" then
-							bars[i]:Point("BOTTOM", bars[i - 1], "TOP", 0, (db.classbar.spacing + frame.BORDER * 2 + frame.SPACING * 2))
-						elseif frame.CLASSBAR_DETACHED and db.classbar.orientation == "HORIZONTAL" then
-							bars[i]:Point("LEFT", bars[i - 1], "RIGHT", (db.classbar.spacing + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button(replaced with Detached Spacing option)
+						if frame.CLASSBAR_DETACHED and db.classbar.orientation == 'VERTICAL' then
+							bars[i]:Point('BOTTOM', bars[i - 1], 'TOP', 0, (db.classbar.spacing + frame.BORDER * 2 + frame.SPACING * 2))
+						elseif frame.CLASSBAR_DETACHED and db.classbar.orientation == 'HORIZONTAL' then
+							bars[i]:Point('LEFT', bars[i - 1], 'RIGHT', (db.classbar.spacing + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button(replaced with Detached Spacing option)
 						else
-							bars[i]:Point("LEFT", bars[i - 1], "RIGHT", (5 + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button
+							bars[i]:Point('LEFT', bars[i - 1], 'RIGHT', (5 + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button
 						end
 					elseif i == frame.MAX_CLASS_BAR then
-						bars[i]:Point("LEFT", bars[i - 1], "RIGHT", frame.BORDER-frame.SPACING, 0)
-						bars[i]:Point("RIGHT", bars)
+						bars[i]:Point('LEFT', bars[i - 1], 'RIGHT', frame.BORDER-frame.SPACING, 0)
+						bars[i]:Point('RIGHT', bars)
 					else
-						bars[i]:Point("LEFT", bars[i - 1], "RIGHT", frame.BORDER-frame.SPACING, 0)
+						bars[i]:Point('LEFT', bars[i - 1], 'RIGHT', frame.BORDER-frame.SPACING, 0)
 					end
 				end
 
 				if frame.CLASSBAR_DETACHED and db.classbar.verticalOrientation then
-					bars[i]:SetOrientation("VERTICAL")
+					bars[i]:SetOrientation('VERTICAL')
 				else
-					bars[i]:SetOrientation("HORIZONTAL")
+					bars[i]:SetOrientation('HORIZONTAL')
 				end
 
 				bars[i]:Show()
 			end
 		end
-	elseif frame.ClassBar == "AdditionalPower" then
+	elseif frame.ClassBar == 'AdditionalPower' then
 		if frame.CLASSBAR_DETACHED and db.classbar.verticalOrientation then
-			bars:SetOrientation("VERTICAL")
+			bars:SetOrientation('VERTICAL')
 		else
-			bars:SetOrientation("HORIZONTAL")
+			bars:SetOrientation('HORIZONTAL')
 		end
 
 		E:SetSmoothing(bars, db.classbar.smoothbars)
@@ -122,7 +122,7 @@ function UF:Configure_ClassBar(frame)
 
 	if frame.USE_MINI_CLASSBAR and not frame.CLASSBAR_DETACHED then
 		bars:ClearAllPoints()
-		bars:SetPoint("CENTER", frame.Health.backdrop, "TOP", 0, 0)
+		bars:SetPoint('CENTER', frame.Health.backdrop, 'TOP', 0, 0)
 
 		bars:SetParent(frame)
 		bars:SetFrameLevel(50) --RaisedElementParent uses 100, we want it lower than this
@@ -132,9 +132,9 @@ function UF:Configure_ClassBar(frame)
 			bars.Holder.mover:SetAlpha(0)
 		end
 	elseif frame.CLASSBAR_DETACHED then
-		if frame.USE_MINI_CLASSBAR and not (frame.MAX_CLASS_BAR == 1 or frame.ClassBar == "AdditionalPower") then
+		if frame.USE_MINI_CLASSBAR and not (frame.MAX_CLASS_BAR == 1 or frame.ClassBar == 'AdditionalPower') then
 			local widthMult = UF.classMaxResourceBar[E.myclass] - 1
-			if db.classbar.orientation == "HORIZONTAL" then
+			if db.classbar.orientation == 'HORIZONTAL' then
 				bars.Holder:Size(db.classbar.detachedWidth + (db.classbar.spacing * widthMult) - (widthMult * 5), db.classbar.height)
 			else
 				bars.Holder:Size(db.classbar.detachedWidth, (db.classbar.height * UF.classMaxResourceBar[E.myclass]) + (db.classbar.spacing * widthMult))
@@ -145,23 +145,23 @@ function UF:Configure_ClassBar(frame)
 
 		if not bars.Holder.mover then
 			bars:ClearAllPoints()
-			bars:Point("BOTTOMLEFT", bars.Holder, "BOTTOMLEFT", frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
-			E:CreateMover(bars.Holder, "ClassBarMover", L["Classbar"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,player,classbar")
+			bars:Point('BOTTOMLEFT', bars.Holder, 'BOTTOMLEFT', frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
+			E:CreateMover(bars.Holder, 'ClassBarMover', L["Classbar"], nil, nil, nil, 'ALL,SOLO', nil, 'unitframe,individualUnits,player,classbar')
 		else
 			bars:ClearAllPoints()
-			bars:Point("BOTTOMLEFT", bars.Holder, "BOTTOMLEFT", frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
+			bars:Point('BOTTOMLEFT', bars.Holder, 'BOTTOMLEFT', frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
 			bars.Holder.mover:SetScale(1)
 			bars.Holder.mover:SetAlpha(1)
 		end
 
-		if db.classbar.parent == "UIPARENT" then
+		if db.classbar.parent == 'UIPARENT' then
 			bars:SetParent(E.UIParent)
 		else
 			bars:SetParent(frame)
 		end
 
 		if not db.classbar.strataAndLevel.useCustomStrata then
-			bars:SetFrameStrata("LOW")
+			bars:SetFrameStrata('LOW')
 		else
 			bars:SetFrameStrata(db.classbar.strataAndLevel.frameStrata)
 		end
@@ -174,14 +174,14 @@ function UF:Configure_ClassBar(frame)
 	else
 		bars:ClearAllPoints()
 
-		if frame.ORIENTATION == "RIGHT" then
-			bars:Point("BOTTOMRIGHT", frame.Health.backdrop, "TOPRIGHT", -frame.BORDER, frame.SPACING*3)
+		if frame.ORIENTATION == 'RIGHT' then
+			bars:Point('BOTTOMRIGHT', frame.Health.backdrop, 'TOPRIGHT', -frame.BORDER, frame.SPACING*3)
 		else
-			bars:Point("BOTTOMLEFT", frame.Health.backdrop, "TOPLEFT", frame.BORDER, frame.SPACING*3)
+			bars:Point('BOTTOMLEFT', frame.Health.backdrop, 'TOPLEFT', frame.BORDER, frame.SPACING*3)
 		end
 
 		bars:SetParent(frame)
-		bars:SetFrameStrata("LOW")
+		bars:SetFrameStrata('LOW')
 		bars:OffsetFrameLevel(10, frame.Health) --Health uses 10, Power uses (Health + 5) when attached
 
 		if bars.Holder and bars.Holder.mover then
@@ -191,18 +191,18 @@ function UF:Configure_ClassBar(frame)
 	end
 
 	if frame.USE_CLASSBAR then
-		if frame.AdditionalPower and not frame:IsElementEnabled("AdditionalPower") then
-			frame:EnableElement("AdditionalPower")
+		if frame.AdditionalPower and not frame:IsElementEnabled('AdditionalPower') then
+			frame:EnableElement('AdditionalPower')
 		end
-		if frame.Runes and not frame:IsElementEnabled("Runes") then
-			frame:EnableElement("Runes")
+		if frame.Runes and not frame:IsElementEnabled('Runes') then
+			frame:EnableElement('Runes')
 		end
 	else
-		if frame.AdditionalPower and frame:IsElementEnabled("AdditionalPower") then
-			frame:DisableElement("AdditionalPower")
+		if frame.AdditionalPower and frame:IsElementEnabled('AdditionalPower') then
+			frame:DisableElement('AdditionalPower')
 		end
-		if frame.Runes and frame:IsElementEnabled("Runes") then
-			frame:DisableElement("Runes")
+		if frame.Runes and frame:IsElementEnabled('Runes') then
+			frame:DisableElement('Runes')
 		end
 	end
 end
@@ -246,11 +246,11 @@ UF.ToggleResourceBar = ToggleResourceBar --Make available to combobar
 -- DEATHKNIGHT
 -------------------------------------------------------------
 function UF:Construct_DeathKnightResourceBar(frame)
-	local runes = CreateFrame("Frame", nil, frame)
+	local runes = CreateFrame('Frame', nil, frame)
 	runes:CreateBackdrop(nil, nil, nil, self.thinBorders, true)
 
 	for i = 1, UF.classMaxResourceBar[E.myclass] do
-		runes[i] = CreateFrame("StatusBar", frame:GetName().."RuneButton"..i, runes)
+		runes[i] = CreateFrame('StatusBar', frame:GetName()..'RuneButton'..i, runes)
 		runes[i]:SetStatusBarTexture(E.media.blankTex)
 		runes[i]:GetStatusBarTexture():SetHorizTile(false)
 		UF.statusbars[runes[i]] = true
@@ -259,21 +259,21 @@ function UF:Construct_DeathKnightResourceBar(frame)
 		runes[i].backdrop:SetParent(runes)
 		runes[i].backdrop:OffsetFrameLevel(-1, runes[i])
 
-		runes[i].bg = runes[i]:CreateTexture(nil, "BORDER")
+		runes[i].bg = runes[i]:CreateTexture(nil, 'BORDER')
 		runes[i].bg:SetAllPoints()
 		runes[i].bg:SetTexture(E.media.blankTex)
 		runes[i].bg:SetParent(runes[i].backdrop)
 		runes[i].bg.multiplier = 0.35
 
-		runes[i]:SetScript("OnValueChanged", UF.Runes_UpdateChargedColor)
+		runes[i]:SetScript('OnValueChanged', UF.Runes_UpdateChargedColor)
 	end
 
 	runes.PostUpdate = UF.Runes_PostUpdate
 	runes.PostUpdateType = UF.PostUpdateRuneType
 	runes.PostUpdateVisibility = UF.PostVisibilityRunes
 
-	runes:SetScript("OnShow", ToggleResourceBar)
-	runes:SetScript("OnHide", ToggleResourceBar)
+	runes:SetScript('OnShow', ToggleResourceBar)
+	runes:SetScript('OnHide', ToggleResourceBar)
 
 	return runes
 end
@@ -323,7 +323,7 @@ end
 -- Five Second Rule
 -------------------------------------------------------------
 function UF:Construct_EnergyManaRegen(frame)
-	local element = CreateFrame("StatusBar", nil, frame.Power)
+	local element = CreateFrame('StatusBar', nil, frame.Power)
 	element:SetStatusBarTexture(E.media.blankTex)
 	element:OffsetFrameLevel(10, frame.Power)
 	element:SetMinMaxValues(0, 5)
@@ -332,13 +332,13 @@ function UF:Construct_EnergyManaRegen(frame)
 	local barTexture = element:GetStatusBarTexture()
 	barTexture:SetAlpha(0)
 
-	element.Spark = element:CreateTexture(nil, "OVERLAY")
+	element.Spark = element:CreateTexture(nil, 'OVERLAY')
 	element.Spark:SetTexture(E.media.blankTex)
 	element.Spark:SetVertexColor(1, 1, 0, 0.8)
-	element.Spark:SetBlendMode("ADD")
-	element.Spark:Point("RIGHT", barTexture)
-	element.Spark:Point("BOTTOM")
-	element.Spark:Point("TOP")
+	element.Spark:SetBlendMode('ADD')
+	element.Spark:Point('RIGHT', barTexture)
+	element.Spark:Point('BOTTOM')
+	element.Spark:Point('TOP')
 	element.Spark:Width(2)
 
 	return element
@@ -346,14 +346,14 @@ end
 
 function UF:Configure_EnergyManaRegen(frame)
 	if frame.db.power.EnergyManaRegen and frame.USE_POWERBAR then
-		if not frame:IsElementEnabled("EnergyManaRegen") then
-			frame:EnableElement("EnergyManaRegen")
+		if not frame:IsElementEnabled('EnergyManaRegen') then
+			frame:EnableElement('EnergyManaRegen')
 		end
 
 		frame.EnergyManaRegen:SetFrameStrata(frame.Power:GetFrameStrata())
 		frame.EnergyManaRegen:OffsetFrameLevel(10, frame.Power)
-	elseif frame:IsElementEnabled("EnergyManaRegen") then
-		frame:DisableElement("EnergyManaRegen")
+	elseif frame:IsElementEnabled('EnergyManaRegen') then
+		frame:DisableElement('EnergyManaRegen')
 	end
 end
 
@@ -361,7 +361,7 @@ end
 -- DRUID
 -------------------------------------------------------------
 function UF:Construct_AdditionalPowerBar(frame)
-	local additionalPower = CreateFrame("StatusBar", "AdditionalPowerBar", frame)
+	local additionalPower = CreateFrame('StatusBar', 'AdditionalPowerBar', frame)
 	additionalPower:SetStatusBarTexture(E.media.blankTex)
 	UF.statusbars[additionalPower] = true
 
@@ -369,18 +369,18 @@ function UF:Construct_AdditionalPowerBar(frame)
 
 	additionalPower:CreateBackdrop(nil, nil, nil, self.thinBorders, true)
 
-	additionalPower.BG = additionalPower:CreateTexture(nil, "BORDER")
+	additionalPower.BG = additionalPower:CreateTexture(nil, 'BORDER')
 	additionalPower.BG:SetAllPoints(additionalPower)
 	additionalPower.BG:SetTexture(E.media.blankTex)
 
-	additionalPower.text = additionalPower:CreateFontString(nil, "OVERLAY")
+	additionalPower.text = additionalPower:CreateFontString(nil, 'OVERLAY')
 	UF:Configure_FontString(additionalPower.text)
 
 	additionalPower.PostUpdate = UF.PostUpdateAdditionalPower
 	additionalPower.PostUpdateVisibility = UF.PostVisibilityAdditionalPower
 
-	additionalPower:SetScript("OnShow", ToggleResourceBar)
-	additionalPower:SetScript("OnHide", ToggleResourceBar)
+	additionalPower:SetScript('OnShow', ToggleResourceBar)
+	additionalPower:SetScript('OnHide', ToggleResourceBar)
 
 	return additionalPower
 end
@@ -389,7 +389,7 @@ function UF:PostUpdateAdditionalPower(_, MIN, MAX, event)
 	local frame = self.origParent or self:GetParent()
 	local db = frame.db
 
-	if frame.USE_CLASSBAR and ((MIN ~= MAX or (not db.classbar.autoHide)) and (event ~= "ElementDisable")) then
+	if frame.USE_CLASSBAR and ((MIN ~= MAX or (not db.classbar.autoHide)) and (event ~= 'ElementDisable')) then
 		if db.classbar.additionalPowerText then
 			local powerValue = frame.Power.value
 			local powerValueText = powerValue:GetText()
@@ -400,44 +400,44 @@ function UF:PostUpdateAdditionalPower(_, MIN, MAX, event)
 
 			--Attempt to remove |cFFXXXXXX color codes in order to determine if power text is really empty
 			if powerValueText then
-				local _, endIndex = strfind(powerValueText, "|cff")
+				local _, endIndex = strfind(powerValueText, '|cff')
 				if endIndex then
 					endIndex = endIndex + 7 --Add hex code
 					powerValueText = strsub(powerValueText, endIndex)
-					powerValueText = gsub(powerValueText, "%s+", "")
+					powerValueText = gsub(powerValueText, '%s+', '')
 				end
 			end
 
 			self.text:ClearAllPoints()
 			if not frame.CLASSBAR_DETACHED then
 				self.text:SetParent(powerValueParent)
-				if powerValueText and (powerValueText ~= "" and powerValueText ~= " ") then
-					if strfind(powerTextPosition, "RIGHT") then
-						self.text:Point("RIGHT", powerValue, "LEFT", 3, 0)
-						self.text:SetFormattedText(color.."%d%%|r |cffD7BEA5- |r", floor(MIN / MAX * 100))
-					elseif strfind(powerTextPosition, "LEFT") then
-						self.text:Point("LEFT", powerValue, "RIGHT", -3, 0)
-						self.text:SetFormattedText("|cffD7BEA5 -|r"..color.." %d%%|r", floor(MIN / MAX * 100))
+				if powerValueText and (powerValueText ~= '' and powerValueText ~= ' ') then
+					if strfind(powerTextPosition, 'RIGHT') then
+						self.text:Point('RIGHT', powerValue, 'LEFT', 3, 0)
+						self.text:SetFormattedText(color..'%d%%|r |cffD7BEA5- |r', floor(MIN / MAX * 100))
+					elseif strfind(powerTextPosition, 'LEFT') then
+						self.text:Point('LEFT', powerValue, 'RIGHT', -3, 0)
+						self.text:SetFormattedText('|cffD7BEA5 -|r'..color..' %d%%|r', floor(MIN / MAX * 100))
 					else
 						if select(4, powerValue:GetPoint()) <= 0 then
-							self.text:Point("LEFT", powerValue, "RIGHT", -3, 0)
-							self.text:SetFormattedText(" |cffD7BEA5-|r"..color.." %d%%|r", floor(MIN / MAX * 100))
+							self.text:Point('LEFT', powerValue, 'RIGHT', -3, 0)
+							self.text:SetFormattedText(' |cffD7BEA5-|r'..color..' %d%%|r', floor(MIN / MAX * 100))
 						else
-							self.text:Point("RIGHT", powerValue, "LEFT", 3, 0)
-							self.text:SetFormattedText(color.."%d%%|r |cffD7BEA5- |r", floor(MIN / MAX * 100))
+							self.text:Point('RIGHT', powerValue, 'LEFT', 3, 0)
+							self.text:SetFormattedText(color..'%d%%|r |cffD7BEA5- |r', floor(MIN / MAX * 100))
 						end
 					end
 				else
 					self.text:Point(powerValue:GetPoint())
-					self.text:SetFormattedText(color.."%d%%|r", floor(MIN / MAX * 100))
+					self.text:SetFormattedText(color..'%d%%|r', floor(MIN / MAX * 100))
 				end
 			else
 				self.text:SetParent(frame.RaisedElementParent) -- needs to be 'frame.RaisedElementParent' otherwise the new PowerPrediction Bar will overlap
-				self.text:Point("CENTER", self, 0, 1)
-				self.text:SetFormattedText(color.."%d%%|r", floor(MIN / MAX * 100))
+				self.text:Point('CENTER', self, 0, 1)
+				self.text:SetFormattedText(color..'%d%%|r', floor(MIN / MAX * 100))
 			end
 		else --Text disabled
-			self.text:SetText("")
+			self.text:SetText('')
 		end
 
 		local custom_backdrop = UF.db.colors.customclasspowerbackdrop and UF.db.colors.classpower_backdrop
@@ -450,7 +450,7 @@ function UF:PostUpdateAdditionalPower(_, MIN, MAX, event)
 
 		self:Show()
 	else --Bar disabled
-		self.text:SetText("")
+		self.text:SetText('')
 		self:Hide()
 	end
 end

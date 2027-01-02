@@ -548,7 +548,7 @@ function RU:OnClick_RoleCheckButton()
 
 		local tank, healer, damager = roleCount.TANK or 0, roleCount.HEALER or 0, roleCount.DAMAGER or 0
 		local total = tank + healer + damager
-		E:Print(format("%s %s: %d | %s %s: %d | %s %s: %d", roleIcons.TANK, _G.TANK, tank, roleIcons.HEALER, _G.HEALER, healer, roleIcons.DAMAGER, _G.DAMAGER, damager))
+		E:Print(format('%s %s: %d | %s %s: %d | %s %s: %d', roleIcons.TANK, _G.TANK, tank, roleIcons.HEALER, _G.HEALER, healer, roleIcons.DAMAGER, _G.DAMAGER, damager))
 		E:Print(format('%s: %d', L["Total"], total))
 	end
 end

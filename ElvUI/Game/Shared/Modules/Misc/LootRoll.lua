@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local B = E:GetModule("Bags")
-local M = E:GetModule("Misc")
+local B = E:GetModule('Bags')
+local M = E:GetModule('Misc')
 local LSM = E.Libs.LSM
 
 local _G = _G
@@ -87,7 +87,7 @@ local function SetTip(button)
 		for _, infoTable in next, rolls do
 			local playerName, className = unpack(infoTable)
 			if not lineAdded then
-				GameTooltip:AddLine(" ")
+				GameTooltip:AddLine(' ')
 				lineAdded = true
 			end
 

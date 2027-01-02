@@ -112,7 +112,7 @@ Here is an example of how to set oUF_AW up:
 
 local _, ns = ...
 local oUF = oUF or ns.oUF
-assert(oUF, "oUF_AuraWatch was unable to locate oUF install")
+assert(oUF, 'oUF_AuraWatch was unable to locate oUF install')
 
 local next = next
 local pairs = pairs
@@ -133,10 +133,10 @@ local PLAYER_UNITS = {
 
 local setupGUID
 do
-	local cache = setmetatable({}, {__type = "k"})
+	local cache = setmetatable({}, {__type = 'k'})
 
-	local frame = CreateFrame("Frame")
-	frame:SetScript("OnEvent", function(self, event)
+	local frame = CreateFrame('Frame')
+	frame:SetScript('OnEvent', function(self, event)
 		for k, t in pairs(GUIDs) do
 			GUIDs[k] = nil
 			for a in pairs(t) do
@@ -145,8 +145,8 @@ do
 			cache[t] = true
 		end
 	end)
-	frame:RegisterEvent("PLAYER_REGEN_ENABLED")
-	frame:RegisterEvent("PLAYER_ENTERING_WORLD")
+	frame:RegisterEvent('PLAYER_REGEN_ENABLED')
+	frame:RegisterEvent('PLAYER_ENTERING_WORLD')
 
 	function setupGUID(guid)
 		local t = next(cache)
@@ -162,16 +162,16 @@ end
 local DAY, HOUR, MINUTE = 86400, 3600, 60
 local function formatTime(s, threshold)
 	if s >= DAY then
-		return format("%dd", ceil(s / HOUR))
+		return format('%dd', ceil(s / HOUR))
 	elseif s >= HOUR then
-		return format("%dh", ceil(s / HOUR))
+		return format('%dh', ceil(s / HOUR))
 	elseif s >= MINUTE then
-		return format("%dm", ceil(s / MINUTE))
+		return format('%dm', ceil(s / MINUTE))
 	elseif s >= threshold then
 		return floor(s)
 	end
 
-	return format("%.1f", s)
+	return format('%.1f', s)
 end
 
 local function updateText(self, elapsed)
@@ -190,11 +190,11 @@ local function updateText(self, elapsed)
 				if self.timeLeft <= self.textThreshold or self.textThreshold == -1 then
 					self.text:SetText(formatTime(self.timeLeft, self.decimalThreshold or 5))
 				else
-					self.text:SetText("")
+					self.text:SetText('')
 				end
 			else
-				self.text:SetText("")
-				self:SetScript("OnUpdate", nil)
+				self.text:SetText('')
+				self:SetScript('OnUpdate', nil)
 			end
 
 			self.elapsed = 0
@@ -207,7 +207,7 @@ local function resetIcon(icon, frame, count, duration, remaining)
 		icon:Hide()
 	else
 		if icon.cd then
-			if duration and duration > 0 and icon.style ~= "NONE" then
+			if duration and duration > 0 and icon.style ~= 'NONE' then
 				icon.cd:SetCooldown(remaining - duration, duration)
 				icon.cd:Show()
 			else
@@ -219,7 +219,7 @@ local function resetIcon(icon, frame, count, duration, remaining)
 			icon.timeLeft = remaining
 			icon.first = true
 			icon.elapsed = 0
-			icon:SetScript("OnUpdate", updateText)
+			icon:SetScript('OnUpdate', updateText)
 		end
 
 		if icon.count then
@@ -278,7 +278,7 @@ local function Update(self, event, unit)
 		end
 	end
 
-	local filter, index = "HELPFUL", 1
+	local filter, index = 'HELPFUL', 1
 	local _, name, texture, count, duration, remaining, caster, spellID
 	local key, icon
 
@@ -286,8 +286,8 @@ local function Update(self, event, unit)
 		name, _, texture, count, _, duration, remaining, caster, _, _, spellID = UnitAura(unit, index, filter)
 
 		if not name then
-			if filter == "HELPFUL" then
-				filter = "HARMFUL"
+			if filter == 'HELPFUL' then
+				filter = 'HARMFUL'
 				index = 1
 			else
 				break
@@ -335,20 +335,20 @@ local function setupIcons(self)
 			icon.name = name
 
 			if not icon.cd and not (element.hideCooldown or icon.hideCooldown) then
-				local cd = CreateFrame("Cooldown", nil, icon, "CooldownFrameTemplate")
+				local cd = CreateFrame('Cooldown', nil, icon, 'CooldownFrameTemplate')
 				cd:SetAllPoints(icon)
 				icon.cd = cd
 			end
 
 			if not icon.icon then
-				local tex = icon:CreateTexture(nil, "BACKGROUND")
+				local tex = icon:CreateTexture(nil, 'BACKGROUND')
 				tex:SetAllPoints(icon)
 				tex:SetTexture(image)
 				icon.icon = tex
 
 				if not icon.overlay then
-					local overlay = icon:CreateTexture(nil, "OVERLAY")
-					overlay:SetTexture("Interface\\Buttons\\UI-Debuff-Overlays")
+					local overlay = icon:CreateTexture(nil, 'OVERLAY')
+					overlay:SetTexture('Interface\\Buttons\\UI-Debuff-Overlays')
 					overlay:SetAllPoints(icon)
 					overlay:SetTexCoord(.296875, .5703125, 0, .515625)
 					overlay:SetVertexColor(1, 0, 0)
@@ -357,9 +357,9 @@ local function setupIcons(self)
 			end
 
 			if not icon.count and not (element.hideCount or icon.hideCount) then
-				local count = icon:CreateFontString(nil, "OVERLAY")
+				local count = icon:CreateFontString(nil, 'OVERLAY')
 				count:SetFontObject(NumberFontNormal)
-				count:SetPoint("BOTTOMRIGHT", icon, "BOTTOMRIGHT", -1, 0)
+				count:SetPoint('BOTTOMRIGHT', icon, 'BOTTOMRIGHT', -1, 0)
 				icon.count = count
 			end
 
@@ -392,7 +392,7 @@ local function setupIcons(self)
 				element:PostCreateIcon(icon, icon.spellID, name, self)
 			end
 		else
-			print("oUF_AuraWatch error: no spell with "..tostring(icon.spellID).." spell ID exists")
+			print('oUF_AuraWatch error: no spell with '..tostring(icon.spellID)..' spell ID exists')
 		end
 	end
 end
@@ -402,7 +402,7 @@ local function Enable(self)
 
 	if element then
 		element.Update = setupIcons
-		self:RegisterEvent("UNIT_AURA", Update)
+		self:RegisterEvent('UNIT_AURA', Update)
 		setupIcons(self)
 
 		return true
@@ -413,7 +413,7 @@ local function Disable(self)
 	local element = self.AuraWatch
 
 	if element then
-		self:UnregisterEvent("UNIT_AURA", Update)
+		self:UnregisterEvent('UNIT_AURA', Update)
 
 		for _, icon in pairs(element.icons) do
 			icon:Hide()
@@ -421,4 +421,4 @@ local function Disable(self)
 	end
 end
 
-oUF:AddElement("AuraWatch", Update, Enable, Disable)
+oUF:AddElement('AuraWatch', Update, Enable, Disable)

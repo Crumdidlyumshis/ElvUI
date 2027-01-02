@@ -259,7 +259,7 @@ local function GetOptionsTable_Auras(auraType, updateFunc, groupName, numUnits)
 	end
 
 	if auraType == 'auras' then
-		config.args.generalGroup.args.filter = ACH:Select(L["Aura Filter"], nil, 1, { HELPFUL = L["Buffs"], HARMFUL = L["Debuffs"], ['HELPFUL|HARMFUL'] = L["Buffs"]..' + '..L["Debuffs"] })
+		config.args.generalGroup.args.filter = ACH:Select(L["Aura Filter"], nil, 1, { HELPFUL = L["Buffs"], HARMFUL = L["Debuffs"], ["HELPFUL|HARMFUL"] = L["Buffs"]..' + '..L["Debuffs"] })
 		config.args.generalGroup.args.attachTo.desc = nil
 		config.args.generalGroup.args.attachTo.disabled = nil
 		config.args.generalGroup.args.attachTo.values = { FRAME = L["Frame"], BUFFS = L["Buffs"], DEBUFFS = L["Debuffs"], HEALTH = L["Health"], POWER = L["Power"] }

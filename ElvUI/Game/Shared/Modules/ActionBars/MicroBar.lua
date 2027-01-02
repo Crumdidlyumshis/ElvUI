@@ -20,7 +20,7 @@ AB.MICRO_BUTTONS = {
 	'TalentMicroButton',
 	'AchievementMicroButton',
 	'QuestLogMicroButton',
-	"FriendsMicroButton",
+	'FriendsMicroButton',
 	'SocialsMicroButton',
 	'PVPMicroButton',
 	'LFDMicroButton',

@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
-local UF = E:GetModule("UnitFrames")
+local NP = E:GetModule('NamePlates')
+local UF = E:GetModule('UnitFrames')
 local LSM = E.Libs.LSM
 
 --Lua functions
@@ -33,7 +33,7 @@ function NP:Update_CastBarOnUpdate(elapsed)
 			if self.value >= self.max then
 				resetAttributes(self)
 				self:Hide()
-				NP:StyleFilterUpdate(self:GetParent(), "FAKE_Casting")
+				NP:StyleFilterUpdate(self:GetParent(), 'FAKE_Casting')
 				return
 			end
 		else
@@ -41,53 +41,53 @@ function NP:Update_CastBarOnUpdate(elapsed)
 			if self.value <= 0 then
 				resetAttributes(self)
 				self:Hide()
-				NP:StyleFilterUpdate(self:GetParent(), "FAKE_Casting")
+				NP:StyleFilterUpdate(self:GetParent(), 'FAKE_Casting')
 				return
 			end
 		end
 
 		if self.delay ~= 0 then
 			if self.channeling then
-				if self.channelTimeFormat == "CURRENT" then
-					self.Time:SetFormattedText("%.1f |cffaf5050%.2f|r", abs(self.value - self.max), self.delay)
-				elseif self.channelTimeFormat == "CURRENTMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%.2f|r", abs(self.value - self.max), self.max, self.delay)
-				elseif self.channelTimeFormat == "REMAINING" then
-					self.Time:SetFormattedText("%.1f |cffaf5050%.2f|r", self.value, self.delay)
-				elseif self.channelTimeFormat == "REMAININGMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%.2f|r", self.value, self.max, self.max, self.delay)
+				if self.channelTimeFormat == 'CURRENT' then
+					self.Time:SetFormattedText('%.1f |cffaf5050%.2f|r', abs(self.value - self.max), self.delay)
+				elseif self.channelTimeFormat == 'CURRENTMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f |cffaf5050%.2f|r', abs(self.value - self.max), self.max, self.delay)
+				elseif self.channelTimeFormat == 'REMAINING' then
+					self.Time:SetFormattedText('%.1f |cffaf5050%.2f|r', self.value, self.delay)
+				elseif self.channelTimeFormat == 'REMAININGMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f |cffaf5050%.2f|r', self.value, self.max, self.max, self.delay)
 				end
 			else
-				if self.castTimeFormat == "CURRENT" then
-					self.Time:SetFormattedText("%.1f |cffaf5050%s %.2f|r", self.value, "+", self.delay)
-				elseif self.castTimeFormat == "CURRENTMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%s %.2f|r", self.value, self.max, "+", self.delay)
-				elseif self.castTimeFormat == "REMAINING" then
-					self.Time:SetFormattedText("%.1f |cffaf5050%s %.2f|r", abs(self.value - self.max), "+", self.delay)
-				elseif self.castTimeFormat == "REMAININGMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f |cffaf5050%s %.2f|r", abs(self.value - self.max), self.max, "+", self.delay)
+				if self.castTimeFormat == 'CURRENT' then
+					self.Time:SetFormattedText('%.1f |cffaf5050%s %.2f|r', self.value, '+', self.delay)
+				elseif self.castTimeFormat == 'CURRENTMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f |cffaf5050%s %.2f|r', self.value, self.max, '+', self.delay)
+				elseif self.castTimeFormat == 'REMAINING' then
+					self.Time:SetFormattedText('%.1f |cffaf5050%s %.2f|r', abs(self.value - self.max), '+', self.delay)
+				elseif self.castTimeFormat == 'REMAININGMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f |cffaf5050%s %.2f|r', abs(self.value - self.max), self.max, '+', self.delay)
 				end
 			end
 		else
 			if self.channeling then
-				if self.channelTimeFormat == "CURRENT" then
-					self.Time:SetFormattedText("%.1f", abs(self.value - self.max))
-				elseif self.channelTimeFormat == "CURRENTMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f", abs(self.value - self.max), self.max)
-				elseif self.channelTimeFormat == "REMAINING" then
-					self.Time:SetFormattedText("%.1f", self.value)
-				elseif self.channelTimeFormat == "REMAININGMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f", self.value, self.max)
+				if self.channelTimeFormat == 'CURRENT' then
+					self.Time:SetFormattedText('%.1f', abs(self.value - self.max))
+				elseif self.channelTimeFormat == 'CURRENTMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f', abs(self.value - self.max), self.max)
+				elseif self.channelTimeFormat == 'REMAINING' then
+					self.Time:SetFormattedText('%.1f', self.value)
+				elseif self.channelTimeFormat == 'REMAININGMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f', self.value, self.max)
 				end
 			else
-				if self.castTimeFormat == "CURRENT" then
-					self.Time:SetFormattedText("%.1f", self.value)
-				elseif self.castTimeFormat == "CURRENTMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f", self.value, self.max)
-				elseif self.castTimeFormat == "REMAINING" then
-					self.Time:SetFormattedText("%.1f", abs(self.value - self.max))
-				elseif self.castTimeFormat == "REMAININGMAX" then
-					self.Time:SetFormattedText("%.1f / %.2f", abs(self.value - self.max), self.max)
+				if self.castTimeFormat == 'CURRENT' then
+					self.Time:SetFormattedText('%.1f', self.value)
+				elseif self.castTimeFormat == 'CURRENTMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f', self.value, self.max)
+				elseif self.castTimeFormat == 'REMAINING' then
+					self.Time:SetFormattedText('%.1f', abs(self.value - self.max))
+				elseif self.castTimeFormat == 'REMAININGMAX' then
+					self.Time:SetFormattedText('%.1f / %.2f', abs(self.value - self.max), self.max)
 				end
 			end
 		end
@@ -98,7 +98,7 @@ function NP:Update_CastBarOnUpdate(elapsed)
 	else
 		resetAttributes(self)
 		self:Hide()
-		NP:StyleFilterUpdate(self:GetParent(), "FAKE_Casting")
+		NP:StyleFilterUpdate(self:GetParent(), 'FAKE_Casting')
 	end
 end
 
@@ -134,19 +134,19 @@ function NP:Update_CastBarText(frame, unit, spellName)
 	local name = (length and length > 0 and utf8sub(spellName, 1, length)) or spellName
 
 	-- the cast target of other players isn't always their target, can be misleading if they mouseover cast
-	local target = db.displayTarget and (frame.UnitType == "ENEMY_NPC" or frame.UnitType == "FRIENDLY_NPC") and UnitName(unit.."target")
-	if target and target ~= "" and target ~= frame.UnitName then
-		local color = (db.displayTargetClass and UF:GetCasterColor(unit.."target")) or "FFdddddd"
-		if db.targetStyle == "SEPARATE" then
+	local target = db.displayTarget and (frame.UnitType == 'ENEMY_NPC' or frame.UnitType == 'FRIENDLY_NPC') and UnitName(unit..'target')
+	if target and target ~= '' and target ~= frame.UnitName then
+		local color = (db.displayTargetClass and UF:GetCasterColor(unit..'target')) or 'FFdddddd'
+		if db.targetStyle == 'SEPARATE' then
 			castBar.Name:SetText(name)
-			castBar.TargetText:SetFormattedText("|c%s%s|r", color, target)
+			castBar.TargetText:SetFormattedText('|c%s%s|r', color, target)
 		else
-			castBar.Name:SetFormattedText("%s: |c%s%s|r", name, color, target)
-			castBar.TargetText:SetText("")
+			castBar.Name:SetFormattedText('%s: |c%s%s|r', name, color, target)
+			castBar.TargetText:SetText('')
 		end
 	else
 		castBar.Name:SetText(name)
-		castBar.TargetText:SetText("")
+		castBar.TargetText:SetText('')
 	end
 end
 
@@ -159,20 +159,20 @@ function NP:Update_TestCastBar(frame)
 	local name = (length and length > 0 and utf8sub(L["Casting"], 1, length)) or L["Casting"]
 
 	if db.displayTarget then
-		local color = (db.displayTargetClass and UF:GetCasterColor("player")) or "FFdddddd"
-		if db.targetStyle == "SEPARATE" then
+		local color = (db.displayTargetClass and UF:GetCasterColor('player')) or 'FFdddddd'
+		if db.targetStyle == 'SEPARATE' then
 			castBar.Name:SetText(name)
-			castBar.TargetText:SetFormattedText("|c%s%s|r", color, E.myname)
+			castBar.TargetText:SetFormattedText('|c%s%s|r', color, E.myname)
 		else
-			castBar.Name:SetFormattedText("%s: |c%s%s|r", name, color, E.myname)
-			castBar.TargetText:SetText("")
+			castBar.Name:SetFormattedText('%s: |c%s%s|r', name, color, E.myname)
+			castBar.TargetText:SetText('')
 		end
 	else
 		castBar.Name:SetText(name)
-		castBar.TargetText:SetText("")
+		castBar.TargetText:SetText('')
 	end
 
-	castBar.Time:SetText("3.1")
+	castBar.Time:SetText('3.1')
 	castBar.Icon.texture:SetTexture([[Interface\Icons\Spell_Holy_Penance]])
 	castBar:SetMinMaxValues(0, 1)
 	castBar:SetValue(0.6)
@@ -191,20 +191,20 @@ function NP:Update_InterruptSource(frame) -- the cast and the combat log event c
 end
 
 function NP:COMBAT_LOG_EVENT_UNFILTERED(_, _, event, sourceGUID, sourceName, _, targetGUID)
-	if event ~= "SPELL_INTERRUPT" or not targetGUID or not sourceName or sourceName == "" then return end
+	if event ~= 'SPELL_INTERRUPT' or not targetGUID or not sourceName or sourceName == '' then return end
 
 	local frame = NP:SearchNameplateByGUID(targetGUID)
 	local db = frame and NP.db.units[frame.UnitType].castbar
 	if db and db.enable and db.sourceInterrupt and db.timeToHold > 0 then
-		local name = match(sourceName, "([^%-]+).*")
+		local name = match(sourceName, '([^%-]+).*')
 		if db.sourceInterruptClassColor then
 			local _, class = GetPlayerInfoByGUID(sourceGUID)
 			local color = E:ClassColor(class)
 
-			name = format("|c%s%s|r", color and color.colorStr or "FFdddddd", name)
+			name = format('|c%s%s|r', color and color.colorStr or 'FFdddddd', name)
 		end
 
-		frame.CastBar.interruptSource = format("%s [%s]", INTERRUPTED, name)
+		frame.CastBar.interruptSource = format('%s [%s]', INTERRUPTED, name)
 		frame.CastBar.sourceTime = GetTime()
 
 		NP:Update_InterruptSource(frame)
@@ -221,9 +221,9 @@ function NP:Update_CastBar(frame, event, unit)
 	if unit then
 		if not event then
 			if UnitChannelInfo(unit) then
-				event = "UNIT_SPELLCAST_CHANNEL_START"
+				event = 'UNIT_SPELLCAST_CHANNEL_START'
 			elseif UnitCastingInfo(unit) then
-				event = "UNIT_SPELLCAST_START"
+				event = 'UNIT_SPELLCAST_START'
 			end
 		end
 	elseif castBar:IsShown() then
@@ -234,12 +234,12 @@ function NP:Update_CastBar(frame, event, unit)
 	if self.db.units[frame.UnitType].castbar.enable ~= true then return end
 	if not frame.Health:IsShown() then return end
 
-	if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_CHANNEL_START" then
+	if event == 'UNIT_SPELLCAST_START' or event == 'UNIT_SPELLCAST_CHANNEL_START' then
 		local name, _, _, texture, startTime, endTime, _, _, notInterruptible = UnitCastingInfo(unit)
-		event = "UNIT_SPELLCAST_START"
+		event = 'UNIT_SPELLCAST_START'
 		if not name then
 			name, _, _, texture, startTime, endTime, _, notInterruptible = UnitChannelInfo(unit)
-			event = "UNIT_SPELLCAST_CHANNEL_START"
+			event = 'UNIT_SPELLCAST_CHANNEL_START'
 		end
 
 		if not name then
@@ -254,8 +254,8 @@ function NP:Update_CastBar(frame, event, unit)
 		castBar.max = endTime - startTime
 		castBar.startTime = startTime
 		castBar.delay = 0
-		castBar.casting = event == "UNIT_SPELLCAST_START"
-		castBar.channeling = event == "UNIT_SPELLCAST_CHANNEL_START"
+		castBar.casting = event == 'UNIT_SPELLCAST_START'
+		castBar.channeling = event == 'UNIT_SPELLCAST_CHANNEL_START'
 		castBar.notInterruptible = notInterruptible
 		castBar.holdTime = 0
 		castBar.interrupted = nil
@@ -275,16 +275,16 @@ function NP:Update_CastBar(frame, event, unit)
 		castBar.Time:SetText()
 
 		castBar:Show()
-	elseif event == "UNIT_SPELLCAST_STOP" or event == "UNIT_SPELLCAST_CHANNEL_STOP" then
+	elseif event == 'UNIT_SPELLCAST_STOP' or event == 'UNIT_SPELLCAST_CHANNEL_STOP' then
 		if castBar:IsShown() then
 			resetAttributes(castBar)
 		end
-	elseif event == "UNIT_SPELLCAST_FAILED" or event == "UNIT_SPELLCAST_INTERRUPTED" then
+	elseif event == 'UNIT_SPELLCAST_FAILED' or event == 'UNIT_SPELLCAST_INTERRUPTED' then
 		if castBar:IsShown() then
-			castBar.Name:SetText(event == "UNIT_SPELLCAST_FAILED" and FAILED or INTERRUPTED)
-			castBar.TargetText:SetText("")
+			castBar.Name:SetText(event == 'UNIT_SPELLCAST_FAILED' and FAILED or INTERRUPTED)
+			castBar.TargetText:SetText('')
 
-			castBar.interruptTime = event == "UNIT_SPELLCAST_INTERRUPTED" and GetTime() or nil
+			castBar.interruptTime = event == 'UNIT_SPELLCAST_INTERRUPTED' and GetTime() or nil
 			self:Update_InterruptSource(frame)
 
 			castBar.holdTime = self.db.units[frame.UnitType].castbar.timeToHold --How long the castbar should stay visible after being interrupted, in seconds
@@ -293,10 +293,10 @@ function NP:Update_CastBar(frame, event, unit)
 			resetAttributes(castBar)
 			castBar:SetValue(castBar.max)
 		end
-	elseif event == "UNIT_SPELLCAST_DELAYED" or event == "UNIT_SPELLCAST_CHANNEL_UPDATE" then
+	elseif event == 'UNIT_SPELLCAST_DELAYED' or event == 'UNIT_SPELLCAST_CHANNEL_UPDATE' then
 		if frame:IsShown() then
 			local name, startTime, endTime, _
-			if event == "UNIT_SPELLCAST_DELAYED" then
+			if event == 'UNIT_SPELLCAST_DELAYED' then
 				name, _, _, _, startTime, endTime = UnitCastingInfo(unit)
 			else
 				name, _, _, _, startTime, endTime = UnitChannelInfo(unit)
@@ -331,12 +331,12 @@ function NP:Update_CastBar(frame, event, unit)
 			castBar:SetMinMaxValues(0, castBar.max)
 			castBar:SetValue(castBar.value)
 		end
-	elseif event == "UNIT_SPELLCAST_INTERRUPTIBLE" or event == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE" then
-		castBar.notInterruptible = event == "UNIT_SPELLCAST_NOT_INTERRUPTIBLE"
+	elseif event == 'UNIT_SPELLCAST_INTERRUPTIBLE' or event == 'UNIT_SPELLCAST_NOT_INTERRUPTIBLE' then
+		castBar.notInterruptible = event == 'UNIT_SPELLCAST_NOT_INTERRUPTIBLE'
 	end
 
 	self:Update_CastBarColor(frame)
-	self:StyleFilterUpdate(frame, "FAKE_Casting")
+	self:StyleFilterUpdate(frame, 'FAKE_Casting')
 end
 
 function NP:Configure_CastBar(frame)
@@ -350,7 +350,7 @@ function NP:Configure_CastBar(frame)
 	if db.showIcon then
 		castBar.Icon:Size(db.iconSize)
 		castBar.Icon:ClearAllPoints()
-		castBar.Icon:SetPoint(db.iconPosition == "RIGHT" and "BOTTOMLEFT" or "BOTTOMRIGHT", castBar, db.iconPosition == "RIGHT" and "BOTTOMRIGHT" or "BOTTOMLEFT", db.iconOffsetX, db.iconOffsetY)
+		castBar.Icon:SetPoint(db.iconPosition == 'RIGHT' and 'BOTTOMLEFT' or 'BOTTOMRIGHT', castBar, db.iconPosition == 'RIGHT' and 'BOTTOMRIGHT' or 'BOTTOMLEFT', db.iconOffsetX, db.iconOffsetY)
 		castBar.Icon:Show()
 	else
 		castBar.Icon:Hide()
@@ -359,19 +359,19 @@ function NP:Configure_CastBar(frame)
 	castBar.Time:ClearAllPoints()
 	castBar.Name:ClearAllPoints()
 
-	if db.textPosition == "BELOW" then
-		castBar.Time:SetPoint("TOPRIGHT", castBar, "BOTTOMRIGHT", db.timeXOffset, db.timeYOffset)
-		castBar.Name:SetPoint("TOPLEFT", castBar, "BOTTOMLEFT", db.textXOffset, db.textYOffset)
-	elseif db.textPosition == "ABOVE" then
-		castBar.Time:SetPoint("BOTTOMRIGHT", castBar, "TOPRIGHT", db.timeXOffset, db.timeYOffset)
-		castBar.Name:SetPoint("BOTTOMLEFT", castBar, "TOPLEFT", db.textXOffset, db.textYOffset)
+	if db.textPosition == 'BELOW' then
+		castBar.Time:SetPoint('TOPRIGHT', castBar, 'BOTTOMRIGHT', db.timeXOffset, db.timeYOffset)
+		castBar.Name:SetPoint('TOPLEFT', castBar, 'BOTTOMLEFT', db.textXOffset, db.textYOffset)
+	elseif db.textPosition == 'ABOVE' then
+		castBar.Time:SetPoint('BOTTOMRIGHT', castBar, 'TOPRIGHT', db.timeXOffset, db.timeYOffset)
+		castBar.Name:SetPoint('BOTTOMLEFT', castBar, 'TOPLEFT', db.textXOffset, db.textYOffset)
 	else
-		castBar.Time:SetPoint("RIGHT", castBar, "RIGHT", db.timeXOffset, db.timeYOffset)
-		castBar.Name:SetPoint("LEFT", castBar, "LEFT", db.textXOffset, db.textYOffset)
+		castBar.Time:SetPoint('RIGHT', castBar, 'RIGHT', db.timeXOffset, db.timeYOffset)
+		castBar.Name:SetPoint('LEFT', castBar, 'LEFT', db.textXOffset, db.textYOffset)
 	end
 
-	castBar.Name:FontTemplate(LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
-	castBar.Time:FontTemplate(LSM:Fetch("font", db.font), db.fontSize, db.fontOutline)
+	castBar.Name:FontTemplate(LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
+	castBar.Time:FontTemplate(LSM:Fetch('font', db.font), db.fontSize, db.fontOutline)
 
 	if db.hideSpellName then
 		castBar.Name:Hide()
@@ -384,17 +384,17 @@ function NP:Configure_CastBar(frame)
 		castBar.Time:Show()
 	end
 
-	if db.displayTarget and not db.hideSpellName and db.targetStyle == "SEPARATE" then
+	if db.displayTarget and not db.hideSpellName and db.targetStyle == 'SEPARATE' then
 		castBar.TargetText:ClearAllPoints()
 		castBar.TargetText:Point(E.InversePoints[db.targetAnchorPoint], castBar, db.targetAnchorPoint, db.targetXOffset, db.targetYOffset)
-		castBar.TargetText:FontTemplate(LSM:Fetch("font", db.targetFont), db.targetFontSize, db.targetFontOutline)
+		castBar.TargetText:FontTemplate(LSM:Fetch('font', db.targetFont), db.targetFontSize, db.targetFontOutline)
 		castBar.TargetText:SetJustifyH(db.targetJustifyH)
 		castBar.TargetText:Show()
 	else
 		castBar.TargetText:Hide()
 	end
 
-	castBar:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+	castBar:SetStatusBarTexture(LSM:Fetch('statusbar', self.db.statusbar))
 
 	E:SetSmoothing(castBar, db.smoothbars)
 
@@ -403,27 +403,27 @@ function NP:Configure_CastBar(frame)
 end
 
 function NP:Construct_CastBar(parent)
-	local frame = CreateFrame("StatusBar", "$parentCastBar", parent)
+	local frame = CreateFrame('StatusBar', '$parentCastBar', parent)
 	NP:StyleFrame(frame)
-	frame:SetScript("OnUpdate", NP.Update_CastBarOnUpdate)
+	frame:SetScript('OnUpdate', NP.Update_CastBarOnUpdate)
 
-	frame.Icon = CreateFrame("Frame", nil, frame)
-	frame.Icon.texture = frame.Icon:CreateTexture(nil, "BORDER")
+	frame.Icon = CreateFrame('Frame', nil, frame)
+	frame.Icon.texture = frame.Icon:CreateTexture(nil, 'BORDER')
 	frame.Icon.texture:SetAllPoints()
 	frame.Icon.texture:SetTexCoords()
 	NP:StyleFrame(frame.Icon)
 
-	frame.Time = frame:CreateFontString(nil, "OVERLAY")
-	frame.Time:SetJustifyH("RIGHT")
+	frame.Time = frame:CreateFontString(nil, 'OVERLAY')
+	frame.Time:SetJustifyH('RIGHT')
 	frame.Time:SetWordWrap(false)
 
-	frame.Name = frame:CreateFontString(nil, "OVERLAY")
-	frame.Name:SetJustifyH("LEFT")
+	frame.Name = frame:CreateFontString(nil, 'OVERLAY')
+	frame.Name:SetJustifyH('LEFT')
 	frame.Name:SetWordWrap(false)
 
-	frame.TargetText = frame:CreateFontString(nil, "OVERLAY")
-	frame.TargetText:FontTemplate(LSM:Fetch("font", self.db.font), self.db.fontSize, self.db.fontOutline)
-	frame.TargetText:SetJustifyH("LEFT")
+	frame.TargetText = frame:CreateFontString(nil, 'OVERLAY')
+	frame.TargetText:FontTemplate(LSM:Fetch('font', self.db.font), self.db.fontSize, self.db.fontOutline)
+	frame.TargetText:SetJustifyH('LEFT')
 
 	frame.holdTime = 0
 	frame.interrupted = nil

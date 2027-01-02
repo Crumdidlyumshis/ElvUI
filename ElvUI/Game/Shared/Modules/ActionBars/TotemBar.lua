@@ -84,7 +84,7 @@ function AB:SkinMultiCastButton(button, noBackdrop, useMasque)
 
 	local name = button:GetName()
 	local highlight = _G[name..'Highlight']
-	local icon = _G[name.."Icon"] or button.icon or button.background
+	local icon = _G[name..'Icon'] or button.icon or button.background
 	local normal = _G[name..'NormalTexture']
 
 	button.noBackdrop = noBackdrop
@@ -367,12 +367,12 @@ function AB:CreateTotemBar()
 	for i = 1, 12 do
 		local name = 'MultiCastActionButton'..i
 		local button = _G[name]
-		local hotkey = _G[name.."HotKey"]
-		button.cooldown = _G[name.."Cooldown"]
+		local hotkey = _G[name..'HotKey']
+		button.cooldown = _G[name..'Cooldown']
 
 		if isShaman then
-			button:SetAttribute("type2", "destroytotem")
-			button:SetAttribute("*totem-slot*", _G.TOTEM_PRIORITIES[i])
+			button:SetAttribute('type2', 'destroytotem')
+			button:SetAttribute('*totem-slot*', _G.TOTEM_PRIORITIES[i])
 		end
 
 		AB:SkinMultiCastButton(button, true, MasqueGroup and E.private.actionbar.masque.actionbars)

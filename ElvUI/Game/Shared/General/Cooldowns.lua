@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local AB = E:GetModule("ActionBars")
+local AB = E:GetModule('ActionBars')
 local LSM = E.Libs.LSM
 
 local next, ipairs, pairs = next, ipairs, pairs
@@ -18,7 +18,7 @@ local MIN_DURATION = 1500 --the minimum duration to show cooldown text for (in m
 
 function E:GetCooldownDB(module) -- the newer pages are stored inside of the global cooldown settings
 	local db = module and ((E.db[module] and E.db[module].cooldown) or E.db.cooldown[module])
-	return (type(db) == "table" and db) or E.db.cooldown
+	return (type(db) == 'table' and db) or E.db.cooldown
 end
 
 function E:Cooldown_HideNumbers(cd)
@@ -60,14 +60,14 @@ function E:Cooldown_OnUpdate(elapsed)
 		if self.endCooldown and now >= self.endCooldown then
 			E:Cooldown_TimerStop(self)
 		elseif E:Cooldown_BelowScale(self) or E:Cooldown_HideNumbers(self) then
-			self.text:SetText("")
+			self.text:SetText('')
 			if not forced then
 				self.nextUpdate = 500
 			end
 		elseif self.endTime then
 			local timeLeft = (self.endTime - now) / (self.modRate or 1)
 			if E:Cooldown_TextThreshold(self, timeLeft) then
-				self.text:SetText("")
+				self.text:SetText('')
 				if not forced then
 					self.nextUpdate = 1
 				end
@@ -108,7 +108,7 @@ function E:Cooldown_OnSizeChanged(cd, width, force)
 	if cd.customFont then -- override font
 		cd.text:FontTemplate(cd.customFont, (scale * cd.customFontSize), cd.customFontOutline)
 	elseif scale then -- default, no override
-		cd.text:FontTemplate(nil, (scale * FONT_SIZE), "OUTLINE")
+		cd.text:FontTemplate(nil, (scale * FONT_SIZE), 'OUTLINE')
 	else -- this should never happen but just incase
 		cd.text:FontTemplate()
 	end
@@ -171,7 +171,7 @@ function E:Cooldown_Options(timer, db, parent)
 		timer.reverseToggle = nil
 	end
 
-	if timer.CooldownOverride ~= "auras" then
+	if timer.CooldownOverride ~= 'auras' then
 		if (db ~= E.db.cooldown) and db.fonts and db.fonts.enable then
 			fonts = db.fonts -- custom fonts override default fonts
 		elseif E.db.cooldown.fonts and E.db.cooldown.fonts.enable then
@@ -179,7 +179,7 @@ function E:Cooldown_Options(timer, db, parent)
 		end
 
 		if fonts and fonts.enable then
-			timer.customFont = LSM:Fetch("font", fonts.font)
+			timer.customFont = LSM:Fetch('font', fonts.font)
 			timer.customFontSize = fonts.fontSize
 			timer.customFontOutline = fonts.fontOutline
 		else
@@ -191,22 +191,22 @@ function E:Cooldown_Options(timer, db, parent)
 end
 
 function E:Cooldown_Position(timer, db, parent)
-	if parent.CooldownOverride == "unitframe" then return end -- uses the position from the aura settings
+	if parent.CooldownOverride == 'unitframe' then return end -- uses the position from the aura settings
 
 	timer.text:ClearAllPoints()
-	timer.text:Point(db.position or "CENTER", db.offsetX or 0, db.offsetY or 0)
+	timer.text:Point(db.position or 'CENTER', db.offsetX or 0, db.offsetY or 0)
 end
 
 function E:CreateCooldownTimer(parent)
-	local timer = CreateFrame("Frame", nil, parent)
+	local timer = CreateFrame('Frame', nil, parent)
 	timer:Hide()
 	timer:SetAllPoints()
 	timer.parent = parent
 	parent.timer = timer
 
-	local text = timer:CreateFontString(nil, "OVERLAY")
-	text:Point("CENTER", 1, 1)
-	text:SetJustifyH("CENTER")
+	local text = timer:CreateFontString(nil, 'OVERLAY')
+	text:Point('CENTER', 1, 1)
+	text:SetJustifyH('CENTER')
 	timer.text = text
 
 	-- can be used to modify elements created from this function
@@ -220,7 +220,7 @@ function E:CreateCooldownTimer(parent)
 	E:Cooldown_Position(timer, db, parent)
 
 	-- prevent LibActionBar from showing blizzard CD when the CD timer is created
-	if parent.CooldownOverride == "actionbar" then
+	if parent.CooldownOverride == 'actionbar' then
 		AB:ToggleCountDownNumbers(nil, nil, parent)
 	end
 
@@ -228,12 +228,12 @@ function E:CreateCooldownTimer(parent)
 
 	-- keep an eye on the size so we can rescale the font if needed
 	E:Cooldown_OnSizeChanged(timer, parent:GetWidth())
-	parent:SetScript("OnSizeChanged", function(_, width)
+	parent:SetScript('OnSizeChanged', function(_, width)
 		E:Cooldown_OnSizeChanged(timer, width)
 	end)
 
 	-- keep this after Cooldown_OnSizeChanged
-	timer:SetScript("OnUpdate", E.Cooldown_OnUpdate)
+	timer:SetScript('OnUpdate', E.Cooldown_OnUpdate)
 
 	return timer
 end
@@ -298,11 +298,11 @@ end
 -- USED BY WEAKAURAS
 function E:RegisterCooldown(cooldown, module)
 	if not cooldown.isHooked then
-		hooksecurefunc(cooldown, "SetCooldown", E.OnSetCooldown)
+		hooksecurefunc(cooldown, 'SetCooldown', E.OnSetCooldown)
 
 		if cooldown.Pause then
-			hooksecurefunc(cooldown, "Pause", E.OnPauseCooldown)
-			hooksecurefunc(cooldown, "Resume", E.OnResumeCooldown)
+			hooksecurefunc(cooldown, 'Pause', E.OnPauseCooldown)
+			hooksecurefunc(cooldown, 'Resume', E.OnResumeCooldown)
 		end
 	end
 
@@ -312,7 +312,7 @@ function E:RegisterCooldown(cooldown, module)
 		if module then
 			cooldown.CooldownOverride = module
 		else
-			module = cooldown.CooldownOverride or "global"
+			module = cooldown.CooldownOverride or 'global'
 		end
 
 		if not E.RegisteredCooldowns[module] then
@@ -366,22 +366,22 @@ function E:UpdateCooldownOverride(module)
 				end
 
 				E:ToggleBlizzardCooldownText(parent, cd)
-				if (not blizzText) and parent.CooldownOverride == "actionbar" then
+				if (not blizzText) and parent.CooldownOverride == 'actionbar' then
 					blizzText = true
 				end
 			elseif cd.text then
 				if cd.customFont then
 					cd.text:FontTemplate(cd.customFont, cd.customFontSize, cd.customFontOutline)
-				elseif parent.CooldownOverride == "auras" then
+				elseif parent.CooldownOverride == 'auras' then
 					-- parent.auraType defined in `A:UpdateHeader` and `A:CreateIcon`
 					local fontDB = parent.auraType and E.db.auras[parent.auraType]
 					if fontDB and fontDB.timeFont then
-						cd.text:FontTemplate(LSM:Fetch("font", fontDB.timeFont), fontDB.timeFontSize, fontDB.timeFontOutline)
+						cd.text:FontTemplate(LSM:Fetch('font', fontDB.timeFont), fontDB.timeFontSize, fontDB.timeFontOutline)
 					end
 				end
 
 				-- force update top aura cooldowns
-				if parent.CooldownOverride == "auras" then
+				if parent.CooldownOverride == 'auras' then
 					E.Cooldown_OnUpdate(parent, -1)
 				elseif cd.nextUpdate then -- let the nameplate auras update next frame
 					cd.nextUpdate = 0
@@ -402,7 +402,7 @@ end
 do
 	local function RGB(db) return E:CopyTable({r = 1, g = 1, b = 1}, db) end
 	local function HEX(db) return E:RGBToHex(db.r, db.g, db.b) end
-	local dummy9th = "|cFFffffff"
+	local dummy9th = '|cFFffffff'
 
 	function E:GetCooldownColors(db)
 		if not db then db = E.db.cooldown end -- just incase someone calls this without a first arg use the global
@@ -439,7 +439,7 @@ function E:UpdateCooldownSettings(module)
 
 	-- update the module timecolors if the config called it but ignore "global" and "all":
 	-- global is the main call from config, all is the core file calls
-	local isModule = module and (module ~= "global" and module ~= "all") and E:GetCooldownDB(module) ~= db
+	local isModule = module and (module ~= 'global' and module ~= 'all') and E:GetCooldownDB(module) ~= db
 	if isModule then
 		if not timeColors[module] then timeColors[module] = {} end
 		if not textColors[module] then textColors[module] = {} end
@@ -470,7 +470,7 @@ function E:UpdateCooldownSettings(module)
 	textColors[9], -- dummy9th
 	_ = E:GetCooldownColors(db)
 
-	if module == "actionbar" then	-- special population for target aura as they only have 2 colors (expiring or not)
+	if module == 'actionbar' then	-- special population for target aura as they only have 2 colors (expiring or not)
 		for i = 10, 14 do			-- but have other states like days, mins, etc. so we need to move the colors properly
 			local timec = E:CopyTable({}, timeColors[i == 14 and 9 or 8]) -- 14 is expiring otherwise use target aura color for all
 			local textc = textColors[i == 14 and 8 or 7] -- same deal
@@ -483,24 +483,24 @@ function E:UpdateCooldownSettings(module)
 		end
 	end
 
-	if AB.Initialized and (module == "global" or module == "actionbar") then
+	if AB.Initialized and (module == 'global' or module == 'actionbar') then
 		AB:SetAuraCooldowns(E.db.cooldown.targetAura)
 	end
 
 	if isModule then
 		E:UpdateCooldownOverride(module)
-	elseif module == "global" then -- this is only a call from the config change
+	elseif module == 'global' then -- this is only a call from the config change
 		for key in pairs(E.RegisteredCooldowns) do
 			E:UpdateCooldownOverride(key)
 		end
-	elseif module == "all" then -- okay update the other override settings if it was one of the core file calls
-		E:UpdateCooldownSettings("bags")
-		E:UpdateCooldownSettings("nameplates")
-		E:UpdateCooldownSettings("actionbar")
-		E:UpdateCooldownSettings("unitframe")
-		E:UpdateCooldownSettings("auras")
-		E:UpdateCooldownSettings("aurabars")
-		E:UpdateCooldownSettings("totemtracker")
+	elseif module == 'all' then -- okay update the other override settings if it was one of the core file calls
+		E:UpdateCooldownSettings('bags')
+		E:UpdateCooldownSettings('nameplates')
+		E:UpdateCooldownSettings('actionbar')
+		E:UpdateCooldownSettings('unitframe')
+		E:UpdateCooldownSettings('auras')
+		E:UpdateCooldownSettings('aurabars')
+		E:UpdateCooldownSettings('totemtracker')
 
 		if IsAddOnLoaded('WeakAuras') then
 			E:UpdateCooldownSettings('WeakAuras')

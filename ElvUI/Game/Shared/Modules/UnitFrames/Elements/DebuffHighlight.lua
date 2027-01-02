@@ -1,15 +1,15 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
 
 function UF:Construct_DebuffHighlight(frame)
-	local dbh = frame:CreateTexture(nil, "OVERLAY")
+	local dbh = frame:CreateTexture(nil, 'OVERLAY')
 	dbh:SetInside(frame.Health.backdrop)
 	dbh:SetTexture(E.media.blankTex)
 	dbh:SetVertexColor(0, 0, 0, 0)
-	dbh:SetBlendMode("ADD")
+	dbh:SetBlendMode('ADD')
 
 	frame.DebuffHighlightFilter = true
 	frame.DebuffHighlightAlpha = 0.45
@@ -33,14 +33,14 @@ function UF:Construct_DebuffHighlight(frame)
 end
 
 function UF:Configure_DebuffHighlight(frame)
-	if E.db.unitframe.debuffHighlighting ~= "NONE" and frame.db.debuffHighlight.enable then
-		frame:EnableElement("DebuffHighlight")
+	if E.db.unitframe.debuffHighlighting ~= 'NONE' and frame.db.debuffHighlight.enable then
+		frame:EnableElement('DebuffHighlight')
 
 		frame.DebuffHighlight:SetBlendMode(UF.db.colors.debuffHighlight.blendMode)
 		frame.DebuffHighlight:SetAllPoints(UF:GetFillTexture(frame.Health))
 		frame.DebuffHighlightFilterTable = E.global.unitframe.DebuffHighlightColors
 
-		if E.db.unitframe.debuffHighlighting == "GLOW" then
+		if E.db.unitframe.debuffHighlighting == 'GLOW' then
 			frame.DebuffHighlightBackdrop = true
 			if frame.ThreatIndicator then
 				frame.DBHGlow:SetAllPoints(frame.ThreatIndicator.glow)
@@ -51,7 +51,7 @@ function UF:Configure_DebuffHighlight(frame)
 			frame.DebuffHighlightBackdrop = false
 		end
 	else
-		frame:DisableElement("DebuffHighlight")
+		frame:DisableElement('DebuffHighlight')
 	end
 end
 

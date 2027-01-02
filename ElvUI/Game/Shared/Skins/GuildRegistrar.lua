@@ -1,18 +1,18 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 --Lua functions
 --WoW API / Variables
 
-S:AddCallback("Skin_GuildRegistrar", function()
+S:AddCallback('Skin_GuildRegistrar', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.guildregistrar then return end
 
 	GuildRegistrarFrame:StripTextures(true)
-	GuildRegistrarFrame:CreateBackdrop("Transparent")
-	GuildRegistrarFrame.backdrop:Point("TOPLEFT", 11, -12)
-	GuildRegistrarFrame.backdrop:Point("BOTTOMRIGHT", -32, 76)
+	GuildRegistrarFrame:CreateBackdrop('Transparent')
+	GuildRegistrarFrame.backdrop:Point('TOPLEFT', 11, -12)
+	GuildRegistrarFrame.backdrop:Point('BOTTOMRIGHT', -32, 76)
 
-	S:SetUIPanelWindowInfo(GuildRegistrarFrame, "width")
+	S:SetUIPanelWindowInfo(GuildRegistrarFrame, 'width')
 	S:SetBackdropHitRect(GuildRegistrarFrame)
 
 	S:HandleCloseButton(GuildRegistrarFrameCloseButton, GuildRegistrarFrame.backdrop)
@@ -20,7 +20,7 @@ S:AddCallback("Skin_GuildRegistrar", function()
 	GuildRegistrarGreetingFrame:StripTextures()
 
 	for i = 1, 2 do
-		S:HandleButtonHighlight(_G["GuildRegistrarButton"..i])
+		S:HandleButtonHighlight(_G['GuildRegistrarButton'..i])
 	end
 
 	S:HandleButton(GuildRegistrarFrameGoodbyeButton)
@@ -40,7 +40,7 @@ S:AddCallback("Skin_GuildRegistrar", function()
 
 	GuildRegistrarFrameEditBox:Height(20)
 
-	GuildRegistrarFrameGoodbyeButton:Point("BOTTOMRIGHT", -40, 84)
-	GuildRegistrarFrameCancelButton:Point("BOTTOMRIGHT", -40, 84)
-	GuildRegistrarFramePurchaseButton:Point("BOTTOMLEFT", 19, 84)
+	GuildRegistrarFrameGoodbyeButton:Point('BOTTOMRIGHT', -40, 84)
+	GuildRegistrarFrameCancelButton:Point('BOTTOMRIGHT', -40, 84)
+	GuildRegistrarFramePurchaseButton:Point('BOTTOMLEFT', 19, 84)
 end)

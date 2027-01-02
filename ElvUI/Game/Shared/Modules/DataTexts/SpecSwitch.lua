@@ -60,7 +60,7 @@ local function GetActiveSpec()
 end
 
 local function UpdateDisplay(self, activeSpec)
-    local db = E.global.datatexts.settings["Talent Specialization"]
+    local db = E.global.datatexts.settings['Talent Specialization']
     local size = db.iconSize or mainSize
     activeGroupText = format(displayString, activeGroup == 1 and PRIMARY or SECONDARY)
 
@@ -95,7 +95,7 @@ local function OnEnter(self)
     for i = 1, MAX_TALENT_TABS do
         local spec = TALENT_INFO_CACHE[i]
         if spec.name then
-            local iconString = spec.icon and format(listIcon, spec.icon) or ""
+            local iconString = spec.icon and format(listIcon, spec.icon) or ''
             local specText = format('%s %s |cffFFFFFF%s|r', iconString, spec.name, spec.points)
             local activeText = (activeSpec and activeSpec.name == spec.name) and activeString or inactiveString
             DT.tooltip:AddLine(format('%s - %s', specText, activeText))
