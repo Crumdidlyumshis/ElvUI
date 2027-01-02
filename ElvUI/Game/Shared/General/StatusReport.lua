@@ -271,7 +271,7 @@ function E:UpdateStatusFrame()
 	local Section2 = StatusFrame.Section2
 	Section2.Content.Line3.Text:SetFormattedText('Display Mode: |cff4beb2c%s|r', E:GetDisplayMode())
 	Section2.Content.Line4.Text:SetFormattedText('Resolution: |cff4beb2c%s|r', E.resolution)
-	Section2.Content.Line5.Text:SetFormattedText('HD Interface Patch: |cff%s|r', not E:IsHDPatch() and '33ff33No' or 'ff3333Yes')
+	Section2.Content.Line5.Text:SetFormattedText('HD Interface Patch: |cff%s|r', (E:IsHDPatch() and 'ff3333Yes') or (E:IsUnknownPatch() and 'ff9933Unknown') or '33ff33No')
 
 	local Section3 = StatusFrame.Section3
 	Section3.Content.Line5.Text:SetFormattedText('Level: |cff4beb2c%s|r', E.mylevel)

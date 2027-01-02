@@ -85,9 +85,17 @@ E.QualityColors[1] = {r = 0, g = 0, b = 0}
 do -- WotLK HD Interface Check
 	local hdFrames = _G['CharacterAttributesFrameer'] or _G['NNewSpellBookPageNavigationFrame']
 
-    function E:IsHDPatch()
-        return hdFrames ~= nil
-    end
+	function E:IsHDPatch()
+		return hdFrames ~= nil
+	end
+
+	-- other patches that replace the character window leave the original frames empty
+	local head, model = _G.CharacterHeadSlot, _G.CharacterModelFrame
+	local replaced = not hdFrames and ((head and head:GetNumPoints() == 0) or (model and not model:GetScript('OnUpdate'))) or false
+
+	function E:IsUnknownPatch()
+		return replaced
+	end
 end
 
 do -- this is different from E.locale because we need to convert for ace locale files
