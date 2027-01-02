@@ -70,6 +70,17 @@ local lengths = {
 	trollmale = { wave = 2667, dance = { { 5400, 0, 1091, 1, 1 }, { 2666, 1092, 19662, 1, 1 }, { 2667, 19663, 22938, 1, 1 }, { 2667, 22939, 26214, 1, 1 }, { 2666, 26215, 29490, 1, 1 }, { 2333, 29491, 32766, 1, 1 } }, salute = 2200, talk = 2500, shy = 4834, roar = 2667 }
 }
 
+-- There is no blending between two parts, so only switch where the model is in almost the same pose in both of them:
+-- { part, time, other part, its time }, works in both directions. The others change the part after standing for a while.
+local switches = {
+	gnomefemale = { { 1, 5445, 2, 2904 }, { 1, 5412, 3, 6633 }, { 1, 5445, 4, 4125 }, { 2, 0, 3, 0 }, { 2, 0, 4, 0 }, { 3, 0, 4, 33 } },
+	gnomemale = { { 1, 5478, 2, 2112 }, { 1, 2145, 3, 1353 }, { 1, 5478, 4, 0 }, { 2, 2112, 3, 1947 }, { 2, 2112, 4, 0 }, { 3, 0, 4, 1947 } },
+	humanmale = { { 1, 1881, 4, 825 } },
+	nightelffemale = { { 2, 6633, 3, 0 } },
+	orcmale = { { 2, 0, 4, 0 } },
+	trollmale = { { 1, 1947, 2, 1749 }, { 1, 3762, 3, 990 }, { 1, 165, 4, 2607 }, { 2, 0, 3, 2607 }, { 2, 0, 4, 2607 }, { 2, 264, 6, 264 }, { 3, 2607, 4, 2607 }, { 3, 2607, 5, 2475 }, { 5, 2574, 6, 2277 } }
+}
+
 local ignoreKeys = {
 	LALT = true,
 	LSHIFT = true,
@@ -168,29 +179,38 @@ function AFK:GetLength(model)
 	local name = type(path) == 'string' and strmatch(strlower(path), '([^\\/]+)%.%w+$')
 	local info = name and lengths[name]
 
-	return info and info[model.curAnimation]
+	return info and info[model.curAnimation], model.curAnimation == 'dance' and switches[name]
 end
 
-function AFK:GetPart(parts, current) -- any other than the current one, with the odds of the client
-	local total = 0
-	for _, part in next, parts do
-		if part ~= current then
-			total = total + (part[3] - part[2])
+function AFK:SetPart(model, parts, links, index)
+	if not index then -- start with any other than the last one
+		index = random(#parts)
+
+		if index == model.lastPart then
+			index = (index % #parts) + 1
 		end
 	end
 
-	local roll = random() * total
-	local selected = current
-	for _, part in next, parts do
-		if part ~= current then
-			selected = part
-			roll = roll - (part[3] - part[2])
+	local part = parts[index]
+	model.part, model.lastPart = part, index
+	model.partRepeats = random(part[4], part[5])
+	model.nextPart = nil
 
-			if roll <= 0 then break end
+	if links then
+		local count = 0
+		for _, link in next, links do
+			local reverse = link[3] == index
+			if reverse or link[1] == index then
+				count = count + 1
+
+				if random(count) == 1 then
+					model.nextPart = reverse and link[1] or link[3]
+					model.leaveTime = reverse and link[4] or link[2]
+					model.enterTime = reverse and link[2] or link[4]
+				end
+			end
 		end
 	end
-
-	return selected, random(selected[4], selected[5])
 end
 
 function AFK:SetAnimation(key)
@@ -412,16 +432,17 @@ end
 function AFK:Model_OnUpdate(elapsed)
 	if self.isIdle or not self.animID then return end
 
-	local length = AFK:GetLength(self)
+	local length, links = AFK:GetLength(self)
 	if not length then return end -- not a player model, shapeshifted for example
 
 	local parts = type(length) == 'table' and length
 	if parts and not self.part then
-		self.part, self.partRepeats = AFK:GetPart(parts)
+		AFK:SetPart(self, parts, links)
 	end
 
 	local part = self.part
 	local partLength = part and part[1] or length
+	local lastTime = self.animTime
 
 	self.animTime = self.animTime + (elapsed * 1000)
 
@@ -438,15 +459,27 @@ function AFK:Model_OnUpdate(elapsed)
 			self.animPass = floor(self.animTime / partLength) + 1 -- with the length of the model in use, other model packs can differ
 		else -- everything else stops on the last frame
 			self.animTime = self.animTime % partLength
+			lastTime = lastTime - partLength
 
 			if part then
 				self.partRepeats = self.partRepeats - 1
-
-				if self.partRepeats <= 0 then
-					self.part, self.partRepeats = AFK:GetPart(parts, part)
-					part = self.part
-				end
 			end
+		end
+	end
+
+	if self.nextPart and self.partRepeats <= 0 then
+		local leaveTime = self.leaveTime
+		if leaveTime > self.animTime then
+			leaveTime = leaveTime - partLength -- could be just before the end of the last pass
+		end
+
+		if leaveTime > lastTime then
+			local enterTime = self.enterTime + (self.animTime - leaveTime)
+
+			AFK:SetPart(self, parts, links, self.nextPart)
+			part = self.part
+
+			self.animTime = enterTime % part[1]
 		end
 	end
 
