@@ -100,9 +100,18 @@ function M:SetScale(frame, scale)
 	frame:SetScale(scale)
 end
 
--- the client moves one corner of the icon when it is clicked, which would shrink it
-function M:TrackingButton_ResetIcon()
+-- the client only moves one corner of the icon when it is clicked, so both are set here
+function M:TrackingButton_OnMouseDown()
+	_G.MiniMapTrackingIcon:SetInside(_G.MiniMapTracking, 5, 5)
+end
+
+function M:TrackingButton_OnMouseUp()
 	_G.MiniMapTrackingIcon:SetInside(_G.MiniMapTracking)
+end
+
+-- the highlight is the icon itself, so it has the same shape
+function M:TrackingButton_UpdateHighlight()
+	_G.MiniMapTrackingButton:GetHighlightTexture():SetTexture(_G.MiniMapTrackingIcon:GetTexture())
 end
 
 -- the cluster of this client has no bar to hold the icons, so they are placed on it here
@@ -793,14 +802,20 @@ function M:Initialize()
 	--Create the new minimap tracking dropdown frame and initialize it
 	M.TrackingDropdown = M:CreateMinimapTrackingDropdown()
 
-	_G.MiniMapTrackingButton:HookScript('OnMouseDown', M.TrackingButton_ResetIcon)
-	_G.MiniMapTrackingButton:HookScript('OnMouseUp', M.TrackingButton_ResetIcon)
+	_G.MiniMapTrackingButton:HookScript('OnMouseDown', M.TrackingButton_OnMouseDown)
+	_G.MiniMapTrackingButton:HookScript('OnMouseUp', M.TrackingButton_OnMouseUp)
+	_G.MiniMapTrackingIconOverlay:Kill() -- dark square while the mouse is down
 
 	_G.MiniMapTrackingButton:SetHighlightTexture(E.Media.Textures.White8x8)
 
 	local highlight = _G.MiniMapTrackingButton:GetHighlightTexture()
-	highlight:SetVertexColor(1, 1, 1, 0.3)
-	highlight:SetInside(_G.MiniMapTracking)
+	highlight:SetBlendMode('ADD')
+	highlight:SetVertexColor(1, 1, 1, 0.5)
+	highlight:SetTexCoords()
+	highlight:SetAllPoints(_G.MiniMapTrackingIcon)
+
+	M:TrackingButton_UpdateHighlight()
+	hooksecurefunc(_G.MiniMapTrackingIcon, 'SetTexture', M.TrackingButton_UpdateHighlight)
 
 	for _, frame in next, killFrames do
 		frame:Kill()
