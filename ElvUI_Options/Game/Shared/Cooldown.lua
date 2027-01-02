@@ -29,8 +29,6 @@ local function group(order, db, label)
 	general.args.minDuration = ACH:Range(L["Minimum Duration"], L["Minimum countdown duration (in seconds)."], 1, MIN_DURATION, nil, function(info) return (profile(db))[info[#info]] * 0.001 end, function(info, value) (profile(db))[info[#info]] = value * 1000; E:UpdateCooldownSettings(db); end)
 	general.args.reverseCooldown = ACH:Toggle(L["Reverse"], L["Reverse the cooldown animation."], 2, nil, nil, nil, nil, nil, nil, function() return (private(db)).reverseCooldown == nil end)
 	general.args.hideNumbers = ACH:Toggle(L["Hide Text"], L["The cooldown timer text."], 3)
-	general.args.hideBling = ACH:Toggle(L["Hide Bling"], L["Completion flash when the cooldown finishes."], 4, nil, nil, nil, nil, nil, nil, function() return (private(db)).hideBling == nil end)
-	general.args.altBling = ACH:Toggle(L["Alternative Bling"], nil, 5, nil, nil, nil, nil, nil, function() return (profile(db)).hideBling end, function() return (private(db)).altBling == nil end)
 	general.inline = true
 	mainArgs.generalGroup = general
 

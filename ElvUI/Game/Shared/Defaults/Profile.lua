@@ -5389,12 +5389,6 @@ do -- cooldown stuff
 	P.unitframe.cooldown.reverseCooldown = true
 	P.bags.cooldown.reverseCooldown = false
 
-	-- flash when a cooldown finishes
-	for _, db in next, { P.cooldown, P.actionbar.cooldown, P.bags.cooldown } do
-		db.hideBling = false
-		db.altBling = false
-	end
-
 	-- these are kept inside of the global table, as they have no table of their own
 	local aurabars, totemtracker = CopyTable(P.auras.cooldown), CopyTable(P.auras.cooldown)
 	P.cooldown.auraindicator = { reverseCooldown = true }

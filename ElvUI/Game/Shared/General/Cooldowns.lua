@@ -21,71 +21,6 @@ function E:GetCooldownDB(module) -- the newer pages are stored inside of the glo
 	return (type(db) == "table" and db) or E.db.cooldown
 end
 
-do	-- the client has no SetBlingTexture or SetDrawBling, so this draws the flash and hides the cooldown before the client shows its own star
-	local BLING_DURATION = 1.5 -- skip the global cooldown
-
-	local function BlingFinished(anim)
-		anim.bling:Hide()
-	end
-
-	local function CreateBling(cooldown)
-		local bling = CreateFrame("Frame", nil, cooldown:GetParent())
-		bling:SetFrameStrata(cooldown:GetFrameStrata())
-		bling:SetFrameLevel(cooldown:GetFrameLevel() + 2)
-		bling:SetAllPoints(cooldown)
-		bling:Hide()
-
-		local texture = bling:CreateTexture(nil, "OVERLAY")
-		texture:SetPoint("CENTER")
-		texture:SetBlendMode("ADD")
-		texture:SetAlpha(0)
-		bling.texture = texture
-
-		local anim = texture:CreateAnimationGroup()
-		anim:SetScript("OnFinished", BlingFinished)
-		anim.bling = bling
-		bling.anim = anim
-
-		local fadein = anim:CreateAnimation("Alpha")
-		fadein:SetChange(1)
-		fadein:SetDuration(0.15)
-		fadein:SetOrder(1)
-
-		local fadeout = anim:CreateAnimation("Alpha")
-		fadeout:SetChange(-1)
-		fadeout:SetDuration(0.35)
-		fadeout:SetOrder(2)
-
-		local rotation = anim:CreateAnimation("Rotation")
-		rotation:SetDegrees(-90)
-		rotation:SetDuration(0.35)
-		rotation:SetOrder(2)
-
-		cooldown.bling = bling
-
-		return bling
-	end
-
-	function E:CooldownBling(cooldown, duration)
-		local db = E:GetCooldownDB(cooldown.CooldownOverride)
-		if db.hideBling == nil or cooldown.targetAura or not duration or duration <= BLING_DURATION then return end
-
-		local alpha = cooldown:IsVisible() and cooldown:GetEffectiveAlpha() or 0
-		cooldown.blingHidden = true
-		cooldown:Hide()
-
-		-- mainly used to prevent the bling from triggering when the actionbars are faded out
-		if db.hideBling or alpha <= 0.5 then return end
-
-		local bling = cooldown.bling or CreateBling(cooldown)
-		bling.texture:SetTexture(db.altBling and E.Media.Textures.Star4 or E.Media.Textures.StarBurst)
-		bling.texture:Size(cooldown:GetWidth() * 1.8)
-		bling:Show()
-		bling.anim:Stop()
-		bling.anim:Play()
-	end
-end
-
 function E:Cooldown_HideNumbers(cd)
 	return cd.hideNumbers or (cd.duration and cd.minDuration and cd.duration <= cd.minDuration)
 end
@@ -111,7 +46,7 @@ function E:Cooldown_OnUpdate(elapsed)
 	local forced = elapsed == -1
 	if forced then
 		self.nextUpdate = 0
-	elseif self.nextUpdate > 0 and not (self.endCooldown and GetTime() >= self.endCooldown) then
+	elseif self.nextUpdate > 0 then
 		self.nextUpdate = self.nextUpdate - elapsed
 		return 1
 	end
@@ -124,10 +59,6 @@ function E:Cooldown_OnUpdate(elapsed)
 
 		if self.endCooldown and now >= self.endCooldown then
 			E:Cooldown_TimerStop(self)
-
-			if not forced and self.parent and self.parent.isRegisteredCooldown then
-				E:CooldownBling(self.parent, self.duration)
-			end
 		elseif E:Cooldown_BelowScale(self) or E:Cooldown_HideNumbers(self) then
 			self.text:SetText("")
 			if not forced then
@@ -320,11 +251,6 @@ function E:OnSetCooldown(start, duration, modRate)
 		timer.endTime = start + duration
 		timer.endCooldown = timer.endTime - 0.05
 		timer.paused = nil -- a new cooldown was called
-
-		if self.blingHidden then
-			self.blingHidden = nil
-			self:Show()
-		end
 
 		E:Cooldown_TimerUpdate(timer)
 	elseif self.timer then
