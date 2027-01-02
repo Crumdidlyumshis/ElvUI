@@ -208,21 +208,23 @@ S:AddCallback('Skin_Misc', function()
 
 	-- Chat Menu
 	do
-		local rowHeight, border, borderTop, borderBottom = 20, 8, 3, 10 -- same as retail
+		local style = S.MenuStyle
 		local menuBackdrop = function(s)
 			s:SetTemplate('Transparent')
 
-			-- the language menu resets these when it is filled
+			local rowHeight = S:GetMenuRowHeight()
 			for i = 1, s.numButtons do
-				_G[s:GetName()..'Button'..i]:SetSize(s:GetWidth() - border * 2, rowHeight)
+				local button = _G[s:GetName()..'Button'..i]
+				button:SetSize(s:GetWidth() - style.border * 2, rowHeight)
+				button:SetPoint('TOP', s, 'TOP', 0, -(i - 1) * rowHeight - style.borderTop)
 			end
 
-			s:SetHeight(s.numButtons * rowHeight + borderTop + borderBottom)
+			s:SetHeight(s.numButtons * rowHeight + style.borderTop + style.borderBottom)
 
 			if s ~= _G.ChatMenu then -- keep the last row next to the one which opened it
 				local point, anchor, relativePoint, x = s:GetPoint()
 				if point then
-					s:SetPoint(point, anchor, relativePoint, x, -borderBottom)
+					s:SetPoint(point, anchor, relativePoint, x, -style.borderBottom)
 				end
 			end
 		end
@@ -238,9 +240,6 @@ S:AddCallback('Skin_Misc', function()
 
 			for _, child in next, { menu:GetChildren() } do
 				if child:GetName() and child:GetName():find(name..'Button') then
-					child:SetHeight(rowHeight)
-					child:SetPoint('TOP', menu, 'TOP', 0, -(child:GetID() - 1) * rowHeight - borderTop)
-
 					if not isChatMenu then
 						child:SetNormalFontObject(_G.GameFontHighlightLeft)
 					end
@@ -253,7 +252,7 @@ S:AddCallback('Skin_Misc', function()
 						arrow:SetTexture(E.Media.Textures.ArrowUp)
 						arrow:SetRotation(S.ArrowRotation.right)
 						arrow:SetVertexColor(unpack(E.media.rgbvaluecolor))
-						arrow:Size(17) -- rotating makes it smaller, this looks like 12
+						arrow:Size(style.arrowSize)
 						arrow:Point('RIGHT', 1, 0)
 
 						_G[child:GetName()..'ShortcutText']:Point('RIGHT', -16, 0)

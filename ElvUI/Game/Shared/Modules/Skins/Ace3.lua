@@ -234,7 +234,7 @@ function S:Ace3_RegisterAsWidget(widget)
 			button:Point('TOPLEFT', frame.backdrop, 'TOPRIGHT', -22, -2)
 			button:Point('BOTTOMRIGHT', frame.backdrop, 'BOTTOMRIGHT', -2, 2)
 			button:SetParent(frame.backdrop)
-			S:SetDropDownArrowSize(button, 24)
+			S:SetDropDownArrowSize(button, S.MenuStyle.optionsArrowSize)
 		end
 
 		local text = widget.text
@@ -295,7 +295,7 @@ function S:Ace3_RegisterAsWidget(widget)
 			button:Point('BOTTOMRIGHT', frame.backdrop, 'BOTTOMRIGHT', -2, 2)
 			button:SetParent(frame.backdrop)
 			button:HookScript('OnClick', S.Ace3_SkinDropdown)
-			S:SetDropDownArrowSize(button, 24)
+			S:SetDropDownArrowSize(button, S.MenuStyle.optionsArrowSize)
 		end
 	elseif TYPE == 'EditBox' or TYPE == 'EditBox-ElvUI' then
 		S:Ace3_SkinEditBox(widget.editbox, widget.button, widget.frame)

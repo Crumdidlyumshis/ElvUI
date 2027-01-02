@@ -304,6 +304,21 @@ end
 do -- WIM replaces Blizzard globals we need to rehook
 	S.DropDownMenu_Hooks = {}
 
+	S.MenuStyle = { -- used by all menus, same as retail
+		rowHeight = 20, -- at least, larger fonts need more
+		border = 8,
+		borderTop = 3,
+		borderBottom = 10,
+		arrowSize = 17, -- rotating makes the arrows smaller, this looks like 12
+		boxArrowSize = 20, -- looks like 14
+		optionsArrowSize = 24 -- looks like 17
+	}
+
+	function S:GetMenuRowHeight()
+		local _, size = _G.GameFontHighlightLeft:GetFont()
+		return max(S.MenuStyle.rowHeight, size + 6)
+	end
+
 	function S:DropDownMenu_SkinMenu(prefix, name)
 		local backdrop = prefix and _G[name]
 		if not backdrop then return end
@@ -323,7 +338,7 @@ do -- WIM replaces Blizzard globals we need to rehook
 		local expandArrow = _G[listName..'Button'..index..'ExpandArrow']
 		if expandArrow then
 			expandArrow:SetNormalTexture(E.Media.Textures.ArrowUp)
-			expandArrow:Size(17) -- rotating makes it smaller, this looks like 12
+			expandArrow:Size(S.MenuStyle.arrowSize)
 
 			local normTex = expandArrow:GetNormalTexture()
 			if normTex then
@@ -341,8 +356,6 @@ do -- WIM replaces Blizzard globals we need to rehook
 		S:DropDownMenu_SkinMenu(prefix, listName..'MenuBackdrop')
 	end
 
-	local BORDER, BORDER_TOP, BORDER_BOTTOM = 8, 3, 10 -- space around the rows, blizzard uses 15
-
 	-- same font and space between the rows as retail, the globals of blizzard stay as they are to not taint the menus
 	function S:DropDownMenu_AddButton(prefix, info, level)
 		local listFrame = prefix and _G[prefix..(level or 1)]
@@ -357,9 +370,10 @@ do -- WIM replaces Blizzard globals we need to rehook
 
 		button:SetDisabledFontObject((info and info.isTitle and _G.GameFontNormalLeft) or (info and info.notClickable and _G.GameFontHighlightLeft) or _G.GameFontDisableLeft)
 
-		local _, size = _G.GameFontHighlightLeft:GetFont()
-		local height, first = max(20, size + 6), index
-		if index * height + BORDER_TOP + BORDER_BOTTOM > E.UIParent:GetHeight() then -- too long for the screen
+		local style = S.MenuStyle
+		local borders = style.borderTop + style.borderBottom
+		local height, first = S:GetMenuRowHeight(), index
+		if index * height + borders > E.UIParent:GetHeight() then -- too long for the screen
 			height, first = 16, 1
 		end
 
@@ -368,23 +382,24 @@ do -- WIM replaces Blizzard globals we need to rehook
 			local point, anchor, relativePoint = row:GetPoint()
 			if point then
 				row:SetHeight(height)
-				row:SetPoint(point, anchor, relativePoint, BORDER, -(i - 1) * height - BORDER_TOP)
+				row:SetPoint(point, anchor, relativePoint, style.border, -(i - 1) * height - style.borderTop)
 			end
 		end
 
-		listFrame:SetHeight(index * height + BORDER_TOP + BORDER_BOTTOM)
+		listFrame:SetHeight(index * height + borders)
 	end
 
 	function S:DropDownMenu_UpdateSize(prefix, level, toggled)
 		local listFrame = prefix and _G[prefix..(level or 1)]
 		if not listFrame or listFrame.noResize then return end
 
-		listFrame:SetWidth(_G[listFrame:GetName()..'Button1']:GetWidth() + BORDER * 2)
+		local style = S.MenuStyle
+		listFrame:SetWidth(_G[listFrame:GetName()..'Button1']:GetWidth() + style.border * 2)
 
 		if toggled and level and level > 1 then -- keep the first or last row next to the one which opened it
 			local point, anchor, relativePoint, x, y = listFrame:GetPoint()
 			if point then
-				listFrame:SetPoint(point, anchor, relativePoint, x, y > 0 and BORDER_TOP or -BORDER_BOTTOM)
+				listFrame:SetPoint(point, anchor, relativePoint, x, y > 0 and style.borderTop or -style.borderBottom)
 			end
 		end
 	end
@@ -1056,8 +1071,9 @@ function S:HandleSearchBox(frame, unskinned)
 	frame.backdrop:Point('BOTTOMRIGHT', 2, -12)
 end
 
--- rotating makes the arrow smaller, so it has to be larger than the button to look like retail
 function S:SetDropDownArrowSize(button, size)
+	if not size then size = S.MenuStyle.boxArrowSize end
+
 	for _, texture in next, { button:GetNormalTexture(), button:GetPushedTexture(), button:GetDisabledTexture() } do
 		texture:ClearAllPoints()
 		texture:Point('CENTER')
@@ -1095,7 +1111,7 @@ function S:HandleDropDownBox(frame, width, template)
 	S:HandleNextPrevButton(button, 'down', nil, true)
 	button:Size(16)
 	button:SetHitRectInsets(-4, -4, -4, -4)
-	S:SetDropDownArrowSize(button, 20) -- looks like 14
+	S:SetDropDownArrowSize(button)
 
 	if text then -- match the look of the retail dropdowns
 		if text.SetFontObject then
