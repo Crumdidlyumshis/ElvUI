@@ -9,7 +9,9 @@ local unpack, assert, type, gsub, rad, strfind = unpack, assert, type, gsub, rad
 local max, select = max, select
 
 local CreateFrame = CreateFrame
+local GetCursorPosition = GetCursorPosition
 local IsAddOnLoaded = IsAddOnLoaded
+local IsMouseButtonDown = IsMouseButtonDown
 local GetMaterialTextColors = GetMaterialTextColors
 local UIPanelWindows = UIPanelWindows
 local UpdateUIPanelPositions = UpdateUIPanelPositions
@@ -823,6 +825,34 @@ do
 		end
 	end
 
+	-- the slider of 3.3.5 centers its thumb on the mouse, a tall thumb would jump when it is not grabbed in the middle
+	local function ThumbOnUpdate(backdrop)
+		if not IsMouseButtonDown('LeftButton') then
+			backdrop:SetScript('OnUpdate', nil)
+			ThumbOnMouseUp(backdrop.slider)
+			return
+		end
+
+		local frame = backdrop.slider
+		local _, maximum = frame:GetMinMaxValues()
+		local _, cursor = GetCursorPosition()
+		local space = frame:GetHeight() - frame.Thumb:GetHeight()
+		if space > 0 then
+			frame:SetValue(backdrop.startValue + (backdrop.startCursor - cursor) / frame:GetEffectiveScale() * maximum / space)
+		end
+	end
+
+	local function ThumbStartDrag(backdrop, button)
+		if button ~= 'LeftButton' then return end
+
+		local _, cursor = GetCursorPosition()
+		backdrop.startCursor = cursor
+		backdrop.startValue = backdrop.slider:GetValue()
+		backdrop:SetScript('OnUpdate', ThumbOnUpdate)
+
+		ThumbOnMouseDown(backdrop.slider)
+	end
+
 	function S:HandleTrimScrollBar(frame, trackBackdrop)
 		assert(frame, 'doesn\'t exist!')
 
@@ -865,6 +895,13 @@ do
 
 			frame.Thumb = thumb
 			ThumbOnLeave(frame)
+
+			thumb.backdrop.slider = frame
+			thumb.backdrop:EnableMouse(true)
+			thumb.backdrop:SetHitRectInsets(-5, -5, 0, 0)
+			thumb.backdrop:SetScript('OnEnter', function() ThumbOnEnter(frame) end)
+			thumb.backdrop:SetScript('OnLeave', function() ThumbOnLeave(frame) end)
+			thumb.backdrop:SetScript('OnMouseDown', ThumbStartDrag)
 
 			frame:HookScript('OnEnter', ThumbOnEnter)
 			frame:HookScript('OnLeave', ThumbOnLeave)
