@@ -33,7 +33,6 @@ local AFKstr = _G.AFK
 
 local CAMERA_SPEED = 0.035
 local DEFAULT_ANIMATION = 'dance'
-local FEET_POSITION = 0.05 -- every model stands here, same scale as feet below
 
 local animations = {
 	-- without a duration it plays once, otherwise it repeats and stops at the end of the pass that reaches it
@@ -176,7 +175,7 @@ end
 function AFK:GetFeet()
 	local info = lengths[strlower(E.myrace)..(E.mygender == 3 and 'female' or 'male')]
 
-	return info and info.feet or FEET_POSITION
+	return info and info.feet or 0.13
 end
 
 function AFK:SetAnimation(key)
@@ -499,9 +498,9 @@ function AFK:Initialize()
 
 	--Use this frame to control position of the model
 	local modelHolder = CreateFrame('Frame', nil, bottom)
-	modelHolder:Size(E.screenHeight)
-	modelHolder:SetScale(E.uiscale)
-	modelHolder:Point('BOTTOMRIGHT', bottom, 'BOTTOMRIGHT', 0, (FEET_POSITION - AFK:GetFeet()) * E.screenHeight)
+	local modelSize = E.screenHeight * 0.6 --Same size as on retail, there is no SetCamDistanceScale on 3.3.5a
+	modelHolder:Size(modelSize)
+	modelHolder:Point('BOTTOM', bottom, 'BOTTOMRIGHT', -275, -AFK:GetFeet() * modelSize) --The feet are at the bottom of the screen
 	bottom.modelHolder = modelHolder
 
 	local model = CreateFrame('PlayerModel', nil, modelHolder)
