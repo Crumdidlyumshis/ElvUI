@@ -60,7 +60,7 @@ S:AddCallback("Skin_Help", function()
 	}
 
 	for _, scrollBar in ipairs(scrollBars) do
-		S:HandleScrollBar(_G[scrollBar])
+		S:HandleTrimScrollBar(_G[scrollBar])
 		_G[scrollBar.."Top"]:Hide()
 		_G[scrollBar.."Middle"]:Hide()
 		_G[scrollBar.."Bottom"]:Hide()
@@ -95,7 +95,7 @@ S:AddCallback("Skin_Help", function()
 	S:HandleNextPrevButton(KnowledgeBaseArticleListFrameNextButton)
 	S:HandleNextPrevButton(KnowledgeBaseArticleListFramePreviousButton)
 
-	S:HandleScrollBar(KnowledgeBaseArticleScrollFrameScrollBar)
+	S:HandleTrimScrollBar(KnowledgeBaseArticleScrollFrameScrollBar)
 	S:HandleButton(KnowledgeBaseArticleScrollChildFrameBackButton)
 
 	S:HandleButton(KnowledgeBaseFrameReportIssue)

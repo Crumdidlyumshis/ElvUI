@@ -233,7 +233,7 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	CalendarTexturePickerFrame:ClearAllPoints()
 	CalendarTexturePickerFrame:Point("TOPLEFT", CalendarEventFrameBlocker, "TOPRIGHT", 31, 0)
 
-	S:HandleScrollBar(CalendarTexturePickerScrollBar)
+	S:HandleTrimScrollBar(CalendarTexturePickerScrollBar)
 	S:HandleButton(CalendarTexturePickerAcceptButton, true)
 	S:HandleButton(CalendarTexturePickerCancelButton, true)
 	S:HandleButton(CalendarCreateEventInviteButton, true)
@@ -303,7 +303,7 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	S:HandleCloseButton(CalendarViewRaidCloseButton, CalendarViewRaidFrame)
 
 	CalendarViewRaidTitleFrame:StripTextures()
-	S:HandleScrollBar(CalendarViewRaidScrollFrameScrollBar)
+	S:HandleTrimScrollBar(CalendarViewRaidScrollFrameScrollBar)
 
 	-- Holiday View
 	CalendarViewHolidayFrame:StripTextures(true)
@@ -311,7 +311,7 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	CalendarViewHolidayFrame:Point("TOPLEFT", CalendarFrame, "TOPRIGHT", -3, -7)
 	CalendarViewHolidayTitleFrame:StripTextures()
 	S:HandleCloseButton(CalendarViewHolidayCloseButton, CalendarViewHolidayFrame)
-	S:HandleScrollBar(CalendarViewHolidayScrollFrameScrollBar)
+	S:HandleTrimScrollBar(CalendarViewHolidayScrollFrameScrollBar)
 
 	-- Event View
 	CalendarViewEventFrame:StripTextures()
@@ -329,8 +329,8 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	CalendarViewEventInviteList:SetTemplate("Transparent")
 	CalendarViewEventInviteListSection:StripTextures()
 
-	S:HandleScrollBar(CalendarViewEventDescriptionScrollFrameScrollBar)
-	S:HandleScrollBar(CalendarViewEventInviteListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(CalendarViewEventDescriptionScrollFrameScrollBar)
+	S:HandleTrimScrollBar(CalendarViewEventInviteListScrollFrameScrollBar)
 
 	CalendarViewEventFrameModalOverlay:SetAllPoints(CalendarViewEventFrame)
 	CalendarViewEventFrameModalOverlay:SetFrameStrata("DIALOG")
@@ -364,7 +364,7 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	CalendarEventPickerFrame:SetTemplate("Transparent")
 	CalendarEventPickerFrame:OffsetFrameLevel(10, CalendarFrameModalOverlay)
 
-	S:HandleScrollBar(CalendarEventPickerScrollBar)
+	S:HandleTrimScrollBar(CalendarEventPickerScrollBar)
 	S:HandleButton(CalendarEventPickerCloseButton, true)
 
 	CalendarEventPickerScrollFrame:Width(253)
@@ -376,8 +376,8 @@ S:AddCallbackForAddon("Blizzard_Calendar", "Skin_Blizzard_Calendar", function()
 	CalendarEventPickerCloseButton:Point("BOTTOMRIGHT", -8, 8)
 
 	-- Create Event
-	S:HandleScrollBar(CalendarCreateEventDescriptionScrollFrameScrollBar)
-	S:HandleScrollBar(CalendarCreateEventInviteListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(CalendarCreateEventDescriptionScrollFrameScrollBar)
+	S:HandleTrimScrollBar(CalendarCreateEventInviteListScrollFrameScrollBar)
 
 	CalendarCreateEventDescriptionScrollFrameScrollBar:Point("TOPLEFT", CalendarCreateEventDescriptionScrollFrame, "TOPRIGHT", 4, -15)
 	CalendarCreateEventDescriptionScrollFrameScrollBar:Point("BOTTOMLEFT", CalendarCreateEventDescriptionScrollFrame, "BOTTOMRIGHT", 4, 15)

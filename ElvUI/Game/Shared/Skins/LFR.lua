@@ -40,7 +40,7 @@ S:AddCallback("Skin_LFR", function()
 	S:HandleTab(LFRParentFrameTab2)
 
 	S:HandleDropDownBox(LFRBrowseFrameRaidDropDown)
-	S:HandleScrollBar(LFRQueueFrameSpecificListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(LFRQueueFrameSpecificListScrollFrameScrollBar)
 
 	LFRQueueFrameCommentTextButton:CreateBackdrop("Default")
 
@@ -55,7 +55,7 @@ S:AddCallback("Skin_LFR", function()
 	LFRQueueFrameSpecificListScrollFrame:StripTextures()
 
 	LFRBrowseFrameListScrollFrame:StripTextures()
-	S:HandleScrollBar(LFRBrowseFrameListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(LFRBrowseFrameListScrollFrameScrollBar)
 
 	for i = 1, 7 do
 		local button = "LFRBrowseFrameColumnHeader"..i

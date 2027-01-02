@@ -751,88 +751,132 @@ do
 	end
 
 	-- WoWTrimScrollBar
-	local function ReskinScrollBarArrow(frame, direction)
-		S:HandleNextPrevButton(frame, direction)
+	local function ReskinScrollBarArrow(button, direction)
+		S:HandleNextPrevButton(button, direction, nil, true)
 
-		if frame.Texture then
-			frame.Texture:SetAlpha(0)
-
-			if frame.Overlay then
-				frame.Overlay:SetAlpha(0)
-			end
-		else
-			frame:StripTextures()
+		local disabled = button:GetDisabledTexture()
+		if disabled then
+			disabled:SetVertexColor(.3, .3, .3)
 		end
 	end
 
 	local function ThumbOnEnter(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
+
 		if thumb.backdrop then
-			thumb.backdrop:SetBackdropColor(r, g, b, .75)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.75)
 		end
 	end
 
 	local function ThumbOnLeave(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
 
 		if thumb.backdrop and not thumb.__isActive then
-			thumb.backdrop:SetBackdropColor(r, g, b, .25)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.25)
 		end
 	end
 
 	local function ThumbOnMouseDown(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
+
 		thumb.__isActive = true
 
 		if thumb.backdrop then
-			thumb.backdrop:SetBackdropColor(r, g, b, .75)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.75)
 		end
 	end
 
 	local function ThumbOnMouseUp(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
+
 		thumb.__isActive = nil
 
 		if thumb.backdrop then
-			thumb.backdrop:SetBackdropColor(r, g, b, .25)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.25)
 		end
 	end
 
-	function S:HandleTrimScrollBar(frame, small)
-		assert(frame, 'does not exist.')
+	-- the thumb of a 3.3.5 slider is a texture with a fixed height, size it by the visible part of the list
+	local THUMB_MIN = 24
+	local function ThumbUpdate(frame)
+		local thumb = frame.Thumb
+		local _, maximum = frame:GetMinMaxValues()
+		if not maximum or maximum <= 0 or not thumb:IsShown() then
+			thumb.backdrop:Hide()
+			return
+		end
 
+		thumb.backdrop:Show()
+
+		local parent, height = frame:GetParent(), frame:GetHeight()
+		if parent and parent:IsObjectType('ScrollFrame') and height > THUMB_MIN then
+			local visible = parent:GetHeight()
+			thumb:SetHeight(max(THUMB_MIN, height * visible / (visible + maximum)))
+		end
+	end
+
+	function S:HandleTrimScrollBar(frame, trackBackdrop)
+		assert(frame, 'doesn\'t exist!')
+
+		local thumb = GetButton(frame, thumbButtons) or (frame.GetThumbTexture and frame:GetThumbTexture())
+		if thumb and thumb.backdrop then return end
+
+		local upButton, downButton = GetButton(frame, upButtons), GetButton(frame, downButtons)
 		frame:StripTextures()
 
-		ReskinScrollBarArrow(frame.Back, 'up')
-		ReskinScrollBarArrow(frame.Forward, 'down')
+		if frame.Background then frame.Background:Hide() end
+		if frame.ScrollUpBorder then frame.ScrollUpBorder:Hide() end
+		if frame.ScrollDownBorder then frame.ScrollDownBorder:Hide() end
 
-		if frame.Background then
-			frame.Background:Hide()
+		local frameLevel = frame:GetFrameLevel()
+		if upButton then
+			ReskinScrollBarArrow(upButton, 'up')
+			upButton:SetFrameLevel(frameLevel + 2)
 		end
 
-		local track = frame.Track
-		if track then
-			track:DisableDrawLayer('ARTWORK')
+		if downButton then
+			ReskinScrollBarArrow(downButton, 'down')
+			downButton:SetFrameLevel(frameLevel + 2)
 		end
 
-		local thumb = frame:GetThumb()
+		if trackBackdrop and not frame.backdrop then
+			frame:CreateBackdrop('Transparent', nil, true)
+			frame.backdrop:ClearAllPoints()
+			frame.backdrop:Point('TOP')
+			frame.backdrop:Point('BOTTOM')
+			frame.backdrop:Width(10)
+		end
+
 		if thumb then
-			thumb:DisableDrawLayer('ARTWORK')
-			thumb:DisableDrawLayer('BACKGROUND')
-			thumb:CreateBackdrop('Transparent')
-			thumb.backdrop:OffsetFrameLevel(1, thumb)
+			thumb:SetTexture()
+			thumb:CreateBackdrop('Transparent', nil, true, nil, nil, nil, nil, nil, frameLevel + 1)
+			thumb.backdrop:ClearAllPoints()
+			thumb.backdrop:Point('TOP', thumb)
+			thumb.backdrop:Point('BOTTOM', thumb)
+			thumb.backdrop:Width(10)
 
-			local r, g, b = unpack(E.media.rgbvaluecolor)
-			thumb.backdrop:SetBackdropColor(r, g, b, .25)
+			frame.Thumb = thumb
+			ThumbOnLeave(frame)
 
-			thumb:HookScript('OnEnter', ThumbOnEnter)
-			thumb:HookScript('OnLeave', ThumbOnLeave)
-			thumb:HookScript('OnMouseUp', ThumbOnMouseUp)
-			thumb:HookScript('OnMouseDown', ThumbOnMouseDown)
+			frame:HookScript('OnEnter', ThumbOnEnter)
+			frame:HookScript('OnLeave', ThumbOnLeave)
+			frame:HookScript('OnMouseUp', ThumbOnMouseUp)
+			frame:HookScript('OnMouseDown', ThumbOnMouseDown)
+			frame:HookScript('OnSizeChanged', ThumbUpdate)
+
+			hooksecurefunc(frame, 'SetMinMaxValues', ThumbUpdate)
+			hooksecurefunc(thumb, 'Show', function() ThumbUpdate(frame) end)
+			hooksecurefunc(thumb, 'Hide', function() ThumbUpdate(frame) end)
+
+			ThumbUpdate(frame)
 		end
 	end
 end

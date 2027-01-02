@@ -41,11 +41,11 @@ S:AddCallbackForAddon("Blizzard_GuildBankUI", "Skin_Blizzard_GuildBankUI", funct
 
 	GuildBankInfoScrollFrame:StripTextures()
 
-	S:HandleScrollBar(GuildBankInfoScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GuildBankInfoScrollFrameScrollBar)
 
 	GuildBankTransactionsScrollFrame:StripTextures()
 
-	S:HandleScrollBar(GuildBankTransactionsScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GuildBankTransactionsScrollFrameScrollBar)
 
 	for i = 1, 4 do
 		local tab = _G['GuildBankFrameTab'..i]
@@ -130,7 +130,7 @@ S:AddCallbackForAddon("Blizzard_GuildBankUI", "Skin_Blizzard_GuildBankUI", funct
 	S:HandleIconSelectionFrame(GuildBankPopupFrame, NUM_GUILDBANK_ICONS_SHOWN, "GuildBankPopupButton", "GuildBankPopup")
 	S:SetBackdropHitRect(GuildBankPopupFrame)
 
-	S:HandleScrollBar(GuildBankPopupScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GuildBankPopupScrollFrameScrollBar)
 
 	GuildBankPopupFrame:Point("TOPLEFT", GuildBankFrame, "TOPRIGHT", 24, 0)
 

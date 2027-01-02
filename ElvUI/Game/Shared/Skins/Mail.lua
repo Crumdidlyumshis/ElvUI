@@ -153,7 +153,7 @@ S:AddCallback("Skin_Mail", function()
 		end
 	end)
 
-	S:HandleScrollBar(SendMailScrollFrameScrollBar)
+	S:HandleTrimScrollBar(SendMailScrollFrameScrollBar)
 
 	S:HandleEditBox(SendMailNameEditBox)
 	S:HandleEditBox(SendMailSubjectEditBox)
@@ -267,7 +267,7 @@ S:AddCallback("Skin_Mail", function()
 	OpenMailScrollFrame.backdrop:Point("TOPLEFT", -1, 3)
 	OpenMailScrollFrame.backdrop:Point("BOTTOMRIGHT", 1, -2)
 
-	S:HandleScrollBar(OpenMailScrollFrameScrollBar)
+	S:HandleTrimScrollBar(OpenMailScrollFrameScrollBar)
 
 	OpenMailBodyText:SetTextColor(1, 1, 1)
 	InvoiceTextFontNormal:SetFont(E.media.normFont, 13)

@@ -95,7 +95,7 @@ S:AddCallbackForAddon("Blizzard_GMSurveyUI", "Skin_Blizzard_GMSurveyUI", functio
 	S:HandleCloseButton(GMSurveyCloseButton, GMSurveyFrame.backdrop)
 
 	GMSurveyScrollFrame:StripTextures()
-	S:HandleScrollBar(GMSurveyScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GMSurveyScrollFrameScrollBar)
 
 	S:HandleButton(GMSurveyCancelButton)
 	S:HandleButton(GMSurveySubmitButton)
@@ -108,7 +108,7 @@ S:AddCallbackForAddon("Blizzard_GMSurveyUI", "Skin_Blizzard_GMSurveyUI", functio
 
 	GMSurveyCommentFrame:StripTextures()
 	GMSurveyCommentFrame:SetTemplate("Transparent")
-	S:HandleScrollBar(GMSurveyCommentScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GMSurveyCommentScrollFrameScrollBar)
 
 	GMSurveyScrollFrameScrollBar:Point("TOPLEFT", GMSurveyScrollFrame, "TOPRIGHT", 5, -19)
 	GMSurveyScrollFrameScrollBar:Point("BOTTOMLEFT", GMSurveyScrollFrame, "BOTTOMRIGHT", 5, 18)

@@ -22,7 +22,7 @@ S:AddCallback("Skin_Gossip", function()
 
 	S:HandleCloseButton(GossipFrameCloseButton, GossipFrame.backdrop)
 
-	S:HandleScrollBar(GossipGreetingScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GossipGreetingScrollFrameScrollBar)
 	S:HandleButton(GossipFrameGreetingGoodbyeButton)
 
 	for i = 1, NUMGOSSIPBUTTONS do
@@ -98,7 +98,7 @@ S:AddCallback("Skin_Gossip", function()
 	S:HandleNextPrevButton(ItemTextPrevPageButton)
 	S:HandleNextPrevButton(ItemTextNextPageButton)
 
-	S:HandleScrollBar(ItemTextScrollFrameScrollBar)
+	S:HandleTrimScrollBar(ItemTextScrollFrameScrollBar)
 
 	ItemTextTitleText:Point("CENTER", -15, 230)
 

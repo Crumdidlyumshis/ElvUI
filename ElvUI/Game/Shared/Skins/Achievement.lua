@@ -169,11 +169,11 @@ S:AddCallbackForAddon("Blizzard_AchievementUI", "Skin_Blizzard_AchievementUI", f
 
 	S:HandleDropDownBox(AchievementFrameFilterDropDown)
 
-	S:HandleScrollBar(AchievementFrameCategoriesContainerScrollBar)
-	S:HandleScrollBar(AchievementFrameAchievementsContainerScrollBar)
-	S:HandleScrollBar(AchievementFrameStatsContainerScrollBar)
-	S:HandleScrollBar(AchievementFrameComparisonContainerScrollBar)
-	S:HandleScrollBar(AchievementFrameComparisonStatsContainerScrollBar)
+	S:HandleTrimScrollBar(AchievementFrameCategoriesContainerScrollBar)
+	S:HandleTrimScrollBar(AchievementFrameAchievementsContainerScrollBar)
+	S:HandleTrimScrollBar(AchievementFrameStatsContainerScrollBar)
+	S:HandleTrimScrollBar(AchievementFrameComparisonContainerScrollBar)
+	S:HandleTrimScrollBar(AchievementFrameComparisonStatsContainerScrollBar)
 
 	AchievementFrameHeaderTitle:SetParent(AchievementFrame)
 	AchievementFrameHeaderTitle:ClearAllPoints()

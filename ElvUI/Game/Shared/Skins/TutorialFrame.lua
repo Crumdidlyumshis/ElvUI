@@ -39,7 +39,7 @@ S:AddCallback("Skin_Tutorial", function()
 	TutorialFramePrevButton:GetRegions():Point("LEFT", TutorialFramePrevButton, "RIGHT", 3, 0)
 
 	S:HandleButton(TutorialFrameOkayButton)
-	S:HandleScrollBar(TutorialFrameTextScrollFrameScrollBar)
+	S:HandleTrimScrollBar(TutorialFrameTextScrollFrameScrollBar)
 
 	TutorialFrameCallOut:Kill()
 end)

@@ -63,7 +63,7 @@ S:AddCallbackForAddon("Blizzard_TalentUI", "Skin_Blizzard_TalentUI", function()
 
 	PlayerTalentFrameScrollFrame:StripTextures()
 	PlayerTalentFrameScrollFrame:CreateBackdrop("Default")
-	S:HandleScrollBar(PlayerTalentFrameScrollFrameScrollBar)
+	S:HandleTrimScrollBar(PlayerTalentFrameScrollFrameScrollBar)
 
 	for i = 1, MAX_NUM_TALENTS do
 		local talent = _G["PlayerTalentFrameTalent"..i]

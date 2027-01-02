@@ -23,7 +23,7 @@ S:AddCallback("Skin_WorldStateScore", function()
 	S:HandleCloseButton(WorldStateScoreFrameCloseButton, WorldStateScoreFrame.backdrop)
 
 	WorldStateScoreScrollFrame:StripTextures()
-	S:HandleScrollBar(WorldStateScoreScrollFrameScrollBar)
+	S:HandleTrimScrollBar(WorldStateScoreScrollFrameScrollBar)
 
 	WorldStateScoreFrameKB:StyleButton()
 	WorldStateScoreFrameDeaths:StyleButton()

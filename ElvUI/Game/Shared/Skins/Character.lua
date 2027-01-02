@@ -331,7 +331,7 @@ S:AddCallback('Skin_Character', function()
 	_G.PlayerTitlePickerFrame.backdrop:Point('BOTTOMRIGHT', -13, 6)
 	_G.PlayerTitlePickerFrame.backdrop:OffsetFrameLevel(nil, _G.PlayerTitlePickerFrame)
 
-	S:HandleScrollBar(_G.PlayerTitlePickerScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.PlayerTitlePickerScrollFrameScrollBar, true)
 
 	_G.PlayerTitlePickerScrollFrameScrollBar:Point('TOPLEFT', _G.PlayerTitlePickerScrollFrame, 'TOPRIGHT', 1, -14)
 	_G.PlayerTitlePickerScrollFrameScrollBar:Point('BOTTOMLEFT', _G.PlayerTitlePickerScrollFrame, 'BOTTOMRIGHT', 1, 15)
@@ -479,7 +479,7 @@ S:AddCallback('Skin_Character', function()
 	S:SetBackdropHitRect(_G.GearManagerDialogPopup)
 
 	_G.GearManagerDialogPopupScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.GearManagerDialogPopupScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.GearManagerDialogPopupScrollFrameScrollBar)
 
 	S:HandleEditBox(_G.GearManagerDialogPopupEditBox)
 
@@ -665,7 +665,7 @@ S:AddCallback('Skin_Character', function()
 	hooksecurefunc('ReputationFrame_SetRowType', UpdateFactionRow)
 
 	_G.ReputationListScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.ReputationListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.ReputationListScrollFrameScrollBar, true)
 
 	_G.ReputationFrameFactionLabel:Point('TOPLEFT', 70, -60)
 	_G.ReputationFrameStandingLabel:Point('TOPLEFT', 235, -60)
@@ -737,10 +737,10 @@ S:AddCallback('Skin_Character', function()
 	_G.SkillDetailStatusBarUnlearnButton:HookScript('OnLeave', function(btn) btn.Texture:SetVertexColor(1, 0, 0) end)
 
 	_G.SkillListScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.SkillListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.SkillListScrollFrameScrollBar, true)
 
 	_G.SkillDetailScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.SkillDetailScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.SkillDetailScrollFrameScrollBar)
 
 	S:HandleButton(_G.SkillFrameCancelButton)
 
@@ -768,7 +768,7 @@ S:AddCallback('Skin_Character', function()
 
 	select(4, _G.TokenFrame:GetChildren()):Hide()
 
-	S:HandleScrollBar(_G.TokenFrameContainerScrollBar)
+	S:HandleTrimScrollBar(_G.TokenFrameContainerScrollBar, true)
 
 	S:HandleButton(_G.TokenFrameCancelButton)
 

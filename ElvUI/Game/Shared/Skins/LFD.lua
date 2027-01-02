@@ -51,8 +51,8 @@ S:AddCallback("Skin_LFD", function()
 	end
 
 	LFDQueueFrameSpecificListScrollFrame:StripTextures()
-	S:HandleScrollBar(LFDQueueFrameRandomScrollFrameScrollBar)
-	S:HandleScrollBar(LFDQueueFrameSpecificListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(LFDQueueFrameRandomScrollFrameScrollBar)
+	S:HandleTrimScrollBar(LFDQueueFrameSpecificListScrollFrameScrollBar)
 
 	S:HandleButton(LFDQueueFrameFindGroupButton)
 	S:HandleButton(LFDQueueFrameCancelButton)

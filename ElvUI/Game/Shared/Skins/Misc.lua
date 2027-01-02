@@ -119,7 +119,7 @@ S:AddCallback('Skin_Misc', function()
 	_G.BNetReportFrameComment:StripTextures()
 	_G.BNetReportFrameComment:SetTemplate()
 
-	S:HandleScrollBar(_G.BNetReportFrameCommentScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.BNetReportFrameCommentScrollFrameScrollBar)
 	S:HandleButton(_G.BNetReportFrameReportButton)
 	S:HandleButton(_G.BNetReportFrameCancelButton)
 
@@ -129,7 +129,7 @@ S:AddCallback('Skin_Misc', function()
 	_G.BNConversationInviteDialogList:SetTemplate()
 	_G.BNConversationInviteDialogListScrollFrame:StripTextures()
 
-	S:HandleScrollBar(_G.BNConversationInviteDialogListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.BNConversationInviteDialogListScrollFrameScrollBar)
 	S:HandleButton(_G.BNConversationInviteDialogInviteButton)
 	S:HandleButton(_G.BNConversationInviteDialogCancelButton)
 

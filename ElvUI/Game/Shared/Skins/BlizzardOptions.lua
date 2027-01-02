@@ -369,8 +369,8 @@ S:AddCallback("Skin_BlizzardOptions", function()
 	InterfaceOptionsFrameCategoriesList:StripTextures()
 	InterfaceOptionsFrameAddOnsList:StripTextures()
 
-	S:HandleScrollBar(InterfaceOptionsFrameCategoriesListScrollBar)
-	S:HandleScrollBar(InterfaceOptionsFrameAddOnsListScrollBar)
+	S:HandleTrimScrollBar(InterfaceOptionsFrameCategoriesListScrollBar)
+	S:HandleTrimScrollBar(InterfaceOptionsFrameAddOnsListScrollBar)
 
 	InterfaceOptionsFrameCategoriesListScrollBar:Point("TOPRIGHT", 0, -20)
 	InterfaceOptionsFrameCategoriesListScrollBar:Point("BOTTOMLEFT", 6, 19)
@@ -486,7 +486,7 @@ S:AddCallback("Skin_BlizzardOptions", function()
 
 	ChatConfigCombatSettingsFiltersScrollFrame:StripTextures()
 
-	S:HandleScrollBar(ChatConfigCombatSettingsFiltersScrollFrameScrollBar)
+	S:HandleTrimScrollBar(ChatConfigCombatSettingsFiltersScrollFrameScrollBar)
 	ChatConfigCombatSettingsFiltersScrollFrameScrollBarBorder:Kill()
 
 	S:HandleButton(ChatConfigCombatSettingsFiltersDeleteButton)

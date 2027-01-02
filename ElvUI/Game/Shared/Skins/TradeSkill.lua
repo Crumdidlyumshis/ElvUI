@@ -64,12 +64,12 @@ S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", fun
 	end
 
 	TradeSkillListScrollFrame:StripTextures()
-	S:HandleScrollBar(TradeSkillListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(TradeSkillListScrollFrameScrollBar)
 
 	TradeSkillDetailScrollFrame:StripTextures()
 	TradeSkillDetailScrollFrame.scrollBarHideable = nil
 	TradeSkillDetailScrollChildFrame:StripTextures()
-	S:HandleScrollBar(TradeSkillDetailScrollFrameScrollBar)
+	S:HandleTrimScrollBar(TradeSkillDetailScrollFrameScrollBar)
 
 	TradeSkillSkillIcon:StyleButton(nil, true)
 	TradeSkillSkillIcon:SetTemplate("Default")

@@ -31,8 +31,8 @@ S:AddCallbackForAddon("Blizzard_TrainerUI", "Skin_Blizzard_TrainerUI", function(
 
 	S:HandleDropDownBox(ClassTrainerFrameFilterDropDown)
 
-	S:HandleScrollBar(ClassTrainerListScrollFrameScrollBar)
-	S:HandleScrollBar(ClassTrainerDetailScrollFrameScrollBar)
+	S:HandleTrimScrollBar(ClassTrainerListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(ClassTrainerDetailScrollFrameScrollBar)
 
 	ClassTrainerSkillHighlight:SetTexture(E.Media.Textures.Highlight)
 	ClassTrainerSkillHighlight:SetAlpha(0.35)

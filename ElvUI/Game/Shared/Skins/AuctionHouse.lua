@@ -232,7 +232,7 @@ S:AddCallbackForAddon("Blizzard_AuctionUI", "Skin_Blizzard_AuctionUI", function(
 
 	AuctionFilterButton1:Point("TOPLEFT", 23, -87)
 
-	S:HandleScrollBar(BrowseFilterScrollFrameScrollBar)
+	S:HandleTrimScrollBar(BrowseFilterScrollFrameScrollBar)
 	BrowseFilterScrollFrameScrollBar:Point("TOPLEFT", BrowseFilterScrollFrame, "TOPRIGHT", 3, -19)
 	BrowseFilterScrollFrameScrollBar:Point("BOTTOMLEFT", BrowseFilterScrollFrame, "BOTTOMRIGHT", 3, 19)
 
@@ -246,7 +246,7 @@ S:AddCallbackForAddon("Blizzard_AuctionUI", "Skin_Blizzard_AuctionUI", function(
 	BrowseButton1:Point("TOPLEFT", 191, -89)
 	BrowseSearchCountText:Point("BOTTOM", 80, 75)
 
-	S:HandleScrollBar(BrowseScrollFrameScrollBar)
+	S:HandleTrimScrollBar(BrowseScrollFrameScrollBar)
 	BrowseScrollFrameScrollBar:Point("TOPLEFT", BrowseScrollFrame, "TOPRIGHT", 3, -19)
 	BrowseScrollFrameScrollBar:Point("BOTTOMLEFT", BrowseScrollFrame, "BOTTOMRIGHT", 3, 19)
 
@@ -296,7 +296,7 @@ S:AddCallbackForAddon("Blizzard_AuctionUI", "Skin_Blizzard_AuctionUI", function(
 
 	BidButton1:Point("TOPLEFT", 23, -52)
 
-	S:HandleScrollBar(BidScrollFrameScrollBar)
+	S:HandleTrimScrollBar(BidScrollFrameScrollBar)
 	BidScrollFrameScrollBar:Point("TOPLEFT", BidScrollFrame, "TOPRIGHT", 3, -19)
 	BidScrollFrameScrollBar:Point("BOTTOMLEFT", BidScrollFrame, "BOTTOMRIGHT", 3, 19)
 
@@ -367,7 +367,7 @@ S:AddCallbackForAddon("Blizzard_AuctionUI", "Skin_Blizzard_AuctionUI", function(
 
 	AuctionsButton1:Point("TOPLEFT", 219, -52)
 
-	S:HandleScrollBar(AuctionsScrollFrameScrollBar)
+	S:HandleTrimScrollBar(AuctionsScrollFrameScrollBar)
 	AuctionsScrollFrameScrollBar:Point("TOPLEFT", AuctionsScrollFrame, "TOPRIGHT", 3, -19)
 	AuctionsScrollFrameScrollBar:Point("BOTTOMLEFT", AuctionsScrollFrame, "BOTTOMRIGHT", 3, 19)
 

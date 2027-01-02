@@ -69,7 +69,7 @@ S:AddCallback("Skin_Friends", function()
 		_G["FriendsFrameFriendsScrollFrameButton"..i.."SummonButtonNormalTexture"]:SetAlpha(0)
 	end
 
-	S:HandleScrollBar(FriendsFrameFriendsScrollFrameScrollBar)
+	S:HandleTrimScrollBar(FriendsFrameFriendsScrollFrameScrollBar)
 
 	S:HandleButton(FriendsFrameAddFriendButton, true)
 	S:HandleButton(FriendsFrameSendMessageButton, true)
@@ -97,7 +97,7 @@ S:AddCallback("Skin_Friends", function()
 
 	AddFriendNoteFrame:StripTextures()
 	AddFriendNoteFrame:SetTemplate("Default")
-	S:HandleScrollBar(AddFriendNoteFrameScrollFrameScrollBar)
+	S:HandleTrimScrollBar(AddFriendNoteFrameScrollFrameScrollBar)
 
 	-- Pending invites
 	for i = 1, PENDING_INVITES_TO_DISPLAY do
@@ -110,7 +110,7 @@ S:AddCallback("Skin_Friends", function()
 	end
 
 	S:HandleButton(PendingListInfoFrameContinueButton)
-	S:HandleScrollBar(FriendsFramePendingScrollFrameScrollBar)
+	S:HandleTrimScrollBar(FriendsFramePendingScrollFrameScrollBar)
 
 	-- View Friends BN Frame
 	FriendsFriendsFrame:SetTemplate("Transparent")
@@ -124,17 +124,17 @@ S:AddCallback("Skin_Friends", function()
 	end
 
 	FriendsFriendsScrollFrame:StripTextures()
-	S:HandleScrollBar(FriendsFriendsScrollFrameScrollBar)
+	S:HandleTrimScrollBar(FriendsFriendsScrollFrameScrollBar)
 
 	FriendsFriendsNoteFrame:StripTextures()
 	FriendsFriendsNoteFrame:SetTemplate("Default")
-	S:HandleScrollBar(FriendsFriendsNoteFrameScrollFrameScrollBar)
+	S:HandleTrimScrollBar(FriendsFriendsNoteFrameScrollFrameScrollBar)
 
 	S:HandleButton(FriendsFriendsSendRequestButton)
 	S:HandleButton(FriendsFriendsCloseButton)
 
 	-- Ignore List Frame
-	S:HandleScrollBar(FriendsFrameIgnoreScrollFrameScrollBar)
+	S:HandleTrimScrollBar(FriendsFrameIgnoreScrollFrameScrollBar)
 
 	S:HandleButton(FriendsFrameIgnorePlayerButton, true)
 	S:HandleButton(FriendsFrameUnsquelchButton, true)
@@ -193,7 +193,7 @@ S:AddCallback("Skin_Friends", function()
 	end
 
 	WhoListScrollFrame:StripTextures()
-	S:HandleScrollBar(WhoListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(WhoListScrollFrameScrollBar)
 
 	S:HandleEditBox(WhoFrameEditBox)
 
@@ -274,7 +274,7 @@ S:AddCallback("Skin_Friends", function()
 	GuildFrameLFGFrame:SetTemplate("Default")
 
 	GuildListScrollFrame:StripTextures()
-	S:HandleScrollBar(GuildListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GuildListScrollFrameScrollBar)
 
 	S:HandleNextPrevButton(GuildFrameGuildListToggleButton)
 
@@ -457,7 +457,7 @@ S:AddCallback("Skin_Friends", function()
 	S:HandleCloseButton(GuildInfoCloseButton, GuildInfoFrame.backdrop)
 
 	GuildInfoTextBackground:SetTemplate("Default")
-	S:HandleScrollBar(GuildInfoFrameScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GuildInfoFrameScrollFrameScrollBar)
 
 	S:HandleButton(GuildInfoSaveButton)
 	S:HandleButton(GuildInfoCancelButton)
@@ -489,7 +489,7 @@ S:AddCallback("Skin_Friends", function()
 	S:HandleCloseButton(GuildEventLogCloseButton, GuildEventLogFrame.backdrop)
 
 	GuildEventFrame:SetTemplate("Default")
-	S:HandleScrollBar(GuildEventLogScrollFrameScrollBar)
+	S:HandleTrimScrollBar(GuildEventLogScrollFrameScrollBar)
 
 	S:HandleButton(GuildEventLogCancelButton)
 
@@ -613,10 +613,10 @@ S:AddCallback("Skin_Friends", function()
 	end
 
 	ChannelListScrollFrame:StripTextures()
-	S:HandleScrollBar(ChannelListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(ChannelListScrollFrameScrollBar)
 
 	ChannelRosterScrollFrame:StripTextures()
-	S:HandleScrollBar(ChannelRosterScrollFrameScrollBar)
+	S:HandleTrimScrollBar(ChannelRosterScrollFrameScrollBar)
 
 	S:HandleButton(ChannelFrameNewButton)
 
@@ -696,7 +696,7 @@ S:AddCallback("Skin_Friends", function()
 
 	S:HandleCloseButton(RaidInfoCloseButton, RaidInfoFrame)
 
-	S:HandleScrollBar(RaidInfoScrollFrameScrollBar)
+	S:HandleTrimScrollBar(RaidInfoScrollFrameScrollBar)
 
 	S:HandleButton(RaidInfoExtendButton)
 	S:HandleButton(RaidInfoCancelButton)

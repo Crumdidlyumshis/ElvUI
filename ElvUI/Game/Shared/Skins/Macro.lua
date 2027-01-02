@@ -22,8 +22,8 @@ S:AddCallbackForAddon("Blizzard_MacroUI", "Skin_Blizzard_MacroUI", function()
 	MacroButtonScrollFrame:StripTextures()
 	MacroButtonScrollFrame:CreateBackdrop("Transparent")
 
-	S:HandleScrollBar(MacroButtonScrollFrameScrollBar)
-	S:HandleScrollBar(MacroFrameScrollFrameScrollBar)
+	S:HandleTrimScrollBar(MacroButtonScrollFrameScrollBar)
+	S:HandleTrimScrollBar(MacroFrameScrollFrameScrollBar)
 
 	MacroFrameSelectedMacroButton:StripTextures()
 	MacroFrameSelectedMacroButton:StyleButton(nil, true)
@@ -111,7 +111,7 @@ S:AddCallbackForAddon("Blizzard_MacroUI", "Skin_Blizzard_MacroUI", function()
 
 	MacroPopupScrollFrame:SetTemplate("Transparent")
 
-	S:HandleScrollBar(MacroPopupScrollFrameScrollBar)
+	S:HandleTrimScrollBar(MacroPopupScrollFrameScrollBar)
 
 	local text1, text2 = select(5, MacroPopupFrame:GetRegions())
 	text1:Point("TOPLEFT", 24, -18)

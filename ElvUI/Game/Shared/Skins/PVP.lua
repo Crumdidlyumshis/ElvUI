@@ -64,10 +64,10 @@ S:AddCallback("Skin_PvP", function()
 	PVPBattlegroundFrame:StripTextures(true)
 
 	PVPBattlegroundFrameTypeScrollFrame:StripTextures()
-	S:HandleScrollBar(PVPBattlegroundFrameTypeScrollFrameScrollBar)
+	S:HandleTrimScrollBar(PVPBattlegroundFrameTypeScrollFrameScrollBar)
 
 	PVPBattlegroundFrameInfoScrollFrame:StripTextures()
-	S:HandleScrollBar(PVPBattlegroundFrameInfoScrollFrameScrollBar)
+	S:HandleTrimScrollBar(PVPBattlegroundFrameInfoScrollFrameScrollBar)
 
 	S:HandleButton(PVPBattlegroundFrameGroupJoinButton)
 	S:HandleButton(PVPBattlegroundFrameJoinButton)
@@ -122,8 +122,8 @@ S:AddCallback("Skin_PvP", function()
 	S:HandleCloseButton(BattlefieldFrameCloseButton, BattlefieldFrame.backdrop)
 
 	BattlefieldListScrollFrame:StripTextures()
-	S:HandleScrollBar(BattlefieldListScrollFrameScrollBar)
-	S:HandleScrollBar(BattlefieldFrameInfoScrollFrameScrollBar)
+	S:HandleTrimScrollBar(BattlefieldListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(BattlefieldFrameInfoScrollFrameScrollBar)
 
 	BattlefieldFrameInfoScrollFrameChildFrameDescription:SetTextColor(1, 1, 1)
 	BattlefieldFrameInfoScrollFrameChildFrameRewardsInfoDescription:SetTextColor(1, 1, 1)
