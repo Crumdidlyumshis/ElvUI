@@ -172,7 +172,7 @@ S:AddCallbackForAddon('Blizzard_AchievementUI', 'Skin_Blizzard_AchievementUI', f
 	AchievementFrameComparison:HookScript('OnShow', updatePanelInfo)
 	AchievementFrameComparison:HookScript('OnHide', updatePanelInfo)
 
-	S:HandleCloseButton(AchievementFrameCloseButton, AchievementFrame.backdrop)
+	S:HandleCloseButton(AchievementFrameCloseButton, AchievementFrame)
 
 	S:HandleDropDownBox(AchievementFrameFilterDropDown)
 
