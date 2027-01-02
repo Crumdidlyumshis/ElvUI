@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
@@ -11,21 +11,21 @@ local MAX_COMBO_POINTS = MAX_COMBO_POINTS
 
 local CombobarDetached
 function UF:CombobarDetachedUpdate()
-	if E.myclass ~= "DRUID" then return end
+	if E.myclass ~= 'DRUID' then return end
 
-	if ElvUF_Target.CLASSBAR_DETACHED and UF.db.units.target.combobar.parent == "UIPARENT" then
+	if ElvUF_Target.CLASSBAR_DETACHED and UF.db.units.target.combobar.parent == 'UIPARENT' then
 		if not CombobarDetached then
-			CombobarDetached = CreateFrame("Frame", nil, UIParent)
+			CombobarDetached = CreateFrame('Frame', nil, UIParent)
 
-			CombobarDetached:RegisterEvent("PLAYER_ENTERING_WORLD")
-			CombobarDetached:RegisterEvent("UNIT_ENTERED_VEHICLE")
-			CombobarDetached:RegisterEvent("UNIT_EXITING_VEHICLE")
-			CombobarDetached:RegisterEvent("UPDATE_SHAPESHIFT_FORM")
+			CombobarDetached:RegisterEvent('PLAYER_ENTERING_WORLD')
+			CombobarDetached:RegisterEvent('UNIT_ENTERED_VEHICLE')
+			CombobarDetached:RegisterEvent('UNIT_EXITING_VEHICLE')
+			CombobarDetached:RegisterEvent('UPDATE_SHAPESHIFT_FORM')
 
-			CombobarDetached:SetScript("OnEvent", function(self, event, unit)
-				if (event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITING_VEHICLE") and unit ~= "player" then return end
+			CombobarDetached:SetScript('OnEvent', function(self, event, unit)
+				if (event == 'UNIT_ENTERED_VEHICLE' or event == 'UNIT_EXITING_VEHICLE') and unit ~= 'player' then return end
 
-				if event == "PLAYER_ENTERING_WORLD" then
+				if event == 'PLAYER_ENTERING_WORLD' then
 					E:DelayedUpdate(ElvUF_Target.ComboPoints.Override, ElvUF_Target)
 				end
 
@@ -40,30 +40,30 @@ function UF:CombobarDetachedUpdate()
 end
 
 function UF:Construct_Combobar(frame)
-	local ComboPoints = CreateFrame("Frame", nil, frame)
-	ComboPoints:CreateBackdrop("Default", nil, nil, UF.thinBorders, true)
+	local ComboPoints = CreateFrame('Frame', nil, frame)
+	ComboPoints:CreateBackdrop('Default', nil, nil, UF.thinBorders, true)
 	ComboPoints.backdrop:Hide()
 
 	for i = 1, MAX_COMBO_POINTS do
-		ComboPoints[i] = CreateFrame("StatusBar", frame:GetName().."ComboBarButton"..i, ComboPoints)
+		ComboPoints[i] = CreateFrame('StatusBar', frame:GetName()..'ComboBarButton'..i, ComboPoints)
 		ComboPoints[i]:SetStatusBarTexture(E.media.blankTex)
 		UF.statusbars[ComboPoints[i]] = true
-		ComboPoints[i]:CreateBackdrop("Default", nil, nil, UF.thinBorders, true)
+		ComboPoints[i]:CreateBackdrop('Default', nil, nil, UF.thinBorders, true)
 		ComboPoints[i].backdrop:SetParent(ComboPoints)
 
-		ComboPoints[i].bg = ComboPoints[i]:CreateTexture(nil, "BORDER")
+		ComboPoints[i].bg = ComboPoints[i]:CreateTexture(nil, 'BORDER')
 		ComboPoints[i].bg:SetAllPoints()
 		ComboPoints[i].bg:SetTexture(E.media.blankTex)
 		ComboPoints[i].bg:SetParent(ComboPoints[i].backdrop)
 	end
 
-	frame:RegisterEvent("UNIT_ENTERED_VEHICLE", UF.UpdateComboDisplay)
-	frame:RegisterEvent("UNIT_EXITING_VEHICLE", UF.UpdateComboDisplay)
+	frame:RegisterEvent('UNIT_ENTERED_VEHICLE', UF.UpdateComboDisplay)
+	frame:RegisterEvent('UNIT_EXITING_VEHICLE', UF.UpdateComboDisplay)
 
-	if E.myclass == "DRUID" then
-		frame:RegisterEvent("UPDATE_SHAPESHIFT_FORM", UF.UpdateComboDisplay)
+	if E.myclass == 'DRUID' then
+		frame:RegisterEvent('UPDATE_SHAPESHIFT_FORM', UF.UpdateComboDisplay)
 
-		frame:RegisterEvent("PLAYER_ENTERING_WORLD", function()
+		frame:RegisterEvent('PLAYER_ENTERING_WORLD', function()
 			E:DelayedUpdate(ElvUF_Target.ComboPoints.Override, ElvUF_Target)
 		end)
 
@@ -71,8 +71,8 @@ function UF:Construct_Combobar(frame)
 	end
 
 	ComboPoints.Override = UF.UpdateComboDisplay
-	ComboPoints:SetScript("OnShow", UF.ToggleResourceBar)
-	ComboPoints:SetScript("OnHide", UF.ToggleResourceBar)
+	ComboPoints:SetScript('OnShow', UF.ToggleResourceBar)
+	ComboPoints:SetScript('OnHide', UF.ToggleResourceBar)
 
 	return ComboPoints
 end
@@ -128,7 +128,7 @@ function UF:Configure_ComboPoints(frame)
 		ComboPoints[i]:Height(ComboPoints:GetHeight())
 
 		if frame.USE_MINI_CLASSBAR then
-			if frame.CLASSBAR_DETACHED and db.combobar.orientation == "VERTICAL" then
+			if frame.CLASSBAR_DETACHED and db.combobar.orientation == 'VERTICAL' then
 				ComboPoints[i]:Width(CLASSBAR_WIDTH)
 			else
 				ComboPoints[i]:Width((CLASSBAR_WIDTH - ((5 + (frame.BORDER * 2 + frame.SPACING * 2)) * (frame.MAX_CLASS_BAR - 1))) / frame.MAX_CLASS_BAR) --Width accounts for 5px spacing between each button, excluding borders
@@ -141,31 +141,31 @@ function UF:Configure_ComboPoints(frame)
 		ComboPoints[i]:ClearAllPoints()
 
 		if i == 1 then
-			ComboPoints[i]:Point("LEFT", ComboPoints)
+			ComboPoints[i]:Point('LEFT', ComboPoints)
 		else
 			if frame.USE_MINI_CLASSBAR then
-				if frame.CLASSBAR_DETACHED and db.combobar.orientation == "VERTICAL" then
-					ComboPoints[i]:Point("BOTTOM", ComboPoints[i - 1], "TOP", 0, (db.combobar.spacing + frame.BORDER * 2 + frame.SPACING * 2))
-				elseif frame.CLASSBAR_DETACHED and db.combobar.orientation == "HORIZONTAL" then
-					ComboPoints[i]:Point("LEFT", ComboPoints[i - 1], "RIGHT", (db.combobar.spacing + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button(replaced with Detached Spacing option)
+				if frame.CLASSBAR_DETACHED and db.combobar.orientation == 'VERTICAL' then
+					ComboPoints[i]:Point('BOTTOM', ComboPoints[i - 1], 'TOP', 0, (db.combobar.spacing + frame.BORDER * 2 + frame.SPACING * 2))
+				elseif frame.CLASSBAR_DETACHED and db.combobar.orientation == 'HORIZONTAL' then
+					ComboPoints[i]:Point('LEFT', ComboPoints[i - 1], 'RIGHT', (db.combobar.spacing + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button(replaced with Detached Spacing option)
 				else
-					ComboPoints[i]:Point("LEFT", ComboPoints[i - 1], "RIGHT", (5 + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button
+					ComboPoints[i]:Point('LEFT', ComboPoints[i - 1], 'RIGHT', (5 + frame.BORDER * 2 + frame.SPACING * 2), 0) --5px spacing between borders of each button
 				end
 			elseif i == frame.MAX_CLASS_BAR then
-				ComboPoints[i]:Point("LEFT", ComboPoints[i - 1], "RIGHT", frame.BORDER - frame.SPACING, 0)
-				ComboPoints[i]:Point("RIGHT", ComboPoints)
+				ComboPoints[i]:Point('LEFT', ComboPoints[i - 1], 'RIGHT', frame.BORDER - frame.SPACING, 0)
+				ComboPoints[i]:Point('RIGHT', ComboPoints)
 			else
-				ComboPoints[i]:Point("LEFT", ComboPoints[i - 1], "RIGHT", frame.BORDER - frame.SPACING, 0)
+				ComboPoints[i]:Point('LEFT', ComboPoints[i - 1], 'RIGHT', frame.BORDER - frame.SPACING, 0)
 			end
 		end
 
-		ComboPoints[i]:SetOrientation("HORIZONTAL")
+		ComboPoints[i]:SetOrientation('HORIZONTAL')
 		ComboPoints[i]:Show()
 	end
 
 	if frame.USE_MINI_CLASSBAR and not frame.CLASSBAR_DETACHED then
 		ComboPoints:ClearAllPoints()
-		ComboPoints:SetPoint("CENTER", frame.Health.backdrop, "TOP", 0, 0)
+		ComboPoints:SetPoint('CENTER', frame.Health.backdrop, 'TOP', 0, 0)
 
 		ComboPoints:SetParent(frame)
 		ComboPoints:SetFrameLevel(50) --RaisedElementParent uses 100, we want it lower than this
@@ -176,7 +176,7 @@ function UF:Configure_ComboPoints(frame)
 		end
 	elseif frame.CLASSBAR_DETACHED then
 		if frame.USE_MINI_CLASSBAR then
-			if db.combobar.orientation == "HORIZONTAL" then
+			if db.combobar.orientation == 'HORIZONTAL' then
 				ComboPoints.Holder:Size(db.combobar.detachedWidth + (db.combobar.spacing * 4) - 20, db.combobar.height)
 			else
 				ComboPoints.Holder:Size(db.combobar.detachedWidth, (db.combobar.height * 5) + (db.combobar.spacing * 4))
@@ -188,23 +188,23 @@ function UF:Configure_ComboPoints(frame)
 
 		if not ComboPoints.Holder.mover then
 			ComboPoints:ClearAllPoints()
-			ComboPoints:Point("BOTTOMLEFT", ComboPoints.Holder, "BOTTOMLEFT", frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
-			E:CreateMover(ComboPoints.Holder, "ComboBarMover", L["Combobar"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,target,combobar")
+			ComboPoints:Point('BOTTOMLEFT', ComboPoints.Holder, 'BOTTOMLEFT', frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
+			E:CreateMover(ComboPoints.Holder, 'ComboBarMover', L["Combobar"], nil, nil, nil, 'ALL,SOLO', nil, 'unitframe,individualUnits,target,combobar')
 		else
 			ComboPoints:ClearAllPoints()
-			ComboPoints:Point("BOTTOMLEFT", ComboPoints.Holder, "BOTTOMLEFT", frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
+			ComboPoints:Point('BOTTOMLEFT', ComboPoints.Holder, 'BOTTOMLEFT', frame.BORDER + frame.SPACING, frame.BORDER + frame.SPACING)
 			ComboPoints.Holder.mover:SetScale(1)
 			ComboPoints.Holder.mover:SetAlpha(1)
 		end
 
-		if db.combobar.parent == "UIPARENT" then
+		if db.combobar.parent == 'UIPARENT' then
 			ComboPoints:SetParent(E.UIParent)
 		else
 			ComboPoints:SetParent(frame)
 		end
 
 		if not db.combobar.strataAndLevel.useCustomStrata then
-			ComboPoints:SetFrameStrata("LOW")
+			ComboPoints:SetFrameStrata('LOW')
 		else
 			ComboPoints:SetFrameStrata(db.combobar.strataAndLevel.frameStrata)
 		end
@@ -217,14 +217,14 @@ function UF:Configure_ComboPoints(frame)
 	else
 		ComboPoints:ClearAllPoints()
 
-		if frame.ORIENTATION == "RIGHT" then
-			ComboPoints:Point("BOTTOMRIGHT", frame.Health.backdrop, "TOPRIGHT", -frame.BORDER, frame.SPACING*3)
+		if frame.ORIENTATION == 'RIGHT' then
+			ComboPoints:Point('BOTTOMRIGHT', frame.Health.backdrop, 'TOPRIGHT', -frame.BORDER, frame.SPACING*3)
 		else
-			ComboPoints:Point("BOTTOMLEFT", frame.Health.backdrop, "TOPLEFT", frame.BORDER, frame.SPACING*3)
+			ComboPoints:Point('BOTTOMLEFT', frame.Health.backdrop, 'TOPLEFT', frame.BORDER, frame.SPACING*3)
 		end
 
 		ComboPoints:SetParent(frame)
-		ComboPoints:SetFrameStrata("LOW")
+		ComboPoints:SetFrameStrata('LOW')
 		ComboPoints:OffsetFrameLevel(10, frame) --Health uses 10, Power uses (Health + 5) when attached
 
 		if ComboPoints.Holder and ComboPoints.Holder.mover then
@@ -235,11 +235,11 @@ function UF:Configure_ComboPoints(frame)
 
 	self:CombobarDetachedUpdate()
 
-	if frame.USE_CLASSBAR and not frame:IsElementEnabled("ComboPoints") then
-		frame:EnableElement("ComboPoints")
+	if frame.USE_CLASSBAR and not frame:IsElementEnabled('ComboPoints') then
+		frame:EnableElement('ComboPoints')
 		ComboPoints:Show()
-	elseif not frame.USE_CLASSBAR and frame:IsElementEnabled("ComboPoints") then
-		frame:DisableElement("ComboPoints")
+	elseif not frame.USE_CLASSBAR and frame:IsElementEnabled('ComboPoints') then
+		frame:DisableElement('ComboPoints')
 		ComboPoints:Hide()
 	end
 
@@ -249,8 +249,8 @@ function UF:Configure_ComboPoints(frame)
 end
 
 function UF:UpdateComboDisplay(event, unit)
-	if unit == "pet" then return end
-	if unit ~= "player" and (event == "UNIT_ENTERED_VEHICLE" or event == "UNIT_EXITING_VEHICLE") then return end
+	if unit == 'pet' then return end
+	if unit ~= 'player' and (event == 'UNIT_ENTERED_VEHICLE' or event == 'UNIT_EXITING_VEHICLE') then return end
 
 	local db = self.db
 	if not db then return end
@@ -258,17 +258,17 @@ function UF:UpdateComboDisplay(event, unit)
 	local element = self.ComboPoints
 
 	if db.combobar.enable then
-		local inVehicle = UnitHasVehicleUI("player") or UnitHasVehicleUI("vehicle")
+		local inVehicle = UnitHasVehicleUI('player') or UnitHasVehicleUI('vehicle')
 
-		if not inVehicle and E.myclass ~= "ROGUE" and (E.myclass ~= "DRUID" or (E.myclass == "DRUID" and GetShapeshiftForm() ~= 3)) then
+		if not inVehicle and E.myclass ~= 'ROGUE' and (E.myclass ~= 'DRUID' or (E.myclass == 'DRUID' and GetShapeshiftForm() ~= 3)) then
 			element:Hide()
 			UF.ToggleResourceBar(element)
 		else
 			local cp
 			if inVehicle then
-				cp = GetComboPoints("vehicle", "target")
+				cp = GetComboPoints('vehicle', 'target')
 			else
-				cp = GetComboPoints("player", "target")
+				cp = GetComboPoints('player', 'target')
 			end
 
 			local custom_backdrop = UF.db.colors.customclasspowerbackdrop and UF.db.colors.classpower_backdrop

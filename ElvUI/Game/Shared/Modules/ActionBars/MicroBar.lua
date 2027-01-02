@@ -20,7 +20,7 @@ AB.MICRO_BUTTONS = {
 	'TalentMicroButton',
 	'AchievementMicroButton',
 	'QuestLogMicroButton',
-	"FriendsMicroButton",
+	'FriendsMicroButton',
 	'SocialsMicroButton',
 	'PVPMicroButton',
 	'LFDMicroButton',
@@ -188,7 +188,12 @@ function AB:HandleMicroTextures(button, name)
 
 		local disabled = button.GetDisabledTexture and button:GetDisabledTexture()
 		if disabled then
-			disabled:SetTexture(texture)
+			if stock and stock.disabled then
+				disabled:SetTexture(stock.disabled)
+			else
+				disabled:SetTexture(texture or nil)
+			end
+
 			disabled:SetDesaturated(true)
 			disabled:SetInside(button.backdrop)
 		end
@@ -204,9 +209,11 @@ function AB:HandleMicroButton(button, name)
 	button:HookScript('OnLeave', onLeave)
 	button:SetHitRectInsets(0, 0, 0, 0)
 
+	local disabled = button:GetDisabledTexture()
 	AB.MICRO_CLASSIC[name] = {
 		pushed = button:GetPushedTexture():GetTexture(),
-		normal = button:GetNormalTexture():GetTexture()
+		normal = button:GetNormalTexture():GetTexture(),
+		disabled = disabled and disabled:GetTexture() or nil
 	}
 
 	AB:UpdateMicroButtonTexture(name)

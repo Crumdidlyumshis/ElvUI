@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local LSM = E.Libs.LSM
 
 --Lua functions
@@ -10,7 +10,7 @@ local CreateFrame = CreateFrame
 local GetSpellInfo = GetSpellInfo
 
 function UF:Construct_AuraWatch(frame)
-	local auras = CreateFrame("Frame", nil, frame)
+	local auras = CreateFrame('Frame', nil, frame)
 	auras:OffsetFrameLevel(10, frame.RaisedElementParent)
 	auras:SetInside(frame.Health)
 	auras.presentAlpha = 1
@@ -22,7 +22,7 @@ function UF:Construct_AuraWatch(frame)
 end
 
 function UF:UpdateAuraWatchFromHeader(group, isPet)
-	assert(self[group], "Invalid group specified.")
+	assert(self[group], 'Invalid group specified.')
 	group = self[group]
 	for i = 1, group:GetNumChildren() do
 		local frame = select(i, group:GetChildren())
@@ -46,21 +46,21 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 	db = db and db.buffIndicator or frame.db.buffIndicator
 
 	if not db.enable then
-		if frame:IsElementEnabled("AuraWatch") then
-			frame:DisableElement("AuraWatch")
+		if frame:IsElementEnabled('AuraWatch') then
+			frame:DisableElement('AuraWatch')
 		end
 
 		auras:Hide()
 		return
 	else
-		if not frame:IsElementEnabled("AuraWatch") then
-			frame:EnableElement("AuraWatch")
+		if not frame:IsElementEnabled('AuraWatch') then
+			frame:EnableElement('AuraWatch')
 		end
 
 		auras:Show()
 	end
 
-	if (frame.unitframeType == "pet" or isPet) and db.petSpecific then
+	if (frame.unitframeType == 'pet' or isPet) and db.petSpecific then
 		local petWatch = E.global.unitframe.aurawatch.PET or {}
 		for _, value in pairs(petWatch) do
 			tinsert(buffs, value)
@@ -96,7 +96,7 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 		end
 	end
 
-	local unitframeFont = LSM:Fetch("font", E.db.unitframe.font)
+	local unitframeFont = LSM:Fetch('font', E.db.unitframe.font)
 
 	for i = 1, #buffs do
 		if buffs[i].id then
@@ -104,7 +104,7 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 			if name then
 				local icon
 				if not auras.icons[buffs[i].id] then
-					icon = CreateFrame("Frame", nil, auras)
+					icon = CreateFrame('Frame', nil, auras)
 				else
 					icon = auras.icons[buffs[i].id]
 				end
@@ -124,32 +124,32 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 				icon:Width(icon.size)
 				icon:Height(icon.size)
 				--Protect against missing .point value
-				if not buffs[i].point then buffs[i].point = "TOPLEFT" end
+				if not buffs[i].point then buffs[i].point = 'TOPLEFT' end
 
 				icon:ClearAllPoints()
-				icon:Point(buffs[i].point or "TOPLEFT", frame.Health, buffs[i].point or "TOPLEFT", buffs[i].xOffset, buffs[i].yOffset)
+				icon:Point(buffs[i].point or 'TOPLEFT', frame.Health, buffs[i].point or 'TOPLEFT', buffs[i].xOffset, buffs[i].yOffset)
 
 				if not icon.icon then
-					icon.icon = icon:CreateTexture(nil, "BORDER")
+					icon.icon = icon:CreateTexture(nil, 'BORDER')
 					icon.icon:SetAllPoints(icon)
 				end
 
 				if not icon.text then
-					local f = CreateFrame("Frame", nil, icon)
+					local f = CreateFrame('Frame', nil, icon)
 					f:OffsetFrameLevel(50, icon)
-					icon.text = f:CreateFontString(nil, "BORDER")
+					icon.text = f:CreateFontString(nil, 'BORDER')
 				end
 
 				if not icon.border then
-					icon.border = icon:CreateTexture(nil, "BACKGROUND")
-					icon.border:Point("TOPLEFT", -E.mult, E.mult)
-					icon.border:Point("BOTTOMRIGHT", E.mult, -E.mult)
+					icon.border = icon:CreateTexture(nil, 'BACKGROUND')
+					icon.border:Point('TOPLEFT', -E.mult, E.mult)
+					icon.border:Point('BOTTOMRIGHT', E.mult, -E.mult)
 					icon.border:SetTexture(E.media.blankTex)
 					icon.border:SetVertexColor(0, 0, 0)
 				end
 
 				if not icon.cd then
-					icon.cd = CreateFrame("Cooldown", nil, icon, "CooldownFrameTemplate")
+					icon.cd = CreateFrame('Cooldown', nil, icon, 'CooldownFrameTemplate')
 					icon.cd:SetAllPoints(icon)
 					icon.cd.noOCC = true
 					icon.cd.noCooldownCount = true
@@ -158,7 +158,7 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 
 				icon.cd:SetReverse(E.db.cooldown.auraindicator.reverseCooldown)
 
-				if icon.style == "coloredIcon" then
+				if icon.style == 'coloredIcon' then
 					icon.icon:SetTexture(E.media.blankTex)
 
 					if buffs[i].color then
@@ -169,7 +169,7 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 					icon.icon:Show()
 					icon.border:Show()
 					icon.cd:SetAlpha(1)
-				elseif icon.style == "texturedIcon" then
+				elseif icon.style == 'texturedIcon' then
 					icon.icon:SetVertexColor(1, 1, 1)
 					--icon.icon:SetTexCoord(.18, .82, .18, .82)
 					icon.icon:SetTexCoords()
@@ -196,15 +196,15 @@ function UF:UpdateAuraWatch(frame, isPet, db)
 				end
 
 				if not icon.count then
-					icon.count = icon:CreateFontString(nil, "OVERLAY")
+					icon.count = icon:CreateFontString(nil, 'OVERLAY')
 				end
 
 				icon.count:ClearAllPoints()
-				icon.count:Point(buffs[i].countAnchor or "BOTTOMRIGHT", buffs[i].countX or 1, buffs[i].countY or 1)
-				icon.count:FontTemplate(LSM:Fetch("font", db.countFont), db.countFontSize, db.countFontOutline)
+				icon.count:Point(buffs[i].countAnchor or 'BOTTOMRIGHT', buffs[i].countX or 1, buffs[i].countY or 1)
+				icon.count:FontTemplate(LSM:Fetch('font', db.countFont), db.countFontSize, db.countFontOutline)
 				icon.text:FontTemplate(unitframeFont, db.fontSize, E.db.unitframe.fontOutline)
 				icon.text:ClearAllPoints()
-				icon.text:Point(buffs[i].cooldownAnchor or "CENTER", icon, buffs[i].cooldownAnchor or "CENTER", buffs[i].cooldownX or 1, buffs[i].cooldownY or 1)
+				icon.text:Point(buffs[i].cooldownAnchor or 'CENTER', icon, buffs[i].cooldownAnchor or 'CENTER', buffs[i].cooldownX or 1, buffs[i].cooldownY or 1)
 
 				if buffs[i].enabled then
 					auras.icons[buffs[i].id] = icon

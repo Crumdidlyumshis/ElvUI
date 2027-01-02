@@ -1,23 +1,23 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
 local UnitIsPlayer = UnitIsPlayer
 
 function UF:Construct_NameText(frame)
-	local name = frame.RaisedElementParent:CreateFontString(nil, "OVERLAY")
+	local name = frame.RaisedElementParent:CreateFontString(nil, 'OVERLAY')
 	UF:Configure_FontString(name)
-	name:Point("CENTER", frame.Health)
+	name:Point('CENTER', frame.Health)
 
 	return name
 end
 
 function UF:UpdateNameSettings(frame, childType)
 	local db = frame.db
-	if childType == "pet" then
+	if childType == 'pet' then
 		db = frame.db.petsGroup
-	elseif childType == "target" then
+	elseif childType == 'target' then
 		db = frame.db.targetsGroup
 	end
 

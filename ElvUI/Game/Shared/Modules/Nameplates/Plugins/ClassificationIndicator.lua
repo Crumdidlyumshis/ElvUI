@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 
 --Lua functions
 --WoW API / Variables
@@ -43,7 +43,7 @@ function NP:Configure_Elite(frame)
 end
 
 function NP:Construct_Elite(frame)
-	local icon = frame.Health:CreateTexture(nil, "OVERLAY")
+	local icon = frame.Health:CreateTexture(nil, 'OVERLAY')
 	icon:SetTexture(E.Media.Textures.Nameplates)
 	icon:Hide()
 

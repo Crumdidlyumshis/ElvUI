@@ -47,27 +47,28 @@ local animations = {
 -- Length (ms) of the animations from the models, there is no way to ask the client for these on 3.3.5a.
 -- Most dances are split into parts and the client rolls which one to play, each part repeats without a visible seam
 -- but looks different from the others. Stay with the longest one, it is: { length, first roll, last roll }
+-- Lower is how far to move the model down, so its feet are at the bottom of the screen
 local lengths = {
-	bloodelffemale = { wave = 2300, dance = { 7234, 10922, 21843 }, salute = 2567, talk = { 4000, 0, 16382 }, shy = 2566, roar = 1900 },
-	bloodelfmale = { wave = 1333, dance = { 7300, 0, 10921 }, salute = 1833, talk = 2000, shy = 3866, roar = 1500 },
-	draeneifemale = { wave = 2867, dance = { 7334, 21844, 32763 }, salute = 3333, talk = 3000, shy = 3166, roar = 2167 },
-	draeneimale = { wave = 2666, dance = { 7333, 10922, 21843 }, salute = 2666, talk = 3334, shy = 3333, roar = 3500 },
-	dwarffemale = { wave = 2000, dance = { 1600, 10922, 21843 }, salute = 1666, talk = 2000, shy = 4533, roar = 3300 },
-	dwarfmale = { wave = 2000, dance = { 3000, 0, 8190 }, salute = 1667, talk = 2000, shy = 4534, roar = 3000 },
-	gnomefemale = { wave = 2833, dance = { 6666, 14688, 25986 }, salute = 1500, talk = 4000, shy = 6600, roar = 2334 },
-	gnomemale = { wave = 2833, dance = { 5534, 0, 3275 }, salute = 1500, talk = 4000, shy = 6166, roar = 2334 },
-	humanfemale = { wave = 2667, dance = { 6333, 10922, 21843 }, salute = 2000, talk = 2667, shy = 2000, roar = 3000 },
-	humanmale = { wave = 2667, dance = { 2667, 6553, 13105 }, salute = 1533, talk = 2000, shy = 4533, roar = 3333 },
-	nightelffemale = { wave = 2000, dance = { 6733, 10922, 21843 }, salute = 2067, talk = 2100, shy = 3167, roar = 2067 },
-	nightelfmale = { wave = 1334, dance = 8333, salute = 1733, talk = 2000, shy = 4000, roar = 2666 },
-	orcfemale = { wave = 1333, dance = { 2667, 0, 10921 }, salute = 1667, talk = 2000, shy = 4533, roar = 3300 },
-	orcmale = { wave = 1667, dance = { 2134, 0, 7280 }, salute = 1833, talk = 2000, shy = 4533, roar = 3000 },
-	scourgefemale = { wave = 1500, dance = 4000, salute = 1666, talk = 2000, shy = 1334, roar = 2000 },
-	scourgemale = { wave = 2000, dance = { 1867, 24573, 32763 }, salute = 1833, talk = 2667, shy = 3500, roar = 3400 },
-	taurenfemale = { wave = 2500, dance = 10667, salute = 2000, talk = 2934, shy = 4533, roar = 3300 },
-	taurenmale = { wave = 2500, dance = { 1334, 13653, 27305 }, salute = 1833, talk = 2934, shy = 4534, roar = 2667 },
-	trollfemale = { wave = 2500, dance = { 2666, 24573, 32763 }, salute = 1833, talk = 2500, shy = 4000, roar = 2333 },
-	trollmale = { wave = 2667, dance = { 5400, 0, 1091 }, salute = 2200, talk = 2500, shy = 4834, roar = 2667 }
+	bloodelffemale = { lower = 0.22, wave = 2300, dance = { 7234, 10922, 21843 }, salute = 2567, talk = { 4000, 0, 16382 }, shy = 2566, roar = 1900 },
+	bloodelfmale = { lower = 0.29, wave = 1333, dance = { 7300, 0, 10921 }, salute = 1833, talk = 2000, shy = 3866, roar = 1500 },
+	draeneifemale = { lower = 0.31, wave = 2867, dance = { 7334, 21844, 32763 }, salute = 3333, talk = 3000, shy = 3166, roar = 2167 },
+	draeneimale = { lower = 0.43, wave = 2666, dance = { 7333, 10922, 21843 }, salute = 2666, talk = 3334, shy = 3333, roar = 3500 },
+	dwarffemale = { lower = 0.23, wave = 2000, dance = { 1600, 10922, 21843 }, salute = 1666, talk = 2000, shy = 4533, roar = 3300 },
+	dwarfmale = { lower = 0.27, wave = 2000, dance = { 3000, 0, 8190 }, salute = 1667, talk = 2000, shy = 4534, roar = 3000 },
+	gnomefemale = { lower = 0.14, wave = 2833, dance = { 6666, 14688, 25986 }, salute = 1500, talk = 4000, shy = 6600, roar = 2334 },
+	gnomemale = { lower = 0.18, wave = 2833, dance = { 5534, 0, 3275 }, salute = 1500, talk = 4000, shy = 6166, roar = 2334 },
+	humanfemale = { lower = 0.23, wave = 2667, dance = { 6333, 10922, 21843 }, salute = 2000, talk = 2667, shy = 2000, roar = 3000 },
+	humanmale = { lower = 0.25, wave = 2667, dance = { 2667, 6553, 13105 }, salute = 1533, talk = 2000, shy = 4533, roar = 3333 },
+	nightelffemale = { lower = 0.27, wave = 2000, dance = { 6733, 10922, 21843 }, salute = 2067, talk = 2100, shy = 3167, roar = 2067 },
+	nightelfmale = { lower = 0.29, wave = 1334, dance = 8333, salute = 1733, talk = 2000, shy = 4000, roar = 2666 },
+	orcfemale = { lower = 0.24, wave = 1333, dance = { 2667, 0, 10921 }, salute = 1667, talk = 2000, shy = 4533, roar = 3300 },
+	orcmale = { lower = 0.27, wave = 1667, dance = { 2134, 0, 7280 }, salute = 1833, talk = 2000, shy = 4533, roar = 3000 },
+	scourgefemale = { lower = 0.26, wave = 1500, dance = 4000, salute = 1666, talk = 2000, shy = 1334, roar = 2000 },
+	scourgemale = { lower = 0.23, wave = 2000, dance = { 1867, 24573, 32763 }, salute = 1833, talk = 2667, shy = 3500, roar = 3400 },
+	taurenfemale = { lower = 0.37, wave = 2500, dance = 10667, salute = 2000, talk = 2934, shy = 4533, roar = 3300 },
+	taurenmale = { lower = 0.34, wave = 2500, dance = { 1334, 13653, 27305 }, salute = 1833, talk = 2934, shy = 4534, roar = 2667 },
+	trollfemale = { lower = 0.32, wave = 2500, dance = { 2666, 24573, 32763 }, salute = 1833, talk = 2500, shy = 4000, roar = 2333 },
+	trollmale = { lower = 0.22, wave = 2667, dance = { 5400, 0, 1091 }, salute = 2200, talk = 2500, shy = 4834, roar = 2667 }
 }
 
 local ignoreKeys = {
@@ -171,6 +172,12 @@ function AFK:GetLength(model)
 	return info and info[model.curAnimation]
 end
 
+function AFK:GetLower()
+	local info = lengths[strlower(E.myrace)..(E.mygender == 3 and 'female' or 'male')]
+
+	return info and info.lower or 0.3
+end
+
 function AFK:SetAnimation(key)
 	local options, animation = AFK:GetAnimation(key)
 
@@ -182,6 +189,7 @@ function AFK:SetAnimation(key)
 	model.isIdle = nil
 	model.animID = options.id
 	model.animTime = 0
+	model.animPass = 1
 
 	model:SetFacing(options.facing)
 end
@@ -201,6 +209,8 @@ end
 
 function AFK:SetAFK(status)
 	if status then
+		if AFK.isAFK then return end -- already up, a second start would restart the dance later
+
 		AFK:CameraSpin(status)
 
 		CloseAllWindows()
@@ -216,6 +226,7 @@ function AFK:SetAFK(status)
 		end
 
 		bottom.model:SetUnit('player')
+		bottom.model:SetPosition(0, 0, -AFK:GetLower())
 		AFK:SetAnimation('wave')
 
 		AFK.startTime = GetTime()
@@ -394,7 +405,7 @@ function AFK:Model_OnUpdate(elapsed)
 
 	self.animTime = self.animTime + (elapsed * 1000)
 
-	if self.animTime >= partLength then -- finished this pass
+	if self.animTime >= partLength * self.animPass then -- finished this pass
 		if (GetTime() - self.startTime) >= (self.duration or 0) then
 			self.isIdle = true -- the client returns to standing by itself
 
@@ -403,7 +414,11 @@ function AFK:Model_OnUpdate(elapsed)
 			return
 		end
 
-		self.animTime = self.animTime % partLength
+		if not part and self.curAnimation == 'dance' then -- keep the time going, the client repeats a dance with only one part
+			self.animPass = floor(self.animTime / partLength) + 1 -- with the length of the model in use, other model packs can differ
+		else -- everything else stops on the last frame
+			self.animTime = self.animTime % partLength
+		end
 	end
 
 	-- the client puts a unit back to standing on every update, so move the sequence along ourselves
@@ -484,9 +499,9 @@ function AFK:Initialize()
 
 	--Use this frame to control position of the model
 	local modelHolder = CreateFrame('Frame', nil, bottom)
-	modelHolder:Size(E.screenHeight)
-	modelHolder:SetScale(E.uiscale)
-	modelHolder:Point('BOTTOMRIGHT', bottom, 'BOTTOMRIGHT', 0, 0)
+	local modelSize = E.screenHeight * 0.6 --Same size as on retail, there is no SetCamDistanceScale on 3.3.5a
+	modelHolder:Size(540, modelSize)
+	modelHolder:Point('BOTTOM', bottom, 'BOTTOMRIGHT', -275, E.Border) --Keep all of it on the screen, the client shrinks the model otherwise
 	bottom.modelHolder = modelHolder
 
 	local model = CreateFrame('PlayerModel', nil, modelHolder)

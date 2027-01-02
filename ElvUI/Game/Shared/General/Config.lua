@@ -79,7 +79,7 @@ function E:ToggleMoveMode(which)
 	if InCombatLockdown() then return end
 
 	local mode = not E.ConfigurationMode
-	if not which or which == "" then
+	if not which or which == '' then
 		E.ConfigurationMode = mode
 		which = 'all'
 	else
@@ -791,7 +791,7 @@ function E:Config_SearchClear()
 		end
 	end
 
-	self:SetText("")
+	self:SetText('')
 	EditBox_ClearFocus(self)
 end
 
@@ -1286,7 +1286,7 @@ function E:Config_CreateBottomButtons(frame, unskinned)
 			var = 'WhatsNew',
 			name = L["Whats New"],
 			hidden = function()
-				return C.SearchText ~= "" or next(C.SearchCache)
+				return C.SearchText ~= '' or next(C.SearchCache)
 			end,
 			func = function()
 				if search then
@@ -1371,7 +1371,7 @@ end
 local pageNodes = {}
 function E:Config_GetToggleMode(frame, msg)
 	local pages, msgStr
-	if msg and msg ~= "" then
+	if msg and msg ~= '' then
 		pages = {strsplit(',', msg)}
 		msgStr = gsub(msg, ',', '\001')
 	end

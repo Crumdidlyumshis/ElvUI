@@ -28,7 +28,7 @@ addon.MatchBySpellName = false
 addon.priority = 10
 
 local function add(spell, priority, stackThreshold)
-	if addon.MatchBySpellName and type(spell) == "number" then
+	if addon.MatchBySpellName and type(spell) == 'number' then
 		spell = GetSpellInfo(spell)
 	end
 
@@ -42,12 +42,12 @@ end
 
 function addon:RegisterDebuffs(t)
 	for spell, value in pairs(t) do
-		if type(t[spell]) == "boolean" then
+		if type(t[spell]) == 'boolean' then
 			local oldValue = t[spell]
 			t[spell] = {
-				["enable"] = oldValue,
-				["priority"] = 0,
-				["stackThreshold"] = 0
+				['enable'] = oldValue,
+				['priority'] = 0,
+				['stackThreshold'] = 0
 			}
 		else
 			if t[spell].enable then
@@ -61,45 +61,45 @@ function addon:ResetDebuffData()
 	wipe(debuff_data)
 end
 
-local playerClass = select(2, UnitClass("player"))
+local playerClass = select(2, UnitClass('player'))
 
 local DispellColor = {
-	["Magic"] = {.2, .6, 1},
-	["Curse"] = {.6, 0, 1},
-	["Disease"] = {.6, .4, 0},
-	["Poison"] = {0, .6, 0}
+	['Magic'] = {.2, .6, 1},
+	['Curse'] = {.6, 0, 1},
+	['Disease'] = {.6, .4, 0},
+	['Poison'] = {0, .6, 0}
 }
 
 local DispellPriority = {
-	["Magic"] = 4,
-	["Curse"] = 3,
-	["Disease"] = 2,
-	["Poison"] = 1
+	['Magic'] = 4,
+	['Curse'] = 3,
+	['Disease'] = 2,
+	['Poison'] = 1
 }
 
 local DispellFilter
 do
 	local dispellClasses = {
-		["PRIEST"] = {
-			["Magic"] = true,
-			["Disease"] = true
+		['PRIEST'] = {
+			['Magic'] = true,
+			['Disease'] = true
 		},
-		["SHAMAN"] = {
-			["Poison"] = true,
-			["Disease"] = true,
-			["Curse"] = false
+		['SHAMAN'] = {
+			['Poison'] = true,
+			['Disease'] = true,
+			['Curse'] = false
 		},
-		["PALADIN"] = {
-			["Poison"] = true,
-			["Magic"] = true,
-			["Disease"] = true
+		['PALADIN'] = {
+			['Poison'] = true,
+			['Magic'] = true,
+			['Disease'] = true
 		},
-		["MAGE"] = {
-			["Curse"] = true
+		['MAGE'] = {
+			['Curse'] = true
 		},
-		["DRUID"] = {
-			["Curse"] = true,
-			["Poison"] = true
+		['DRUID'] = {
+			['Curse'] = true,
+			['Poison'] = true
 		}
 	}
 
@@ -108,7 +108,7 @@ end
 
 local specChecked
 local function CheckSpec(self, event, levels)
-	if event == "CHARACTER_POINTS_CHANGED" and levels > 0 then return end
+	if event == 'CHARACTER_POINTS_CHANGED' and levels > 0 then return end
 
 	if not event then
 		if specChecked then return end
@@ -126,11 +126,11 @@ end
 
 local function formatTime(s)
 	if s < 10 then
-		return format("%.1f", s)
+		return format('%.1f', s)
 	elseif s > 60 then
-		return format("%dm", s / 60)
+		return format('%dm', s / 60)
 	else
-		return format("%d", s)
+		return format('%d', s)
 	end
 end
 
@@ -149,7 +149,7 @@ local function OnUpdate(self, elapsed)
 		if timeLeft > 0 then
 			self.time:SetText(formatTime(timeLeft))
 		else
-			self:SetScript("OnUpdate", nil)
+			self:SetScript('OnUpdate', nil)
 			self.time:Hide()
 		end
 
@@ -170,7 +170,7 @@ local function UpdateDebuff(self, name, icon, count, debuffType, duration, endTi
 				element.count:SetText(count)
 				element.count:Show()
 			else
-				element.count:SetText("")
+				element.count:SetText('')
 				element.count:Hide()
 			end
 		end
@@ -186,10 +186,10 @@ local function UpdateDebuff(self, name, icon, count, debuffType, duration, endTi
 				element.endTime = endTime
 				element.nextUpdate = 0
 				element.elapsed = 0
-				element:SetScript("OnUpdate", OnUpdate)
+				element:SetScript('OnUpdate', OnUpdate)
 				element.time:Show()
 			else
-				element:SetScript("OnUpdate", nil)
+				element:SetScript('OnUpdate', nil)
 				element.time:Hide()
 			end
 		end
@@ -224,7 +224,7 @@ local function Update(self, event, unit)
 		_spellId = 47540
 		_name, _, _icon = GetSpellInfo(_spellId)
 		_count = 5
-		_dtype = "Magic"
+		_dtype = 'Magic'
 		_duration = 0
 		_endTime = 60
 		_stackThreshold = 0
@@ -233,7 +233,7 @@ local function Update(self, event, unit)
 		local _priority, priority = 0
 
 		for i = 1, 40 do
-			name, _, icon, count, debuffType, duration, expirationTime, _, _, _, spellId = UnitAura(unit, i, "HARMFUL")
+			name, _, icon, count, debuffType, duration, expirationTime, _, _, _, spellId = UnitAura(unit, i, 'HARMFUL')
 			if not name then break end
 
 			--we couldn't dispell if the unit its charmed, or its not friendly
@@ -281,19 +281,19 @@ local function Update(self, event, unit)
 	UpdateDebuff(self, _name, _icon, _count, _dtype, _duration, _endTime, _spellId, _stackThreshold)
 
 	--Reset the DispellPriority
-	DispellPriority["Magic"] = 4
-	DispellPriority["Curse"] = 3
-	DispellPriority["Disease"] = 2
-	DispellPriority["Poison"] = 1
+	DispellPriority['Magic'] = 4
+	DispellPriority['Curse'] = 3
+	DispellPriority['Disease'] = 2
+	DispellPriority['Poison'] = 1
 end
 
 local function Enable(self)
 	if self.RaidDebuffs then
-		self:RegisterEvent("UNIT_AURA", Update)
+		self:RegisterEvent('UNIT_AURA', Update)
 
-		if playerClass == "SHAMAN" then
-			self:RegisterEvent("PLAYER_TALENT_UPDATE", CheckSpec)
-			self:RegisterEvent("CHARACTER_POINTS_CHANGED", CheckSpec)
+		if playerClass == 'SHAMAN' then
+			self:RegisterEvent('PLAYER_TALENT_UPDATE', CheckSpec)
+			self:RegisterEvent('CHARACTER_POINTS_CHANGED', CheckSpec)
 			CheckSpec()
 		end
 
@@ -303,15 +303,15 @@ end
 
 local function Disable(self)
 	if self.RaidDebuffs then
-		self:UnregisterEvent("UNIT_AURA", Update)
+		self:UnregisterEvent('UNIT_AURA', Update)
 
-		if playerClass == "SHAMAN" then
-			self:UnregisterEvent("PLAYER_TALENT_UPDATE", CheckSpec)
-			self:UnregisterEvent("CHARACTER_POINTS_CHANGED", CheckSpec)
+		if playerClass == 'SHAMAN' then
+			self:UnregisterEvent('PLAYER_TALENT_UPDATE', CheckSpec)
+			self:UnregisterEvent('CHARACTER_POINTS_CHANGED', CheckSpec)
 		end
 
 		self.RaidDebuffs:Hide()
 	end
 end
 
-oUF:AddElement("RaidDebuffs", Update, Enable, Disable)
+oUF:AddElement('RaidDebuffs', Update, Enable, Disable)

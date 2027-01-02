@@ -30,7 +30,7 @@ bar:SetFrameStrata('LOW')
 bar.buttons = {}
 
 function AB:UpdatePet(event, unit)
-	if (event == 'UNIT_FLAGS' or event == 'UNIT_AURA' and unit ~= 'pet') or (event == 'UNIT_PET' and unit ~= 'player') then return end
+	if (event == 'UNIT_FLAGS' and unit ~= 'pet') or (event == 'UNIT_PET' and unit ~= 'player') then return end
 
 	for i, button in ipairs(bar.buttons) do
 		local name, subtext, texture, isToken, isActive, autoCastAllowed, autoCastEnabled = GetPetActionInfo(i)

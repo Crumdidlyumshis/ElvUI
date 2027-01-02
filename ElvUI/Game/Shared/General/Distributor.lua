@@ -23,9 +23,9 @@ local TRANSFER_PREFIX = 'ELVUI_TRANSFER'
 local TRANSFER_COMPLETE_PREFIX = 'ELVUI_COMPLETE'
 
 local ACECOMMPREFIXES = {
-	[TRANSFER_PREFIX.."\001"] = true,
-	[TRANSFER_PREFIX.."\002"] = true,
-	[TRANSFER_PREFIX.."\003"] = true,
+	[TRANSFER_PREFIX..'\001'] = true,
+	[TRANSFER_PREFIX..'\002'] = true,
+	[TRANSFER_PREFIX..'\003'] = true,
 }
 
 -- Set compression

@@ -68,7 +68,10 @@ local whatsNew = {
 	datatexts = {
 		'customCurrency',
 		'panels.newPanel',
-		'settings'
+		'settings',
+		'settings.Gold.maxLimit',
+		'settings.Guild.maxLimit',
+		'settings.System.showTooltip'
 	},
 	maps = {
 		'minimap.cluster',

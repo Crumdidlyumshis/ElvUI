@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 
 --Lua functions
@@ -38,7 +38,7 @@ function NP:CutawayHealthValueChangeCallback(frame, health, maxHealth)
 	else
 		if frame.CutawayHealth.isPlaying then
 			frame.CutawayHealth.isPlaying = nil
-			frame.CutawayHealth:SetScript("OnUpdate", nil)
+			frame.CutawayHealth:SetScript('OnUpdate', nil)
 		end
 		frame.CutawayHealth:Hide()
 	end
@@ -49,13 +49,13 @@ function NP:CutawayHealthColorChangeCallback(frame, r, g, b)
 end
 
 function NP:Configure_CutawayHealth(frame)
-	frame.CutawayHealth:SetStatusBarTexture(self.db.cutaway.health.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", self.db.statusbar))
+	frame.CutawayHealth:SetStatusBarTexture(self.db.cutaway.health.forceBlankTexture and E.media.blankTex or LSM:Fetch('statusbar', self.db.statusbar))
 end
 
 function NP:ConstructElement_CutawayHealth(parent)
 	local healthBar = parent.Health
 
-	local cutawayHealth = CreateFrame("StatusBar", "$parentCutawayHealth", healthBar)
+	local cutawayHealth = CreateFrame('StatusBar', '$parentCutawayHealth', healthBar)
 	cutawayHealth:SetAllPoints()
 	cutawayHealth:SetStatusBarTexture(E.media.blankTex)
 	cutawayHealth:OffsetFrameLevel(-1, healthBar)

@@ -66,5 +66,5 @@ function BL:AlertMovers()
 	self:SecureHook('AchievementAlertFrame_FixAnchors')
 	self:SecureHook('DungeonCompletionAlertFrame_FixAnchors')
 
-	E:CreateMover(AlertFrameHolder, 'AlertFrameMover', L['Loot / Alert Frames'], nil, nil, E.PostAlertMove, nil, nil, 'general,blizzardImprovements')
+	E:CreateMover(AlertFrameHolder, 'AlertFrameMover', L["Loot / Alert Frames"], nil, nil, E.PostAlertMove, nil, nil, 'general,blizzardImprovements')
 end

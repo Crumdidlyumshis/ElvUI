@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 --Lua functions
 local _G = _G
@@ -12,24 +12,24 @@ local GetTradeSkillReagentInfo = GetTradeSkillReagentInfo
 local GetTradeSkillReagentItemLink = GetTradeSkillReagentItemLink
 local hooksecurefunc = hooksecurefunc
 
-S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", function()
+S:AddCallbackForAddon('Blizzard_TradeSkillUI', 'Skin_Blizzard_TradeSkillUI', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.tradeskill then return end
 
 	local SKILLS_DISPLAYED = 21
 	TRADE_SKILLS_DISPLAYED = SKILLS_DISPLAYED
 
 	for i = 9, SKILLS_DISPLAYED do
-		CreateFrame("Button", "TradeSkillSkill"..i, TradeSkillFrame, "TradeSkillSkillButtonTemplate"):SetPoint("TOPLEFT", _G["TradeSkillSkill"..i - 1], "BOTTOMLEFT")
+		CreateFrame('Button', 'TradeSkillSkill'..i, TradeSkillFrame, 'TradeSkillSkillButtonTemplate'):SetPoint('TOPLEFT', _G['TradeSkillSkill'..i - 1], 'BOTTOMLEFT')
 	end
 
 	TradeSkillFrame:StripTextures(true)
 	TradeSkillFrame:Width(713)
 
-	TradeSkillFrame:CreateBackdrop("Transparent")
-	TradeSkillFrame.backdrop:Point("TOPLEFT", 11, -12)
-	TradeSkillFrame.backdrop:Point("BOTTOMRIGHT", -32, 76)
+	TradeSkillFrame:CreateBackdrop('Transparent')
+	TradeSkillFrame.backdrop:Point('TOPLEFT', 11, -12)
+	TradeSkillFrame.backdrop:Point('BOTTOMRIGHT', -32, 76)
 
-	S:SetUIPanelWindowInfo(TradeSkillFrame, "width")
+	S:SetUIPanelWindowInfo(TradeSkillFrame, 'width')
 	S:SetBackdropHitRect(TradeSkillFrame)
 
 	S:HandleCloseButton(TradeSkillFrameCloseButton, TradeSkillFrame.backdrop)
@@ -51,28 +51,28 @@ S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", fun
 
 	TradeSkillExpandButtonFrame:StripTextures()
 
-	S:HandleCollapseExpandButton(TradeSkillCollapseAllButton, "+")
+	S:HandleCollapseExpandButton(TradeSkillCollapseAllButton, '+')
 
 	for i = 1, SKILLS_DISPLAYED do
-		local skillButton = _G["TradeSkillSkill"..i]
-		local skillButtonHighlight = _G["TradeSkillSkill"..i.."Highlight"]
+		local skillButton = _G['TradeSkillSkill'..i]
+		local skillButtonHighlight = _G['TradeSkillSkill'..i..'Highlight']
 
-		S:HandleCollapseExpandButton(skillButton, "+", nil, nil, 1)
+		S:HandleCollapseExpandButton(skillButton, '+', nil, nil, 1)
 
-		skillButtonHighlight:SetTexture("")
+		skillButtonHighlight:SetTexture('')
 		skillButtonHighlight.SetTexture = E.noop
 	end
 
 	TradeSkillListScrollFrame:StripTextures()
-	S:HandleScrollBar(TradeSkillListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(TradeSkillListScrollFrameScrollBar)
 
 	TradeSkillDetailScrollFrame:StripTextures()
 	TradeSkillDetailScrollFrame.scrollBarHideable = nil
 	TradeSkillDetailScrollChildFrame:StripTextures()
-	S:HandleScrollBar(TradeSkillDetailScrollFrameScrollBar)
+	S:HandleTrimScrollBar(TradeSkillDetailScrollFrameScrollBar)
 
 	TradeSkillSkillIcon:StyleButton(nil, true)
-	TradeSkillSkillIcon:SetTemplate("Default")
+	TradeSkillSkillIcon:SetTemplate('Default')
 
 	-- the recipe page, like the crafting page on retail
 	local parchmentRemover = E.private.skins.parchmentRemoverEnable
@@ -88,31 +88,31 @@ S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", fun
 	end
 
 	for i = 1, MAX_TRADE_SKILL_REAGENTS do
-		local reagent = _G["TradeSkillReagent"..i]
-		local icon = _G["TradeSkillReagent"..i.."IconTexture"]
-		local count = _G["TradeSkillReagent"..i.."Count"]
-		local name = _G["TradeSkillReagent"..i.."Name"]
-		local nameFrame = _G["TradeSkillReagent"..i.."NameFrame"]
+		local reagent = _G['TradeSkillReagent'..i]
+		local icon = _G['TradeSkillReagent'..i..'IconTexture']
+		local count = _G['TradeSkillReagent'..i..'Count']
+		local name = _G['TradeSkillReagent'..i..'Name']
+		local nameFrame = _G['TradeSkillReagent'..i..'NameFrame']
 
-		reagent:SetTemplate("Default")
+		reagent:SetTemplate('Default')
 		reagent:StyleButton(nil, true)
 		reagent:Size(143, 40)
 
-		icon.backdrop = CreateFrame("Frame", nil, reagent)
+		icon.backdrop = CreateFrame('Frame', nil, reagent)
 		icon.backdrop:SetTemplate()
-		icon.backdrop:Point("TOPLEFT", icon, -1, 1)
-		icon.backdrop:Point("BOTTOMRIGHT", icon, 1, -1)
+		icon.backdrop:Point('TOPLEFT', icon, -1, 1)
+		icon.backdrop:Point('BOTTOMRIGHT', icon, 1, -1)
 
 		icon:SetTexCoords()
-		icon:SetDrawLayer("OVERLAY")
+		icon:SetDrawLayer('OVERLAY')
 		icon:Size(E.PixelMode and 38 or 32)
-		icon:Point("TOPLEFT", E.PixelMode and 1 or 4, -(E.PixelMode and 1 or 4))
+		icon:Point('TOPLEFT', E.PixelMode and 1 or 4, -(E.PixelMode and 1 or 4))
 		icon:SetParent(icon.backdrop)
 
 		count:SetParent(icon.backdrop)
-		count:SetDrawLayer("OVERLAY")
+		count:SetDrawLayer('OVERLAY')
 
-		name:Point("LEFT", nameFrame, "LEFT", 20, 0)
+		name:Point('LEFT', nameFrame, 'LEFT', 20, 0)
 
 		nameFrame:Kill()
 	end
@@ -129,64 +129,64 @@ S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", fun
 	S:HandleButton(TradeSkillCreateAllButton)
 
 	TradeSkillRankFrame:Size(522, 17)
-	TradeSkillRankFrame:Point("TOPLEFT", 85, -36)
+	TradeSkillRankFrame:Point('TOPLEFT', 85, -36)
 
-	TradeSkillRankFrameSkillRank:Point("TOP", TradeSkillFrameTitleText, 0, -23)
+	TradeSkillRankFrameSkillRank:Point('TOP', TradeSkillFrameTitleText, 0, -23)
 
-	TradeSkillFrameAvailableFilterCheckButton:Point("TOPLEFT", 80, -59)
+	TradeSkillFrameAvailableFilterCheckButton:Point('TOPLEFT', 80, -59)
 
 	TradeSkillFrameEditBox:Height(18)
-	TradeSkillFrameEditBox:Point("TOPRIGHT", TradeSkillRankFrame, "BOTTOMRIGHT", -263, -9)
+	TradeSkillFrameEditBox:Point('TOPRIGHT', TradeSkillRankFrame, 'BOTTOMRIGHT', -263, -9)
 
-	TradeSkillInvSlotDropDown:Point("TOPRIGHT", -32, -58)
-	TradeSkillSubClassDropDown:Point("RIGHT", TradeSkillInvSlotDropDown, "LEFT", 21, 0)
+	TradeSkillInvSlotDropDown:Point('TOPRIGHT', -32, -58)
+	TradeSkillSubClassDropDown:Point('RIGHT', TradeSkillInvSlotDropDown, 'LEFT', 21, 0)
 
-	TradeSkillExpandButtonFrame:Point("TOPLEFT", 15, -68)
+	TradeSkillExpandButtonFrame:Point('TOPLEFT', 15, -68)
 
-	TradeSkillSkill1:Point("TOPLEFT", 25, -90)
+	TradeSkillSkill1:Point('TOPLEFT', 25, -90)
 
 	TradeSkillListScrollFrame:Size(304, 340)
-	TradeSkillListScrollFrame:Point("TOPRIGHT", -390, -88)
+	TradeSkillListScrollFrame:Point('TOPRIGHT', -390, -88)
 	TradeSkillListScrollFrame.Hide = E.noop
 	TradeSkillListScrollFrame:Show()
 
-	TradeSkillListScrollFrameScrollBar:Point("TOPLEFT", TradeSkillListScrollFrame, "TOPRIGHT", 3, -19)
-	TradeSkillListScrollFrameScrollBar:Point("BOTTOMLEFT", TradeSkillListScrollFrame, "BOTTOMRIGHT", 3, 19)
+	TradeSkillListScrollFrameScrollBar:Point('TOPLEFT', TradeSkillListScrollFrame, 'TOPRIGHT', 3, -19)
+	TradeSkillListScrollFrameScrollBar:Point('BOTTOMLEFT', TradeSkillListScrollFrame, 'BOTTOMRIGHT', 3, 19)
 
 	TradeSkillDetailScrollFrame:Size(305, 311)
-	TradeSkillDetailScrollFrame:Point("TOPLEFT", 347, -88)
+	TradeSkillDetailScrollFrame:Point('TOPLEFT', 347, -88)
 
 	TradeSkillDetailScrollChildFrame:Size(304, 310)
 
-	TradeSkillDetailScrollFrameScrollBar:Point("TOPLEFT", TradeSkillDetailScrollFrame, "TOPRIGHT", 3, -19)
-	TradeSkillDetailScrollFrameScrollBar:Point("BOTTOMLEFT", TradeSkillDetailScrollFrame, "BOTTOMRIGHT", 3, 19)
+	TradeSkillDetailScrollFrameScrollBar:Point('TOPLEFT', TradeSkillDetailScrollFrame, 'TOPRIGHT', 3, -19)
+	TradeSkillDetailScrollFrameScrollBar:Point('BOTTOMLEFT', TradeSkillDetailScrollFrame, 'BOTTOMRIGHT', 3, 19)
 
 	TradeSkillSkillIcon:Size(47)
-	TradeSkillSkillIcon:Point("TOPLEFT", 10, -9)
+	TradeSkillSkillIcon:Point('TOPLEFT', 10, -9)
 
-	TradeSkillSkillName:Point("TOPLEFT", 65, -9)
-	TradeSkillDescription:Point("TOPLEFT", 8, -64)
+	TradeSkillSkillName:Point('TOPLEFT', 65, -9)
+	TradeSkillDescription:Point('TOPLEFT', 8, -64)
 
-	TradeSkillReagent1:Point("TOPLEFT", TradeSkillReagentLabel, "BOTTOMLEFT", 1, -3)
-	TradeSkillReagent2:Point("LEFT", TradeSkillReagent1, "RIGHT", 3, 0)
-	TradeSkillReagent3:Point("TOPLEFT", TradeSkillReagent1, "BOTTOMLEFT", 0, -3)
-	TradeSkillReagent4:Point("LEFT", TradeSkillReagent3, "RIGHT", 3, 0)
-	TradeSkillReagent5:Point("TOPLEFT", TradeSkillReagent3, "BOTTOMLEFT", 0, -3)
-	TradeSkillReagent6:Point("LEFT", TradeSkillReagent5, "RIGHT", 3, 0)
-	TradeSkillReagent7:Point("TOPLEFT", TradeSkillReagent5, "BOTTOMLEFT", 0, -3)
-	TradeSkillReagent8:Point("LEFT", TradeSkillReagent7, "RIGHT", 3, 0)
+	TradeSkillReagent1:Point('TOPLEFT', TradeSkillReagentLabel, 'BOTTOMLEFT', 1, -3)
+	TradeSkillReagent2:Point('LEFT', TradeSkillReagent1, 'RIGHT', 3, 0)
+	TradeSkillReagent3:Point('TOPLEFT', TradeSkillReagent1, 'BOTTOMLEFT', 0, -3)
+	TradeSkillReagent4:Point('LEFT', TradeSkillReagent3, 'RIGHT', 3, 0)
+	TradeSkillReagent5:Point('TOPLEFT', TradeSkillReagent3, 'BOTTOMLEFT', 0, -3)
+	TradeSkillReagent6:Point('LEFT', TradeSkillReagent5, 'RIGHT', 3, 0)
+	TradeSkillReagent7:Point('TOPLEFT', TradeSkillReagent5, 'BOTTOMLEFT', 0, -3)
+	TradeSkillReagent8:Point('LEFT', TradeSkillReagent7, 'RIGHT', 3, 0)
 
 	TradeSkillInputBox:Height(16)
 
-	TradeSkillCancelButton:Point("CENTER", TradeSkillFrame, "TOPLEFT", 633, -417)
-	TradeSkillCreateButton:Point("CENTER", TradeSkillFrame, "TOPLEFT", 550, -417)
+	TradeSkillCancelButton:Point('CENTER', TradeSkillFrame, 'TOPLEFT', 633, -417)
+	TradeSkillCreateButton:Point('CENTER', TradeSkillFrame, 'TOPLEFT', 550, -417)
 
 	TradeSkillCreateAllButton:Width(79)
-	TradeSkillCreateAllButton:Point("RIGHT", TradeSkillCreateButton, "LEFT", -82, 0)
-	TradeSkillIncrementButton:Point("RIGHT", TradeSkillCreateButton, "LEFT", -4, 0)
-	TradeSkillDecrementButton:Point("LEFT", TradeSkillCreateAllButton, "RIGHT", 4, 0)
+	TradeSkillCreateAllButton:Point('RIGHT', TradeSkillCreateButton, 'LEFT', -82, 0)
+	TradeSkillIncrementButton:Point('RIGHT', TradeSkillCreateButton, 'LEFT', -4, 0)
+	TradeSkillDecrementButton:Point('LEFT', TradeSkillCreateAllButton, 'RIGHT', 4, 0)
 
-	hooksecurefunc("TradeSkillFrame_SetSelection", function(id)
+	hooksecurefunc('TradeSkillFrame_SetSelection', function(id)
 		if TradeSkillSkillIcon:GetNormalTexture() then
 			TradeSkillSkillIcon:SetAlpha(1)
 			TradeSkillSkillIcon:GetNormalTexture():SetTexCoords()
@@ -227,12 +227,12 @@ S:AddCallbackForAddon("Blizzard_TradeSkillUI", "Skin_Blizzard_TradeSkillUI", fun
 			local reagentLink = GetTradeSkillReagentItemLink(id, i)
 
 			if reagentLink then
-				local reagent = _G["TradeSkillReagent"..i]
-				local icon = _G["TradeSkillReagent"..i.."IconTexture"]
+				local reagent = _G['TradeSkillReagent'..i]
+				local icon = _G['TradeSkillReagent'..i..'IconTexture']
 				local quality = select(3, GetItemInfo(reagentLink))
 
 				if quality and quality > 1 then
-					local name = _G["TradeSkillReagent"..i.."Name"]
+					local name = _G['TradeSkillReagent'..i..'Name']
 					r, g, b = E:GetItemQualityColor(quality)
 
 					icon.backdrop:SetBackdropBorderColor(r, g, b)

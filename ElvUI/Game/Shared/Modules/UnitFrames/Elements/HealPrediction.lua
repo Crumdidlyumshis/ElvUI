@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
@@ -39,8 +39,8 @@ function UF:Construct_HealComm(frame)
 	local health = frame.Health
 	local parent = health.ClipFrame
 
-	local myBar = CreateFrame("StatusBar", nil, parent)
-	local otherBar = CreateFrame("StatusBar", nil, parent)
+	local myBar = CreateFrame('StatusBar', nil, parent)
+	local otherBar = CreateFrame('StatusBar', nil, parent)
 
 	myBar:SetFrameLevel(11)
 	otherBar:SetFrameLevel(11)
@@ -69,14 +69,14 @@ end
 
 local healPoints = { -- previous texture, reversed uses the opposite side
 	HORIZONTAL = {
-		TOP = {"TOPLEFT", "TOPRIGHT"},
-		BOTTOM = {"BOTTOMLEFT", "BOTTOMRIGHT"},
-		CENTER = {"LEFT", "RIGHT"}
+		TOP = {'TOPLEFT', 'TOPRIGHT'},
+		BOTTOM = {'BOTTOMLEFT', 'BOTTOMRIGHT'},
+		CENTER = {'LEFT', 'RIGHT'}
 	},
 	VERTICAL = { -- height is really the width here
-		TOP = {"BOTTOMLEFT", "TOPLEFT"},
-		BOTTOM = {"BOTTOMRIGHT", "TOPRIGHT"},
-		CENTER = {"BOTTOM", "TOP"}
+		TOP = {'BOTTOMLEFT', 'TOPLEFT'},
+		BOTTOM = {'BOTTOMRIGHT', 'TOPRIGHT'},
+		CENTER = {'BOTTOM', 'TOP'}
 	}
 }
 
@@ -90,7 +90,7 @@ function UF:SetSize_HealComm(frame, db)
 	if not height or height <= 0 then height = health.HEIGHT end
 
 	local barSize = db.height or -1
-	if health:GetOrientation() == "HORIZONTAL" then
+	if health:GetOrientation() == 'HORIZONTAL' then
 		if barSize == -1 or barSize > height then barSize = height end
 
 		pred.myBar:SetSize(width, barSize)
@@ -117,8 +117,8 @@ function UF:Configure_HealComm(frame, db) -- db is only used by the party pets
 			UF:SetVisibility_HealComm(healPrediction)
 		end
 
-		if not frame:IsElementEnabled("HealComm4") then
-			frame:EnableElement("HealComm4")
+		if not frame:IsElementEnabled('HealComm4') then
+			frame:EnableElement('HealComm4')
 		end
 
 		local health = frame.Health
@@ -139,8 +139,8 @@ function UF:Configure_HealComm(frame, db) -- db is only used by the party pets
 
 		myBar:SetStatusBarColor(c.personal.r, c.personal.g, c.personal.b, c.personal.a)
 		otherBar:SetStatusBarColor(c.others.r, c.others.g, c.others.b, c.others.a)
-	elseif frame:IsElementEnabled("HealComm4") then
-		frame:DisableElement("HealComm4")
+	elseif frame:IsElementEnabled('HealComm4') then
+		frame:DisableElement('HealComm4')
 	end
 end
 

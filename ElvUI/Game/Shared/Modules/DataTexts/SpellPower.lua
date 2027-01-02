@@ -22,7 +22,7 @@ local function OnEvent(self)
 		minSpellPower = GetSpellBonusDamage(db.school)
 	end
 
-	self.text:SetFormattedText(displayString, L['SP'], minSpellPower or 0)
+	self.text:SetFormattedText(displayString, L["SP"], minSpellPower or 0)
 end
 
 local icon = [[Interface\PaperDollInfoFrame\SpellSchoolIcon]]

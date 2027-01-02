@@ -12,7 +12,7 @@ S:AddCallbackForAddon('Blizzard_DebugTools', 'Skin_Blizzard_DebugTools', functio
 	_G.ScriptErrorsFrame:StripTextures()
 	_G.ScriptErrorsFrame:SetTemplate('Transparent')
 
-	S:HandleScrollBar(_G.ScriptErrorsFrameScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.ScriptErrorsFrameScrollFrameScrollBar)
 	S:HandleCloseButton(_G.ScriptErrorsFrameClose, _G.ScriptErrorsFrame)
 
 	_G.ScriptErrorsFrameScrollFrameText:FontTemplate(nil, 13)

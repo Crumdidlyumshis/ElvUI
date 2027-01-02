@@ -5,6 +5,7 @@ local _G = _G
 local next = next
 local select = select
 local type = type
+local max = max
 local unpack = unpack
 
 local CreateFrame = CreateFrame
@@ -118,7 +119,7 @@ S:AddCallback('Skin_Misc', function()
 	_G.BNetReportFrameComment:StripTextures()
 	_G.BNetReportFrameComment:SetTemplate()
 
-	S:HandleScrollBar(_G.BNetReportFrameCommentScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.BNetReportFrameCommentScrollFrameScrollBar)
 	S:HandleButton(_G.BNetReportFrameReportButton)
 	S:HandleButton(_G.BNetReportFrameCancelButton)
 
@@ -128,7 +129,7 @@ S:AddCallback('Skin_Misc', function()
 	_G.BNConversationInviteDialogList:SetTemplate()
 	_G.BNConversationInviteDialogListScrollFrame:StripTextures()
 
-	S:HandleScrollBar(_G.BNConversationInviteDialogListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.BNConversationInviteDialogListScrollFrameScrollBar)
 	S:HandleButton(_G.BNConversationInviteDialogInviteButton)
 	S:HandleButton(_G.BNConversationInviteDialogCancelButton)
 
@@ -207,30 +208,55 @@ S:AddCallback('Skin_Misc', function()
 
 	-- Chat Menu
 	do
+		local style = S.MenuStyle
 		local menuBackdrop = function(s)
 			s:SetTemplate('Transparent')
-		end
 
-		local chatMenuBackdrop = function(s)
-			s:SetTemplate('Transparent')
-
-			s:ClearAllPoints()
-			s:Point('BOTTOMLEFT', _G.ChatFrame1, 'TOPLEFT', 0, 30)
-		end
-
-		for index, menu in next, { _G.ChatMenu, _G.EmoteMenu, _G.LanguageMenu, _G.VoiceMacroMenu } do
-			menu:StripTextures()
-
-			if index == 1 then -- ChatMenu
-				menu:HookScript('OnShow', chatMenuBackdrop)
-			else
-				menu:HookScript('OnShow', menuBackdrop)
+			local rowHeight = S:GetMenuRowHeight()
+			for i = 1, s.numButtons do
+				local button = _G[s:GetName()..'Button'..i]
+				button:SetSize(s:GetWidth() - style.border * 2, rowHeight)
+				button:SetPoint('TOP', s, 'TOP', 0, -(i - 1) * rowHeight - style.borderTop)
 			end
 
+			s:SetHeight(s.numButtons * rowHeight + style.borderTop + style.borderBottom)
+
+			if s ~= _G.ChatMenu then -- keep the last row next to the one which opened it
+				local point, anchor, relativePoint, x = s:GetPoint()
+				if point then
+					s:SetPoint(point, anchor, relativePoint, x, -style.borderBottom)
+				end
+			end
+		end
+
+		for _, menu in next, { _G.ChatMenu, _G.EmoteMenu, _G.LanguageMenu, _G.VoiceMacroMenu } do
+			menu:StripTextures()
+
+			menu:HookScript('OnShow', menuBackdrop)
+
 			local name = menu:GetName()
+			local isChatMenu = menu == _G.ChatMenu
+			if isChatMenu then menu:SetWidth(max(menu:GetWidth(), 172)) end -- as wide as retail
+
 			for _, child in next, { menu:GetChildren() } do
 				if child:GetName() and child:GetName():find(name..'Button') then
+					if not isChatMenu then
+						child:SetNormalFontObject(_G.GameFontHighlightLeft)
+					end
+
 					S:HandleButtonHighlight(child, unpack(E.media.rgbvaluecolor))
+					child.highlightGradient:Point('RIGHT', child) -- the width of the menu changes later
+
+					if child.nested then -- opens a sub menu
+						local arrow = child:CreateTexture(nil, 'ARTWORK')
+						arrow:SetTexture(E.Media.Textures.ArrowUp)
+						arrow:SetRotation(S.ArrowRotation.right)
+						arrow:SetVertexColor(unpack(E.media.rgbvaluecolor))
+						arrow:Size(style.arrowSize)
+						arrow:Point('RIGHT', 1, 0)
+
+						_G[child:GetName()..'ShortcutText']:Point('RIGHT', -16, 0)
+					end
 				end
 			end
 		end

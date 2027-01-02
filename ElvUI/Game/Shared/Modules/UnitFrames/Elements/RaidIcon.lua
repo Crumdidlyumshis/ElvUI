@@ -1,14 +1,14 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
 
 function UF:Construct_RaidIcon(frame)
-	local tex = frame.RaisedElementParent.TextureParent:CreateTexture(nil, "OVERLAY")
+	local tex = frame.RaisedElementParent.TextureParent:CreateTexture(nil, 'OVERLAY')
 	tex:SetTexture(E.Media.Textures.RaidIcons)
 	tex:Size(18)
-	tex:Point("CENTER", frame.Health, "TOP", 0, 2)
+	tex:Point('CENTER', frame.Health, 'TOP', 0, 2)
 	tex.SetTexture = E.noop
 
 	return tex
@@ -19,7 +19,7 @@ function UF:Configure_RaidIcon(frame, childDB)
 	local db = childDB or frame.db
 
 	if db.raidicon.enable then
-		frame:EnableElement("RaidTargetIndicator")
+		frame:EnableElement('RaidTargetIndicator')
 		RI:Show()
 		RI:Size(db.raidicon.size)
 
@@ -27,7 +27,7 @@ function UF:Configure_RaidIcon(frame, childDB)
 		RI:ClearAllPoints()
 		RI:Point(db.raidicon.attachTo, attachPoint, db.raidicon.attachTo, db.raidicon.xOffset, db.raidicon.yOffset)
 	else
-		frame:DisableElement("RaidTargetIndicator")
+		frame:DisableElement('RaidTargetIndicator')
 		RI:Hide()
 	end
 end

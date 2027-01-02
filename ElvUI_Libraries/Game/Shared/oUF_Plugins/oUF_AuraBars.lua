@@ -1,6 +1,6 @@
 local _, ns = ...
 local oUF = oUF or ns.oUF
-assert(oUF, "oUF_AuraBars was unable to locate oUF install.")
+assert(oUF, 'oUF_AuraBars was unable to locate oUF install.')
 
 local VISIBLE = 1
 local HIDDEN = 0
@@ -19,19 +19,19 @@ local UnitIsFriend = UnitIsFriend
 local YEAR, DAY, HOUR, MINUTE = 31557600, 86400, 3600, 60
 local function FormatTime(sec)
 	if sec < MINUTE then
-		return "%.1fs", sec
+		return '%.1fs', sec
 	elseif sec < HOUR then
 		local mins = mod(sec, HOUR) / MINUTE
 		local secs = mod(sec, MINUTE)
-		return "%dm %ds", mins, secs
+		return '%dm %ds', mins, secs
 	elseif sec < DAY then
 		local hrs = mod(sec, DAY) / HOUR
 		local mins = mod(sec, HOUR) / MINUTE
-		return "%dh %dm", hrs, mins
+		return '%dh %dm', hrs, mins
 	else
 		local days = mod(sec, YEAR) / DAY
 		local hrs = mod(sec, DAY) / HOUR
-		return "%dd %dh", days, hrs
+		return '%dd %dh', days, hrs
 	end
 end
 
@@ -91,28 +91,28 @@ local function OnUpdate(bar, elapsed)
 end
 
 local function CreateAuraBar(element, index)
-	local bar = CreateFrame("StatusBar", element:GetName().."StatusBar"..index, element)
+	local bar = CreateFrame('StatusBar', element:GetName()..'StatusBar'..index, element)
 	bar:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])
 	bar:SetMinMaxValues(0, 1)
-	bar:SetScript("OnEnter", OnEnter)
-	bar:SetScript("OnLeave", OnLeave)
+	bar:SetScript('OnEnter', OnEnter)
+	bar:SetScript('OnLeave', OnLeave)
 	bar:EnableMouse(false)
 
-	local spark = bar:CreateTexture(nil, "OVERLAY")
+	local spark = bar:CreateTexture(nil, 'OVERLAY')
 	spark:SetTexture([[Interface\CastingBar\UI-CastingBar-Spark]])
 	spark:SetWidth(12)
-	spark:SetBlendMode("ADD")
-	spark:SetPoint("CENTER", bar:GetStatusBarTexture(), "RIGHT")
+	spark:SetBlendMode('ADD')
+	spark:SetPoint('CENTER', bar:GetStatusBarTexture(), 'RIGHT')
 
-	local icon = bar:CreateTexture(nil, "ARTWORK")
-	icon:SetPoint("RIGHT", bar, "LEFT", -element.barSpacing, 0)
+	local icon = bar:CreateTexture(nil, 'ARTWORK')
+	icon:SetPoint('RIGHT', bar, 'LEFT', -element.barSpacing, 0)
 	icon:SetSize(element.height, element.height)
 
-	local nameText = bar:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
-	nameText:SetPoint("LEFT", bar, "LEFT", 2, 0)
+	local nameText = bar:CreateFontString(nil, 'OVERLAY', 'NumberFontNormal')
+	nameText:SetPoint('LEFT', bar, 'LEFT', 2, 0)
 
-	local timeText = bar:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
-	timeText:SetPoint("RIGHT", bar, "RIGHT", -2, 0)
+	local timeText = bar:CreateFontString(nil, 'OVERLAY', 'NumberFontNormal')
+	timeText:SetPoint('RIGHT', bar, 'RIGHT', -2, 0)
 
 	bar.icon = icon
 	bar.spark = spark
@@ -134,16 +134,16 @@ end
 
 local function UpdateBar(element, bar)
 	if bar.count > 1 then
-		bar.nameText:SetFormattedText("[%d] %s", bar.count, bar.spell)
+		bar.nameText:SetFormattedText('[%d] %s', bar.count, bar.spell)
 	else
 		bar.nameText:SetText(bar.spell)
 	end
 
 	local r, g, b = .2, .6, 1
 	local debuffType = bar.debuffType
-	if bar.filter == "HARMFUL" then
-		if not debuffType or debuffType == "" then
-			debuffType = "none"
+	if bar.filter == 'HARMFUL' then
+		if not debuffType or debuffType == '' then
+			debuffType = 'none'
 		end
 
 		local color = DebuffTypeColor[debuffType] or DebuffTypeColor.none
@@ -169,7 +169,7 @@ local function AuraUpdate(element, unit, index, offset, filter, isDebuff, visibl
 	if element.forceShow then
 		spellID = 47540
 		name, rank, texture = GetSpellInfo(spellID)
-		count, debuffType, duration, expiration, source, isStealable, shouldConsolidate = 5, "Magic", 0, 0, "player", nil, nil
+		count, debuffType, duration, expiration, source, isStealable, shouldConsolidate = 5, 'Magic', 0, 0, 'player', nil, nil
 	end
 
 	if not name then return end
@@ -190,7 +190,7 @@ local function AuraUpdate(element, unit, index, offset, filter, isDebuff, visibl
 	bar.isDebuff = isDebuff
 	bar.debuffType = debuffType
 	bar.isStealable = isStealable
-	bar.isPlayer = source == "player" or source == "vehicle"
+	bar.isPlayer = source == 'player' or source == 'vehicle'
 	bar.position = position
 	bar.duration = duration
 	bar.expiration = expiration
@@ -206,14 +206,14 @@ local function AuraUpdate(element, unit, index, offset, filter, isDebuff, visibl
 	UpdateBar(element, bar)
 
 	if bar.noTime then
-		bar:SetScript("OnUpdate", nil)
+		bar:SetScript('OnUpdate', nil)
 		SetBarValue(bar, 1, true)
-		bar.timeText:SetText("")
+		bar.timeText:SetText('')
 		bar.spark:Hide()
 	else
 		UpdateValue(bar, true)
 
-		bar:SetScript("OnUpdate", OnUpdate)
+		bar:SetScript('OnUpdate', OnUpdate)
 	end
 
 	return VISIBLE
@@ -223,7 +223,7 @@ local function SetPosition(element, from, to)
 	local height = element.height
 	local spacing = element.spacing
 	local anchor = element.initialAnchor
-	local growth = element.growth == "DOWN" and -1 or 1
+	local growth = element.growth == 'DOWN' and -1 or 1
 	local x, y = element.xOffset or element.barSpacing, element.yOffset or 0
 
 	for i = from, to do
@@ -256,7 +256,7 @@ local function FilterBars(element, unit, filter, limit, isDebuff, offset, dontHi
 
 	if(not dontHide) then
 		for i = visible + offset + 1, #element do
-			element[i]:SetScript("OnUpdate", nil)
+			element[i]:SetScript('OnUpdate', nil)
 			element[i]:Hide()
 		end
 	end
@@ -272,8 +272,8 @@ local function UpdateAuras(self, event, unit)
 
 	if(element.PreUpdate) then element:PreUpdate(unit) end
 
-	local filter = UnitIsFriend("player", unit) and (element.friendlyAuraType or "HELPFUL") or element.enemyAuraType or "HARMFUL"
-	element.visibleAuras = FilterBars(element, unit, filter, element.maxBars, filter == "HARMFUL", 0)
+	local filter = UnitIsFriend('player', unit) and (element.friendlyAuraType or 'HELPFUL') or element.enemyAuraType or 'HARMFUL'
+	element.visibleAuras = FilterBars(element, unit, filter, element.maxBars, filter == 'HARMFUL', 0)
 
 	local fromRange, toRange
 	if(element.PreSetPosition) then
@@ -295,7 +295,7 @@ local function Update(self, event, unit)
 
 	-- Assume no event means someone wants to re-anchor things. This is usually
 	-- done by UpdateAllElements and :ForceUpdate.
-	if(event == "ForceUpdate" or not event) then
+	if(event == 'ForceUpdate' or not event) then
 		local element = self.AuraBars
 		if(element) then
 			(element.SetPosition or SetPosition) (element, 1, element.createdBars)
@@ -304,14 +304,14 @@ local function Update(self, event, unit)
 end
 
 local function ForceUpdate(element)
-	return Update(element.__owner, "ForceUpdate", element.__owner.unit)
+	return Update(element.__owner, 'ForceUpdate', element.__owner.unit)
 end
 
 local function Enable(self)
 	local element = self.AuraBars
 
 	if(element) then
-		self:RegisterEvent("UNIT_AURA", UpdateAuras)
+		self:RegisterEvent('UNIT_AURA', UpdateAuras)
 
 		element.__owner = self
 		element.ForceUpdate = ForceUpdate
@@ -321,11 +321,11 @@ local function Enable(self)
 		element.width = element.width or 240
 		element.height = element.height or 12
 		element.spacing = element.spacing or 2
-		element.initialAnchor = element.initialAnchor or "BOTTOMLEFT"
-		element.growth = element.growth or "UP"
+		element.initialAnchor = element.initialAnchor or 'BOTTOMLEFT'
+		element.growth = element.growth or 'UP'
 		element.maxBars = element.maxBars or 32
 		element.barSpacing = element.barSpacing or 2
-		element.tooltipAnchor = element.tooltipAnchor or "ANCHOR_BOTTOMRIGHT"
+		element.tooltipAnchor = element.tooltipAnchor or 'ANCHOR_BOTTOMRIGHT'
 		element.tooltipAnchorX = element.tooltipAnchorX or 0
 		element.tooltipAnchorY = element.tooltipAnchorY or 0
 
@@ -339,10 +339,10 @@ local function Disable(self)
 	local element = self.AuraBars
 
 	if(element) then
-		self:UnregisterEvent("UNIT_AURA", UpdateAuras)
+		self:UnregisterEvent('UNIT_AURA', UpdateAuras)
 
 		element:Hide()
 	end
 end
 
-oUF:AddElement("AuraBars", Update, Enable, Disable)
+oUF:AddElement('AuraBars', Update, Enable, Disable)

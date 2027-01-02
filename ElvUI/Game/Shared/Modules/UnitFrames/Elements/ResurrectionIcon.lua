@@ -1,13 +1,13 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
 
 function UF:Construct_ResurrectionIcon(frame)
-	local tex = frame.RaisedElementParent.TextureParent:CreateTexture(nil, "OVERLAY")
+	local tex = frame.RaisedElementParent.TextureParent:CreateTexture(nil, 'OVERLAY')
 	tex:SetTexture([[Interface\AddOns\ElvUI\media\textures\RaidIconRez]])
-	tex:Point("CENTER", frame.Health, "CENTER")
+	tex:Point('CENTER', frame.Health, 'CENTER')
 	tex:Size(30)
 	tex:Hide()
 
@@ -19,8 +19,8 @@ function UF:Configure_ResurrectionIcon(frame)
 	local db = frame.db
 
 	if db.resurrectIcon.enable then
-		if not frame:IsElementEnabled("ResurrectIndicator") then
-			frame:EnableElement("ResurrectIndicator")
+		if not frame:IsElementEnabled('ResurrectIndicator') then
+			frame:EnableElement('ResurrectIndicator')
 		end
 		RI:Size(db.resurrectIcon.size)
 
@@ -28,8 +28,8 @@ function UF:Configure_ResurrectionIcon(frame)
 		RI:ClearAllPoints()
 		RI:Point(db.resurrectIcon.attachTo, attachPoint, db.resurrectIcon.attachTo, db.resurrectIcon.xOffset, db.resurrectIcon.yOffset)
 	else
-		if frame:IsElementEnabled("ResurrectIndicator") then
-			frame:DisableElement("ResurrectIndicator")
+		if frame:IsElementEnabled('ResurrectIndicator') then
+			frame:DisableElement('ResurrectIndicator')
 		end
 	end
 end

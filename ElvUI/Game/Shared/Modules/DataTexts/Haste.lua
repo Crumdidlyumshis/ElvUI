@@ -81,4 +81,4 @@ local function ApplySettings(self, hex)
 	displayString = strjoin('', db.NoLabel and '' or '%s', hex, '%.'..db.decimalLength..'f%%|r')
 end
 
-DT:RegisterDatatext(SPELL_HASTE_ABBR, L["Enhancements"], { 'SPELL_UPDATE_USABLE', 'ACTIVE_TALENT_GROUP_CHANGED', 'PLAYER_TALENT_UPDATE', 'UNIT_ATTACK_SPEED', 'UNIT_SPELL_HASTE' }, OnEvent, nil, nil, OnEnter, nil, SPELL_HASTE, nil, ApplySettings)
+DT:RegisterDatatext('Haste', L["Enhancements"], { 'COMBAT_RATING_UPDATE', 'SPELL_UPDATE_USABLE', 'ACTIVE_TALENT_GROUP_CHANGED', 'PLAYER_TALENT_UPDATE', 'UNIT_ATTACK_SPEED', 'UNIT_SPELL_HASTE' }, OnEvent, nil, nil, OnEnter, nil, SPELL_HASTE, nil, ApplySettings)

@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 local LAI = E.Libs.LAI
 local LCG = E.Libs.CustomGlow
@@ -60,15 +60,15 @@ NP.TriggerConditions = {
 	offTankThreat = {[0] = -3, -2, -1}, -- exclude status 3
 	tankThreat = {[0] = 3, 2, 1, 0},
 	frameTypes = {
-		FRIENDLY_PLAYER = "friendlyPlayer",
-		FRIENDLY_NPC = "friendlyNPC",
-		ENEMY_PLAYER = "enemyPlayer",
-		ENEMY_NPC = "enemyNPC",
+		FRIENDLY_PLAYER = 'friendlyPlayer',
+		FRIENDLY_NPC = 'friendlyNPC',
+		ENEMY_PLAYER = 'enemyPlayer',
+		ENEMY_NPC = 'enemyNPC',
 	},
 	roles = {
-		TANK = "tank",
-		HEALER = "healer",
-		DAMAGER = "damager"
+		TANK = 'tank',
+		HEALER = 'healer',
+		DAMAGER = 'damager'
 	},
 	keys = {
 		Modifier = IsModifierKeyDown,
@@ -280,139 +280,139 @@ end
 
 local totemTypes = {
 	air = { -- Air Totems
-		[8177] = "a1",	-- Grounding Totem
-		[10595] = "a2",	-- Nature Resistance Totem I
-		[10600] = "a2",	-- Nature Resistance Totem II
-		[10601] = "a2",	-- Nature Resistance Totem III
-		[25574] = "a2",	-- Nature Resistance Totem IV
-		[58746] = "a2",	-- Nature Resistance Totem V
-		[58749] = "a2",	-- Nature Resistance Totem VI
-		[6495] = "a3",	-- Sentry Totem
-		[8512] = "a4",	-- Windfury Totem
-		[3738] = "a5",	-- Wrath of Air Totem
+		[8177] = 'a1',	-- Grounding Totem
+		[10595] = 'a2',	-- Nature Resistance Totem I
+		[10600] = 'a2',	-- Nature Resistance Totem II
+		[10601] = 'a2',	-- Nature Resistance Totem III
+		[25574] = 'a2',	-- Nature Resistance Totem IV
+		[58746] = 'a2',	-- Nature Resistance Totem V
+		[58749] = 'a2',	-- Nature Resistance Totem VI
+		[6495] = 'a3',	-- Sentry Totem
+		[8512] = 'a4',	-- Windfury Totem
+		[3738] = 'a5',	-- Wrath of Air Totem
 	},
 	earth = { -- Earth Totems
-		[2062] = "e1",	-- Earth Elemental Totem
-		[2484] = "e2",	-- Earthbind Totem
-		[5730] = "e3",	-- Stoneclaw Totem I
-		[6390] = "e3",	-- Stoneclaw Totem II
-		[6391] = "e3",	-- Stoneclaw Totem III
-		[6392] = "e3",	-- Stoneclaw Totem IV
-		[10427] = "e3",	-- Stoneclaw Totem V
-		[10428] = "e3",	-- Stoneclaw Totem VI
-		[25525] = "e3",	-- Stoneclaw Totem VII
-		[58580] = "e3",	-- Stoneclaw Totem VIII
-		[58581] = "e3",	-- Stoneclaw Totem IX
-		[58582] = "e3",	-- Stoneclaw Totem X
-		[8071] = "e4",	-- Stoneskin Totem I -- Faction Champs
-		[8154] = "e4",	-- Stoneskin Totem II
-		[8155] = "e4",	-- Stoneskin Totem III
-		[10406] = "e4",	-- Stoneskin Totem IV
-		[10407] = "e4",	-- Stoneskin Totem V
-		[10408] = "e4",	-- Stoneskin Totem VI
-		[25508] = "e4",	-- Stoneskin Totem VII
-		[25509] = "e4",	-- Stoneskin Totem VIII
-		[58751] = "e4",	-- Stoneskin Totem IX
-		[58753] = "e4",	-- Stoneskin Totem X
-		[8075] = "e5",	-- Strength of Earth Totem I -- Faction Champs
-		[8160] = "e5",	-- Strength of Earth Totem II
-		[8161] = "e5",	-- Strength of Earth Totem III
-		[10442] = "e5",	-- Strength of Earth Totem IV
-		[25361] = "e5",	-- Strength of Earth Totem V
-		[25528] = "e5",	-- Strength of Earth Totem VI
-		[57622] = "e5",	-- Strength of Earth Totem VII
-		[58643] = "e5",	-- Strength of Earth Totem VIII
-		[8143] = "e6",	-- Tremor Totem
+		[2062] = 'e1',	-- Earth Elemental Totem
+		[2484] = 'e2',	-- Earthbind Totem
+		[5730] = 'e3',	-- Stoneclaw Totem I
+		[6390] = 'e3',	-- Stoneclaw Totem II
+		[6391] = 'e3',	-- Stoneclaw Totem III
+		[6392] = 'e3',	-- Stoneclaw Totem IV
+		[10427] = 'e3',	-- Stoneclaw Totem V
+		[10428] = 'e3',	-- Stoneclaw Totem VI
+		[25525] = 'e3',	-- Stoneclaw Totem VII
+		[58580] = 'e3',	-- Stoneclaw Totem VIII
+		[58581] = 'e3',	-- Stoneclaw Totem IX
+		[58582] = 'e3',	-- Stoneclaw Totem X
+		[8071] = 'e4',	-- Stoneskin Totem I -- Faction Champs
+		[8154] = 'e4',	-- Stoneskin Totem II
+		[8155] = 'e4',	-- Stoneskin Totem III
+		[10406] = 'e4',	-- Stoneskin Totem IV
+		[10407] = 'e4',	-- Stoneskin Totem V
+		[10408] = 'e4',	-- Stoneskin Totem VI
+		[25508] = 'e4',	-- Stoneskin Totem VII
+		[25509] = 'e4',	-- Stoneskin Totem VIII
+		[58751] = 'e4',	-- Stoneskin Totem IX
+		[58753] = 'e4',	-- Stoneskin Totem X
+		[8075] = 'e5',	-- Strength of Earth Totem I -- Faction Champs
+		[8160] = 'e5',	-- Strength of Earth Totem II
+		[8161] = 'e5',	-- Strength of Earth Totem III
+		[10442] = 'e5',	-- Strength of Earth Totem IV
+		[25361] = 'e5',	-- Strength of Earth Totem V
+		[25528] = 'e5',	-- Strength of Earth Totem VI
+		[57622] = 'e5',	-- Strength of Earth Totem VII
+		[58643] = 'e5',	-- Strength of Earth Totem VIII
+		[8143] = 'e6',	-- Tremor Totem
 	},
 	fire = { -- Fire Totems
-		[2894] = "f1",	-- Fire Elemental Totem
-		[8227] = "f2",	-- Flametongue Totem I -- Faction Champs
-		[8249] = "f2",	-- Flametongue Totem II
-		[10526] = "f2",	-- Flametongue Totem III
-		[16387] = "f2",	-- Flametongue Totem IV
-		[25557] = "f2",	-- Flametongue Totem V
-		[58649] = "f2",	-- Flametongue Totem VI
-		[58652] = "f2",	-- Flametongue Totem VII
-		[58656] = "f2",	-- Flametongue Totem VIII
-		[8181] = "f3",	-- Frost Resistance Totem I
-		[10478] = "f3",	-- Frost Resistance Totem II
-		[10479] = "f3",	-- Frost Resistance Totem III
-		[25560] = "f3",	-- Frost Resistance Totem IV
-		[58741] = "f3",	-- Frost Resistance Totem V
-		[58745] = "f3",	-- Frost Resistance Totem VI
-		[8190] = "f4",	-- Magma Totem I
-		[10585] = "f4",	-- Magma Totem II
-		[10586] = "f4",	-- Magma Totem III
-		[10587] = "f4",	-- Magma Totem IV
-		[25552] = "f4",	-- Magma Totem V
-		[58731] = "f4",	-- Magma Totem VI
-		[58734] = "f4",	-- Magma Totem VII
-		[3599] = "f5",	-- Searing Totem I -- Faction Champs
-		[6363] = "f5",	-- Searing Totem II
-		[6364] = "f5",	-- Searing Totem III
-		[6365] = "f5",	-- Searing Totem IV
-		[10437] = "f5",	-- Searing Totem V
-		[10438] = "f5",	-- Searing Totem VI
-		[25533] = "f5",	-- Searing Totem VII
-		[58699] = "f5",	-- Searing Totem VIII
-		[58703] = "f5",	-- Searing Totem IX
-		[58704] = "f5",	-- Searing Totem X
-		[30706] = "f6",	-- Totem of Wrath I
-		[57720] = "f6",	-- Totem of Wrath II
-		[57721] = "f6",	-- Totem of Wrath III
-		[57722] = "f6",	-- Totem of Wrath IV
+		[2894] = 'f1',	-- Fire Elemental Totem
+		[8227] = 'f2',	-- Flametongue Totem I -- Faction Champs
+		[8249] = 'f2',	-- Flametongue Totem II
+		[10526] = 'f2',	-- Flametongue Totem III
+		[16387] = 'f2',	-- Flametongue Totem IV
+		[25557] = 'f2',	-- Flametongue Totem V
+		[58649] = 'f2',	-- Flametongue Totem VI
+		[58652] = 'f2',	-- Flametongue Totem VII
+		[58656] = 'f2',	-- Flametongue Totem VIII
+		[8181] = 'f3',	-- Frost Resistance Totem I
+		[10478] = 'f3',	-- Frost Resistance Totem II
+		[10479] = 'f3',	-- Frost Resistance Totem III
+		[25560] = 'f3',	-- Frost Resistance Totem IV
+		[58741] = 'f3',	-- Frost Resistance Totem V
+		[58745] = 'f3',	-- Frost Resistance Totem VI
+		[8190] = 'f4',	-- Magma Totem I
+		[10585] = 'f4',	-- Magma Totem II
+		[10586] = 'f4',	-- Magma Totem III
+		[10587] = 'f4',	-- Magma Totem IV
+		[25552] = 'f4',	-- Magma Totem V
+		[58731] = 'f4',	-- Magma Totem VI
+		[58734] = 'f4',	-- Magma Totem VII
+		[3599] = 'f5',	-- Searing Totem I -- Faction Champs
+		[6363] = 'f5',	-- Searing Totem II
+		[6364] = 'f5',	-- Searing Totem III
+		[6365] = 'f5',	-- Searing Totem IV
+		[10437] = 'f5',	-- Searing Totem V
+		[10438] = 'f5',	-- Searing Totem VI
+		[25533] = 'f5',	-- Searing Totem VII
+		[58699] = 'f5',	-- Searing Totem VIII
+		[58703] = 'f5',	-- Searing Totem IX
+		[58704] = 'f5',	-- Searing Totem X
+		[30706] = 'f6',	-- Totem of Wrath I
+		[57720] = 'f6',	-- Totem of Wrath II
+		[57721] = 'f6',	-- Totem of Wrath III
+		[57722] = 'f6',	-- Totem of Wrath IV
 	},
 	water = { -- Water Totems
-		[8170] = "w1",	-- Cleansing Totem
-		[8184] = "w2",	-- Fire Resistance Totem I
-		[10537] = "w2",	-- Fire Resistance Totem II
-		[10538] = "w2",	-- Fire Resistance Totem III
-		[25563] = "w2",	-- Fire Resistance Totem IV
-		[58737] = "w2",	-- Fire Resistance Totem V
-		[58739] = "w2",	-- Fire Resistance Totem VI
-		[5394] = "w3",	-- Healing Stream Totem I -- Faction Champs
-		[6375] = "w3",	-- Healing Stream Totem II
-		[6377] = "w3",	-- Healing Stream Totem III
-		[10462] = "w3",	-- Healing Stream Totem IV
-		[10463] = "w3",	-- Healing Stream Totem V
-		[25567] = "w3",	-- Healing Stream Totem VI
-		[58755] = "w3",	-- Healing Stream Totem VII
-		[58756] = "w3",	-- Healing Stream Totem VIII
-		[58757] = "w3",	-- Healing Stream Totem IX
-		[5675] = "w4",	-- Mana Spring Totem I
-		[10495] = "w4",	-- Mana Spring Totem II
-		[10496] = "w4",	-- Mana Spring Totem III
-		[10497] = "w4",	-- Mana Spring Totem IV
-		[25570] = "w4",	-- Mana Spring Totem V
-		[58771] = "w4",	-- Mana Spring Totem VI
-		[58773] = "w4",	-- Mana Spring Totem VII
-		[58774] = "w4",	-- Mana Spring Totem VIII
-		[16190] = "w5"	-- Mana Tide Totem
+		[8170] = 'w1',	-- Cleansing Totem
+		[8184] = 'w2',	-- Fire Resistance Totem I
+		[10537] = 'w2',	-- Fire Resistance Totem II
+		[10538] = 'w2',	-- Fire Resistance Totem III
+		[25563] = 'w2',	-- Fire Resistance Totem IV
+		[58737] = 'w2',	-- Fire Resistance Totem V
+		[58739] = 'w2',	-- Fire Resistance Totem VI
+		[5394] = 'w3',	-- Healing Stream Totem I -- Faction Champs
+		[6375] = 'w3',	-- Healing Stream Totem II
+		[6377] = 'w3',	-- Healing Stream Totem III
+		[10462] = 'w3',	-- Healing Stream Totem IV
+		[10463] = 'w3',	-- Healing Stream Totem V
+		[25567] = 'w3',	-- Healing Stream Totem VI
+		[58755] = 'w3',	-- Healing Stream Totem VII
+		[58756] = 'w3',	-- Healing Stream Totem VIII
+		[58757] = 'w3',	-- Healing Stream Totem IX
+		[5675] = 'w4',	-- Mana Spring Totem I
+		[10495] = 'w4',	-- Mana Spring Totem II
+		[10496] = 'w4',	-- Mana Spring Totem III
+		[10497] = 'w4',	-- Mana Spring Totem IV
+		[25570] = 'w4',	-- Mana Spring Totem V
+		[58771] = 'w4',	-- Mana Spring Totem VI
+		[58773] = 'w4',	-- Mana Spring Totem VII
+		[58774] = 'w4',	-- Mana Spring Totem VIII
+		[16190] = 'w5'	-- Mana Tide Totem
 	},
 	other = {
-		[724] = "o1"	-- Lightwell
+		[724] = 'o1'	-- Lightwell
 	}
 }
 
 local totemRanks = {
-	"",
-	" II",
-	" III",
-	" IV",
-	" V",
-	" VI",
-	" VII",
-	" VIII",
-	" IX",
-	" X"
+	'',
+	' II',
+	' III',
+	' IV',
+	' V',
+	' VI',
+	' VII',
+	' VIII',
+	' IX',
+	' X'
 }
 
 local uniqueUnitTypes = {
 	pvp = {
-		[34433] = "u1", -- Shadow Fiend
+		[34433] = 'u1', -- Shadow Fiend
 	},
 	pve = {
-		[72052] = "u2", -- Kinetic Bomb
+		[72052] = 'u2', -- Kinetic Bomb
 	}
 }
 
@@ -434,7 +434,7 @@ for totemSchool, totems in pairs(totemTypes) do
 			NP.TriggerConditions.totems[totemID] = {totemName, totemSchool, texture}
 		end
 
-		rank = totemRanks[tonumber(match(rank, ("%d+")))]
+		rank = totemRanks[tonumber(match(rank, ('%d+')))]
 
 		if rank then
 			totemName = totemName..rank
@@ -452,7 +452,7 @@ function NP:StyleFilterAuraTimer(frame)
 	frame.StyleFilterAuraTicker = nil
 
 	if NP.VisiblePlates[frame] then
-		NP:StyleFilterUpdate(frame, "FAKE_AuraWaitTimer")
+		NP:StyleFilterUpdate(frame, 'FAKE_AuraWaitTimer')
 	end
 end
 
@@ -463,7 +463,7 @@ function NP:StyleFilterAuraWait(frame, updateIn)
 	end
 
 	if updateIn then -- also add a tenth of a second to updateIn to prevent the timer from firing on the same second
-		frame.StyleFilterAuraTicker = NP:ScheduleTimer("StyleFilterAuraTimer", updateIn + 0.1, frame)
+		frame.StyleFilterAuraTicker = NP:ScheduleTimer('StyleFilterAuraTimer', updateIn + 0.1, frame)
 	end
 end
 
@@ -485,8 +485,8 @@ function NP:StyleFilterDispelCheck(frame, filter)
 	local name, _, debuffType, expiration = NP:StyleFilterAuraData(frame, index, filter)
 	while name do
 		if not expiration or expiration == 0 or expiration > now then
-			if filter == "HELPFUL" then
-				if debuffType == "Magic" then
+			if filter == 'HELPFUL' then
+				if debuffType == 'Magic' then
 					return true
 				end
 			elseif E:IsDispellableByMe(debuffType) then
@@ -501,8 +501,8 @@ end
 
 function NP:StyleFilterAuraCheck(frame, names, filter, mustHaveAll, missing, minTimeLeft, maxTimeLeft, fromMe, fromPet, onMe, onPet)
 	local total, count, now = 0, 0, GetTime()
-	local unit = (onMe and "player") or (onPet and "pet") or nil
-	local myGUID, vehicleGUID, petGUID = UnitGUID("player"), UnitGUID("vehicle"), UnitGUID("pet")
+	local unit = (onMe and 'player') or (onPet and 'pet') or nil
+	local myGUID, vehicleGUID, petGUID = UnitGUID('player'), UnitGUID('vehicle'), UnitGUID('pet')
 	local hasMinTime = minTimeLeft and minTimeLeft ~= 0
 	local hasMaxTime = maxTimeLeft and maxTimeLeft ~= 0
 
@@ -557,14 +557,14 @@ function NP:StyleFilterCooldownCheck(names, mustHaveAll)
 	if not gcd then gcd = 1.5 end
 
 	for name, value in pairs(names) do
-		if value == "ONCD" or value == "OFFCD" then --only if they are turned on
+		if value == 'ONCD' or value == 'OFFCD' then --only if they are turned on
 			local spellID = tonumber(name)
 			local _, duration = GetSpellCooldown((spellID and GetSpellInfo(spellID)) or name)
 			if duration then -- GetSpellCooldown will return nil if not known by your class
 				total = total + 1 --keep track of the names
 
-				if (duration > gcd and value == "ONCD")
-				or (duration <= gcd and value == "OFFCD") then
+				if (duration > gcd and value == 'ONCD')
+				or (duration <= gcd and value == 'OFFCD') then
 					count = count + 1
 					--print(((duration > gcd and value == "ONCD") and name.."passes because it is on cd.") or ((duration <= gcd and value == "OFFCD") and name.." passes because it is off cd."))
 				end
@@ -627,7 +627,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		frame.StyleChanged = true
 		frame.FlashingHealth = true
 		if not TextureChanged then
-			frame.FlashTexture:SetTexture(LSM:Fetch("statusbar", NP.db.statusbar))
+			frame.FlashTexture:SetTexture(LSM:Fetch('statusbar', NP.db.statusbar))
 		end
 		local fc = (actions.flash.class and UnitClassColor(frame)) or actions.flash.color
 		frame.FlashTexture:SetVertexColor(fc.r, fc.g, fc.b)
@@ -638,7 +638,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 	if TextureChanged then
 		frame.StyleChanged = true
 		frame.TextureChanged = true
-		local tex = LSM:Fetch("statusbar", actions.texture.texture)
+		local tex = LSM:Fetch('statusbar', actions.texture.texture)
 		frame.Health.Highlight:SetTexture(tex)
 		frame.Health:SetStatusBarTexture(tex)
 		if FlashingHealth then
@@ -673,7 +673,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		frame.StyleChanged = true
 		frame.NameColorChanged = true
 		local nameText = frame.oldName:GetText()
-		if nameText and nameText ~= "" then
+		if nameText and nameText ~= '' then
 			frame.Name:SetTextColor(actions.color.nameColor.r, actions.color.nameColor.g, actions.color.nameColor.b, actions.color.nameColor.a)
 			if NP.db.nameColoredGlow then
 				frame.Name.NameOnlyGlow:SetVertexColor(actions.color.nameColor.r - 0.1, actions.color.nameColor.g - 0.1, actions.color.nameColor.b - 0.1, 1)
@@ -696,15 +696,15 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		NP:Update_Glow(frame)
 		--position the name and update its color
 		frame.Name:ClearAllPoints()
-		frame.Name:SetJustifyH("CENTER")
-		frame.Name:SetPoint("TOP", frame)
+		frame.Name:SetJustifyH('CENTER')
+		frame.Name:SetPoint('TOP', frame)
 		frame.Name:SetParent(frame)
 		if NP.db.units[frame.UnitType].level.enable then
 			frame.Level:ClearAllPoints()
-			frame.Level:SetPoint("LEFT", frame.Name, "RIGHT")
-			frame.Level:SetJustifyH("LEFT")
+			frame.Level:SetPoint('LEFT', frame.Name, 'RIGHT')
+			frame.Level:SetJustifyH('LEFT')
 			frame.Level:SetParent(frame)
-			frame.Level:SetFormattedText("")
+			frame.Level:SetFormattedText('')
 		end
 		if not NameColorChanged or not IconOnlyChanged then
 			NP:Update_Name(frame, true)
@@ -746,7 +746,7 @@ function NP:StyleFilterSetChanges(frame, actions, HealthColorChanged, BorderChan
 		frame.StyleChanged = true
 		frame.TagsChanged = frame.TagsChanged or {}
 		for tag, element in pairs({name = frame.Name, level = frame.Level, title = frame.Title, health = frame.Health.Text, power = frame.Power.Text}) do
-			if actions.tags[tag] and actions.tags[tag] ~= "" then
+			if actions.tags[tag] and actions.tags[tag] ~= '' then
 				frame.TagsChanged[element] = actions.tags[tag]
 				NP:Update_TagText(frame, element, element.dbFormat, element.dbWrap)
 			end
@@ -762,7 +762,7 @@ do
 		end
 
 		-- the changes are applied again on every update, only play the sound when the filter starts to match
-		local sounds, file = frame.StyleFilterSounds, LSM:Fetch("sound", sound.soundFile)
+		local sounds, file = frame.StyleFilterSounds, LSM:Fetch('sound', sound.soundFile)
 		if file and sounds[file] == nil then
 			local now = GetTime()
 			if sound.overlap or not lastPlayed[file] or (now - lastPlayed[file]) > 1 then -- 3.3.5a can't tell if a sound is still playing
@@ -824,7 +824,7 @@ function NP:StyleFilterClearChanges(frame, HealthColorChanged, BorderChanged, Fl
 	end
 	if TextureChanged then
 		frame.TextureChanged = nil
-		local tex = LSM:Fetch("statusbar", NP.db.statusbar)
+		local tex = LSM:Fetch('statusbar', NP.db.statusbar)
 		frame.Health.Highlight:SetTexture(tex)
 		frame.Health:SetStatusBarTexture(tex)
 	end
@@ -910,8 +910,8 @@ end
 do -- quests only name the units which have to be killed
 	NP.QuestUnits = {}
 
-	local pattern = "^%s*"..gsub(gsub(gsub(QUEST_MONSTERS_KILLED, "%%%d?%$?s", "\1"), "%%%d?%$?d", "\2"), "([%(%)%.%%%+%-%*%?%[%^%$])", "%%%1")
-	pattern = gsub(gsub(pattern, "\1", "(.-)"), "\2", "%%d+")
+	local pattern = '^%s*'..gsub(gsub(gsub(QUEST_MONSTERS_KILLED, '%%%d?%$?s', '\1'), '%%%d?%$?d', '\2'), '([%(%)%.%%%+%-%*%?%[%^%$])', '%%%1')
+	pattern = gsub(gsub(pattern, '\1', '(.-)'), '\2', '%%d+')
 
 	function NP:CacheQuestUnits()
 		twipe(NP.QuestUnits)
@@ -919,9 +919,9 @@ do -- quests only name the units which have to be killed
 		for questIndex = 1, (GetNumQuestLogEntries()) do
 			for i = 1, GetNumQuestLeaderBoards(questIndex) do
 				local text, objective, finished = GetQuestLogLeaderBoard(i, questIndex)
-				local name = text and objective == "monster" and not finished and match(text, pattern)
+				local name = text and objective == 'monster' and not finished and match(text, pattern)
 				if name then
-					local have, need = match(text, "(%d+)%s*/%s*(%d+)")
+					local have, need = match(text, '(%d+)%s*/%s*(%d+)')
 					NP.QuestUnits[name] = (NP.QuestUnits[name] or 0) + (need and max(need - have, 0) or 1)
 				end
 			end
@@ -935,19 +935,19 @@ function NP:StyleFilterUnit(frame)
 end
 
 function NP:StyleFilterThreatUpdate(frame, unit)
-	local isTank = E.myrole == "TANK"
-	local targetUnit = isTank and unit and unit.."target"
-	local offTank = targetUnit and UnitExists(targetUnit) and not UnitIsUnit(targetUnit, "player") and E.GroupRoles[UnitGUID(targetUnit)] == "TANK"
+	local isTank = E.myrole == 'TANK'
+	local targetUnit = isTank and unit and unit..'target'
+	local offTank = targetUnit and UnitExists(targetUnit) and not UnitIsUnit(targetUnit, 'player') and E.GroupRoles[UnitGUID(targetUnit)] == 'TANK'
 
 	return frame.ThreatStatus, isTank, offTank
 end
 
 function NP:StyleFilterDifficulty()
 	local _, instanceType, difficultyID, _, _, playerDifficulty, isDynamic = GetInstanceInfo()
-	if instanceType == "raid" then -- 1 and 2 are normal, 3 and 4 are heroic
-		return (difficultyID > 2 or (isDynamic and playerDifficulty == 1)) and "heroic" or "normal"
+	if instanceType == 'raid' then -- 1 and 2 are normal, 3 and 4 are heroic
+		return (difficultyID > 2 or (isDynamic and playerDifficulty == 1)) and 'heroic' or 'normal'
 	else
-		return difficultyID == 2 and "heroic" or "normal"
+		return difficultyID == 2 and 'heroic' or 'normal'
 	end
 end
 
@@ -967,7 +967,7 @@ end
 function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	local passed -- skip StyleFilterPass when triggers are empty
 	local unit = NP:StyleFilterUnit(frame)
-	local isPlayer = frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER"
+	local isPlayer = frame.UnitType == 'FRIENDLY_PLAYER' or frame.UnitType == 'ENEMY_PLAYER'
 	local info = not isPlayer and NP.InfoByName[frame.UnitName] or nil
 
 	-- Name
@@ -983,8 +983,8 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Health
 	if trigger.healthThreshold then
-		local health = (trigger.healthUsePlayer and UnitHealth("player")) or frame.oldHealthBar:GetValue() or 0
-		local maxHealth = (trigger.healthUsePlayer and UnitHealthMax("player")) or select(2, frame.oldHealthBar:GetMinMaxValues()) or 0
+		local health = (trigger.healthUsePlayer and UnitHealth('player')) or frame.oldHealthBar:GetValue() or 0
+		local maxHealth = (trigger.healthUsePlayer and UnitHealthMax('player')) or select(2, frame.oldHealthBar:GetMinMaxValues()) or 0
 		local percHealth = (maxHealth and (maxHealth > 0) and health/maxHealth) or 0
 
 		local underHealth = trigger.underHealthThreshold and (trigger.underHealthThreshold ~= 0)
@@ -1000,7 +1000,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Power
 	if trigger.powerThreshold then
-		local powerUnit = (trigger.powerUsePlayer and "player") or unit
+		local powerUnit = (trigger.powerUsePlayer and 'player') or unit
 		if not powerUnit then return end
 
 		local power, maxPower = UnitPower(powerUnit), UnitPowerMax(powerUnit)
@@ -1019,7 +1019,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Target Existence
 	if trigger.requireTarget or trigger.noTarget then
-		local target = UnitExists("target")
+		local target = UnitExists('target')
 		if (trigger.requireTarget and target) or (trigger.noTarget and not target) then passed = true else return end
 	end
 
@@ -1052,7 +1052,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Player Vehicle
 	if trigger.inVehicle or trigger.outOfVehicle then
-		local inVehicle = UnitInVehicle("player")
+		local inVehicle = UnitInVehicle('player')
 		if (trigger.inVehicle and inVehicle) or (trigger.outOfVehicle and not inVehicle) then passed = true else return end
 	end
 
@@ -1070,7 +1070,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	if trigger.slots then
 		for slot, value in pairs(trigger.slots) do
 			if value then -- only run if at least one is selected
-				if GetInventoryItemID("player", slot) then passed = true else return end
+				if GetInventoryItemID('player', slot) then passed = true else return end
 			end
 		end
 	end
@@ -1101,7 +1101,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- In Party, In Raid, My Guild; there are no units for nameplates but these accept the name of a player
 	if trigger.inParty or trigger.notInParty or trigger.inRaid or trigger.notInRaid or trigger.inMyGuild or trigger.notMyGuild then
-		local name = (frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "ENEMY_PLAYER") and frame.UnitName
+		local name = (frame.UnitType == 'FRIENDLY_PLAYER' or frame.UnitType == 'ENEMY_PLAYER') and frame.UnitName
 
 		if trigger.inParty or trigger.notInParty then
 			local inParty = name and UnitInParty(name)
@@ -1127,19 +1127,19 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Unit Target
 	if trigger.targetMe or trigger.notTargetMe then
-		local targetMe = unit and UnitIsUnit(unit.."target", "player")
+		local targetMe = unit and UnitIsUnit(unit..'target', 'player')
 		if unit and ((trigger.targetMe and targetMe) or (trigger.notTargetMe and not targetMe)) then passed = true else return end
 	end
 
 	-- Unit Focus
 	if trigger.isFocus or trigger.notFocus then
-		local isFocus = unit and UnitIsUnit(unit, "focus")
+		local isFocus = unit and UnitIsUnit(unit, 'focus')
 		if (trigger.isFocus and isFocus) or (trigger.notFocus and not isFocus) then passed = true else return end
 	end
 
 	-- Unit Pet; without a unit we know it by the name
 	if trigger.isPet or trigger.isNotPet then
-		local isPet = (unit and UnitIsUnit(unit, "pet")) or (not unit and frame.UnitType == "FRIENDLY_NPC" and frame.UnitName == UnitName("pet"))
+		local isPet = (unit and UnitIsUnit(unit, 'pet')) or (not unit and frame.UnitType == 'FRIENDLY_NPC' and frame.UnitName == UnitName('pet'))
 		if (trigger.isPet and isPet) or (trigger.isNotPet and not isPet) then passed = true else return end
 	end
 
@@ -1150,7 +1150,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	end
 
 	if trigger.isOthersPet or trigger.notOthersPet then
-		local othersPet = unit and UnitPlayerControlled(unit) and not UnitIsPlayer(unit) and not UnitIsUnit(unit, "pet")
+		local othersPet = unit and UnitPlayerControlled(unit) and not UnitIsPlayer(unit) and not UnitIsUnit(unit, 'pet')
 		if unit and ((trigger.isOthersPet and othersPet) or (trigger.notOthersPet and not othersPet)) then passed = true else return end
 	end
 
@@ -1188,7 +1188,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	if trigger.playerCanAttack or trigger.playerCanNotAttack then
 		local canAttack
 		if unit then
-			canAttack = UnitCanAttack("player", unit)
+			canAttack = UnitCanAttack('player', unit)
 		else
 			canAttack = frame.UnitReaction and frame.UnitReaction <= 4
 		end
@@ -1211,10 +1211,10 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	if trigger.faction and (trigger.faction.Alliance or trigger.faction.Horde or trigger.faction.Neutral) then
 		local faction
 		if unit then
-			faction = UnitFactionGroup(unit) or "Neutral"
+			faction = UnitFactionGroup(unit) or 'Neutral'
 		elseif isPlayer then
-			local myFaction = UnitFactionGroup("player")
-			faction = (frame.UnitType == "FRIENDLY_PLAYER" and myFaction) or (myFaction == "Alliance" and "Horde") or "Alliance"
+			local myFaction = UnitFactionGroup('player')
+			faction = (frame.UnitType == 'FRIENDLY_PLAYER' and myFaction) or (myFaction == 'Alliance' and 'Horde') or 'Alliance'
 		else
 			faction = info and info.faction
 		end
@@ -1224,7 +1224,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Creature Type
 	if trigger.creatureType and trigger.creatureType.enable then
-		local creatureType = (unit and E.CreatureTypes[UnitCreatureType(unit) or ""]) or (isPlayer and "Humanoid") or (info and info.creatureType)
+		local creatureType = (unit and E.CreatureTypes[UnitCreatureType(unit) or '']) or (isPlayer and 'Humanoid') or (info and info.creatureType)
 		if creatureType and trigger.creatureType[creatureType] then passed = true else return end
 	end
 
@@ -1271,7 +1271,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Player Combat
 	if trigger.inCombat or trigger.outOfCombat then
-		local inCombat = UnitAffectingCombat("player")
+		local inCombat = UnitAffectingCombat('player')
 		if (trigger.inCombat and inCombat) or (trigger.outOfCombat and not inCombat) then passed = true else return end
 	end
 
@@ -1298,22 +1298,22 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 			passed = true
 
 			-- Instance Difficulty
-			if instanceType == "raid" or instanceType == "party" then
-				local D = trigger.instanceDifficulty[(instanceType == "party" and "dungeon") or instanceType]
+			if instanceType == 'raid' or instanceType == 'party' then
+				local D = trigger.instanceDifficulty[(instanceType == 'party' and 'dungeon') or instanceType]
 				for _, value in pairs(D) do
 					if value and not D[NP:StyleFilterDifficulty()] then return end
 				end
 			end
 		else return end
 	elseif trigger.instanceType.sanctuary then
-		if UnitIsPVPSanctuary("player") then passed = true else return end
+		if UnitIsPVPSanctuary('player') then passed = true else return end
 	end
 
 	-- Level
 	if trigger.level then
 		local myLevel = E.mylevel
 		local level = NP:UnitLevel(frame)
-		level = level == "??" and -1 or tonumber(level)
+		level = level == '??' and -1 or tonumber(level)
 		local curLevel = (trigger.curlevel and trigger.curlevel ~= 0 and (trigger.curlevel == level))
 		local minLevel = (trigger.minlevel and trigger.minlevel ~= 0 and (trigger.minlevel <= level))
 		local maxLevel = (trigger.maxlevel and trigger.maxlevel ~= 0 and (trigger.maxlevel >= level))
@@ -1336,7 +1336,7 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 	if trigger.reactionType and trigger.reactionType.enable then
 		local reaction = frame.UnitReaction
 		if trigger.reactionType.reputation then
-			reaction = (unit and UnitReaction(unit, "player")) or (info and info.reputation)
+			reaction = (unit and UnitReaction(unit, 'player')) or (info and info.reputation)
 			if reaction and trigger.reactionType[NP.TriggerConditions.reactions[reaction]] then passed = true else return end
 		elseif ((reaction == 1 or reaction == 2 or reaction == 3) and trigger.reactionType.hostile) or (reaction == 4 and trigger.reactionType.neutral) or (reaction == 5 and trigger.reactionType.friendly) then passed = true else return end
 	end
@@ -1390,13 +1390,13 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Has Stealable
 	if trigger.buffs and (trigger.buffs.hasStealable or trigger.buffs.hasNoStealable) then
-		local isStealable = NP:StyleFilterDispelCheck(frame, "HELPFUL")
+		local isStealable = NP:StyleFilterDispelCheck(frame, 'HELPFUL')
 		if (trigger.buffs.hasStealable and isStealable) or (trigger.buffs.hasNoStealable and not isStealable) then passed = true else return end
 	end
 
 	-- Buffs
 	if frame.Buffs and trigger.buffs and trigger.buffs.names and next(trigger.buffs.names) then
-		local buff = NP:StyleFilterAuraCheck(frame, trigger.buffs.names, "HELPFUL", trigger.buffs.mustHaveAll, trigger.buffs.missing, trigger.buffs.minTimeLeft, trigger.buffs.maxTimeLeft, trigger.buffs.fromMe, trigger.buffs.fromPet, trigger.buffs.onMe, trigger.buffs.onPet)
+		local buff = NP:StyleFilterAuraCheck(frame, trigger.buffs.names, 'HELPFUL', trigger.buffs.mustHaveAll, trigger.buffs.missing, trigger.buffs.minTimeLeft, trigger.buffs.maxTimeLeft, trigger.buffs.fromMe, trigger.buffs.fromPet, trigger.buffs.onMe, trigger.buffs.onPet)
 		if buff ~= nil then -- ignore if none are selected
 			if buff then passed = true else return end
 		end
@@ -1404,13 +1404,13 @@ function NP:StyleFilterConditionCheck(frame, filter, trigger)
 
 	-- Has Dispellable
 	if trigger.debuffs and (trigger.debuffs.hasDispellable or trigger.debuffs.hasNoDispellable) then
-		local canDispel = NP:StyleFilterDispelCheck(frame, "HARMFUL")
+		local canDispel = NP:StyleFilterDispelCheck(frame, 'HARMFUL')
 		if (trigger.debuffs.hasDispellable and canDispel) or (trigger.debuffs.hasNoDispellable and not canDispel) then passed = true else return end
 	end
 
 	-- Debuffs
 	if frame.Debuffs and trigger.debuffs and trigger.debuffs.names and next(trigger.debuffs.names) then
-		local debuff = NP:StyleFilterAuraCheck(frame, trigger.debuffs.names, "HARMFUL", trigger.debuffs.mustHaveAll, trigger.debuffs.missing, trigger.debuffs.minTimeLeft, trigger.debuffs.maxTimeLeft, trigger.debuffs.fromMe, trigger.debuffs.fromPet, trigger.debuffs.onMe, trigger.debuffs.onPet)
+		local debuff = NP:StyleFilterAuraCheck(frame, trigger.debuffs.names, 'HARMFUL', trigger.debuffs.mustHaveAll, trigger.debuffs.missing, trigger.debuffs.minTimeLeft, trigger.debuffs.maxTimeLeft, trigger.debuffs.fromMe, trigger.debuffs.fromPet, trigger.debuffs.onMe, trigger.debuffs.onPet)
 		if debuff ~= nil then -- ignore if none are selected
 			if debuff then passed = true else return end
 		end
@@ -1446,7 +1446,7 @@ end
 
 local function HasTags(tags)
 	for _, tag in pairs(tags) do
-		if tag ~= "" then return true end
+		if tag ~= '' then return true end
 	end
 end
 
@@ -1454,7 +1454,7 @@ function NP:StyleFilterPass(frame, actions)
 	local healthBarEnabled = NP:IsHealthShown(frame)
 	local healthBarShown = healthBarEnabled and frame.Health:IsShown()
 
-	if actions.sound and actions.sound.enable and actions.sound.soundFile ~= "" then
+	if actions.sound and actions.sound.enable and actions.sound.soundFile ~= '' then
 		NP:StyleFilterPlaySound(frame, actions.sound)
 	end
 
@@ -1505,43 +1505,43 @@ NP.StyleFilterTriggerEvents = {}
 
 do -- events which are only used by Style Filters
 	local watchEvents = {
-		"ACTIVE_TALENT_GROUP_CHANGED",
-		"MODIFIER_STATE_CHANGED",
-		"PARTY_MEMBER_DISABLE",
-		"PARTY_MEMBER_ENABLE",
-		"PARTY_MEMBERS_CHANGED",
-		"PLAYER_EQUIPMENT_CHANGED",
-		"PLAYER_FOCUS_CHANGED",
-		"PLAYER_TALENT_UPDATE",
-		"QUEST_LOG_UPDATE",
-		"RAID_ROSTER_UPDATE",
-		"SPELLS_CHANGED",
-		"UNIT_ENTERED_VEHICLE",
-		"UNIT_EXITED_VEHICLE",
-		"UNIT_FACTION",
-		"UNIT_FLAGS",
-		"UNIT_PET",
-		"UNIT_TARGET",
-		"ZONE_CHANGED",
-		"ZONE_CHANGED_INDOORS",
-		"ZONE_CHANGED_NEW_AREA"
+		'ACTIVE_TALENT_GROUP_CHANGED',
+		'MODIFIER_STATE_CHANGED',
+		'PARTY_MEMBER_DISABLE',
+		'PARTY_MEMBER_ENABLE',
+		'PARTY_MEMBERS_CHANGED',
+		'PLAYER_EQUIPMENT_CHANGED',
+		'PLAYER_FOCUS_CHANGED',
+		'PLAYER_TALENT_UPDATE',
+		'QUEST_LOG_UPDATE',
+		'RAID_ROSTER_UPDATE',
+		'SPELLS_CHANGED',
+		'UNIT_ENTERED_VEHICLE',
+		'UNIT_EXITED_VEHICLE',
+		'UNIT_FACTION',
+		'UNIT_FLAGS',
+		'UNIT_PET',
+		'UNIT_TARGET',
+		'ZONE_CHANGED',
+		'ZONE_CHANGED_INDOORS',
+		'ZONE_CHANGED_NEW_AREA'
 	}
 
-	local watcher = CreateFrame("Frame")
-	watcher:SetScript("OnEvent", function(_, event, unit)
-		if event == "UNIT_AURA" then -- for auras on the player and pet
-			if unit ~= "player" and unit ~= "pet" then return end
-			event = "FAKE_PlayerAura"
-		elseif match(event, "^UNIT_") then
+	local watcher = CreateFrame('Frame')
+	watcher:SetScript('OnEvent', function(_, event, unit)
+		if event == 'UNIT_AURA' then -- for auras on the player and pet
+			if unit ~= 'player' and unit ~= 'pet' then return end
+			event = 'FAKE_PlayerAura'
+		elseif match(event, '^UNIT_') then
 			NP:StyleFilterUnitUpdate(event, unit)
 			return
-		elseif event == "QUEST_LOG_UPDATE" then
+		elseif event == 'QUEST_LOG_UPDATE' then
 			NP:CacheQuestUnits()
-		elseif event == "ACTIVE_TALENT_GROUP_CHANGED" or event == "PLAYER_TALENT_UPDATE" then
+		elseif event == 'ACTIVE_TALENT_GROUP_CHANGED' or event == 'PLAYER_TALENT_UPDATE' then
 			E:CheckRole() -- make sure the spec is updated before we check it
 		end
 
-		NP:ForEachVisiblePlate("StyleFilterUpdate", event)
+		NP:ForEachVisiblePlate('StyleFilterUpdate', event)
 	end)
 
 	function NP:StyleFilterWatchEvents()
@@ -1554,9 +1554,9 @@ do -- events which are only used by Style Filters
 		end
 
 		if NP.StyleFilterTriggerEvents.FAKE_PlayerAura then
-			watcher:RegisterEvent("UNIT_AURA")
+			watcher:RegisterEvent('UNIT_AURA')
 		else
-			watcher:UnregisterEvent("UNIT_AURA")
+			watcher:UnregisterEvent('UNIT_AURA')
 		end
 
 		if NP.StyleFilterTriggerEvents.QUEST_LOG_UPDATE then
@@ -1569,7 +1569,7 @@ function NP:StyleFilterUnitUpdate(event, unit)
 	if not NP.StyleFilterTriggerEvents[event] then return end
 
 	for frame in pairs(NP.VisiblePlates) do
-		if unit == "player" or (frame.unit and UnitIsUnit(frame.unit, unit)) then
+		if unit == 'player' or (frame.unit and UnitIsUnit(frame.unit, unit)) then
 			NP:StyleFilterUpdate(frame, event)
 		end
 	end
@@ -1721,7 +1721,7 @@ function NP:StyleFilterConfigure()
 
 				if t.cooldowns and t.cooldowns.names and next(t.cooldowns.names) then
 					for _, value in pairs(t.cooldowns.names) do
-						if value == "ONCD" or value == "OFFCD" then
+						if value == 'ONCD' or value == 'OFFCD' then
 							NP.StyleFilterTriggerEvents.SPELL_UPDATE_COOLDOWN = 1
 							break
 				end end end
@@ -1756,7 +1756,7 @@ function NP:StyleFilterConfigure()
 	if next(NP.StyleFilterTriggerList) then
 		sort(NP.StyleFilterTriggerList, NP.StyleFilterSort) -- sort by priority
 	else
-		NP:ForEachPlate("StyleFilterClear")
+		NP:ForEachPlate('StyleFilterClear')
 	end
 end
 
@@ -1772,7 +1772,7 @@ function NP:StyleFilterUpdate(frame, event)
 		elseif GetTime() > (frame.StyleFilterWaitTime + 0.1) then
 			frame.StyleFilterWaitTime = nil
 		else
-			if event == "UNIT_AURA" or event == "FAKE_PlayerAura" then -- but don't miss the last change
+			if event == 'UNIT_AURA' or event == 'FAKE_PlayerAura' then -- but don't miss the last change
 				NP:StyleFilterAuraWait(frame, 0)
 			end
 

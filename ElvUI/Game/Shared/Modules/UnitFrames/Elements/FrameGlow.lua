@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 local _G = _G
@@ -22,9 +22,9 @@ function UF:FrameGlow_IsBlocked(frame, option)
 end
 
 function UF:FrameGlow_MouseOnUnit(frame)
-	if frame and frame:IsVisible() and UnitExists("mouseover") then
-		local unit = frame.unit or (frame.isForced and "player")
-		return unit and UnitIsUnit("mouseover", unit)
+	if frame and frame:IsVisible() and UnitExists('mouseover') then
+		local unit = frame.unit or (frame.isForced and 'player')
+		return unit and UnitIsUnit('mouseover', unit)
 	end
 
 	return false
@@ -33,34 +33,34 @@ end
 function UF:FrameGlow_ElementHook(frame, glow, which)
 	if not (frame and frame.__elements) then return end
 	tinsert(frame.__elements, function()
-		local unit = frame.unit or (frame.isForced and "player")
+		local unit = frame.unit or (frame.isForced and 'player')
 		if unit then
 			UF:FrameGlow_SetGlowColor(glow, unit, which)
 		end
 
-		if which == "mouseoverGlow" then
+		if which == 'mouseoverGlow' then
 			UF:FrameGlow_Position(frame)
 			UF:FrameGlow_CheckMouseover(frame)
 		else
 			UF:FrameGlow_PositionGlow(frame, glow, glow.powerGlow)
 		end
 
-		if which == "targetGlow" then
+		if which == 'targetGlow' then
 			UF:FrameGlow_CheckTarget(frame)
 		end
 
-		if which == "focusGlow" then
+		if which == 'focusGlow' then
 			UF:FrameGlow_CheckFocus(frame)
 		end
 	end)
 end
 
 function UF:FrameGlow_HookPowerBar(frame, power, powerName, glow, offset)
-	if (frame and power and powerName and glow and offset) and not glow[powerName.."Hooked"] then
-		glow[powerName.."Hooked"] = true
+	if (frame and power and powerName and glow and offset) and not glow[powerName..'Hooked'] then
+		glow[powerName..'Hooked'] = true
 		local func = function() UF:FrameGlow_ClassGlowPosition(frame, powerName, glow, offset, true) end
-		power:HookScript("OnShow", func)
-		power:HookScript("OnHide", func)
+		power:HookScript('OnShow', func)
+		power:HookScript('OnHide', func)
 	end
 end
 
@@ -76,21 +76,21 @@ function UF:FrameGlow_ClassGlowPosition(frame, powerName, glow, offset, fromScri
 
 	local portrait = (frame.USE_PORTRAIT and not frame.USE_PORTRAIT_OVERLAY) and (frame.Portrait and frame.Portrait.backdrop)
 
-	if powerName == "HappinessIndicator" and (power and power.backdrop and power:IsVisible()) then
-		if frame.ORIENTATION == "RIGHT" then
-			glow:Point("TOPLEFT", power.backdrop, -offset, offset)
-			glow:Point("TOPRIGHT", portrait or frame.Health.backdrop, offset, offset)
+	if powerName == 'HappinessIndicator' and (power and power.backdrop and power:IsVisible()) then
+		if frame.ORIENTATION == 'RIGHT' then
+			glow:Point('TOPLEFT', power.backdrop, -offset, offset)
+			glow:Point('TOPRIGHT', portrait or frame.Health.backdrop, offset, offset)
 		else
-			glow:Point("TOPLEFT", portrait or frame.Health.backdrop, -offset, offset)
-			glow:Point("TOPRIGHT", power.backdrop, offset, offset)
+			glow:Point('TOPLEFT', portrait or frame.Health.backdrop, -offset, offset)
+			glow:Point('TOPRIGHT', power.backdrop, offset, offset)
 		end
 	else
 		if (power and power.backdrop and power:IsVisible()) and (not (frame.CLASSBAR_DETACHED or frame.USE_MINI_CLASSBAR)) then
-			glow:Point("TOPLEFT", (frame.ORIENTATION == "LEFT" and portrait) or power.backdrop, -offset, offset)
-			glow:Point("TOPRIGHT", (frame.ORIENTATION == "RIGHT" and portrait) or power.backdrop, offset, offset)
+			glow:Point('TOPLEFT', (frame.ORIENTATION == 'LEFT' and portrait) or power.backdrop, -offset, offset)
+			glow:Point('TOPRIGHT', (frame.ORIENTATION == 'RIGHT' and portrait) or power.backdrop, offset, offset)
 		elseif frame.Health and frame.Health.backdrop then
-			glow:Point("TOPLEFT", (frame.ORIENTATION == "LEFT" and portrait) or frame.Health.backdrop, -offset, offset)
-			glow:Point("TOPRIGHT", (frame.ORIENTATION == "RIGHT" and portrait) or frame.Health.backdrop, offset, offset)
+			glow:Point('TOPLEFT', (frame.ORIENTATION == 'LEFT' and portrait) or frame.Health.backdrop, -offset, offset)
+			glow:Point('TOPRIGHT', (frame.ORIENTATION == 'RIGHT' and portrait) or frame.Health.backdrop, offset, offset)
 		end
 	end
 end
@@ -108,34 +108,34 @@ function UF:FrameGlow_PositionGlow(frame, mainGlow, powerGlow)
 	local offset = (E.PixelMode and 3) or 4 -- edgeSize is 3
 
 	mainGlow:ClearAllPoints()
-	mainGlow:Point("TOPLEFT", (frame.ORIENTATION == "LEFT" and portrait) or health, -offset, offset)
-	mainGlow:Point("TOPRIGHT", (frame.ORIENTATION == "RIGHT" and portrait) or health, offset, offset)
+	mainGlow:Point('TOPLEFT', (frame.ORIENTATION == 'LEFT' and portrait) or health, -offset, offset)
+	mainGlow:Point('TOPRIGHT', (frame.ORIENTATION == 'RIGHT' and portrait) or health, offset, offset)
 
 	if frame.USE_POWERBAR_OFFSET or frame.USE_MINI_POWERBAR then
-		mainGlow:Point("BOTTOMLEFT", health, -offset, -offset)
-		mainGlow:Point("BOTTOMRIGHT", health, offset, -offset)
+		mainGlow:Point('BOTTOMLEFT', health, -offset, -offset)
+		mainGlow:Point('BOTTOMRIGHT', health, offset, -offset)
 	else
 		--offset is set because its one pixel off for some reason
-		mainGlow:Point("BOTTOMLEFT", frame, -offset, -(E.PixelMode and offset or offset-1))
-		mainGlow:Point("BOTTOMRIGHT", frame, offset, -(E.PixelMode and offset or offset-1))
+		mainGlow:Point('BOTTOMLEFT', frame, -offset, -(E.PixelMode and offset or offset-1))
+		mainGlow:Point('BOTTOMRIGHT', frame, offset, -(E.PixelMode and offset or offset-1))
 	end
 
 	if powerGlow then
 		powerGlow:ClearAllPoints()
-		powerGlow:Point("TOPLEFT", power, -offset, offset)
-		powerGlow:Point("TOPRIGHT", power, offset, offset)
-		powerGlow:Point("BOTTOMLEFT", power, -offset, -offset)
-		powerGlow:Point("BOTTOMRIGHT", power, offset, -offset)
+		powerGlow:Point('TOPLEFT', power, -offset, offset)
+		powerGlow:Point('TOPRIGHT', power, offset, offset)
+		powerGlow:Point('BOTTOMLEFT', power, -offset, -offset)
+		powerGlow:Point('BOTTOMRIGHT', power, offset, -offset)
 	end
 
 	if additionalPower then
-		UF:FrameGlow_ClassGlowPosition(frame, "AdditionalPower", mainGlow, offset)
+		UF:FrameGlow_ClassGlowPosition(frame, 'AdditionalPower', mainGlow, offset)
 	elseif runes then
-		UF:FrameGlow_ClassGlowPosition(frame, "Runes", mainGlow, offset)
+		UF:FrameGlow_ClassGlowPosition(frame, 'Runes', mainGlow, offset)
 	elseif comboPoints then
-		UF:FrameGlow_ClassGlowPosition(frame, "ComboPoints", mainGlow, offset)
+		UF:FrameGlow_ClassGlowPosition(frame, 'ComboPoints', mainGlow, offset)
 	elseif happiness then
-		UF:FrameGlow_ClassGlowPosition(frame, "HappinessIndicator", mainGlow, offset)
+		UF:FrameGlow_ClassGlowPosition(frame, 'HappinessIndicator', mainGlow, offset)
 	end
 end
 
@@ -143,31 +143,31 @@ function UF:FrameGlow_CreateGlow(frame, which)
 	-- Main Glow to wrap the health frame to it's best ability
 	frame:CreateShadow()
 	local mainGlow = frame.shadow
-	mainGlow:SetFrameStrata("BACKGROUND")
+	mainGlow:SetFrameStrata('BACKGROUND')
 	mainGlow:Hide()
 	frame.shadow = nil
 
 	-- Secondary Glow for power frame when using power offset or mini power
 	frame:CreateShadow()
 	local powerGlow = frame.shadow
-	powerGlow:SetFrameStrata("BACKGROUND")
+	powerGlow:SetFrameStrata('BACKGROUND')
 	powerGlow:Hide()
 	frame.shadow = nil
 
-	local level = (which == "mouse" and 5) or (which == "target" and 4) or 3
+	local level = (which == 'mouse' and 5) or (which == 'target' and 4) or 3
 	mainGlow:SetFrameLevel(level)
 	powerGlow:SetFrameLevel(level)
 
 	-- Eventing Frame
 	if not frame.FrameGlow then
-		frame.FrameGlow = CreateFrame("Frame", nil, frame)
+		frame.FrameGlow = CreateFrame('Frame', nil, frame)
 		frame.FrameGlow:Hide()
-		frame.FrameGlow:HookScript("OnEvent", function(_, event)
-			if event == "UPDATE_MOUSEOVER_UNIT" then
+		frame.FrameGlow:HookScript('OnEvent', function(_, event)
+			if event == 'UPDATE_MOUSEOVER_UNIT' then
 				UF:FrameGlow_CheckMouseover(frame)
-			elseif event == "PLAYER_FOCUS_CHANGED" then
+			elseif event == 'PLAYER_FOCUS_CHANGED' then
 				UF:FrameGlow_CheckFocus(frame)
-			elseif event == "PLAYER_TARGET_CHANGED" then
+			elseif event == 'PLAYER_TARGET_CHANGED' then
 				UF:FrameGlow_CheckTarget(frame)
 			end
 		end)
@@ -189,7 +189,7 @@ function UF:FrameGlow_SetGlowColor(glow, unit, which)
 
 	if option.class then
 		local isPlayer = unit and UnitIsPlayer(unit)
-		local reaction = unit and UnitReaction(unit, "player")
+		local reaction = unit and UnitReaction(unit, 'player')
 
 		if isPlayer then
 			local _, class = UnitClass(unit)
@@ -207,7 +207,7 @@ function UF:FrameGlow_SetGlowColor(glow, unit, which)
 		end
 	end
 
-	if which == "mouseoverGlow" then
+	if which == 'mouseoverGlow' then
 		glow:SetVertexColor(r, g, b, a)
 	else
 		glow:SetBackdropBorderColor(r, g, b, a)
@@ -229,34 +229,34 @@ function UF:FrameGlow_ConfigureGlow(frame, unit, dbTexture)
 	if not frame then return end
 
 	if not unit then
-		unit = frame.unit or (frame.isForced and "player")
+		unit = frame.unit or (frame.isForced and 'player')
 	end
 
 	local shouldHide
 	if frame.FrameGlow and frame.FrameGlow.texture then
-		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
+		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not UF:FrameGlow_IsBlocked(frame, 'disableMouseoverGlow') then
 			frame.FrameGlow.texture:SetTexture(dbTexture)
-			UF:FrameGlow_SetGlowColor(frame.FrameGlow.texture, unit, "mouseoverGlow")
+			UF:FrameGlow_SetGlowColor(frame.FrameGlow.texture, unit, 'mouseoverGlow')
 		else
-			shouldHide = "texture"
+			shouldHide = 'texture'
 		end
 	end
 
 	if frame.MouseGlow then
-		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
-			UF:FrameGlow_SetGlowColor(frame.MouseGlow, unit, "mainGlow")
+		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not UF:FrameGlow_IsBlocked(frame, 'disableMouseoverGlow') then
+			UF:FrameGlow_SetGlowColor(frame.MouseGlow, unit, 'mainGlow')
 		else
 			UF:FrameGlow_HideGlow(frame.MouseGlow)
 			if shouldHide then
-				shouldHide = "both"
+				shouldHide = 'both'
 			end
 		end
 	end
 
 	if shouldHide then
-		if shouldHide == "both" and frame.FrameGlow:IsShown() then
+		if shouldHide == 'both' and frame.FrameGlow:IsShown() then
 			frame.FrameGlow:Hide()
-		elseif shouldHide == "texture" then
+		elseif shouldHide == 'texture' then
 			frame.FrameGlow.texture:Hide()
 		end
 	end
@@ -273,7 +273,7 @@ end
 function UF:FrameGlow_CheckUnit(frame, element, setting, color, glowEnabled, frameDisabled)
 	if not (element and frame:IsVisible()) then return end
 
-	local unit = frame.unit or (frame.isForced and "player")
+	local unit = frame.unit or (frame.isForced and 'player')
 	if (glowEnabled and not frameDisabled) and unit and UnitIsUnit(unit, strsub(setting, 0, -5)) then
 		if color then
 			UF:FrameGlow_SetGlowColor(element, unit, setting)
@@ -292,11 +292,11 @@ function UF:FrameGlow_CheckUnit(frame, element, setting, color, glowEnabled, fra
 end
 
 function UF:FrameGlow_CheckTarget(frame, color)
-	UF:FrameGlow_CheckUnit(frame, frame.TargetGlow, "targetGlow", color, E.db.unitframe.colors.frameGlow.targetGlow.enable, UF:FrameGlow_IsBlocked(frame, "disableTargetGlow"))
+	UF:FrameGlow_CheckUnit(frame, frame.TargetGlow, 'targetGlow', color, E.db.unitframe.colors.frameGlow.targetGlow.enable, UF:FrameGlow_IsBlocked(frame, 'disableTargetGlow'))
 end
 
 function UF:FrameGlow_CheckFocus(frame, color)
-	UF:FrameGlow_CheckUnit(frame, frame.FocusGlow, "focusGlow", color, E.db.unitframe.colors.frameGlow.focusGlow.enable, UF:FrameGlow_IsBlocked(frame, "disableFocusGlow"))
+	UF:FrameGlow_CheckUnit(frame, frame.FocusGlow, 'focusGlow', color, E.db.unitframe.colors.frameGlow.focusGlow.enable, UF:FrameGlow_IsBlocked(frame, 'disableFocusGlow'))
 end
 
 function UF:FrameGlow_CheckMouseover(frame)
@@ -304,11 +304,11 @@ function UF:FrameGlow_CheckMouseover(frame)
 
 	local shouldShow
 	if UF:FrameGlow_MouseOnUnit(frame) then
-		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
-			shouldShow = "frame"
+		if E.db.unitframe.colors.frameGlow.mainGlow.enable and not UF:FrameGlow_IsBlocked(frame, 'disableMouseoverGlow') then
+			shouldShow = 'frame'
 		end
-		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not UF:FrameGlow_IsBlocked(frame, "disableMouseoverGlow") then
-			shouldShow = (shouldShow and "both") or "texture"
+		if E.db.unitframe.colors.frameGlow.mouseoverGlow.enable and not UF:FrameGlow_IsBlocked(frame, 'disableMouseoverGlow') then
+			shouldShow = (shouldShow and 'both') or 'texture'
 		end
 	end
 
@@ -316,7 +316,7 @@ function UF:FrameGlow_CheckMouseover(frame)
 		if frame.FrameGlow and not frame.FrameGlow:IsShown() then
 			frame.FrameGlow:Show()
 		end
-		if (shouldShow == "both" or shouldShow == "frame") then
+		if (shouldShow == 'both' or shouldShow == 'frame') then
 			if frame.MouseGlow.powerGlow then
 				if frame.USE_POWERBAR_OFFSET or frame.USE_MINI_POWERBAR then
 					frame.MouseGlow.powerGlow:Show()
@@ -326,11 +326,11 @@ function UF:FrameGlow_CheckMouseover(frame)
 			end
 			frame.MouseGlow:Show()
 
-			if (shouldShow == "frame") and frame.FrameGlow.texture and frame.FrameGlow.texture:IsShown() then
+			if (shouldShow == 'frame') and frame.FrameGlow.texture and frame.FrameGlow.texture:IsShown() then
 				frame.FrameGlow.texture:Hide()
 			end
 		end
-		if (shouldShow == "both" or shouldShow == "texture") and frame.FrameGlow.texture and not frame.FrameGlow.texture:IsShown() then
+		if (shouldShow == 'both' or shouldShow == 'texture') and frame.FrameGlow.texture and not frame.FrameGlow.texture:IsShown() then
 			frame.FrameGlow.texture:Show()
 		end
 	elseif frame.FrameGlow and frame.FrameGlow:IsShown() then
@@ -347,14 +347,14 @@ end
 
 function UF:Configure_FrameGlow(frame)
 	if frame.FrameGlow and frame.FrameGlow.texture then
-		local dbTexture = UF.LSM:Fetch("statusbar", E.db.unitframe.colors.frameGlow.mouseoverGlow.texture)
+		local dbTexture = UF.LSM:Fetch('statusbar', E.db.unitframe.colors.frameGlow.mouseoverGlow.texture)
 		frame.FrameGlow.texture:SetTexture(dbTexture)
 	end
 end
 
 function UF:Construct_FrameGlow(frame, glow)
 	if frame.Health and frame.FrameGlow then
-		frame.FrameGlow:HookScript("OnHide", function(watcher)
+		frame.FrameGlow:HookScript('OnHide', function(watcher)
 			UF:FrameGlow_HideGlow(glow)
 
 			if watcher.texture and watcher.texture:IsShown() then
@@ -362,7 +362,7 @@ function UF:Construct_FrameGlow(frame, glow)
 			end
 		end)
 
-		frame.FrameGlow:SetScript("OnUpdate", function(watcher, elapsed)
+		frame.FrameGlow:SetScript('OnUpdate', function(watcher, elapsed)
 			if watcher.elapsed and watcher.elapsed > 0.1 then
 				if not UF:FrameGlow_MouseOnUnit(frame) then
 					watcher:Hide()
@@ -373,46 +373,46 @@ function UF:Construct_FrameGlow(frame, glow)
 			end
 		end)
 
-		frame.FrameGlow.texture = frame.Health:CreateTexture("$parentHighlight", "OVERLAY")
+		frame.FrameGlow.texture = frame.Health:CreateTexture('$parentHighlight', 'OVERLAY')
 		frame.FrameGlow.texture:Hide()
 
-		UF:FrameGlow_ElementHook(frame, frame.FrameGlow.texture, "mouseoverGlow")
+		UF:FrameGlow_ElementHook(frame, frame.FrameGlow.texture, 'mouseoverGlow')
 	end
 end
 
 function UF:Construct_MouseGlow(frame)
-	local mainGlow = UF:FrameGlow_CreateGlow(frame, "mouse")
-	UF:FrameGlow_ElementHook(frame, mainGlow, "mainGlow")
+	local mainGlow = UF:FrameGlow_CreateGlow(frame, 'mouse')
+	UF:FrameGlow_ElementHook(frame, mainGlow, 'mainGlow')
 	UF:Construct_FrameGlow(frame, mainGlow)
-	frame.FrameGlow:RegisterEvent("UPDATE_MOUSEOVER_UNIT")
+	frame.FrameGlow:RegisterEvent('UPDATE_MOUSEOVER_UNIT')
 
 	return mainGlow
 end
 
 function UF:Construct_TargetGlow(frame)
-	local targetGlow = UF:FrameGlow_CreateGlow(frame, "target")
-	UF:FrameGlow_ElementHook(frame, targetGlow, "targetGlow")
-	frame.FrameGlow:RegisterEvent("PLAYER_TARGET_CHANGED")
+	local targetGlow = UF:FrameGlow_CreateGlow(frame, 'target')
+	UF:FrameGlow_ElementHook(frame, targetGlow, 'targetGlow')
+	frame.FrameGlow:RegisterEvent('PLAYER_TARGET_CHANGED')
 
 	return targetGlow
 end
 
 function UF:Construct_FocusGlow(frame)
-	local focusGlow = UF:FrameGlow_CreateGlow(frame, "focus")
-	UF:FrameGlow_ElementHook(frame, focusGlow, "focusGlow")
-	frame.FrameGlow:RegisterEvent("PLAYER_FOCUS_CHANGED")
+	local focusGlow = UF:FrameGlow_CreateGlow(frame, 'focus')
+	UF:FrameGlow_ElementHook(frame, focusGlow, 'focusGlow')
+	frame.FrameGlow:RegisterEvent('PLAYER_FOCUS_CHANGED')
 
 	return focusGlow
 end
 
 function UF:FrameGlow_CheckChildren(frame, dbTexture)
 	if frame.GetName then
-		local pet = _G[frame:GetName().."Pet"]
+		local pet = _G[frame:GetName()..'Pet']
 		if pet then
 			UF:FrameGlow_ConfigureGlow(pet, pet.unit, dbTexture)
 		end
 
-		local target = _G[frame:GetName().."Target"]
+		local target = _G[frame:GetName()..'Target']
 		if target then
 			UF:FrameGlow_ConfigureGlow(target, target.unit, dbTexture)
 		end
@@ -420,7 +420,7 @@ function UF:FrameGlow_CheckChildren(frame, dbTexture)
 end
 
 function UF:FrameGlow_UpdateFrames()
-	local dbTexture = UF.LSM:Fetch("statusbar", E.db.unitframe.colors.frameGlow.mouseoverGlow.texture)
+	local dbTexture = UF.LSM:Fetch('statusbar', E.db.unitframe.colors.frameGlow.mouseoverGlow.texture)
 
 	-- focus, focustarget, pet, pettarget, player, target, targettarget, targettargettarget
 	for unit in pairs(self.units) do
@@ -434,7 +434,7 @@ function UF:FrameGlow_UpdateFrames()
 
 	-- assist, tank, party, raid, raid40, raidpet
 	for groupName in pairs(self.headers) do
-		assert(self[groupName], "UF FrameGlow: Invalid group specified.")
+		assert(self[groupName], 'UF FrameGlow: Invalid group specified.')
 		local group = self[groupName]
 
 		if group.GetNumChildren then

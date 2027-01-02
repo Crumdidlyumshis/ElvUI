@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 
 --Lua functions
 local pairs, unpack = pairs, unpack
@@ -61,13 +61,13 @@ function NP:Configure_Portrait(frame)
 	if frame.Health:IsShown() then
 		portrait:Point(E.InversePoints[db.position], frame, db.position, db.xOffset, db.yOffset)
 	else
-		portrait:Point("RIGHT", frame.Name, "LEFT", -6, 0)
+		portrait:Point('RIGHT', frame.Name, 'LEFT', -6, 0)
 	end
 end
 
 function NP:Construct_Portrait(parent)
-	local frame = CreateFrame("Frame", "$parentPortrait", parent)
-	frame.texture = frame:CreateTexture(nil, "BORDER")
+	local frame = CreateFrame('Frame', '$parentPortrait', parent)
+	frame.texture = frame:CreateTexture(nil, 'BORDER')
 	frame.texture:SetAllPoints()
 	self:StyleFrame(frame)
 

@@ -15,13 +15,17 @@ local RANGED_ATTACK_POWER_TOOLTIP = RANGED_ATTACK_POWER_TOOLTIP
 local PET_BONUS_TOOLTIP_SPELLDAMAGE = PET_BONUS_TOOLTIP_SPELLDAMAGE
 local PET_BONUS_TOOLTIP_RANGED_ATTACK_POWER = PET_BONUS_TOOLTIP_RANGED_ATTACK_POWER
 
-local displayNumberString, totalAP = ''
+local displayNumberString, totalAP, db = ''
 
 local function OnEvent(self)
 	local base, posBuff, negBuff = (E.myclass == 'HUNTER' and UnitRangedAttackPower or UnitAttackPower)('player')
 	totalAP = base + posBuff + negBuff
 
-	self.text:SetFormattedText(displayNumberString, ATTACK_POWER, totalAP)
+	if db.NoLabel then
+		self.text:SetFormattedText(displayNumberString, totalAP)
+	else
+		self.text:SetFormattedText(displayNumberString, db.Label ~= '' and db.Label or ATTACK_POWER..': ', totalAP)
+	end
 end
 
 local function OnEnter()
@@ -46,8 +50,12 @@ local function OnEnter()
 	DT.tooltip:Show()
 end
 
-local function ApplySettings(_, hex)
-	displayNumberString = strjoin('', '%s: ', hex, '%d|r')
+local function ApplySettings(self, hex)
+	if not db then
+		db = E.global.datatexts.settings[self.name]
+	end
+
+	displayNumberString = strjoin('', db.NoLabel and '' or '%s', hex, '%d|r')
 end
 
 DT:RegisterDatatext('Attack Power', L["Enhancements"], { 'UNIT_STATS', 'UNIT_AURA', 'UNIT_ATTACK_POWER', 'UNIT_RANGED_ATTACK_POWER' }, OnEvent, nil, nil, OnEnter, nil, _G.ATTACK_POWER_TOOLTIP, nil, ApplySettings)

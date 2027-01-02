@@ -47,7 +47,7 @@ A default texture will be applied to the Texture widgets if they don't have a te
 
 local _, ns = ...
 local oUF = ns.oUF or oUF
-assert(oUF, "oUF_HealComm4 was unable to locate oUF install")
+assert(oUF, 'oUF_HealComm4 was unable to locate oUF install')
 
 local select = select
 local tremove = table.remove
@@ -57,7 +57,7 @@ local UnitGUID = UnitGUID
 local UnitHealth = UnitHealth
 local UnitHealthMax = UnitHealthMax
 
-local HealComm = LibStub("LibHealComm-4.0")
+local HealComm = LibStub('LibHealComm-4.0')
 
 local enabledUF, enabled = {}
 
@@ -77,7 +77,7 @@ local function Update(self)
 
 	local guid = UnitGUID(unit)
 	local timeFrame = self.HealCommTimeframe and GetTime() + self.HealCommTimeframe or nil
-	local myIncomingHeal = HealComm:GetHealAmount(guid, HealComm.ALL_HEALS, timeFrame, UnitGUID("player")) or 0
+	local myIncomingHeal = HealComm:GetHealAmount(guid, HealComm.ALL_HEALS, timeFrame, UnitGUID('player')) or 0
 	local allIncomingHeal = HealComm:GetHealAmount(guid, HealComm.ALL_HEALS, timeFrame) or 0
 	local health = UnitHealth(unit)
 	local maxHealth = UnitHealthMax(unit)
@@ -131,11 +131,11 @@ local function Path(self, ...)
 end
 
 local function ForceUpdate(element)
-	return Path(element.__owner, "ForceUpdate", element.__owner.unit)
+	return Path(element.__owner, 'ForceUpdate', element.__owner.unit)
 end
 
 local function MultiUpdate(...)
-	for i = 1, select("#", ...) do
+	for i = 1, select('#', ...) do
 		for j = 1, #enabledUF do
 			local frame = enabledUF[j]
 
@@ -156,21 +156,21 @@ end
 
 local function ToggleCallbacks(toggle)
 	if toggle and not enabled and #enabledUF > 0 then
-		HealComm.RegisterCallback("oUF_HealComm", "HealComm_HealStarted", HealComm_Heal_Update)
-		HealComm.RegisterCallback("oUF_HealComm", "HealComm_HealUpdated", HealComm_Heal_Update)
-		HealComm.RegisterCallback("oUF_HealComm", "HealComm_HealDelayed", HealComm_Heal_Update)
-		HealComm.RegisterCallback("oUF_HealComm", "HealComm_HealStopped", HealComm_Heal_Update)
-		HealComm.RegisterCallback("oUF_HealComm", "HealComm_ModifierChanged", HealComm_Modified)
-		HealComm.RegisterCallback("oUF_HealComm", "HealComm_GUIDDisappeared", HealComm_Modified)
+		HealComm.RegisterCallback('oUF_HealComm', 'HealComm_HealStarted', HealComm_Heal_Update)
+		HealComm.RegisterCallback('oUF_HealComm', 'HealComm_HealUpdated', HealComm_Heal_Update)
+		HealComm.RegisterCallback('oUF_HealComm', 'HealComm_HealDelayed', HealComm_Heal_Update)
+		HealComm.RegisterCallback('oUF_HealComm', 'HealComm_HealStopped', HealComm_Heal_Update)
+		HealComm.RegisterCallback('oUF_HealComm', 'HealComm_ModifierChanged', HealComm_Modified)
+		HealComm.RegisterCallback('oUF_HealComm', 'HealComm_GUIDDisappeared', HealComm_Modified)
 
 		enabled = true
 	elseif not toggle and enabled and #enabledUF == 0 then
-		HealComm.UnregisterCallback("oUF_HealComm", "HealComm_HealStarted")
-		HealComm.UnregisterCallback("oUF_HealComm", "HealComm_HealUpdated")
-		HealComm.UnregisterCallback("oUF_HealComm", "HealComm_HealDelayed")
-		HealComm.UnregisterCallback("oUF_HealComm", "HealComm_HealStopped")
-		HealComm.UnregisterCallback("oUF_HealComm", "HealComm_ModifierChanged")
-		HealComm.UnregisterCallback("oUF_HealComm", "HealComm_GUIDDisappeared")
+		HealComm.UnregisterCallback('oUF_HealComm', 'HealComm_HealStarted')
+		HealComm.UnregisterCallback('oUF_HealComm', 'HealComm_HealUpdated')
+		HealComm.UnregisterCallback('oUF_HealComm', 'HealComm_HealDelayed')
+		HealComm.UnregisterCallback('oUF_HealComm', 'HealComm_HealStopped')
+		HealComm.UnregisterCallback('oUF_HealComm', 'HealComm_ModifierChanged')
+		HealComm.UnregisterCallback('oUF_HealComm', 'HealComm_GUIDDisappeared')
 
 		enabled = nil
 	end
@@ -183,18 +183,18 @@ local function Enable(self)
 		element.__owner = self
 		element.ForceUpdate = ForceUpdate
 
-		self:RegisterEvent("UNIT_HEALTH", Path)
-		self:RegisterEvent("UNIT_MAXHEALTH", Path)
+		self:RegisterEvent('UNIT_HEALTH', Path)
+		self:RegisterEvent('UNIT_MAXHEALTH', Path)
 
 		if not element.maxOverflow then
 			element.maxOverflow = 1.05
 		end
 
-		if element.myBar and element.myBar:IsObjectType("StatusBar") and not element.myBar:GetStatusBarTexture() then
+		if element.myBar and element.myBar:IsObjectType('StatusBar') and not element.myBar:GetStatusBarTexture() then
 			element.myBar:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])
 		end
 
-		if element.otherBar and element.otherBar:IsObjectType("StatusBar") and not element.otherBar:GetStatusBarTexture() then
+		if element.otherBar and element.otherBar:IsObjectType('StatusBar') and not element.otherBar:GetStatusBarTexture() then
 			element.otherBar:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])
 		end
 
@@ -217,8 +217,8 @@ local function Disable(self)
 			element.otherBar:Hide()
 		end
 
-		self:UnregisterEvent("UNIT_HEALTH", Path)
-		self:UnregisterEvent("UNIT_MAXHEALTH", Path)
+		self:UnregisterEvent('UNIT_HEALTH', Path)
+		self:UnregisterEvent('UNIT_MAXHEALTH', Path)
 
 		for i = 1, #enabledUF do
 			if enabledUF[i] == self then
@@ -231,4 +231,4 @@ local function Disable(self)
 	end
 end
 
-oUF:AddElement("HealComm4", Path, Enable, Disable)
+oUF:AddElement('HealComm4', Path, Enable, Disable)

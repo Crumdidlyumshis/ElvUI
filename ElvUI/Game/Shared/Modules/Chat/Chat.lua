@@ -52,9 +52,9 @@ CH.PluginMessageFilters = {}
 CH.Smileys = {}
 CH.FontHeights = { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32 }
 CH.RoleIcons = {
-	TANK = E:TextureString(E.Media.Textures.Tank, ":15:15:0:0:64:64:2:56:2:56"),
-	HEALER = E:TextureString(E.Media.Textures.Healer, ":15:15:0:0:64:64:2:56:2:56"),
-	DAMAGER = E:TextureString(E.Media.Textures.DPS, ":15:15")
+	TANK = E:TextureString(E.Media.Textures.Tank, ':15:15:0:0:64:64:2:56:2:56'),
+	HEALER = E:TextureString(E.Media.Textures.Healer, ':15:15:0:0:64:64:2:56:2:56'),
+	DAMAGER = E:TextureString(E.Media.Textures.DPS, ':15:15')
 }
 
 local lfgRoles = {}
@@ -1275,7 +1275,7 @@ local function HyperLinkedCPL()
 		msg = gsub(msg,'\11','||')
 		msg = gsub(msg,'\10c(%x-)\10H(.-)\10h(.-)\10h\10r','|c%1|H%2|h%3|h|r')
 
-		if msg ~= "" then
+		if msg ~= '' then
 			CH:SetChatEditBoxMessage(msg)
 		end
 	end
@@ -1475,19 +1475,19 @@ end
 
 -- Taken from retail LinkUtil.lua modified by Crum
 local function FormatLink(linkType, linkDisplayText, ...)
-	local linkFormatTable = { ("|H%s"):format(linkType), ... };
-	local returnLink = table.concat(linkFormatTable, ":");
+	local linkFormatTable = { ('|H%s'):format(linkType), ... };
+	local returnLink = table.concat(linkFormatTable, ':');
 	if linkDisplayText then
-		return returnLink .. ("|h%s|h"):format(linkDisplayText);
+		return returnLink .. ('|h%s|h'):format(linkDisplayText);
 	else
-		return returnLink .. "|h";
+		return returnLink .. '|h';
 	end
 end
 
 local function GetPlayerLink(characterName, linkDisplayText, lineID, chatType, chatTarget)
 	-- Use simplified link if possible
 	if lineID or chatType or chatTarget then
-		return FormatLink('player', linkDisplayText, characterName, lineID or 0, chatType or 0, chatTarget or "");
+		return FormatLink('player', linkDisplayText, characterName, lineID or 0, chatType or 0, chatTarget or '');
 	else
 		return FormatLink('player', linkDisplayText, characterName);
 	end
@@ -2501,7 +2501,7 @@ function CH:GetAnchorParents(chat)
 	local Left = (chat == CH.LeftChatWindow and _G.LeftChatPanel)
 	local Right = (chat == CH.RightChatWindow and _G.RightChatPanel)
 	local Chat, TabPanel = Left or Right or UIParent
-	if CH.db.panelTabBackdrop and not ((CH.db.panelBackdrop == 'HIDEBOTH') or (Left and CH.db.panelBackdrop == "RIGHT") or (Right and CH.db.panelBackdrop == "LEFT")) then
+	if CH.db.panelTabBackdrop and not ((CH.db.panelBackdrop == 'HIDEBOTH') or (Left and CH.db.panelBackdrop == 'RIGHT') or (Right and CH.db.panelBackdrop == 'LEFT')) then
 		TabPanel = (Left and _G.LeftChatTab) or (Right and _G.RightChatTab)
 	end
 
@@ -2784,18 +2784,6 @@ function CH:FCFTab_UpdateColors(tab, selected)
 	end
 end
 
-function CH:SetChatHeadOrientation(position)
-	local point, relativePoint, offset = 'TOP', 'BOTTOM', -E.Border*3
-	if position == 'BOTTOM' then -- This is never used. Maybe was supposed to be an option at one point?
-		point, relativePoint, offset = 'BOTTOM', 'TOP', E.Border*3
-	end
-
-	for i, ChatHead in ipairs(CH.ChatHeadFrame) do
-		ChatHead:ClearAllPoints()
-		ChatHead:Point(point, i == 1 and CH.ChatHeadFrame or CH.ChatHeadFrame[i - 1], relativePoint, 0, offset)
-	end
-end
-
 function CH:GetPlayerInfoByGUID(guid)
 	local data = CH.GuidCache[guid]
 	if not data then
@@ -3054,51 +3042,6 @@ function CH:Initialize()
 
 	if CH.db.chatHistory then CH:DisplayChatHistory() end
 	CH:BuildCopyChatFrame()
-
-	--Chat Heads Frame
-	CH.ChatHeadFrame = CreateFrame('Frame', 'ElvUIChatHeadFrame', E.UIParent)
-	CH.ChatHeadFrame:Point('TOPLEFT', E.UIParent, 'TOPLEFT', 368, -210)
-	CH.ChatHeadFrame:Size(200, 20)
-	E:CreateMover(CH.ChatHeadFrame, 'VOICECHAT', L["Voice Overlay"])
-	CH.maxHeads = 5
-	CH.volumeBarHeight = 3
-
-	local CHAT_HEAD_HEIGHT = 40
-	for i = 1, CH.maxHeads do
-		local chatHead = CreateFrame('Frame', 'ElvUIChatHeadFrame'..i, CH.ChatHeadFrame)
-		chatHead:Width(CH.ChatHeadFrame:GetWidth())
-		chatHead:Height(CHAT_HEAD_HEIGHT)
-
-		chatHead.Portrait = CreateFrame('Frame', nil, chatHead)
-		chatHead.Portrait:Width(CHAT_HEAD_HEIGHT - CH.volumeBarHeight)
-		chatHead.Portrait:Height(CHAT_HEAD_HEIGHT - CH.volumeBarHeight - E.Border*2)
-		chatHead.Portrait:Point('TOPLEFT', chatHead, 'TOPLEFT')
-		chatHead.Portrait:SetTemplate()
-		chatHead.Portrait.texture = chatHead.Portrait:CreateTexture(nil, 'OVERLAY')
-		chatHead.Portrait.texture:SetTexCoord(0.15, 0.85, 0.15, 0.85)
-		chatHead.Portrait.texture:SetInside(chatHead.Portrait)
-
-		chatHead.Name = chatHead:CreateFontString(nil, 'OVERLAY')
-		chatHead.Name:FontTemplate(nil, 20)
-		chatHead.Name:Point('LEFT', chatHead.Portrait, 'RIGHT', 2, 0)
-
-		chatHead.StatusBar = CreateFrame('StatusBar', nil, chatHead)
-		chatHead.StatusBar:Point('TOPLEFT', chatHead.Portrait, 'BOTTOMLEFT', E.Border, -E.Spacing*3)
-		chatHead.StatusBar:Width(CHAT_HEAD_HEIGHT - E.Border*2 - CH.volumeBarHeight)
-		chatHead.StatusBar:Height(CH.volumeBarHeight)
-		chatHead.StatusBar:CreateBackdrop()
-		chatHead.StatusBar:SetStatusBarTexture(E.media.normTex)
-		chatHead.StatusBar:SetMinMaxValues(0, 1)
-
-		chatHead.StatusBar.anim = _G.CreateAnimationGroup(chatHead.StatusBar)
-		chatHead.StatusBar.anim.progress = chatHead.StatusBar.anim:CreateAnimation('Progress')
-		chatHead.StatusBar.anim.progress:SetEasing('Out')
-		chatHead.StatusBar.anim.progress:SetDuration(.3)
-
-		chatHead:Hide()
-		CH.ChatHeadFrame[i] = chatHead
-	end
-	CH:SetChatHeadOrientation('TOP')
 end
 
 E:RegisterModule(CH:GetName())

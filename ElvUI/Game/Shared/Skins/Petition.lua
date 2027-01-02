@@ -1,18 +1,18 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 --Lua functions
 --WoW API / Variables
 
-S:AddCallback("Skin_Petition", function()
+S:AddCallback('Skin_Petition', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.petition then return end
 
 	PetitionFrame:StripTextures(true)
-	PetitionFrame:CreateBackdrop("Transparent")
-	PetitionFrame.backdrop:Point("TOPLEFT", 11, -12)
-	PetitionFrame.backdrop:Point("BOTTOMRIGHT", -32, 76)
+	PetitionFrame:CreateBackdrop('Transparent')
+	PetitionFrame.backdrop:Point('TOPLEFT', 11, -12)
+	PetitionFrame.backdrop:Point('BOTTOMRIGHT', -32, 76)
 
-	S:SetUIPanelWindowInfo(PetitionFrame, "width")
+	S:SetUIPanelWindowInfo(PetitionFrame, 'width')
 	S:SetBackdropHitRect(PetitionFrame)
 
 	S:HandleButton(PetitionFrameSignButton)
@@ -28,13 +28,13 @@ S:AddCallback("Skin_Petition", function()
 	PetitionFrameMemberTitle:SetTextColor(1, 1, 0)
 
 	for i = 1, 9 do
-		_G["PetitionFrameMemberName"..i]:SetTextColor(1, 1, 1)
+		_G['PetitionFrameMemberName'..i]:SetTextColor(1, 1, 1)
 	end
 
 	PetitionFrameInstructions:SetTextColor(1, 1, 1)
 
-	PetitionFrameRequestButton:Point("BOTTOMLEFT", 19, 84)
-	PetitionFrameCancelButton:Point("BOTTOMRIGHT", -40, 84)
-	PetitionFrameRenameButton:Point("LEFT", PetitionFrameRequestButton, "RIGHT", 3, 0)
-	PetitionFrameRenameButton:Point("RIGHT", PetitionFrameCancelButton, "LEFT", -3, 0)
+	PetitionFrameRequestButton:Point('BOTTOMLEFT', 19, 84)
+	PetitionFrameCancelButton:Point('BOTTOMRIGHT', -40, 84)
+	PetitionFrameRenameButton:Point('LEFT', PetitionFrameRequestButton, 'RIGHT', 3, 0)
+	PetitionFrameRenameButton:Point('RIGHT', PetitionFrameCancelButton, 'LEFT', -3, 0)
 end)

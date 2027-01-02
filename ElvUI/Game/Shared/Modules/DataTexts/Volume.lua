@@ -20,7 +20,11 @@ local Sound_CVars = {
 	Sound_MasterVolume = true,
 	Sound_SFXVolume = true,
 	Sound_AmbienceVolume = true,
-	Sound_MusicVolume = true
+	Sound_MusicVolume = true,
+	Sound_EnableAllSound = true,
+	Sound_EnableSFX = true,
+	Sound_EnableAmbience = true,
+	Sound_EnableMusic = true
 }
 
 local AudioStreams = {
@@ -150,4 +154,4 @@ local function OnClick(self, button)
 	end
 end
 
-DT:RegisterDatatext(L["Volume"], nil, {'CVAR_UPDATE'}, OnEvent, nil, OnClick, OnEnter)
+DT:RegisterDatatext('Volume', nil, {'CVAR_UPDATE'}, OnEvent, nil, OnClick, OnEnter, nil, L["Volume"])

@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 
 --Lua functions
 --WoW API / Variables
@@ -38,9 +38,9 @@ function NP:Configure_IconFrame(frame, triggered)
 		frame.IconFrame:ClearAllPoints()
 
 		if triggered then
-			frame.IconFrame:SetPoint("TOP", frame)
+			frame.IconFrame:SetPoint('TOP', frame)
 		else
-			frame.IconFrame:SetPoint(E.InversePoints[db.position], db.parent == "Nameplate" and frame or frame[db.parent], db.position, db.xOffset, db.yOffset)
+			frame.IconFrame:SetPoint(E.InversePoints[db.position], db.parent == 'Nameplate' and frame or frame[db.parent], db.position, db.xOffset, db.yOffset)
 		end
 	else
 		frame.IconFrame:Hide()
@@ -48,11 +48,11 @@ function NP:Configure_IconFrame(frame, triggered)
 end
 
 function NP:Construct_IconFrame(frame)
-	local iconFrame = CreateFrame("Frame", nil, frame)
+	local iconFrame = CreateFrame('Frame', nil, frame)
 	iconFrame:Hide()
 
 	iconFrame:SetSize(24, 24)
-	iconFrame:SetPoint("CENTER")
+	iconFrame:SetPoint('CENTER')
 	NP:StyleFrame(iconFrame, true)
 
 	iconFrame.texture = iconFrame:CreateTexture()

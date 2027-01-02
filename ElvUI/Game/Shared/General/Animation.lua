@@ -51,32 +51,32 @@ end
 
 function E:SetUpAnimGroup(obj, animType, ...)
 	if not animType then -- default it to something basic
-		animType = "Flash"
+		animType = 'Flash'
 	end
 
 	local shortType = strsub(animType, 1, 5)
-	if shortType == "Flash" then
-		obj.anim = obj:CreateAnimationGroup("Flash")
-		obj.anim.fadein = obj.anim:CreateAnimation("ALPHA", "FadeIn")
+	if shortType == 'Flash' then
+		obj.anim = obj:CreateAnimationGroup('Flash')
+		obj.anim.fadein = obj.anim:CreateAnimation('ALPHA', 'FadeIn')
 		obj.anim.fadein:SetChange(1)
 		obj.anim.fadein:SetOrder(2)
 
-		obj.anim.fadeout = obj.anim:CreateAnimation("ALPHA", "FadeOut")
+		obj.anim.fadeout = obj.anim:CreateAnimation('ALPHA', 'FadeOut')
 		obj.anim.fadeout:SetChange(-1)
 		obj.anim.fadeout:SetOrder(1)
 
-		if animType == "FlashLoop" then
-			obj.anim:SetScript("OnFinished", E.FlashLoopFinished)
+		if animType == 'FlashLoop' then
+			obj.anim:SetScript('OnFinished', E.FlashLoopFinished)
 		end
-	elseif shortType == "Shake" then
+	elseif shortType == 'Shake' then
 		local shake = obj:CreateAnimationGroup(animType)
-		shake:SetLooping("REPEAT")
-		shake.path = shake:CreateAnimation("Path")
+		shake:SetLooping('REPEAT')
+		shake.path = shake:CreateAnimation('Path')
 
-		if animType == "Shake" then
+		if animType == 'Shake' then
 			shake.path:SetDuration(0.7)
 			obj.shake = shake
-		elseif animType == "ShakeH" then
+		elseif animType == 'ShakeH' then
 			shake.path:SetDuration(2)
 			obj.shakeh = shake
 		end
@@ -85,7 +85,7 @@ function E:SetUpAnimGroup(obj, animType, ...)
 			local point = shake.path:CreateControlPoint()
 			point:SetOrder(i)
 
-			if animType == "Shake" then
+			if animType == 'Shake' then
 				point:SetOffset(E:RandomAnimShake(i))
 			else
 				point:SetOffset(E.AnimShakeH[i], 0)
@@ -93,102 +93,102 @@ function E:SetUpAnimGroup(obj, animType, ...)
 
 			shake.path[i] = point
 		end
-	elseif animType == "Elastic" then
+	elseif animType == 'Elastic' then
 		local width, height, duration, loop = ...
 		local elastic = _G.CreateAnimationGroup(obj)
 		obj.elastic = elastic
 
 		for i = 1, 4 do
-			local anim = elastic:CreateAnimation(i < 3 and "width" or "height")
+			local anim = elastic:CreateAnimation(i < 3 and 'width' or 'height')
 			anim:SetChange((i==1 and width*0.45) or (i==2 and width) or (i==3 and height*0.45) or height)
-			anim:SetEasing("inout-elastic")
+			anim:SetEasing('inout-elastic')
 			anim:SetDuration(duration)
-			anim:SetScript("OnFinished", E.AnimElastic[i])
+			anim:SetScript('OnFinished', E.AnimElastic[i])
 			anim.elastic = elastic
 			anim.loop = loop
 
 			elastic[i] = anim
 		end
-	elseif animType == "Number" then
+	elseif animType == 'Number' then
 		local endingNumber, duration = ...
 		obj.NumberAnimGroup = _G.CreateAnimationGroup(obj)
-		obj.NumberAnim = obj.NumberAnimGroup:CreateAnimation("number")
+		obj.NumberAnim = obj.NumberAnimGroup:CreateAnimation('number')
 		obj.NumberAnim:SetChange(endingNumber)
-		obj.NumberAnim:SetEasing("in-circular")
+		obj.NumberAnim:SetEasing('in-circular')
 		obj.NumberAnim:SetDuration(duration)
-	elseif animType == "Spinner" then
+	elseif animType == 'Spinner' then
 		if not obj.Spinner then
 			local spinner = obj:CreateTexture()
 			spinner:SetTexture(E.Media.Textures.StreamFrame)
-			spinner:SetPoint("CENTER")
+			spinner:SetPoint('CENTER')
 			spinner:SetAlpha(0.5)
 			obj.Spinner = spinner
 		end
 
 		if not obj.Circle then
-			local circle = obj:CreateTexture(nil, "BORDER")
+			local circle = obj:CreateTexture(nil, 'BORDER')
 			circle:SetTexture(E.Media.Textures.StreamCircle)
-			circle:SetPoint("CENTER")
+			circle:SetPoint('CENTER')
 			obj.Circle = circle
 
 			local anim = circle:CreateAnimationGroup()
-			anim:SetLooping("REPEAT")
+			anim:SetLooping('REPEAT')
 			circle.Anim = anim
 
-			local rotation = anim:CreateAnimation("Rotation")
+			local rotation = anim:CreateAnimation('Rotation')
 			rotation:SetDuration(1)
 			rotation:SetDegrees(-360)
 			anim.Rotation = rotation
 		end
 
 		if not obj.Spark then
-			local spark = obj:CreateTexture(nil, "OVERLAY")
+			local spark = obj:CreateTexture(nil, 'OVERLAY')
 			spark:SetTexture(E.Media.Textures.StreamSpark)
-			spark:SetPoint("CENTER")
+			spark:SetPoint('CENTER')
 			obj.Spark = spark
 
 			local anim = spark:CreateAnimationGroup()
-			anim:SetLooping("REPEAT")
+			anim:SetLooping('REPEAT')
 			spark.Anim = anim
 
-			local rotation = anim:CreateAnimation("Rotation")
+			local rotation = anim:CreateAnimation('Rotation')
 			rotation:SetDuration(1)
 			rotation:SetDegrees(-360)
 			anim.Rotation = rotation
 		end
 	else
 		local x, y, duration, customName = ...
-		local anim = obj:CreateAnimationGroup("Move_In")
-		obj[customName or "anim"] = anim
+		local anim = obj:CreateAnimationGroup('Move_In')
+		obj[customName or 'anim'] = anim
 
 		-- anim play will cause it to move
-		anim.in1 = anim:CreateAnimation("Translation")
+		anim.in1 = anim:CreateAnimation('Translation')
 		anim.in1:SetDuration(0)
 		anim.in1:SetOrder(1)
 		anim.in1:SetOffset(x, y)
 
-		anim.in2 = anim:CreateAnimation("Translation")
+		anim.in2 = anim:CreateAnimation('Translation')
 		anim.in2:SetDuration(duration)
 		anim.in2:SetOrder(2)
-		anim.in2:SetSmoothing("OUT")
+		anim.in2:SetSmoothing('OUT')
 		anim.in2:SetOffset(-x, -y)
 
 		-- out animation to play backwards (to start position of anim play)
-		anim.out1 = obj:CreateAnimationGroup("Move_Out")
-		anim.out1:SetScript("OnFinished", E.AnimMoveOut)
+		anim.out1 = obj:CreateAnimationGroup('Move_Out')
+		anim.out1:SetScript('OnFinished', E.AnimMoveOut)
 		anim.out1.parent = obj
 
-		anim.out2 = anim.out1:CreateAnimation("Translation")
+		anim.out2 = anim.out1:CreateAnimation('Translation')
 		anim.out2:SetDuration(duration)
 		anim.out2:SetOrder(1)
-		anim.out2:SetSmoothing("IN")
+		anim.out2:SetSmoothing('IN')
 		anim.out2:SetOffset(x, y)
 	end
 end
 
 function E:Elasticize(obj, width, height)
 	if not obj.elastic then
-		E:SetUpAnimGroup(obj, "Elastic", width or obj:GetWidth(), height or obj:GetHeight(), 2, false)
+		E:SetUpAnimGroup(obj, 'Elastic', width or obj:GetWidth(), height or obj:GetHeight(), 2, false)
 	end
 
 	obj.elastic[1]:Play()
@@ -204,7 +204,7 @@ end
 
 function E:Shake(obj)
 	if not obj.shake then
-		E:SetUpAnimGroup(obj, "Shake")
+		E:SetUpAnimGroup(obj, 'Shake')
 	end
 
 	obj.shake:Play()
@@ -218,7 +218,7 @@ end
 
 function E:ShakeHorizontal(obj)
 	if not obj.shakeh then
-		E:SetUpAnimGroup(obj, "ShakeH")
+		E:SetUpAnimGroup(obj, 'ShakeH')
 	end
 
 	obj.shakeh:Play()
@@ -232,7 +232,7 @@ end
 
 function E:Flash(obj, duration, loop)
 	if not obj.anim then
-		E:SetUpAnimGroup(obj, loop and "FlashLoop" or "Flash")
+		E:SetUpAnimGroup(obj, loop and 'FlashLoop' or 'Flash')
 	end
 
 	if not obj.anim:IsPlaying() then
@@ -254,7 +254,7 @@ end
 
 function E:StartSpinner(obj, left, top, right, bottom, size, r, g, b)
 	if not obj.Spinner then
-		E:SetUpAnimGroup(obj, "Spinner")
+		E:SetUpAnimGroup(obj, 'Spinner')
 	end
 
 	obj.Spark:Size(size or 48)
@@ -265,8 +265,8 @@ function E:StartSpinner(obj, left, top, right, bottom, size, r, g, b)
 	obj:ClearAllPoints()
 
 	if top or bottom or left or right then
-		obj:Point("TOPLEFT", left or 0, top or 0)
-		obj:Point("BOTTOMRIGHT", right or 0, bottom or 0)
+		obj:Point('TOPLEFT', left or 0, top or 0)
+		obj:Point('BOTTOMRIGHT', right or 0, bottom or 0)
 	else
 		obj:SetAllPoints()
 	end
@@ -287,7 +287,7 @@ function E:StopSpinner(obj)
 end
 
 function E:SlideIn(obj, customName)
-	local anim = obj[customName or "anim"]
+	local anim = obj[customName or 'anim']
 	if not anim then return end
 
 	anim.out1:Stop() -- out1 OnFinish will call Hide, see SlideOut
@@ -296,7 +296,7 @@ function E:SlideIn(obj, customName)
 end
 
 function E:SlideOut(obj, customName)
-	local anim = obj[customName or "anim"]
+	local anim = obj[customName or 'anim']
 	if not anim then return end
 
 	anim:Finish()
@@ -304,7 +304,7 @@ function E:SlideOut(obj, customName)
 	anim.out1:Play() -- triggers AnimMoveOut which calls Hide (likely secure var) on obj
 end
 
-local FADEFRAMES, FADEMANAGER = {}, CreateFrame("FRAME")
+local FADEFRAMES, FADEMANAGER = {}, CreateFrame('FRAME')
 FADEMANAGER.delay = 0.05
 
 function E:UIFrameFade_OnUpdate(elapsed)
@@ -323,7 +323,7 @@ function E:UIFrameFade_OnUpdate(elapsed)
 
 			-- If the fadeTimer is less then the desired fade time then set the alpha otherwise hold the fade state, call the finished function, or just finish the fade
 			if info.fadeTimer < info.timeToFade then
-				if info.mode == "IN" then
+				if info.mode == 'IN' then
 					frame:SetAlpha((info.fadeTimer / info.timeToFade) * info.diffAlpha + info.startAlpha)
 				else
 					frame:SetAlpha(((info.timeToFade - info.fadeTimer) / info.timeToFade) * info.diffAlpha + info.endAlpha)
@@ -354,7 +354,7 @@ function E:UIFrameFade_OnUpdate(elapsed)
 		end
 
 		if not next(FADEFRAMES) then
-			FADEMANAGER:SetScript("OnUpdate", nil)
+			FADEMANAGER:SetScript('OnUpdate', nil)
 		end
 	end
 end
@@ -364,10 +364,10 @@ function E:UIFrameFade(frame, info)
 	if not frame then return end
 
 	if not info.mode then
-		info.mode = "IN"
+		info.mode = 'IN'
 	end
 
-	if info.mode == "IN" then
+	if info.mode == 'IN' then
 		if not info.startAlpha then info.startAlpha = 0 end
 		if not info.endAlpha then info.endAlpha = 1 end
 		if not info.diffAlpha then info.diffAlpha = info.endAlpha - info.startAlpha end
@@ -382,7 +382,7 @@ function E:UIFrameFade(frame, info)
 
 	if not FADEFRAMES[frame] then
 		FADEFRAMES[frame] = info -- read below comment
-		FADEMANAGER:SetScript("OnUpdate", E.UIFrameFade_OnUpdate)
+		FADEMANAGER:SetScript('OnUpdate', E.UIFrameFade_OnUpdate)
 	else
 		FADEFRAMES[frame] = info -- keep these both, we need this updated in the event its changed to another ref from a plugin or sth, don't move it up!
 	end
@@ -398,7 +398,7 @@ function E:UIFrameFadeIn(frame, timeToFade, startAlpha, endAlpha)
 		frame.FadeObject = {}
 	end
 
-	frame.FadeObject.mode = "IN"
+	frame.FadeObject.mode = 'IN'
 	frame.FadeObject.timeToFade = timeToFade
 	frame.FadeObject.startAlpha = startAlpha
 	frame.FadeObject.endAlpha = endAlpha
@@ -417,7 +417,7 @@ function E:UIFrameFadeOut(frame, timeToFade, startAlpha, endAlpha)
 		frame.FadeObject = {}
 	end
 
-	frame.FadeObject.mode = "OUT"
+	frame.FadeObject.mode = 'OUT'
 	frame.FadeObject.timeToFade = timeToFade
 	frame.FadeObject.startAlpha = startAlpha
 	frame.FadeObject.endAlpha = endAlpha

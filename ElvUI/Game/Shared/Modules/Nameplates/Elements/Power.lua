@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 
 --Lua functions
@@ -67,17 +67,17 @@ function NP:Configure_Power(frame)
 
 	power:ClearAllPoints()
 	power:Point(E.InversePoints[db.anchorPoint], frame, db.anchorPoint, db.xOffset, db.yOffset)
-	power:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+	power:SetStatusBarTexture(LSM:Fetch('statusbar', self.db.statusbar))
 	power:Size(db.width, db.height)
 
 	E:SetSmoothing(power, db.smoothbars)
 
-	frame.CutawayPower:SetStatusBarTexture(self.db.cutaway.power.forceBlankTexture and E.media.blankTex or LSM:Fetch("statusbar", self.db.statusbar))
+	frame.CutawayPower:SetStatusBarTexture(self.db.cutaway.power.forceBlankTexture and E.media.blankTex or LSM:Fetch('statusbar', self.db.statusbar))
 
 	if db.text.enable then
 		power.Text:ClearAllPoints()
 		power.Text:Point(E.InversePoints[db.text.position], self:GetTextAnchor(frame, db.text.parent), db.text.position, db.text.xOffset, db.text.yOffset)
-		power.Text:FontTemplate(LSM:Fetch("font", db.text.font), db.text.fontSize, db.text.fontOutline)
+		power.Text:FontTemplate(LSM:Fetch('font', db.text.font), db.text.fontSize, db.text.fontOutline)
 		self:Update_TagText(frame, power.Text, db.text.format)
 		power.Text:Show()
 	else
@@ -117,7 +117,7 @@ function NP:Update_CutawayPower(frame, unit, cur, max)
 end
 
 function NP:Construct_CutawayPower(parent)
-	local cutaway = CreateFrame("StatusBar", "$parentCutawayPower", parent.Power)
+	local cutaway = CreateFrame('StatusBar', '$parentCutawayPower', parent.Power)
 	cutaway:SetAllPoints()
 	cutaway:SetStatusBarTexture(E.media.blankTex)
 	cutaway:OffsetFrameLevel(-1, parent.Power)
@@ -127,12 +127,12 @@ function NP:Construct_CutawayPower(parent)
 end
 
 function NP:Construct_Power(parent)
-	local frame = CreateFrame("StatusBar", "$parentPowerBar", parent)
+	local frame = CreateFrame('StatusBar', '$parentPowerBar', parent)
 	frame:OffsetFrameLevel(-1, parent.Health)
-	frame:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
+	frame:SetStatusBarTexture(LSM:Fetch('statusbar', self.db.statusbar))
 	self:StyleFrame(frame)
 
-	frame.Text = frame:CreateFontString(nil, "OVERLAY")
+	frame.Text = frame:CreateFontString(nil, 'OVERLAY')
 	frame.Text:SetWordWrap(false)
 
 	frame:Hide()

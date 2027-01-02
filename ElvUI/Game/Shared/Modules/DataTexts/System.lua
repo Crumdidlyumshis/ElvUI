@@ -9,6 +9,7 @@ local GetAddOnCPUUsage = GetAddOnCPUUsage
 local GetAddOnInfo = GetAddOnInfo
 local GetAddOnMemoryUsage = GetAddOnMemoryUsage
 local GetCVar = GetCVar
+local GetCVarBool = GetCVarBool
 local GetFramerate = GetFramerate
 local GetNetStats = GetNetStats
 local GetNumAddOns = GetNumAddOns
@@ -64,24 +65,10 @@ end
 local infoTable = {}
 DT.SystemInfo = infoTable
 
-local function BuildAddonList()
-	local addOnCount = GetNumAddOns()
-	if addOnCount == #infoTable then return end
-
-	wipe(infoTable)
-
-	for i = 1, addOnCount do
-		local name, title, _, _, loadable, reason = GetAddOnInfo(i)
-		if loadable then
-			tinsert(infoTable, {name = name, index = i, title = title})
-		end
-	end
-end
-
 local function OnClick()
 	local shiftDown, ctrlDown = IsShiftKeyDown(), IsControlKeyDown()
 	if shiftDown and ctrlDown then
-		E:SetCVar('scriptProfile', GetCVar('scriptProfile'))
+		E:SetCVar('scriptProfile', GetCVarBool('scriptProfile') and 0 or 1)
 		ReloadUI()
 	elseif shiftDown and not ctrlDown then
 		collectgarbage('collect')
@@ -252,13 +239,8 @@ end
 local function OnEvent(self, event)
 	if event == 'MODIFIER_STATE_CHANGED' then
 		OnEnter(self)
-	else
-		local addOnCount = GetNumAddOns()
-		if addOnCount == #infoTable then return end
-
-		wipe(infoTable)
-
-		for i = 1, addOnCount do
+	elseif not infoTable[1] then
+		for i = 1, GetNumAddOns() do
 			local name, title, _, _, loadable, reason = GetAddOnInfo(i)
 			if loadable or reason == 'DEMAND_LOADED' then
 				tinsert(infoTable, {name = name, index = i, title = title})

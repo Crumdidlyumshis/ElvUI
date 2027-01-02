@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 
 --Lua functions
@@ -17,12 +17,12 @@ local MAX_RUNES = 6
 local runeMap = {1, 2, 5, 6, 3, 4} -- unholy is shown last, like on the unit frames
 
 function NP:Update_CPoints(frame)
-	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
+	if frame.UnitType == 'FRIENDLY_PLAYER' or frame.UnitType == 'FRIENDLY_NPC' then return end
 	if not self.db.units.TARGET.classpower.enable then return end
 
 	local numPoints
 	if frame.isTarget and not self.db.units[frame.UnitType].nameOnly then
-		numPoints = GetComboPoints("player", "target")
+		numPoints = GetComboPoints('player', 'target')
 	end
 
 	if numPoints and numPoints > 0 then
@@ -47,10 +47,10 @@ end
 
 function NP:Configure_ClassBar(frame, element, maxButtons)
 	local db = self.db.units.TARGET.classpower
-	local texture = LSM:Fetch("statusbar", self.db.statusbar)
+	local texture = LSM:Fetch('statusbar', self.db.statusbar)
 
 	element:ClearAllPoints()
-	element:Point("CENTER", frame, "CENTER", db.xOffset, db.yOffset)
+	element:Point('CENTER', frame, 'CENTER', db.xOffset, db.yOffset)
 	element:Size(db.width, db.height)
 
 	local width = db.width / maxButtons
@@ -61,28 +61,28 @@ function NP:Configure_ClassBar(frame, element, maxButtons)
 		button:ClearAllPoints()
 
 		if i == 1 then
-			button:Point("LEFT", element, "LEFT", 0, 0)
+			button:Point('LEFT', element, 'LEFT', 0, 0)
 			button:Size(width, db.height)
 		else
-			button:Point("LEFT", element[i - 1], "RIGHT", 1, 0)
+			button:Point('LEFT', element[i - 1], 'RIGHT', 1, 0)
 			button:Size(width - 1, db.height)
 
 			if i == maxButtons then
-				button:Point("RIGHT", element)
+				button:Point('RIGHT', element)
 			end
 		end
 	end
 end
 
 function NP:Construct_ClassBar(parent, name, maxButtons)
-	local element = CreateFrame("Frame", "$parent"..name, parent)
+	local element = CreateFrame('Frame', '$parent'..name, parent)
 	self:StyleFrame(element)
 	element:Hide()
 
 	for i = 1, maxButtons do
-		local button = CreateFrame("StatusBar", "$parentButton"..i, element)
-		button:SetStatusBarTexture(LSM:Fetch("statusbar", self.db.statusbar))
-		button.bg = element:CreateTexture(nil, "BORDER")
+		local button = CreateFrame('StatusBar', '$parentButton'..i, element)
+		button:SetStatusBarTexture(LSM:Fetch('statusbar', self.db.statusbar))
+		button.bg = element:CreateTexture(nil, 'BORDER')
 		button.bg:SetAllPoints(button)
 
 		element[i] = button
@@ -92,7 +92,7 @@ function NP:Construct_ClassBar(parent, name, maxButtons)
 end
 
 function NP:Configure_CPoints(frame)
-	if frame.UnitType == "FRIENDLY_PLAYER" or frame.UnitType == "FRIENDLY_NPC" then return end
+	if frame.UnitType == 'FRIENDLY_PLAYER' or frame.UnitType == 'FRIENDLY_NPC' then return end
 
 	local db = self.db.units.TARGET.classpower
 	if not db.enable then return end
@@ -106,7 +106,7 @@ function NP:Configure_CPoints(frame)
 end
 
 function NP:Construct_CPoints(parent)
-	return self:Construct_ClassBar(parent, "ComboPoints", MAX_COMBO_POINTS)
+	return self:Construct_ClassBar(parent, 'ComboPoints', MAX_COMBO_POINTS)
 end
 
 local function Rune_UpdateColor(rune, value, duration)
@@ -133,7 +133,7 @@ function NP:Update_Rune(frame, runeID)
 
 	local start, duration, runeReady = GetRuneCooldown(runeID)
 	if runeReady or not start then
-		rune:SetScript("OnUpdate", nil)
+		rune:SetScript('OnUpdate', nil)
 		rune:SetMinMaxValues(0, 1)
 		rune:SetValue(1)
 		Rune_UpdateColor(rune)
@@ -142,15 +142,15 @@ function NP:Update_Rune(frame, runeID)
 		rune:SetMinMaxValues(0, duration)
 		rune:SetValue(GetTime() - start)
 		Rune_UpdateColor(rune, GetTime() - start, duration)
-		rune:SetScript("OnUpdate", Rune_OnUpdate)
+		rune:SetScript('OnUpdate', Rune_OnUpdate)
 	end
 end
 
 function NP:Update_Runes(frame)
 	if not frame.Runes then return end
 
-	local isEnemy = frame.UnitType == "ENEMY_PLAYER" or frame.UnitType == "ENEMY_NPC"
-	if self.db.units.TARGET.classpower.enable and isEnemy and not self.db.units[frame.UnitType].nameOnly and frame.isTarget and not UnitHasVehicleUI("player") then
+	local isEnemy = frame.UnitType == 'ENEMY_PLAYER' or frame.UnitType == 'ENEMY_NPC'
+	if self.db.units.TARGET.classpower.enable and isEnemy and not self.db.units[frame.UnitType].nameOnly and frame.isTarget and not UnitHasVehicleUI('player') then
 		for runeID = 1, MAX_RUNES do
 			self:Update_Rune(frame, runeID)
 		end
@@ -170,8 +170,8 @@ function NP:RUNE_POWER_UPDATE(_, runeID)
 end
 
 function NP:UpdateRuneVisibility(_, unit)
-	if unit == "player" then
-		NP:ForEachVisiblePlate("Update_Runes")
+	if unit == 'player' then
+		NP:ForEachVisiblePlate('Update_Runes')
 	end
 end
 
@@ -182,7 +182,7 @@ function NP:Configure_Runes(frame)
 end
 
 function NP:Construct_Runes(parent)
-	if E.myclass ~= "DEATHKNIGHT" then return end
+	if E.myclass ~= 'DEATHKNIGHT' then return end
 
-	return self:Construct_ClassBar(parent, "Runes", MAX_RUNES)
+	return self:Construct_ClassBar(parent, 'Runes', MAX_RUNES)
 end

@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 
 --Lua functions
 --WoW API / Variables
@@ -9,7 +9,7 @@ function NP:Update_RaidIcon(frame)
 	local icon = frame.RaidIcon
 
 	icon:SetParent(frame.Health:IsShown() and frame.Health or frame)
-	icon:SetDrawLayer("OVERLAY")
+	icon:SetDrawLayer('OVERLAY')
 	icon:SetAlpha(db.enable and 1 or 0) -- the client shows and hides it
 	icon:SetSize(db.size, db.size)
 

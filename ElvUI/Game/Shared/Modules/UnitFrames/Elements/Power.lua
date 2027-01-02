@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 local LC = E.Libs.Compat
 
@@ -51,11 +51,11 @@ function UF:PowerBar_CombatUpdate() -- mana doesnt change when the combat starts
 end
 
 function UF:Construct_PowerBar(frame, bg, text, textPos)
-	local power = CreateFrame("StatusBar", nil, frame)
+	local power = CreateFrame('StatusBar', nil, frame)
 	frame.POWERBAR_SHOWN = true -- we need this for autoHide
 	UF.statusbars[power] = true
 
-	power.RaisedElementParent = CreateFrame("Frame", nil, power)
+	power.RaisedElementParent = CreateFrame('Frame', nil, power)
 	power.RaisedElementParent:OffsetFrameLevel(100, power)
 	power.RaisedElementParent:SetAllPoints()
 
@@ -63,17 +63,17 @@ function UF:Construct_PowerBar(frame, bg, text, textPos)
 	power.PostUpdateColor = self.PostUpdatePowerColor
 
 	if bg then
-		power.BG = power:CreateTexture(nil, "BORDER")
+		power.BG = power:CreateTexture(nil, 'BORDER')
 		power.BG:SetAllPoints()
 		power.BG:SetTexture(E.media.blankTex)
 	end
 
 	if text then
-		power.value = frame.RaisedElementParent:CreateFontString(nil, "OVERLAY")
+		power.value = frame.RaisedElementParent:CreateFontString(nil, 'OVERLAY')
 		UF:Configure_FontString(power.value)
 
 		local x = -2
-		if textPos == "LEFT" then
+		if textPos == 'LEFT' then
 			x = 2
 		end
 
@@ -84,7 +84,7 @@ function UF:Construct_PowerBar(frame, bg, text, textPos)
 
 	power.colorDisconnected = false
 	power.colorTapping = false
-	power:CreateBackdrop("Default", nil, nil, self.thinBorders, true)
+	power:CreateBackdrop('Default', nil, nil, self.thinBorders, true)
 
 	local clipFrame = CreateFrame('Frame', nil, power)
 	clipFrame:SetAllPoints()
@@ -102,8 +102,8 @@ function UF:Configure_Power(frame, healthUpdate)
 	power.origParent = frame
 
 	if frame.USE_POWERBAR then
-		if not frame:IsElementEnabled("Power") then
-			frame:EnableElement("Power")
+		if not frame:IsElementEnabled('Power') then
+			frame:EnableElement('Power')
 			power:Show()
 
 			if not frame.POWERBAR_SHOWN then
@@ -113,11 +113,11 @@ function UF:Configure_Power(frame, healthUpdate)
 		end
 
 		if db.power.notInCombat then
-			E:RegisterEventForObject("PLAYER_REGEN_ENABLED", frame, UF.PowerBar_CombatUpdate)
-			E:RegisterEventForObject("PLAYER_REGEN_DISABLED", frame, UF.PowerBar_CombatUpdate)
+			E:RegisterEventForObject('PLAYER_REGEN_ENABLED', frame, UF.PowerBar_CombatUpdate)
+			E:RegisterEventForObject('PLAYER_REGEN_DISABLED', frame, UF.PowerBar_CombatUpdate)
 		else
-			E:UnregisterEventForObject("PLAYER_REGEN_ENABLED", frame, UF.PowerBar_CombatUpdate)
-			E:UnregisterEventForObject("PLAYER_REGEN_DISABLED", frame, UF.PowerBar_CombatUpdate)
+			E:UnregisterEventForObject('PLAYER_REGEN_ENABLED', frame, UF.PowerBar_CombatUpdate)
+			E:UnregisterEventForObject('PLAYER_REGEN_DISABLED', frame, UF.PowerBar_CombatUpdate)
 		end
 
 		E:SetSmoothing(power, db.power.smoothbars)
@@ -129,7 +129,7 @@ function UF:Configure_Power(frame, healthUpdate)
 		power.value:Point(db.power.position, attachPoint, db.power.position, db.power.xOffset, db.power.yOffset)
 		frame:Tag(power.value, db.power.text_format)
 
-		if db.power.attachTextTo == "Power" then
+		if db.power.attachTextTo == 'Power' then
 			power.value:SetParent(power.RaisedElementParent)
 		else
 			power.value:SetParent(frame.RaisedElementParent)
@@ -170,59 +170,59 @@ function UF:Configure_Power(frame, healthUpdate)
 			power:Width(frame.POWERBAR_WIDTH - ((frame.BORDER + frame.SPACING)*2))
 			power:Height(frame.POWERBAR_HEIGHT - ((frame.BORDER + frame.SPACING)*2))
 			if not power.Holder or (power.Holder and not power.Holder.mover) then
-				power.Holder = CreateFrame("Frame", nil, power)
+				power.Holder = CreateFrame('Frame', nil, power)
 				power.Holder:Size(frame.POWERBAR_WIDTH, frame.POWERBAR_HEIGHT)
-				power.Holder:Point("BOTTOM", frame, "BOTTOM", 0, -20)
+				power.Holder:Point('BOTTOM', frame, 'BOTTOM', 0, -20)
 				power:ClearAllPoints()
-				power:Point("BOTTOMLEFT", power.Holder, "BOTTOMLEFT", frame.BORDER+frame.SPACING, frame.BORDER+frame.SPACING)
+				power:Point('BOTTOMLEFT', power.Holder, 'BOTTOMLEFT', frame.BORDER+frame.SPACING, frame.BORDER+frame.SPACING)
 				if frame.unitframeType then
-					local key = gsub(gsub(gsub(gsub(frame.unitframeType, "t(arget)", "T%1"), "p(layer)", "P%1"), "f(ocus)", "F%1"), "p(et)", "P%1")
-					E:CreateMover(power.Holder, key.."PowerBarMover", L[key.." Powerbar"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,"..frame.unitframeType..",power")
+					local key = gsub(gsub(gsub(gsub(frame.unitframeType, 't(arget)', 'T%1'), 'p(layer)', 'P%1'), 'f(ocus)', 'F%1'), 'p(et)', 'P%1')
+					E:CreateMover(power.Holder, key..'PowerBarMover', L[key.." Powerbar"], nil, nil, nil, 'ALL,SOLO', nil, 'unitframe,individualUnits,'..frame.unitframeType..',power')
 				end
 			else
 				power.Holder:Size(frame.POWERBAR_WIDTH, frame.POWERBAR_HEIGHT)
 				power:ClearAllPoints()
-				power:Point("BOTTOMLEFT", power.Holder, "BOTTOMLEFT", frame.BORDER+frame.SPACING, frame.BORDER+frame.SPACING)
+				power:Point('BOTTOMLEFT', power.Holder, 'BOTTOMLEFT', frame.BORDER+frame.SPACING, frame.BORDER+frame.SPACING)
 				power.Holder.mover:SetScale(1)
 				power.Holder.mover:SetAlpha(1)
 			end
 
 			power:SetFrameLevel(50) --RaisedElementParent uses 100, we want lower value to allow certain icons and texts to appear above power
 		elseif frame.USE_POWERBAR_OFFSET then
-			if frame.ORIENTATION == "LEFT" then
-				power:Point("TOPRIGHT", frame.Health, "TOPRIGHT", frame.POWERBAR_OFFSET + (frame.HAPPINESS_WIDTH or 0), -frame.POWERBAR_OFFSET)
-				power:Point("BOTTOMLEFT", frame.Health, "BOTTOMLEFT", frame.POWERBAR_OFFSET, -frame.POWERBAR_OFFSET)
-			elseif frame.ORIENTATION == "MIDDLE" then
-				power:Point("TOPLEFT", frame, "TOPLEFT", frame.BORDER + frame.SPACING, -frame.POWERBAR_OFFSET - frame.CLASSBAR_YOFFSET)
-				power:Point("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -frame.BORDER - frame.SPACING, frame.BORDER)
+			if frame.ORIENTATION == 'LEFT' then
+				power:Point('TOPRIGHT', frame.Health, 'TOPRIGHT', frame.POWERBAR_OFFSET + (frame.HAPPINESS_WIDTH or 0), -frame.POWERBAR_OFFSET)
+				power:Point('BOTTOMLEFT', frame.Health, 'BOTTOMLEFT', frame.POWERBAR_OFFSET, -frame.POWERBAR_OFFSET)
+			elseif frame.ORIENTATION == 'MIDDLE' then
+				power:Point('TOPLEFT', frame, 'TOPLEFT', frame.BORDER + frame.SPACING, -frame.POWERBAR_OFFSET - frame.CLASSBAR_YOFFSET)
+				power:Point('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -frame.BORDER - frame.SPACING, frame.BORDER)
 			else
-				power:Point("TOPLEFT", frame.Health, "TOPLEFT", -frame.POWERBAR_OFFSET - (frame.HAPPINESS_WIDTH or 0), -frame.POWERBAR_OFFSET)
-				power:Point("BOTTOMRIGHT", frame.Health, "BOTTOMRIGHT", -frame.POWERBAR_OFFSET, -frame.POWERBAR_OFFSET)
+				power:Point('TOPLEFT', frame.Health, 'TOPLEFT', -frame.POWERBAR_OFFSET - (frame.HAPPINESS_WIDTH or 0), -frame.POWERBAR_OFFSET)
+				power:Point('BOTTOMRIGHT', frame.Health, 'BOTTOMRIGHT', -frame.POWERBAR_OFFSET, -frame.POWERBAR_OFFSET)
 			end
 			power:OffsetFrameLevel(-5, frame.Health) --Health uses 10
 		elseif frame.USE_INSET_POWERBAR then
 			power:Height(frame.POWERBAR_HEIGHT - (frame.BORDER + frame.SPACING) * 2)
-			power:Point("BOTTOMLEFT", frame.Health, "BOTTOMLEFT", frame.BORDER + frame.BORDER * 2, frame.BORDER + frame.BORDER * 2)
-			power:Point("BOTTOMRIGHT", frame.Health, "BOTTOMRIGHT", -(frame.BORDER + frame.BORDER * 2), frame.BORDER + frame.BORDER * 2)
+			power:Point('BOTTOMLEFT', frame.Health, 'BOTTOMLEFT', frame.BORDER + frame.BORDER * 2, frame.BORDER + frame.BORDER * 2)
+			power:Point('BOTTOMRIGHT', frame.Health, 'BOTTOMRIGHT', -(frame.BORDER + frame.BORDER * 2), frame.BORDER + frame.BORDER * 2)
 			power:SetFrameLevel(50)
 		elseif frame.USE_MINI_POWERBAR then
 			power:Height(frame.POWERBAR_HEIGHT - (frame.BORDER + frame.SPACING) * 2)
 
-			if frame.ORIENTATION == "LEFT" then
+			if frame.ORIENTATION == 'LEFT' then
 				power:Width(frame.POWERBAR_WIDTH - frame.BORDER * 2)
-				power:Point("RIGHT", frame, "BOTTOMRIGHT", -(frame.BORDER * 2 + 4) - (frame.HAPPINESS_WIDTH or 0), (frame.POWERBAR_HEIGHT - frame.BORDER) / 2)
-			elseif frame.ORIENTATION == "RIGHT" then
+				power:Point('RIGHT', frame, 'BOTTOMRIGHT', -(frame.BORDER * 2 + 4) - (frame.HAPPINESS_WIDTH or 0), (frame.POWERBAR_HEIGHT - frame.BORDER) / 2)
+			elseif frame.ORIENTATION == 'RIGHT' then
 				power:Width(frame.POWERBAR_WIDTH - frame.BORDER*2)
-				power:Point("LEFT", frame, "BOTTOMLEFT", frame.BORDER * 2 + 4 + (frame.HAPPINESS_WIDTH or 0), (frame.POWERBAR_HEIGHT - frame.BORDER) / 2)
+				power:Point('LEFT', frame, 'BOTTOMLEFT', frame.BORDER * 2 + 4 + (frame.HAPPINESS_WIDTH or 0), (frame.POWERBAR_HEIGHT - frame.BORDER) / 2)
 			else
-				power:Point("LEFT", frame, "BOTTOMLEFT", frame.BORDER * 2 + 4, ((frame.POWERBAR_HEIGHT-frame.BORDER)/2))
-				power:Point("RIGHT", frame, "BOTTOMRIGHT", -(frame.BORDER * 2 + 4) - (frame.HAPPINESS_WIDTH or 0), (frame.POWERBAR_HEIGHT - frame.BORDER) / 2)
+				power:Point('LEFT', frame, 'BOTTOMLEFT', frame.BORDER * 2 + 4, ((frame.POWERBAR_HEIGHT-frame.BORDER)/2))
+				power:Point('RIGHT', frame, 'BOTTOMRIGHT', -(frame.BORDER * 2 + 4) - (frame.HAPPINESS_WIDTH or 0), (frame.POWERBAR_HEIGHT - frame.BORDER) / 2)
 			end
 
 			power:SetFrameLevel(50)
 		else
-			power:Point("TOPRIGHT", frame.Health.backdrop, "BOTTOMRIGHT", -frame.BORDER, -frame.SPACING * 3)
-			power:Point("TOPLEFT", frame.Health.backdrop, "BOTTOMLEFT", frame.BORDER, -frame.SPACING * 3)
+			power:Point('TOPRIGHT', frame.Health.backdrop, 'BOTTOMRIGHT', -frame.BORDER, -frame.SPACING * 3)
+			power:Point('TOPLEFT', frame.Health.backdrop, 'BOTTOMLEFT', frame.BORDER, -frame.SPACING * 3)
 			power:Height(frame.POWERBAR_HEIGHT - (frame.BORDER + frame.SPACING) * 2)
 
 			power:OffsetFrameLevel(-5, frame.Health)
@@ -239,24 +239,24 @@ function UF:Configure_Power(frame, healthUpdate)
 		if db.power.strataAndLevel and db.power.strataAndLevel.useCustomStrata then
 			power:SetFrameStrata(db.power.strataAndLevel.frameStrata)
 		else
-			power:SetFrameStrata("LOW")
+			power:SetFrameStrata('LOW')
 		end
 		if db.power.strataAndLevel and db.power.strataAndLevel.useCustomLevel then
 			power:SetFrameLevel(db.power.strataAndLevel.frameLevel)
 			power.backdrop:OffsetFrameLevel(-1, power)
 		end
 
-		if frame.POWERBAR_DETACHED and db.power.parent == "UIPARENT" then
+		if frame.POWERBAR_DETACHED and db.power.parent == 'UIPARENT' then
 			power:SetParent(E.UIParent)
 		else
 			power:SetParent(frame)
 		end
-	elseif frame:IsElementEnabled("Power") then
-		frame:DisableElement("Power")
+	elseif frame:IsElementEnabled('Power') then
+		frame:DisableElement('Power')
 		power:Hide()
-		E:UnregisterEventForObject("PLAYER_REGEN_ENABLED", frame, UF.PowerBar_CombatUpdate)
-		E:UnregisterEventForObject("PLAYER_REGEN_DISABLED", frame, UF.PowerBar_CombatUpdate)
-		frame:Tag(power.value, "")
+		E:UnregisterEventForObject('PLAYER_REGEN_ENABLED', frame, UF.PowerBar_CombatUpdate)
+		E:UnregisterEventForObject('PLAYER_REGEN_DISABLED', frame, UF.PowerBar_CombatUpdate)
+		frame:Tag(power.value, '')
 	end
 
 	power.custom_backdrop = UF.db.colors.custompowerbackdrop and UF.db.colors.power_backdrop
@@ -265,7 +265,7 @@ function UF:Configure_Power(frame, healthUpdate)
 	UF:ToggleTransparentStatusBar(UF.db.colors.transparentPower, power, power.BG, nil, UF.db.colors.invertPower, power.reverseFill)
 end
 
-local tokens = {[0] = "MANA", "RAGE", "FOCUS", "ENERGY", "RUNIC_POWER"}
+local tokens = {[0] = 'MANA', 'RAGE', 'FOCUS', 'ENERGY', 'RUNIC_POWER'}
 function UF:PostUpdatePowerColor()
 	local parent = self.origParent or self:GetParent()
 
@@ -296,8 +296,8 @@ function UF:UpdatePowerVisibility(parent, unit, cur, max)
 		local _, powerType = UnitPowerType(unit)
 		local fullType = powerTypesFull[powerType]
 		local autoHide = not db.autoHide or ((fullType and cur ~= max) or (not fullType and cur ~= 0))
-		local onlyHealer = not db.onlyHealer or ignorePets[parent.unitframeType] or UnitGroupRolesAssigned(unit) == "HEALER"
-		local notInCombat = not db.notInCombat or UnitAffectingCombat("player")
+		local onlyHealer = not db.onlyHealer or ignorePets[parent.unitframeType] or UnitGroupRolesAssigned(unit) == 'HEALER'
+		local notInCombat = not db.notInCombat or UnitAffectingCombat('player')
 
 		local shouldShow = parent.isForced or (autoHide and onlyHealer and notInCombat)
 		if shouldShow and not barShown then
@@ -338,7 +338,7 @@ function UF:PostUpdatePower(unit, cur, max)
 	end
 
 	--Force update to AdditionalPower in order to reposition text if necessary
-	if parent:IsElementEnabled("AdditionalPower") then
+	if parent:IsElementEnabled('AdditionalPower') then
 		E:Delay(0.01, parent.AdditionalPower.ForceUpdate, parent.AdditionalPower) --Delay it slightly so Power text has a chance to clear itself first
 	end
 end

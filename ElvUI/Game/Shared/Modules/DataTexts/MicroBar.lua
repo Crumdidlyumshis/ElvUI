@@ -25,4 +25,4 @@ local function ApplySettings(_, hex)
 	displayString = strjoin('', hex, '%s|r')
 end
 
-DT:RegisterDatatext('Micro Bar', nil, nil, OnEvent, nil, OnClick, nil, nil, L["Micro Bar"], nil, ApplySettings)
+DT:RegisterDatatext("Micro Bar", nil, nil, OnEvent, nil, OnClick, nil, nil, L["Micro Bar"], nil, ApplySettings)

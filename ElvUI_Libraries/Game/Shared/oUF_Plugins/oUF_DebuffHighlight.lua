@@ -6,7 +6,7 @@ local IsSpellKnown = IsSpellKnown
 local UnitAura = UnitAura
 local UnitCanAssist = UnitCanAssist
 
-local playerClass = select(2, UnitClass("player"))
+local playerClass = select(2, UnitClass('player'))
 
 local dispellClasses = {
 	PRIEST = {Magic = true, Disease = true},
@@ -19,11 +19,11 @@ local dispellClasses = {
 local dispellFilter = dispellClasses[playerClass] or {}
 
 local function GetDebuffType(unit, filter, filterTable)
-	if not unit or not UnitCanAssist("player", unit) then return nil end
+	if not unit or not UnitCanAssist('player', unit) then return nil end
 
 	local i = 1
 	while true do
-		local name, _, texture, _, debufftype, _, _, _, _, _, spellID = UnitAura(unit, i, "HARMFUL")
+		local name, _, texture, _, debufftype, _, _, _, _, _, spellID = UnitAura(unit, i, 'HARMFUL')
 		if not texture then break end
 
 		local filterSpell = filterTable[spellID] or filterTable[name]
@@ -40,8 +40,8 @@ end
 
 local specChecked
 local function CheckSpec(self, event, levels)
-	if event == "SPELL_UPDATE_USABLE" then self:UnregisterEvent(event) end
-	if event == "CHARACTER_POINTS_CHANGED" and levels > 0 then return end
+	if event == 'SPELL_UPDATE_USABLE' then self:UnregisterEvent(event) end
+	if event == 'CHARACTER_POINTS_CHANGED' and levels > 0 then return end
 
 	if not event then
 		if specChecked then return end
@@ -63,7 +63,7 @@ local function Update(object, event, unit)
 	local debuffType, texture, wasFiltered, style, color = GetDebuffType(unit, object.DebuffHighlightFilter, object.DebuffHighlightFilterTable)
 
 	if wasFiltered then
-		if style == "GLOW" and object.DBHGlow then
+		if style == 'GLOW' and object.DBHGlow then
 			object.DBHGlow:Show()
 			object.DBHGlow:SetBackdropBorderColor(color.r, color.g, color.b)
 		elseif object.DBHGlow then
@@ -109,12 +109,12 @@ local function Enable(object)
 	end
 
 	-- make sure aura scanning is active for this object
-	object:RegisterEvent("UNIT_AURA", Update)
+	object:RegisterEvent('UNIT_AURA', Update)
 
-	if playerClass == "SHAMAN" then
-		object:RegisterEvent("PLAYER_TALENT_UPDATE", CheckSpec)
-		object:RegisterEvent("CHARACTER_POINTS_CHANGED", CheckSpec)
-		object:RegisterEvent("SPELL_UPDATE_USABLE", CheckSpec)
+	if playerClass == 'SHAMAN' then
+		object:RegisterEvent('PLAYER_TALENT_UPDATE', CheckSpec)
+		object:RegisterEvent('CHARACTER_POINTS_CHANGED', CheckSpec)
+		object:RegisterEvent('SPELL_UPDATE_USABLE', CheckSpec)
 		CheckSpec()
 	end
 
@@ -122,12 +122,12 @@ local function Enable(object)
 end
 
 local function Disable(object)
-	object:UnregisterEvent("UNIT_AURA", Update)
+	object:UnregisterEvent('UNIT_AURA', Update)
 
-	if playerClass == "SHAMAN" then
-		object:UnregisterEvent("PLAYER_TALENT_UPDATE", CheckSpec)
-		object:UnregisterEvent("CHARACTER_POINTS_CHANGED", CheckSpec)
-		object:UnregisterEvent("SPELL_UPDATE_USABLE", CheckSpec)
+	if playerClass == 'SHAMAN' then
+		object:UnregisterEvent('PLAYER_TALENT_UPDATE', CheckSpec)
+		object:UnregisterEvent('CHARACTER_POINTS_CHANGED', CheckSpec)
+		object:UnregisterEvent('SPELL_UPDATE_USABLE', CheckSpec)
 	end
 
 	if object.DBHGlow then
@@ -135,4 +135,4 @@ local function Disable(object)
 	end
 end
 
-oUF:AddElement("DebuffHighlight", Update, Enable, Disable)
+oUF:AddElement('DebuffHighlight', Update, Enable, Disable)

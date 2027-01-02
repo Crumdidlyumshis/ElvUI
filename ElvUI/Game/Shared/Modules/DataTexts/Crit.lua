@@ -1,10 +1,12 @@
 local E, L, V, P, G = unpack(ElvUI)
 local DT = E:GetModule('DataTexts')
 
+local min = min
 local format = format
 local strjoin = strjoin
 local GetCritChance = GetCritChance
 local GetRangedCritChance = GetRangedCritChance
+local GetSpellCritChance = GetSpellCritChance
 local GetCombatRating = GetCombatRating
 local GetCombatRatingBonus = GetCombatRatingBonus
 local CRIT_ABBR = CRIT_ABBR
@@ -13,13 +15,15 @@ local MELEE_CRIT_CHANCE = MELEE_CRIT_CHANCE
 local CR_CRIT_MELEE_TOOLTIP = CR_CRIT_MELEE_TOOLTIP
 local CR_CRIT_MELEE = CR_CRIT_MELEE
 local CR_CRIT_RANGED = CR_CRIT_RANGED
+local CR_CRIT_SPELL = CR_CRIT_SPELL
+local MAX_SPELL_SCHOOLS = MAX_SPELL_SCHOOLS or 7
 
 local displayString, db = ''
-local meleeCrit, rangedCrit, ratingIndex = 0, 0
+local critChance, ratingIndex = 0, CR_CRIT_MELEE
 
 local function OnEnter()
 	DT.tooltip:ClearLines()
-	DT.tooltip:AddLine(format('%s: %.2f%%', MELEE_CRIT_CHANCE, meleeCrit))
+	DT.tooltip:AddLine(format('%s: %.2f%%', MELEE_CRIT_CHANCE, critChance))
 	DT.tooltip:AddLine(' ')
 	DT.tooltip:AddLine(format(CR_CRIT_MELEE_TOOLTIP, GetCombatRating(ratingIndex), GetCombatRatingBonus(ratingIndex)))
 
@@ -27,18 +31,20 @@ local function OnEnter()
 end
 
 local function OnEvent(self)
-	meleeCrit = GetCritChance()
-	rangedCrit = GetRangedCritChance()
+	local critMelee, critRanged = GetCritChance(), GetRangedCritChance()
 
-	local critChance
-	if (rangedCrit > meleeCrit) then
-		critChance = rangedCrit
-		ratingIndex = CR_CRIT_RANGED
-	else
-		critChance = meleeCrit
-		ratingIndex = CR_CRIT_MELEE
+	local minimum = GetSpellCritChance(2) -- start at holy to skip physical damage
+	for i = 3, MAX_SPELL_SCHOOLS do
+		minimum = min(minimum, GetSpellCritChance(i))
 	end
 
+	if minimum > critRanged and minimum > critMelee then
+		ratingIndex, critChance = CR_CRIT_SPELL, minimum
+	elseif critRanged > critMelee then
+		ratingIndex, critChance = CR_CRIT_RANGED, critRanged
+	else
+		ratingIndex, critChance = CR_CRIT_MELEE, critMelee
+	end
 
 	if db.NoLabel then
 		self.text:SetFormattedText(displayString, critChance)

@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 local find, match = string.find, string.match
@@ -15,14 +15,14 @@ local UnitInRaid = UnitInRaid
 local UnitIsPartyLeader = UnitIsPartyLeader
 
 local function CheckLeader(unit)
-	if unit == "player" then
+	if unit == 'player' then
 		return IsPartyLeader()
-	elseif unit ~= "player" and (UnitInParty(unit) or UnitInRaid(unit)) then
-		local gtype, index = match(unit, "(%D+)(%d+)")
+	elseif unit ~= 'player' and (UnitInParty(unit) or UnitInRaid(unit)) then
+		local gtype, index = match(unit, '(%D+)(%d+)')
 		index = tonumber(index)
-		if gtype == "party" and GetNumRaidMembers() == 0 then
+		if gtype == 'party' and GetNumRaidMembers() == 0 then
 			return GetPartyLeaderIndex() == index
-		elseif gtype == "raid" and GetNumRaidMembers() > 0 then
+		elseif gtype == 'raid' and GetNumRaidMembers() > 0 then
 			return select(2, GetRaidRosterInfo(index)) == 2
 		elseif not gtype then -- target
 			return UnitIsPartyLeader(unit)
@@ -51,11 +51,11 @@ local function UpdateOverride(self)
 end
 
 function UF:Construct_RaidRoleFrames(frame)
-	local anchor = CreateFrame("Frame", nil, frame.RaisedElementParent)
-	frame.LeaderIndicator = anchor:CreateTexture(nil, "OVERLAY")
-	frame.AssistantIndicator = anchor:CreateTexture(nil, "OVERLAY")
-	frame.MasterLooterIndicator = anchor:CreateTexture(nil, "OVERLAY")
-	frame.RaidRoleIndicator = anchor:CreateTexture(nil, "OVERLAY")
+	local anchor = CreateFrame('Frame', nil, frame.RaisedElementParent)
+	frame.LeaderIndicator = anchor:CreateTexture(nil, 'OVERLAY')
+	frame.AssistantIndicator = anchor:CreateTexture(nil, 'OVERLAY')
+	frame.MasterLooterIndicator = anchor:CreateTexture(nil, 'OVERLAY')
+	frame.RaidRoleIndicator = anchor:CreateTexture(nil, 'OVERLAY')
 
 	anchor:Size(36, 12)
 	frame.LeaderIndicator:Size(12)
@@ -85,21 +85,21 @@ function UF:Configure_RaidRoleIcons(frame)
 		frame.MasterLooterIndicator.combatHide = db.combatHide
 		frame.RaidRoleIndicator.combatHide = db.combatHide
 
-		if not frame:IsElementEnabled("LeaderIndicator") then
-			frame:EnableElement("LeaderIndicator")
-			frame:EnableElement("AssistantIndicator")
-			frame:EnableElement("MasterLooterIndicator")
-			frame:EnableElement("RaidRoleIndicator")
+		if not frame:IsElementEnabled('LeaderIndicator') then
+			frame:EnableElement('LeaderIndicator')
+			frame:EnableElement('AssistantIndicator')
+			frame:EnableElement('MasterLooterIndicator')
+			frame:EnableElement('RaidRoleIndicator')
 		end
 
 		raidRoleFrameAnchor:ClearAllPoints()
 		raidRoleFrameAnchor:Point(db.position, frame, db.xOffset, db.yOffset)
-	elseif frame:IsElementEnabled("LeaderIndicator") then
+	elseif frame:IsElementEnabled('LeaderIndicator') then
 		raidRoleFrameAnchor:Hide()
-		frame:DisableElement("LeaderIndicator")
-		frame:DisableElement("AssistantIndicator")
-		frame:DisableElement("MasterLooterIndicator")
-		frame:DisableElement("RaidRoleIndicator")
+		frame:DisableElement('LeaderIndicator')
+		frame:DisableElement('AssistantIndicator')
+		frame:DisableElement('MasterLooterIndicator')
+		frame:DisableElement('RaidRoleIndicator')
 	end
 end
 
@@ -115,12 +115,12 @@ function UF:RaidRoleUpdate()
 		local masterLooter = frame.MasterLooterIndicator
 		local raidRole = frame.RaidRoleIndicator
 
-		local pos, x, y = db.position or "TOPLEFT", db.xOffset or 0, db.yOffset or 4
+		local pos, x, y = db.position or 'TOPLEFT', db.xOffset or 0, db.yOffset or 4
 		local size = 12 * (db.scale or 1)
 
-		local right = find(pos, "RIGHT")
-		local pos1 = right and "RIGHT" or "LEFT"
-		local pos2 = right and "LEFT" or "RIGHT"
+		local right = find(pos, 'RIGHT')
+		local pos1 = right and 'RIGHT' or 'LEFT'
+		local pos2 = right and 'LEFT' or 'RIGHT'
 
 		leader:Size(size)
 		leader:ClearAllPoints()

@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 
 local _G = _G
@@ -12,11 +12,11 @@ local RegisterStateDriver = RegisterStateDriver
 local UnregisterStateDriver = UnregisterStateDriver
 
 function UF:Construct_PartyFrames()
-	self:SetScript("OnEnter", UF.UnitFrame_OnEnter)
-	self:SetScript("OnLeave", UF.UnitFrame_OnLeave)
+	self:SetScript('OnEnter', UF.UnitFrame_OnEnter)
+	self:SetScript('OnLeave', UF.UnitFrame_OnLeave)
 
-	self.RaisedElementParent = CreateFrame("Frame", nil, self)
-	self.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, self.RaisedElementParent)
+	self.RaisedElementParent = CreateFrame('Frame', nil, self)
+	self.RaisedElementParent.TextureParent = CreateFrame('Frame', nil, self.RaisedElementParent)
 	self.RaisedElementParent:OffsetFrameLevel(100, self)
 	self.BORDER = E.Border
 	self.SPACING = E.Spacing
@@ -32,25 +32,25 @@ function UF:Construct_PartyFrames()
 
 		self.originalParent = self:GetParent()
 
-		self.childType = "pet"
-		if self == _G[self.originalParent:GetName().."Target"] then
-			self.childType = "target"
+		self.childType = 'pet'
+		if self == _G[self.originalParent:GetName()..'Target'] then
+			self.childType = 'target'
 		end
 
-		if self.childType == "pet" then
+		if self.childType == 'pet' then
 			self.HealCommBar = UF:Construct_HealComm(self)
 			self.AuraWatch = UF:Construct_AuraWatch(self)
 		end
 
-		self.unitframeType = "party"..self.childType
+		self.unitframeType = 'party'..self.childType
 	else
-		self.Health = UF:Construct_HealthBar(self, true, true, "RIGHT")
+		self.Health = UF:Construct_HealthBar(self, true, true, 'RIGHT')
 
-		self.Power = UF:Construct_PowerBar(self, true, true, "LEFT")
+		self.Power = UF:Construct_PowerBar(self, true, true, 'LEFT')
 		self.Power.frequentUpdates = false
 
-		self.Portrait3D = UF:Construct_Portrait(self, "model")
-		self.Portrait2D = UF:Construct_Portrait(self, "texture")
+		self.Portrait3D = UF:Construct_Portrait(self, 'model')
+		self.Portrait2D = UF:Construct_Portrait(self, 'texture')
 		self.InfoPanel = UF:Construct_InfoPanel(self)
 		self.Name = UF:Construct_NameText(self)
 		self.Buffs = UF:Construct_Buffs(self)
@@ -75,7 +75,7 @@ function UF:Construct_PartyFrames()
 
 		self.Castbar = UF:Construct_Castbar(self)
 
-		self.unitframeType = "party"
+		self.unitframeType = 'party'
 	end
 
 	self.Fader = UF:Construct_Fader()
@@ -98,14 +98,14 @@ function UF:Update_PartyHeader(header, db)
 
 	if not headerHolder.positioned then
 		headerHolder:ClearAllPoints()
-		headerHolder:Point("BOTTOMLEFT", E.UIParent, "BOTTOMLEFT", 4, 195)
+		headerHolder:Point('BOTTOMLEFT', E.UIParent, 'BOTTOMLEFT', 4, 195)
 
-		E:CreateMover(headerHolder, headerHolder:GetName().."Mover", L["Party Frames"], nil, nil, nil, "ALL,PARTY,ARENA", nil, "unitframe,groupUnits,party,generalGroup")
+		E:CreateMover(headerHolder, headerHolder:GetName()..'Mover', L["Party Frames"], nil, nil, nil, 'ALL,PARTY,ARENA', nil, 'unitframe,groupUnits,party,generalGroup')
 		headerHolder.positioned = true
 
-		headerHolder:RegisterEvent("PLAYER_LOGIN")
-		headerHolder:RegisterEvent("ZONE_CHANGED_NEW_AREA")
-		headerHolder:SetScript("OnEvent", UF.PartySmartVisibility)
+		headerHolder:RegisterEvent('PLAYER_LOGIN')
+		headerHolder:RegisterEvent('ZONE_CHANGED_NEW_AREA')
+		headerHolder:SetScript('OnEvent', UF.PartySmartVisibility)
 	end
 
 	UF.PartySmartVisibility(headerHolder)
@@ -117,22 +117,22 @@ function UF:PartySmartVisibility(event)
 		return
 	end
 
-	if event == "PLAYER_REGEN_ENABLED" then
-		self:UnregisterEvent("PLAYER_REGEN_ENABLED")
+	if event == 'PLAYER_REGEN_ENABLED' then
+		self:UnregisterEvent('PLAYER_REGEN_ENABLED')
 	end
 
 	if not InCombatLockdown() then
 		local _, instanceType = GetInstanceInfo()
-		if instanceType == "raid" or instanceType == "pvp" then
-			UnregisterStateDriver(self, "visibility")
+		if instanceType == 'raid' or instanceType == 'pvp' then
+			UnregisterStateDriver(self, 'visibility')
 			self.blockVisibilityChanges = true
 			self:Hide()
 		elseif self.db.visibility then
-			RegisterStateDriver(self, "visibility", self.db.visibility)
+			RegisterStateDriver(self, 'visibility', self.db.visibility)
 			self.blockVisibilityChanges = false
 		end
 	else
-		self:RegisterEvent("PLAYER_REGEN_ENABLED")
+		self:RegisterEvent('PLAYER_REGEN_ENABLED')
 	end
 end
 
@@ -143,7 +143,7 @@ function UF:Update_PartyFrames(frame, db)
 		frame.db = db
 	end
 
-	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	frame.Portrait = frame.Portrait or (db.portrait.style == '3D' and frame.Portrait3D or frame.Portrait2D)
 	frame.colors = ElvUF.colors
 	UF:RegisterForClicks(frame, db)
 	UF:Configure_StrataAndLevel(frame, db)
@@ -163,8 +163,8 @@ function UF:Update_PartyFrames(frame, db)
 
 		frame.USE_POWERBAR = db.power.enable
 		frame.POWERBAR_DETACHED = db.power.detachFromFrame
-		frame.USE_INSET_POWERBAR = not frame.POWERBAR_DETACHED and db.power.width == "inset" and frame.USE_POWERBAR
-		frame.USE_MINI_POWERBAR = (not frame.POWERBAR_DETACHED and db.power.width == "spaced" and frame.USE_POWERBAR)
+		frame.USE_INSET_POWERBAR = not frame.POWERBAR_DETACHED and db.power.width == 'inset' and frame.USE_POWERBAR
+		frame.USE_MINI_POWERBAR = (not frame.POWERBAR_DETACHED and db.power.width == 'spaced' and frame.USE_POWERBAR)
 		frame.USE_POWERBAR_OFFSET = db.power.offset ~= 0 and frame.USE_POWERBAR and not frame.POWERBAR_DETACHED
 		frame.POWERBAR_OFFSET = frame.USE_POWERBAR_OFFSET and db.power.offset or 0
 
@@ -172,7 +172,7 @@ function UF:Update_PartyFrames(frame, db)
 		frame.POWERBAR_WIDTH = frame.USE_MINI_POWERBAR and (frame.UNIT_WIDTH - (frame.BORDER*2))/2 or (frame.POWERBAR_DETACHED and db.power.detachedWidth or (frame.UNIT_WIDTH - ((frame.BORDER+frame.SPACING)*2)))
 
 		frame.USE_PORTRAIT = db.portrait and db.portrait.enable
-		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == "MIDDLE")
+		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == 'MIDDLE')
 		frame.PORTRAIT_WIDTH = (frame.USE_PORTRAIT_OVERLAY or not frame.USE_PORTRAIT) and 0 or db.portrait.width
 		frame.CLASSBAR_YOFFSET = 0
 
@@ -200,7 +200,7 @@ function UF:Update_PartyFrames(frame, db)
 		frame.BOTTOM_OFFSET = 0
 
 		local childDB = db.petsGroup
-		if frame.childType == "target" then
+		if frame.childType == 'target' then
 			childDB = db.targetsGroup
 		end
 
@@ -226,19 +226,19 @@ function UF:Update_PartyFrames(frame, db)
 			end
 		else
 			if childDB.enable then
-				frame:SetAttribute("initial-anchor", format("%s,%s,%d,%d", E.InversePoints[childDB.anchorPoint], childDB.anchorPoint, childDB.xOffset, childDB.yOffset))
-				frame:SetAttribute("initial-width", frame.UNIT_WIDTH)
-				frame:SetAttribute("initial-height", frame.UNIT_HEIGHT)
+				frame:SetAttribute('initial-anchor', format('%s,%s,%d,%d', E.InversePoints[childDB.anchorPoint], childDB.anchorPoint, childDB.xOffset, childDB.yOffset))
+				frame:SetAttribute('initial-width', frame.UNIT_WIDTH)
+				frame:SetAttribute('initial-height', frame.UNIT_HEIGHT)
 			end
 		end
 
 		--Health
-		frame.Health.colorPetByUnitClass = frame.childType == "pet" and childDB.colorPetByUnitClass
+		frame.Health.colorPetByUnitClass = frame.childType == 'pet' and childDB.colorPetByUnitClass
 		UF:Configure_HealthBar(frame)
 
 		UF:Configure_RaidIcon(frame, childDB)
 
-		if frame.childType == "pet" then
+		if frame.childType == 'pet' then
 			UF:Configure_HealComm(frame, childDB.healPrediction)
 			UF:UpdateAuraWatch(frame, true, childDB)
 		end
@@ -251,8 +251,8 @@ function UF:Update_PartyFrames(frame, db)
 		if not InCombatLockdown() then
 			frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 		else
-			frame:SetAttribute("initial-width", frame.UNIT_WIDTH)
-			frame:SetAttribute("initial-height", frame.UNIT_HEIGHT)
+			frame:SetAttribute('initial-width', frame.UNIT_WIDTH)
+			frame:SetAttribute('initial-height', frame.UNIT_HEIGHT)
 		end
 
 		UF:Configure_InfoPanel(frame)
@@ -302,7 +302,7 @@ function UF:Update_PartyFrames(frame, db)
 	--Cutaway
 	UF:Configure_Cutaway(frame)
 
-	frame:UpdateAllElements("ForceUpdate")
+	frame:UpdateAllElements('ForceUpdate')
 end
 
-UF.headerstoload.party = {nil, "ELVUI_UNITPET, ELVUI_UNITTARGET"}
+UF.headerstoload.party = {nil, 'ELVUI_UNITPET, ELVUI_UNITTARGET'}

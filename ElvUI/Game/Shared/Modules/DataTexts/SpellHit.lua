@@ -3,18 +3,27 @@ local DT = E:GetModule('DataTexts')
 
 local strjoin = strjoin
 
-local GetSpellHitModifier = GetSpellHitModifier
 local GetCombatRatingBonus = GetCombatRatingBonus
 local CR_HIT_SPELL = CR_HIT_SPELL
 
-local displayString = ''
+local displayString, db = ''
 
 local function OnEvent(self)
-	self.text:SetFormattedText(displayString, GetCombatRatingBonus(CR_HIT_SPELL))
+	local spellHit = GetCombatRatingBonus(CR_HIT_SPELL) or 0
+
+	if db.NoLabel then
+		self.text:SetFormattedText(displayString, spellHit)
+	else
+		self.text:SetFormattedText(displayString, db.Label ~= '' and db.Label or L["Spell Hit"]..': ', spellHit)
+	end
 end
 
-local function ApplySettings(_, hex)
-	displayString = strjoin('', L["Spell Hit"], ': ', hex, '%.2f%%|r')
+local function ApplySettings(self, hex)
+	if not db then
+		db = E.global.datatexts.settings[self.name]
+	end
+
+	displayString = strjoin('', db.NoLabel and '' or '%s', hex, '%.'..db.decimalLength..'f%%|r')
 end
 
-DT:RegisterDatatext('Spell Hit', L["Enhancements"], { 'UNIT_STATS', 'UNIT_AURA' }, OnEvent, nil, nil, nil, nil, L['Spell Hit'], nil, ApplySettings)
+DT:RegisterDatatext('Spell Hit', L["Enhancements"], { 'UNIT_STATS', 'UNIT_AURA' }, OnEvent, nil, nil, nil, nil, L["Spell Hit"], nil, ApplySettings)

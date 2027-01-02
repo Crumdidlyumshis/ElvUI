@@ -42,7 +42,7 @@ local function OnEvent(self, event, ...)
 		end
 		lastSegment = now
 	elseif event == 'COMBAT_LOG_EVENT_UNFILTERED' then
-		local timestamp, Event, sourceGUID, _, _, _, _, _, arg9, _, _, arg12 = ...
+		local timestamp, Event, sourceGUID, _, _, _, _, _, arg9, arg10, _, arg12, arg13 = ...
 		if not events[Event] then return end
 
 		-- only use events from the player
@@ -50,14 +50,14 @@ local function OnEvent(self, event, ...)
 
 		if sourceGUID == E.myguid or sourceGUID == petGUID then
 			if timeStamp == 0 then timeStamp = timestamp end
-			lastSegment = timeStamp
+			lastSegment = timestamp
 			combatTime = timestamp - timeStamp
 			if Event == 'SWING_DAMAGE' then
-				lastDMGAmount = arg9
+				lastDMGAmount, overKill = arg9, arg10
 			else
-				lastDMGAmount = arg12
+				lastDMGAmount, overKill = arg12, arg13
 			end
-			DMGTotal = DMGTotal + lastDMGAmount
+			DMGTotal = DMGTotal + max(0, lastDMGAmount - max(0, overKill or 0))
 		end
 	end
 

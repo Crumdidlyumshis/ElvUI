@@ -1035,6 +1035,19 @@ do
 			E.global.general.UIScale = G.general.UIScale
 		end
 
+		--Haste and Volume datatexts used their localized name
+		for _, panels in next, { E.db.datatexts.panels, E.db.datatexts.battlePanel } do
+			for _, panel in next, panels do
+				for i, name in next, type(panel) == 'table' and panel or {} do
+					if name == L["Volume"] then
+						panel[i] = 'Volume'
+					elseif name == _G.SPELL_HASTE_ABBR then
+						panel[i] = 'Haste'
+					end
+				end
+			end
+		end
+
 		--Combat & Resting Icon options update
 		if E.db.unitframe.units.player.combatIcon ~= nil then
 			E.db.unitframe.units.player.CombatIcon.enable = E.db.unitframe.units.player.combatIcon
@@ -1388,12 +1401,12 @@ end
 
 do -- nameplates use tags now
 	local healthFormats = {
-		CURRENT = "[health:current:shortvalue]",
-		CURRENT_MAX = "[health:current-max:shortvalue]",
-		CURRENT_PERCENT = "[health:current-percent:shortvalue]",
-		CURRENT_MAX_PERCENT = "[health:current-max-percent:shortvalue]",
-		PERCENT = "[health:percent]",
-		DEFICIT = "[health:deficit:shortvalue]"
+		CURRENT = '[health:current:shortvalue]',
+		CURRENT_MAX = '[health:current-max:shortvalue]',
+		CURRENT_PERCENT = '[health:current-percent:shortvalue]',
+		CURRENT_MAX_PERCENT = '[health:current-max-percent:shortvalue]',
+		PERCENT = '[health:percent]',
+		DEFICIT = '[health:deficit:shortvalue]'
 	}
 
 	function E:ConvertNameplateFormats()
@@ -1407,7 +1420,7 @@ do -- nameplates use tags now
 
 			if db.name.abbrev ~= nil then
 				if db.name.abbrev then
-					db.name.format = "[name:abbrev]"
+					db.name.format = '[name:abbrev]'
 				end
 
 				db.name.abbrev = nil

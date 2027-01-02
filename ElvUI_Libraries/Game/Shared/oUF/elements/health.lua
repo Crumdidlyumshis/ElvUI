@@ -316,7 +316,7 @@ local function SetFrequentUpdates(element, state)
 			element:SetScript('OnUpdate', onHealthUpdate)
 
 			local unit = element.__owner.unit
-			if((unit == 'party' or unit:match('party%d?$')) and not element:IsEventRegistered("UNIT_HEALTH")) then
+			if((unit == 'party' or unit:match('party%d?$')) and not element:IsEventRegistered('UNIT_HEALTH')) then
 				element:RegisterEvent('UNIT_HEALTH', Path)
 			elseif(element:IsEventRegistered('UNIT_HEALTH')) then
 				element:UnregisterEvent('UNIT_HEALTH', Path)

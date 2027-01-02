@@ -408,6 +408,10 @@ function AB:PLAYER_REGEN_ENABLED()
 		AB:MultiCastRecallSpellButton_Update()
 		AB.NeedsRecallButtonUpdate = nil
 	end
+	if AB.NeedsMultiCastButtonUpdate then
+		AB:MultiCastSummonSpellButton_Update(AB.NeedsMultiCastButtonUpdate)
+		AB.NeedsMultiCastButtonUpdate = nil
+	end
 
 	AB:UnregisterEvent('PLAYER_REGEN_ENABLED')
 end
@@ -469,11 +473,13 @@ function AB:UpdateVehicleLeave()
 	end
 end
 
-function AB:UpdateVehicleShown(event)
+function AB:UpdateVehicleShown(event, unit)
+	if unit ~= 'player' then return end
+
 	local button = _G.MainMenuBarVehicleLeaveButton
-	if event == "UNIT_ENTERED_VEHICLE" then
+	if event == 'UNIT_ENTERED_VEHICLE' then
 		button:Show()
-	elseif event == "UNIT_EXITED_VEHICLE" then
+	elseif event == 'UNIT_EXITED_VEHICLE' then
 		button:Hide()
 	end
 end
@@ -576,6 +582,10 @@ function AB:UpdateButtonSettings(specific)
 		if E.myclass == 'SHAMAN' and AB.db.totemBar.enable then
 			AB:PositionAndSizeTotemBar()
 		end
+	end
+
+	if AB.fadeParent then -- allow new update
+		AB.fadeParent.mouseLock = nil
 	end
 end
 
@@ -735,9 +745,11 @@ do
 	function AB:FadeParent_OnEvent()
 		if UnitCastingInfo('player') or UnitChannelInfo('player') or UnitExists('target') or UnitExists('focus') or UnitExists('vehicle')
 		or UnitAffectingCombat('player') or (UnitHealth('player') ~= UnitHealthMax('player')) or IsPossessBarVisible() then
-			self.mouseLock = true
-			E:UIFrameFadeIn(self, 0.2, self:GetAlpha(), 1)
-		else
+			if not self.mouseLock then
+				self.mouseLock = true
+				E:UIFrameFadeIn(self, 0.2, self:GetAlpha(), 1)
+			end
+		elseif self.mouseLock ~= false then -- nil is settings change
 			self.mouseLock = false
 			local a = 1 - (AB.db.globalFadeAlpha or 0)
 			E:UIFrameFadeOut(self, 0.2, self:GetAlpha(), a)
@@ -881,7 +893,7 @@ end
 function AB:GetHotkeyConfig(db)
 	local font = LSM:Fetch('font', db and db.hotkeyFont or AB.db.font)
 	local size = db and db.hotkeyFontSize or AB.db.fontSize
-	local flags = db and db.hotkeyFontOutline or AB.db.font
+	local flags = db and db.hotkeyFontOutline or AB.db.fontOutline
 
 	local anchor = db and db.hotkeyTextPosition or 'TOPRIGHT'
 	local offsetX = db and db.hotkeyTextXOffset or 0
@@ -932,7 +944,7 @@ function AB:UpdateButtonConfig(barName, buttonName)
 	do -- count text
 		text.count.font.font = LSM:Fetch('font', db and db.countFont or AB.db.font)
 		text.count.font.size = db and db.countFontSize or AB.db.fontSize
-		text.count.font.flags = db and db.countFontOutline or AB.db.font
+		text.count.font.flags = db and db.countFontOutline or AB.db.fontOutline
 		text.count.position.anchor = db and db.countTextPosition or 'BOTTOMRIGHT'
 		text.count.position.relAnchor = false
 		text.count.position.offsetX = db and db.countTextXOffset or 0
@@ -946,7 +958,7 @@ function AB:UpdateButtonConfig(barName, buttonName)
 	do -- macro text
 		text.macro.font.font = LSM:Fetch('font', db and db.macroFont or AB.db.font)
 		text.macro.font.size = db and db.macroFontSize or AB.db.fontSize
-		text.macro.font.flags = db and db.macroFontOutline or AB.db.font
+		text.macro.font.flags = db and db.macroFontOutline or AB.db.fontOutline
 		text.macro.position.anchor = db and db.macroTextPosition or 'BOTTOM'
 		text.macro.position.relAnchor = false
 		text.macro.position.offsetX = db and db.macroTextXOffset or 0
@@ -1126,7 +1138,7 @@ function AB:LAB_CooldownDone(button)
 	if not cd then return end
 
 	if not cd.cooldownDoneHooked then
-		cd:HookScript("OnHide", function(self)
+		cd:HookScript('OnHide', function(self)
 			local parent = self:GetParent()
 			if parent and parent.icon then
 				parent.icon:SetDesaturated(false)

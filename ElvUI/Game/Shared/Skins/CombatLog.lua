@@ -18,7 +18,7 @@ local function StyleButtons()
 end
 
 -- credit: Aftermathh, edited by Simpy
-S:AddCallbackForAddon("Blizzard_CombatLog", "Skin_CombatLog", function()
+S:AddCallbackForAddon('Blizzard_CombatLog', 'Skin_CombatLog', function()
 	if not E.private.chat.enable then return end
 	-- this is always on with the chat module, it's only handle the top bar in combat log chat frame
 

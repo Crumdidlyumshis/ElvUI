@@ -1,17 +1,17 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
 
 local RestingTextures = {
-	["DEFAULT"] = [[Interface\CharacterFrame\UI-StateIcon]],
-	["RESTING"] = E.Media.Textures.Resting,
-	["RESTING1"] = E.Media.Textures.Resting1
+	['DEFAULT'] = [[Interface\CharacterFrame\UI-StateIcon]],
+	['RESTING'] = E.Media.Textures.Resting,
+	['RESTING1'] = E.Media.Textures.Resting1
 }
 
 function UF:Construct_RestingIndicator(frame)
-	local icon = frame.RaisedElementParent.TextureParent:CreateTexture(nil, "OVERLAY")
+	local icon = frame.RaisedElementParent.TextureParent:CreateTexture(nil, 'OVERLAY')
 	icon.PostUpdate = UF.RestingIndicator_PostUpdate
 
 	return icon
@@ -31,8 +31,8 @@ function UF:Configure_RestingIndicator(frame)
 	local db = frame.db.RestIcon
 
 	if db.enable then
-		if not frame:IsElementEnabled("RestingIndicator") then
-			frame:EnableElement("RestingIndicator")
+		if not frame:IsElementEnabled('RestingIndicator') then
+			frame:EnableElement('RestingIndicator')
 		end
 
 		if db.defaultColor then
@@ -43,10 +43,10 @@ function UF:Configure_RestingIndicator(frame)
 			Icon:SetDesaturated(true)
 		end
 
-		if db.texture == "CUSTOM" and db.customTexture then
+		if db.texture == 'CUSTOM' and db.customTexture then
 			Icon:SetTexture(db.customTexture)
 			Icon:SetTexCoord(0, 1, 0, 1)
-		elseif db.texture ~= "DEFAULT" and RestingTextures[db.texture] then
+		elseif db.texture ~= 'DEFAULT' and RestingTextures[db.texture] then
 			Icon:SetTexture(RestingTextures[db.texture])
 			Icon:SetTexCoord(0, 1, 0, 1)
 		else
@@ -56,12 +56,12 @@ function UF:Configure_RestingIndicator(frame)
 
 		Icon:Size(db.size)
 		Icon:ClearAllPoints()
-		if frame.ORIENTATION ~= "RIGHT" and (frame.USE_PORTRAIT and not frame.USE_PORTRAIT_OVERLAY) then
-			Icon:Point("CENTER", frame.Portrait, db.anchorPoint, db.xOffset, db.yOffset)
+		if frame.ORIENTATION ~= 'RIGHT' and (frame.USE_PORTRAIT and not frame.USE_PORTRAIT_OVERLAY) then
+			Icon:Point('CENTER', frame.Portrait, db.anchorPoint, db.xOffset, db.yOffset)
 		else
-			Icon:Point("CENTER", frame.Health, db.anchorPoint, db.xOffset, db.yOffset)
+			Icon:Point('CENTER', frame.Health, db.anchorPoint, db.xOffset, db.yOffset)
 		end
-	elseif frame:IsElementEnabled("RestingIndicator") then
-		frame:DisableElement("RestingIndicator")
+	elseif frame:IsElementEnabled('RestingIndicator') then
+		frame:DisableElement('RestingIndicator')
 	end
 end

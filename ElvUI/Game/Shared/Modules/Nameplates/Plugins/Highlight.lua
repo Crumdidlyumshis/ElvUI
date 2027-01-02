@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local NP = E:GetModule("NamePlates")
+local NP = E:GetModule('NamePlates')
 local LSM = E.Libs.LSM
 
 --Lua functions
@@ -21,13 +21,13 @@ end
 
 function NP:Configure_Highlight(frame)
 	frame.Health.Highlight:ClearAllPoints()
-	frame.Health.Highlight:SetPoint("TOPLEFT", frame.Health, "TOPLEFT")
-	frame.Health.Highlight:SetPoint("BOTTOMRIGHT", frame.Health:GetStatusBarTexture(), "BOTTOMRIGHT")
-	frame.Health.Highlight:SetTexture(LSM:Fetch("statusbar", self.db.statusbar))
+	frame.Health.Highlight:SetPoint('TOPLEFT', frame.Health, 'TOPLEFT')
+	frame.Health.Highlight:SetPoint('BOTTOMRIGHT', frame.Health:GetStatusBarTexture(), 'BOTTOMRIGHT')
+	frame.Health.Highlight:SetTexture(LSM:Fetch('statusbar', self.db.statusbar))
 end
 
 function NP:Construct_Highlight(frame)
-	local highlight = frame.Health:CreateTexture("$parentHighlight", "OVERLAY")
+	local highlight = frame.Health:CreateTexture('$parentHighlight', 'OVERLAY')
 	highlight:SetVertexColor(1, 1, 1, 0.3)
 	highlight:Hide()
 	return highlight

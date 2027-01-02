@@ -6,9 +6,12 @@ local _G = _G
 local hooksecurefunc = hooksecurefunc
 local tinsert, xpcall, next, ipairs, pairs = tinsert, xpcall, next, ipairs, pairs
 local unpack, assert, type, gsub, rad, strfind = unpack, assert, type, gsub, rad, strfind
+local max, select = max, select
 
 local CreateFrame = CreateFrame
+local GetCursorPosition = GetCursorPosition
 local IsAddOnLoaded = IsAddOnLoaded
+local IsMouseButtonDown = IsMouseButtonDown
 local GetMaterialTextColors = GetMaterialTextColors
 local UIPanelWindows = UIPanelWindows
 local UpdateUIPanelPositions = UpdateUIPanelPositions
@@ -281,12 +284,20 @@ do -- DropDownMenu library support
 
 		local lib = prefix == 'L4' and LibStub.libs['LibUIDropDownMenu-4.0']
 		if (lib and lib.UIDropDownMenu_CreateFrames) or _G[key..'_UIDropDownMenu_CreateFrames'] then
-			hooksecurefunc(lib or _G, (lib and '' or key..'_') .. 'UIDropDownMenu_CreateFrames', function()
+			hooksecurefunc(lib or _G, (lib and '' or key..'_') .. 'UIDropDownMenu_CreateFrames', function(...)
+				local level, index = select(lib and 2 or 1, ...)
+				S:DropDownMenu_CreateFrames(key..'_DropDownList', level, index)
+
 				local lvls = _G[(key == 'Lib' and 'LIB' or key)..'_UIDROPDOWNMENU_MAXLEVELS'] or 1
 				for i = 1, lvls do
 					HandleBackdrop(_G[key..'_DropDownList'..i..'Backdrop'])
 					HandleBackdrop(_G[key..'_DropDownList'..i..'MenuBackdrop'])
 				end
+			end)
+
+			hooksecurefunc(lib or _G, (lib and '' or key..'_') .. 'UIDropDownMenu_AddButton', function(...)
+				local info, level = select(lib and 2 or 1, ...)
+				S:DropDownMenu_AddButton(key..'_DropDownList', info, level)
 			end)
 		end
 	end
@@ -294,6 +305,21 @@ end
 
 do -- WIM replaces Blizzard globals we need to rehook
 	S.DropDownMenu_Hooks = {}
+
+	S.MenuStyle = { -- used by all menus, same as retail
+		rowHeight = 20, -- at least, larger fonts need more
+		border = 8,
+		borderTop = 3,
+		borderBottom = 10,
+		arrowSize = 17, -- rotating makes the arrows smaller, this looks like 12
+		boxArrowSize = 20, -- looks like 14
+		optionsArrowSize = 24 -- looks like 17
+	}
+
+	function S:GetMenuRowHeight()
+		local _, size = _G.GameFontHighlightLeft:GetFont()
+		return max(S.MenuStyle.rowHeight, size + 6)
+	end
 
 	function S:DropDownMenu_SkinMenu(prefix, name)
 		local backdrop = prefix and _G[name]
@@ -314,7 +340,7 @@ do -- WIM replaces Blizzard globals we need to rehook
 		local expandArrow = _G[listName..'Button'..index..'ExpandArrow']
 		if expandArrow then
 			expandArrow:SetNormalTexture(E.Media.Textures.ArrowUp)
-			expandArrow:Size(12)
+			expandArrow:Size(S.MenuStyle.arrowSize)
 
 			local normTex = expandArrow:GetNormalTexture()
 			if normTex then
@@ -323,8 +349,61 @@ do -- WIM replaces Blizzard globals we need to rehook
 			end
 		end
 
+		local button = _G[listName..'Button'..index]
+		if button then -- the width of the menu is measured with this font
+			button:SetNormalFontObject(_G.GameFontHighlightLeft)
+		end
+
 		S:DropDownMenu_SkinMenu(prefix, listName..'Backdrop')
 		S:DropDownMenu_SkinMenu(prefix, listName..'MenuBackdrop')
+	end
+
+	-- same font and space between the rows as retail, the globals of blizzard stay as they are to not taint the menus
+	function S:DropDownMenu_AddButton(prefix, info, level)
+		local listFrame = prefix and _G[prefix..(level or 1)]
+		local index = listFrame and listFrame.numButtons
+		local button = index and _G[listFrame:GetName()..'Button'..index]
+		if not button then return end
+
+		if info and not info.fontObject then
+			button:SetNormalFontObject(_G.GameFontHighlightLeft)
+			button:SetHighlightFontObject(_G.GameFontHighlightLeft)
+		end
+
+		button:SetDisabledFontObject((info and info.isTitle and _G.GameFontNormalLeft) or (info and info.notClickable and _G.GameFontHighlightLeft) or _G.GameFontDisableLeft)
+
+		local style = S.MenuStyle
+		local borders = style.borderTop + style.borderBottom
+		local height, first = S:GetMenuRowHeight(), index
+		if index * height + borders > E.UIParent:GetHeight() then -- too long for the screen
+			height, first = 16, 1
+		end
+
+		for i = first, index do
+			local row = _G[listFrame:GetName()..'Button'..i]
+			local point, anchor, relativePoint = row:GetPoint()
+			if point then
+				row:SetHeight(height)
+				row:SetPoint(point, anchor, relativePoint, style.border, -(i - 1) * height - style.borderTop)
+			end
+		end
+
+		listFrame:SetHeight(index * height + borders)
+	end
+
+	function S:DropDownMenu_UpdateSize(prefix, level, toggled)
+		local listFrame = prefix and _G[prefix..(level or 1)]
+		if not listFrame or listFrame.noResize then return end
+
+		local style = S.MenuStyle
+		listFrame:SetWidth(_G[listFrame:GetName()..'Button1']:GetWidth() + style.border * 2)
+
+		if toggled and level and level > 1 then -- keep the first or last row next to the one which opened it
+			local point, anchor, relativePoint, x, y = listFrame:GetPoint()
+			if point then
+				listFrame:SetPoint(point, anchor, relativePoint, x, y > 0 and style.borderTop or -style.borderBottom)
+			end
+		end
 	end
 
 	function S:DropDownMenu_Toggle(prefix, level, textX, textY)
@@ -403,7 +482,12 @@ do -- WIM replaces Blizzard globals we need to rehook
 		S.DropDownMenu_Hooks[prefix] = true
 
 		hooksecurefunc('UIDropDownMenu_CreateFrames', function(level, index) S:DropDownMenu_CreateFrames(prefix, level, index) end)
-		hooksecurefunc('ToggleDropDownMenu', function(level) S:DropDownMenu_Toggle(prefix, level, textX, textY) end)
+		hooksecurefunc('UIDropDownMenu_AddButton', function(info, level) S:DropDownMenu_AddButton(prefix, info, level) end)
+		hooksecurefunc('UIDropDownMenu_Refresh', function(_, _, level) S:DropDownMenu_UpdateSize(prefix, level or _G.UIDROPDOWNMENU_MENU_LEVEL) end)
+		hooksecurefunc('ToggleDropDownMenu', function(level)
+			S:DropDownMenu_Toggle(prefix, level, textX, textY)
+			S:DropDownMenu_UpdateSize(prefix, level, true)
+		end)
 	end
 end
 
@@ -669,88 +753,167 @@ do
 	end
 
 	-- WoWTrimScrollBar
-	local function ReskinScrollBarArrow(frame, direction)
-		S:HandleNextPrevButton(frame, direction)
+	local function ReskinScrollBarArrow(button, direction)
+		S:HandleNextPrevButton(button, direction, nil, true)
 
-		if frame.Texture then
-			frame.Texture:SetAlpha(0)
-
-			if frame.Overlay then
-				frame.Overlay:SetAlpha(0)
-			end
-		else
-			frame:StripTextures()
+		local disabled = button:GetDisabledTexture()
+		if disabled then
+			disabled:SetVertexColor(.3, .3, .3)
 		end
 	end
 
 	local function ThumbOnEnter(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
+
 		if thumb.backdrop then
-			thumb.backdrop:SetBackdropColor(r, g, b, .75)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.75)
 		end
 	end
 
 	local function ThumbOnLeave(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
 
 		if thumb.backdrop and not thumb.__isActive then
-			thumb.backdrop:SetBackdropColor(r, g, b, .25)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.25)
 		end
 	end
 
 	local function ThumbOnMouseDown(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
+
 		thumb.__isActive = true
 
 		if thumb.backdrop then
-			thumb.backdrop:SetBackdropColor(r, g, b, .75)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.75)
 		end
 	end
 
 	local function ThumbOnMouseUp(frame)
-		local r, g, b = unpack(E.media.rgbvaluecolor)
-		local thumb = frame.thumb or frame
+		local thumb = (frame and frame.Thumb) or frame
+		if not thumb then return end
+
 		thumb.__isActive = nil
 
 		if thumb.backdrop then
-			thumb.backdrop:SetBackdropColor(r, g, b, .25)
+			local r, g, b = unpack(E.media.rgbvaluecolor)
+			thumb.backdrop:SetBackdropColor(r, g, b, 0.25)
 		end
 	end
 
-	function S:HandleTrimScrollBar(frame, small)
-		assert(frame, 'does not exist.')
+	-- the thumb of a 3.3.5 slider is a texture with a fixed height, size it by the visible part of the list
+	local THUMB_MIN = 24
+	local function ThumbUpdate(frame)
+		local thumb = frame.Thumb
+		local _, maximum = frame:GetMinMaxValues()
+		if not maximum or maximum <= 0 or not thumb:IsShown() then
+			thumb.backdrop:Hide()
+			return
+		end
 
+		thumb.backdrop:Show()
+
+		local parent, height = frame:GetParent(), frame:GetHeight()
+		if parent and parent:IsObjectType('ScrollFrame') and height > THUMB_MIN then
+			local visible = parent:GetHeight()
+			thumb:SetHeight(max(THUMB_MIN, height * visible / (visible + maximum)))
+		end
+	end
+
+	-- the slider of 3.3.5 centers its thumb on the mouse, a tall thumb would jump when it is not grabbed in the middle
+	local function ThumbOnUpdate(backdrop)
+		if not IsMouseButtonDown('LeftButton') then
+			backdrop:SetScript('OnUpdate', nil)
+			ThumbOnMouseUp(backdrop.slider)
+			return
+		end
+
+		local frame = backdrop.slider
+		local _, maximum = frame:GetMinMaxValues()
+		local _, cursor = GetCursorPosition()
+		local space = frame:GetHeight() - frame.Thumb:GetHeight()
+		if space > 0 then
+			frame:SetValue(backdrop.startValue + (backdrop.startCursor - cursor) / frame:GetEffectiveScale() * maximum / space)
+		end
+	end
+
+	local function ThumbStartDrag(backdrop, button)
+		if button ~= 'LeftButton' then return end
+
+		local _, cursor = GetCursorPosition()
+		backdrop.startCursor = cursor
+		backdrop.startValue = backdrop.slider:GetValue()
+		backdrop:SetScript('OnUpdate', ThumbOnUpdate)
+
+		ThumbOnMouseDown(backdrop.slider)
+	end
+
+	function S:HandleTrimScrollBar(frame, trackBackdrop)
+		assert(frame, 'doesn\'t exist!')
+
+		local thumb = GetButton(frame, thumbButtons) or (frame.GetThumbTexture and frame:GetThumbTexture())
+		if thumb and thumb.backdrop then return end
+
+		local upButton, downButton = GetButton(frame, upButtons), GetButton(frame, downButtons)
 		frame:StripTextures()
 
-		ReskinScrollBarArrow(frame.Back, 'up')
-		ReskinScrollBarArrow(frame.Forward, 'down')
+		if frame.Background then frame.Background:Hide() end
+		if frame.ScrollUpBorder then frame.ScrollUpBorder:Hide() end
+		if frame.ScrollDownBorder then frame.ScrollDownBorder:Hide() end
 
-		if frame.Background then
-			frame.Background:Hide()
+		local frameLevel = frame:GetFrameLevel()
+		if upButton then
+			ReskinScrollBarArrow(upButton, 'up')
+			upButton:SetFrameLevel(frameLevel + 2)
 		end
 
-		local track = frame.Track
-		if track then
-			track:DisableDrawLayer('ARTWORK')
+		if downButton then
+			ReskinScrollBarArrow(downButton, 'down')
+			downButton:SetFrameLevel(frameLevel + 2)
 		end
 
-		local thumb = frame:GetThumb()
+		if trackBackdrop and not frame.backdrop then
+			frame:CreateBackdrop('Transparent', nil, true)
+			frame.backdrop:ClearAllPoints()
+			frame.backdrop:Point('TOP')
+			frame.backdrop:Point('BOTTOM')
+			frame.backdrop:Width(10)
+		end
+
 		if thumb then
-			thumb:DisableDrawLayer('ARTWORK')
-			thumb:DisableDrawLayer('BACKGROUND')
-			thumb:CreateBackdrop('Transparent')
-			thumb.backdrop:OffsetFrameLevel(1, thumb)
+			thumb:SetTexture()
+			thumb:CreateBackdrop('Transparent', nil, true, nil, nil, nil, nil, nil, frameLevel + 1)
+			thumb.backdrop:ClearAllPoints()
+			thumb.backdrop:Point('TOP', thumb)
+			thumb.backdrop:Point('BOTTOM', thumb)
+			thumb.backdrop:Width(10)
 
-			local r, g, b = unpack(E.media.rgbvaluecolor)
-			thumb.backdrop:SetBackdropColor(r, g, b, .25)
+			frame.Thumb = thumb
+			ThumbOnLeave(frame)
 
-			thumb:HookScript('OnEnter', ThumbOnEnter)
-			thumb:HookScript('OnLeave', ThumbOnLeave)
-			thumb:HookScript('OnMouseUp', ThumbOnMouseUp)
-			thumb:HookScript('OnMouseDown', ThumbOnMouseDown)
+			thumb.backdrop.slider = frame
+			thumb.backdrop:EnableMouse(true)
+			thumb.backdrop:SetHitRectInsets(-5, -5, 0, 0)
+			thumb.backdrop:SetScript('OnEnter', function() ThumbOnEnter(frame) end)
+			thumb.backdrop:SetScript('OnLeave', function() ThumbOnLeave(frame) end)
+			thumb.backdrop:SetScript('OnMouseDown', ThumbStartDrag)
+
+			frame:HookScript('OnEnter', ThumbOnEnter)
+			frame:HookScript('OnLeave', ThumbOnLeave)
+			frame:HookScript('OnMouseUp', ThumbOnMouseUp)
+			frame:HookScript('OnMouseDown', ThumbOnMouseDown)
+			frame:HookScript('OnSizeChanged', ThumbUpdate)
+
+			hooksecurefunc(frame, 'SetMinMaxValues', ThumbUpdate)
+			hooksecurefunc(thumb, 'Show', function() ThumbUpdate(frame) end)
+			hooksecurefunc(thumb, 'Hide', function() ThumbUpdate(frame) end)
+
+			ThumbUpdate(frame)
 		end
 	end
 end
@@ -989,6 +1152,16 @@ function S:HandleSearchBox(frame, unskinned)
 	frame.backdrop:Point('BOTTOMRIGHT', 2, -12)
 end
 
+function S:SetDropDownArrowSize(button, size)
+	if not size then size = S.MenuStyle.boxArrowSize end
+
+	for _, texture in next, { button:GetNormalTexture(), button:GetPushedTexture(), button:GetDisabledTexture() } do
+		texture:ClearAllPoints()
+		texture:Point('CENTER')
+		texture:Size(size)
+	end
+end
+
 function S:HandleDropDownBox(frame, width, template)
 	if not width then
 		width = 155
@@ -1019,8 +1192,13 @@ function S:HandleDropDownBox(frame, width, template)
 	S:HandleNextPrevButton(button, 'down', nil, true)
 	button:Size(16)
 	button:SetHitRectInsets(-4, -4, -4, -4)
+	S:SetDropDownArrowSize(button)
 
 	if text then -- match the look of the retail dropdowns
+		if text.SetFontObject then
+			text:SetFontObject(_G.GameFontHighlight)
+		end
+
 		text:ClearAllPoints()
 		text:Point('LEFT', frame.backdrop, 'LEFT', 7, 0)
 		text:Point('RIGHT', button, 'LEFT', -2, 0)
@@ -1556,6 +1734,56 @@ do -- Handle collapse
 
 		hooksecurefunc(button, 'SetNormalTexture', UpdateCollapseTexture)
 		UpdateCollapseTexture(button, button:GetNormalTexture():GetTexture())
+	end
+end
+
+do -- Handle list headers: a bar with the plus / minus on the right (Reputation, Currency and Skills share it like retail)
+	S.ListHeader = { textOffset = 10, iconOffset = -6, iconSize = 16, iconColor = { 1, 0.45, 0.35 }, highlightAlpha = 0.08 }
+
+	function S:HandleListHeader(row, xOffset, yOffset)
+		if row.headerBar then return end
+
+		local bar = CreateFrame('Frame', nil, row)
+		bar:SetFrameLevel(max(0, row:GetFrameLevel() - 1))
+		bar:SetTemplate('Transparent')
+		bar:SetOutside(row, xOffset or -E.Border, yOffset or -E.Border)
+		bar:Hide()
+
+		row.headerBar = bar
+	end
+
+	function S:HandleListHighlight(row, anchor, xOffset) -- light bar on the row under the mouse
+		if row.listHighlight then return end
+
+		local highlight = row:CreateTexture(nil, 'HIGHLIGHT')
+		highlight:SetTexture(1, 1, 1, S.ListHeader.highlightAlpha)
+		highlight:SetPoint('TOPLEFT', anchor or row)
+		highlight:SetPoint('BOTTOMRIGHT', anchor or row, 'BOTTOMRIGHT', xOffset or 0, 0)
+
+		row.listHighlight = highlight
+	end
+
+	function S:UpdateListHeader(row, title, icon, collapsed, keepIconPoint)
+		local style = S.ListHeader
+
+		row.headerBar:Show()
+
+		if row.listHighlight then
+			row.listHighlight:Hide()
+		end
+
+		title:ClearAllPoints()
+		title:SetPoint('LEFT', row, 'LEFT', style.textOffset, 0)
+
+		icon:SetTexture(collapsed and E.Media.Textures.Plus or E.Media.Textures.Minus)
+		icon:SetTexCoord(0, 1, 0, 1)
+		icon:SetVertexColor(unpack(style.iconColor))
+
+		if not keepIconPoint then
+			icon:ClearAllPoints()
+			icon:SetPoint('RIGHT', row, 'RIGHT', style.iconOffset, 0)
+			icon:Size(style.iconSize)
+		end
 	end
 end
 

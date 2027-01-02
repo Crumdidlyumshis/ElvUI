@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 
 local max = math.max
@@ -9,14 +9,14 @@ local InCombatLockdown = InCombatLockdown
 local RegisterStateDriver = RegisterStateDriver
 
 function UF:Construct_AssistFrames()
-	self:SetScript("OnEnter", UF.UnitFrame_OnEnter)
-	self:SetScript("OnLeave", UF.UnitFrame_OnLeave)
+	self:SetScript('OnEnter', UF.UnitFrame_OnEnter)
+	self:SetScript('OnLeave', UF.UnitFrame_OnLeave)
 
-	self.RaisedElementParent = CreateFrame("Frame", nil, self)
-	self.RaisedElementParent.TextureParent = CreateFrame("Frame", nil, self.RaisedElementParent)
+	self.RaisedElementParent = CreateFrame('Frame', nil, self)
+	self.RaisedElementParent.TextureParent = CreateFrame('Frame', nil, self.RaisedElementParent)
 	self.RaisedElementParent:OffsetFrameLevel(100, self)
 
-	self.Health = UF:Construct_HealthBar(self, true, not self.isChild, "RIGHT")
+	self.Health = UF:Construct_HealthBar(self, true, not self.isChild, 'RIGHT')
 	self.Name = UF:Construct_NameText(self)
 	self.ThreatIndicator = UF:Construct_Threat(self)
 	self.RaidTargetIndicator = UF:Construct_RaidIcon(self)
@@ -36,9 +36,9 @@ function UF:Construct_AssistFrames()
 		self.HealCommBar = UF:Construct_HealComm(self)
 		self.customTexts = {}
 
-		self.unitframeType = "assist"
+		self.unitframeType = 'assist'
 	else
-		self.unitframeType = "assisttarget"
+		self.unitframeType = 'assisttarget'
 	end
 
 	self.originalParent = self:GetParent()
@@ -56,13 +56,13 @@ function UF:Update_AssistHeader(header, db)
 	header:Hide()
 	header.db = db
 
-	local up = db.growthY == "UP"
-	local corner = up and "BOTTOMLEFT" or "TOPLEFT"
-	header:SetAttribute("yOffset", up and db.verticalSpacing or -db.verticalSpacing)
-	header:SetAttribute("point", up and "BOTTOM" or "TOP")
+	local up = db.growthY == 'UP'
+	local corner = up and 'BOTTOMLEFT' or 'TOPLEFT'
+	header:SetAttribute('yOffset', up and db.verticalSpacing or -db.verticalSpacing)
+	header:SetAttribute('point', up and 'BOTTOM' or 'TOP')
 
 	if not header.isForced and db.enable then
-		RegisterStateDriver(header, "visibility", "[@raid1,exists] show;hide")
+		RegisterStateDriver(header, 'visibility', '[@raid1,exists] show;hide')
 	end
 
 	local width, height = header:GetSize()
@@ -70,10 +70,10 @@ function UF:Update_AssistHeader(header, db)
 
 	if not header.positioned then
 		header:ClearAllPoints()
-		header:Point("TOPLEFT", E.UIParent, "TOPLEFT", 4, -248)
-		E:CreateMover(header, header:GetName().."Mover", L["MA Frames"], nil, nil, nil, "ALL,RAID", nil, "unitframe,groupUnits,assist,generalGroup")
-		header:SetAttribute("minHeight", header.dirtyHeight)
-		header:SetAttribute("minWidth", header.dirtyWidth)
+		header:Point('TOPLEFT', E.UIParent, 'TOPLEFT', 4, -248)
+		E:CreateMover(header, header:GetName()..'Mover', L["MA Frames"], nil, nil, nil, 'ALL,RAID', nil, 'unitframe,groupUnits,assist,generalGroup')
+		header:SetAttribute('minHeight', header.dirtyHeight)
+		header:SetAttribute('minWidth', header.dirtyWidth)
 		header.positioned = true
 	end
 
@@ -149,17 +149,17 @@ function UF:Update_AssistFrames(frame, db)
 			end
 		else
 			if childDB.enable then
-				frame:SetAttribute("initial-anchor", format("%s,%s,%d,%d", E.InversePoints[childDB.anchorPoint], childDB.anchorPoint, childDB.xOffset, childDB.yOffset))
-				frame:SetAttribute("initial-width", frame.UNIT_WIDTH)
-				frame:SetAttribute("initial-height", frame.UNIT_HEIGHT)
+				frame:SetAttribute('initial-anchor', format('%s,%s,%d,%d', E.InversePoints[childDB.anchorPoint], childDB.anchorPoint, childDB.xOffset, childDB.yOffset))
+				frame:SetAttribute('initial-width', frame.UNIT_WIDTH)
+				frame:SetAttribute('initial-height', frame.UNIT_HEIGHT)
 			end
 		end
 	else
 		if not InCombatLockdown() then
 			frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
 		else
-			frame:SetAttribute("initial-width", frame.UNIT_WIDTH)
-			frame:SetAttribute("initial-height", frame.UNIT_HEIGHT)
+			frame:SetAttribute('initial-width', frame.UNIT_WIDTH)
+			frame:SetAttribute('initial-height', frame.UNIT_HEIGHT)
 		end
 	end
 
@@ -201,7 +201,7 @@ function UF:Update_AssistFrames(frame, db)
 		UF:Configure_CustomTexts(frame)
 	end
 
-	frame:UpdateAllElements("ForceUpdate")
+	frame:UpdateAllElements('ForceUpdate')
 end
 
-UF.headerstoload.assist = {"MAINASSIST", "ELVUI_UNITTARGET"}
+UF.headerstoload.assist = {'MAINASSIST', 'ELVUI_UNITTARGET'}

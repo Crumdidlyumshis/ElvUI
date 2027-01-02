@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 --Lua functions
 local _G = _G
@@ -8,30 +8,30 @@ local ipairs = ipairs
 local InCombatLockdown = InCombatLockdown
 local hooksecurefunc = hooksecurefunc
 
-S:AddCallback("Skin_BlizzardOptions", function()
+S:AddCallback('Skin_BlizzardOptions', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.blizzardOptions then return end
 
 	-- Game Menu Interface/Tabs
 	for i = 1, 2 do
-		local tab = _G["InterfaceOptionsFrameTab"..i]
+		local tab = _G['InterfaceOptionsFrameTab'..i]
 
 		tab:StripTextures()
 		S:HandleTab(tab)
 
-		tab.backdrop:SetTemplate("Transparent")
-		tab.backdrop:Point("TOPLEFT", 10, E.PixelMode and -4 or -6)
-		tab.backdrop:Point("BOTTOMRIGHT", -10, 1)
+		tab.backdrop:SetTemplate('Transparent')
+		tab.backdrop:Point('TOPLEFT', 10, E.PixelMode and -4 or -6)
+		tab.backdrop:Point('BOTTOMRIGHT', -10, 1)
 
 		S:SetBackdropHitRect(tab)
 
 		if i == 1 then
-			tab:Point("BOTTOMLEFT", InterfaceOptionsFrameCategories, "TOPLEFT", -11, -2)
+			tab:Point('BOTTOMLEFT', InterfaceOptionsFrameCategories, 'TOPLEFT', -11, -2)
 		end
 	end
 
 	-- Game Menu Plus / Minus Buttons
 	for _, button in ipairs(InterfaceOptionsFrameAddOns.buttons) do
-		S:HandleCollapseExpandButton(button.toggle, "+", nil, 0)
+		S:HandleCollapseExpandButton(button.toggle, '+', nil, 0)
 	end
 
 	-- Interface Options Frame
@@ -41,17 +41,17 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		VideoOptionsFrame
 	}
 	for _, frame in ipairs(frames) do
-		frame:SetTemplate("Transparent")
+		frame:SetTemplate('Transparent')
 		frame:SetClampedToScreen(true)
 		frame:SetMovable(true)
 		frame:EnableMouse(true)
-		frame:RegisterForDrag("LeftButton", "RightButton")
-		frame:SetScript("OnDragStart", function(self)
+		frame:RegisterForDrag('LeftButton', 'RightButton')
+		frame:SetScript('OnDragStart', function(self)
 			if InCombatLockdown() then return end
 
 			self:StartMoving()
 		end)
-		frame:SetScript("OnDragStop", function(self)
+		frame:SetScript('OnDragStop', function(self)
 			self:StopMovingOrSizing()
 		end)
 	end
@@ -63,208 +63,208 @@ S:AddCallback("Skin_BlizzardOptions", function()
 	}
 	for _, header in ipairs(optionHeaders) do
 		header:StripTextures(true)
-		header:SetPoint("TOP", 0, 0)
+		header:SetPoint('TOP', 0, 0)
 	end
 
 	local optionFrames = {
-		"InterfaceOptionsFrameCategories",
-		"InterfaceOptionsFrameAddOns",
-		"InterfaceOptionsFramePanelContainer",
+		'InterfaceOptionsFrameCategories',
+		'InterfaceOptionsFrameAddOns',
+		'InterfaceOptionsFramePanelContainer',
 
-		"AudioOptionsFrameCategoryFrame",
-		"AudioOptionsFramePanelContainer",
-		"AudioOptionsSoundPanelPlayback",
-		"AudioOptionsSoundPanelHardware",
-		"AudioOptionsSoundPanelVolume",
-		"AudioOptionsVoicePanelTalking",
-		"AudioOptionsVoicePanelBinding",
-		"AudioOptionsVoicePanelListening",
+		'AudioOptionsFrameCategoryFrame',
+		'AudioOptionsFramePanelContainer',
+		'AudioOptionsSoundPanelPlayback',
+		'AudioOptionsSoundPanelHardware',
+		'AudioOptionsSoundPanelVolume',
+		'AudioOptionsVoicePanelTalking',
+		'AudioOptionsVoicePanelBinding',
+		'AudioOptionsVoicePanelListening',
 
-		"VideoOptionsFrameCategoryFrame",
-		"VideoOptionsFramePanelContainer",
-		"VideoOptionsResolutionPanelBrightness",
-		"VideoOptionsEffectsPanelQuality",
-		"VideoOptionsEffectsPanelShaders",
+		'VideoOptionsFrameCategoryFrame',
+		'VideoOptionsFramePanelContainer',
+		'VideoOptionsResolutionPanelBrightness',
+		'VideoOptionsEffectsPanelQuality',
+		'VideoOptionsEffectsPanelShaders',
 	}
 	for _, frame in ipairs(optionFrames) do
 		frame = _G[frame]
 		if frame then
 			frame:StripTextures()
-			frame:CreateBackdrop("Transparent")
+			frame:CreateBackdrop('Transparent')
 
 			if frame == VideoOptionsFramePanelContainer or frame == InterfaceOptionsFramePanelContainer then
-				frame.backdrop:SetPoint("TOPLEFT", 0, 0)
-				frame.backdrop:SetPoint("BOTTOMRIGHT", 0, 0)
+				frame.backdrop:SetPoint('TOPLEFT', 0, 0)
+				frame.backdrop:SetPoint('BOTTOMRIGHT', 0, 0)
 			else
-				frame.backdrop:Point("TOPLEFT", -1, 0)
-				frame.backdrop:Point("BOTTOMRIGHT", 0, 1)
+				frame.backdrop:Point('TOPLEFT', -1, 0)
+				frame.backdrop:Point('BOTTOMRIGHT', 0, 1)
 			end
 		end
 	end
 
 	local checkboxes = {
-		"InterfaceOptionsControlsPanelStickyTargeting",
-		"InterfaceOptionsControlsPanelAutoDismount",
-		"InterfaceOptionsControlsPanelAutoClearAFK",
-		"InterfaceOptionsControlsPanelBlockTrades",
-		"InterfaceOptionsControlsPanelLootAtMouse",
-		"InterfaceOptionsControlsPanelAutoLootCorpse",
-		"InterfaceOptionsCombatPanelAttackOnAssist",
-		"InterfaceOptionsCombatPanelAutoRange",
-		"InterfaceOptionsCombatPanelStopAutoAttack",
-		"InterfaceOptionsCombatPanelNameplateClassColors",
-		"InterfaceOptionsCombatPanelAutoSelfCast",
-		"InterfaceOptionsCombatPanelTargetOfTarget",
-		"InterfaceOptionsCombatPanelEnemyCastBarsOnPortrait",
-		"InterfaceOptionsCombatPanelEnemyCastBarsOnNameplates",
-		"InterfaceOptionsDisplayPanelShowCloak",
-		"InterfaceOptionsDisplayPanelShowHelm",
-		"InterfaceOptionsDisplayPanelShowAggroPercentage",
-		"InterfaceOptionsDisplayPanelPlayAggroSounds",
-		"InterfaceOptionsDisplayPanelDetailedLootInfo",
-		"InterfaceOptionsDisplayPanelShowFreeBagSpace",
-		"InterfaceOptionsDisplayPanelCinematicSubtitles",
-		"InterfaceOptionsDisplayPanelRotateMinimap",
-		"InterfaceOptionsDisplayPanelScreenEdgeFlash",
-		"InterfaceOptionsDisplayPanelShowClock",
-		"InterfaceOptionsDisplayPanelColorblindMode",
-		"InterfaceOptionsDisplayPanelShowItemLevel",
-		"InterfaceOptionsObjectivesPanelInstantQuestText",
-		"InterfaceOptionsObjectivesPanelAutoQuestTracking",
-		"InterfaceOptionsObjectivesPanelAutoQuestProgress",
-		"InterfaceOptionsObjectivesPanelMapQuestDifficulty",
-		"InterfaceOptionsObjectivesPanelAdvancedWorldMap",
-		"InterfaceOptionsObjectivesPanelWatchFrameWidth",
-		"InterfaceOptionsSocialPanelProfanityFilter",
-		"InterfaceOptionsSocialPanelSpamFilter",
-		"InterfaceOptionsSocialPanelChatBubbles",
-		"InterfaceOptionsSocialPanelPartyChat",
-		"InterfaceOptionsSocialPanelChatHoverDelay",
-		"InterfaceOptionsSocialPanelGuildMemberAlert",
-		"InterfaceOptionsSocialPanelGuildRecruitment",
-		"InterfaceOptionsSocialPanelChatMouseScroll",
-		"InterfaceOptionsSocialPanelWholeChatWindowClickable",
-		"InterfaceOptionsActionBarsPanelLockActionBars",
-		"InterfaceOptionsActionBarsPanelSecureAbilityToggle",
-		"InterfaceOptionsActionBarsPanelAlwaysShowActionBars",
-		"InterfaceOptionsActionBarsPanelBottomLeft",
-		"InterfaceOptionsActionBarsPanelBottomRight",
-		"InterfaceOptionsActionBarsPanelRight",
-		"InterfaceOptionsActionBarsPanelRightTwo",
-		"InterfaceOptionsNamesPanelMyName",
-		"InterfaceOptionsNamesPanelFriendlyPlayerNames",
-		"InterfaceOptionsNamesPanelFriendlyPets",
-		"InterfaceOptionsNamesPanelFriendlyGuardians",
-		"InterfaceOptionsNamesPanelFriendlyTotems",
-		"InterfaceOptionsNamesPanelUnitNameplatesFriends",
-		"InterfaceOptionsNamesPanelUnitNameplatesFriendlyGuardians",
-		"InterfaceOptionsNamesPanelUnitNameplatesFriendlyPets",
-		"InterfaceOptionsNamesPanelUnitNameplatesFriendlyTotems",
-		"InterfaceOptionsNamesPanelGuilds",
-		"InterfaceOptionsNamesPanelNPCNames",
-		"InterfaceOptionsNamesPanelUnitNameplatesAllowOverlap",
-		"InterfaceOptionsNamesPanelTitles",
-		"InterfaceOptionsNamesPanelNonCombatCreature",
-		"InterfaceOptionsNamesPanelEnemyPlayerNames",
-		"InterfaceOptionsNamesPanelEnemyPets",
-		"InterfaceOptionsNamesPanelEnemyGuardians",
-		"InterfaceOptionsNamesPanelEnemyTotems",
-		"InterfaceOptionsNamesPanelUnitNameplatesEnemyPets",
-		"InterfaceOptionsNamesPanelUnitNameplatesEnemies",
-		"InterfaceOptionsNamesPanelUnitNameplatesEnemyGuardians",
-		"InterfaceOptionsNamesPanelUnitNameplatesEnemyTotems",
-		"InterfaceOptionsCombatTextPanelTargetDamage",
-		"InterfaceOptionsCombatTextPanelPeriodicDamage",
-		"InterfaceOptionsCombatTextPanelPetDamage",
-		"InterfaceOptionsCombatTextPanelHealing",
-		"InterfaceOptionsCombatTextPanelTargetEffects",
-		"InterfaceOptionsCombatTextPanelOtherTargetEffects",
-		"InterfaceOptionsCombatTextPanelEnableFCT",
-		"InterfaceOptionsCombatTextPanelDodgeParryMiss",
-		"InterfaceOptionsCombatTextPanelDamageReduction",
-		"InterfaceOptionsCombatTextPanelRepChanges",
-		"InterfaceOptionsCombatTextPanelReactiveAbilities",
-		"InterfaceOptionsCombatTextPanelFriendlyHealerNames",
-		"InterfaceOptionsCombatTextPanelCombatState",
-		"InterfaceOptionsCombatTextPanelComboPoints",
-		"InterfaceOptionsCombatTextPanelLowManaHealth",
-		"InterfaceOptionsCombatTextPanelEnergyGains",
-		"InterfaceOptionsCombatTextPanelPeriodicEnergyGains",
-		"InterfaceOptionsCombatTextPanelHonorGains",
-		"InterfaceOptionsCombatTextPanelAuras",
-		"InterfaceOptionsBuffsPanelBuffDurations",
-		"InterfaceOptionsBuffsPanelDispellableDebuffs",
-		"InterfaceOptionsBuffsPanelCastableBuffs",
-		"InterfaceOptionsBuffsPanelConsolidateBuffs",
-		"InterfaceOptionsBuffsPanelShowCastableDebuffs",
-		"InterfaceOptionsCameraPanelFollowTerrain",
-		"InterfaceOptionsCameraPanelHeadBob",
-		"InterfaceOptionsCameraPanelWaterCollision",
-		"InterfaceOptionsCameraPanelSmartPivot",
-		"InterfaceOptionsMousePanelInvertMouse",
-		"InterfaceOptionsMousePanelClickToMove",
-		"InterfaceOptionsMousePanelWoWMouse",
-		"InterfaceOptionsHelpPanelShowTutorials",
-		"InterfaceOptionsHelpPanelLoadingScreenTips",
-		"InterfaceOptionsHelpPanelEnhancedTooltips",
-		"InterfaceOptionsHelpPanelBeginnerTooltips",
-		"InterfaceOptionsHelpPanelShowLuaErrors",
-		"InterfaceOptionsStatusTextPanelPlayer",
-		"InterfaceOptionsStatusTextPanelPet",
-		"InterfaceOptionsStatusTextPanelParty",
-		"InterfaceOptionsStatusTextPanelTarget",
-		"InterfaceOptionsStatusTextPanelPercentages",
-		"InterfaceOptionsStatusTextPanelXP",
-		"InterfaceOptionsUnitFramePanelPartyBackground",
-		"InterfaceOptionsUnitFramePanelPartyPets",
-		"InterfaceOptionsUnitFramePanelArenaEnemyFrames",
-		"InterfaceOptionsUnitFramePanelArenaEnemyCastBar",
-		"InterfaceOptionsUnitFramePanelArenaEnemyPets",
-		"InterfaceOptionsUnitFramePanelPartyInRaid",
-		"InterfaceOptionsUnitFramePanelRaidRange",
-		"InterfaceOptionsUnitFramePanelFullSizeFocusFrame",
-		"InterfaceOptionsFeaturesPanelPreviewTalentChanges",
-		"InterfaceOptionsFeaturesPanelEquipmentManager",
-		"InterfaceOptionsBattlenetPanelOnlineFriends",
-		"InterfaceOptionsBattlenetPanelOfflineFriends",
-		"InterfaceOptionsBattlenetPanelBroadcasts",
-		"InterfaceOptionsBattlenetPanelFriendRequests",
-		"InterfaceOptionsBattlenetPanelConversations",
-		"InterfaceOptionsBattlenetPanelShowToastWindow",
-		"InterfaceOptionsLanguagesPanelUseEnglishAudio",
+		'InterfaceOptionsControlsPanelStickyTargeting',
+		'InterfaceOptionsControlsPanelAutoDismount',
+		'InterfaceOptionsControlsPanelAutoClearAFK',
+		'InterfaceOptionsControlsPanelBlockTrades',
+		'InterfaceOptionsControlsPanelLootAtMouse',
+		'InterfaceOptionsControlsPanelAutoLootCorpse',
+		'InterfaceOptionsCombatPanelAttackOnAssist',
+		'InterfaceOptionsCombatPanelAutoRange',
+		'InterfaceOptionsCombatPanelStopAutoAttack',
+		'InterfaceOptionsCombatPanelNameplateClassColors',
+		'InterfaceOptionsCombatPanelAutoSelfCast',
+		'InterfaceOptionsCombatPanelTargetOfTarget',
+		'InterfaceOptionsCombatPanelEnemyCastBarsOnPortrait',
+		'InterfaceOptionsCombatPanelEnemyCastBarsOnNameplates',
+		'InterfaceOptionsDisplayPanelShowCloak',
+		'InterfaceOptionsDisplayPanelShowHelm',
+		'InterfaceOptionsDisplayPanelShowAggroPercentage',
+		'InterfaceOptionsDisplayPanelPlayAggroSounds',
+		'InterfaceOptionsDisplayPanelDetailedLootInfo',
+		'InterfaceOptionsDisplayPanelShowFreeBagSpace',
+		'InterfaceOptionsDisplayPanelCinematicSubtitles',
+		'InterfaceOptionsDisplayPanelRotateMinimap',
+		'InterfaceOptionsDisplayPanelScreenEdgeFlash',
+		'InterfaceOptionsDisplayPanelShowClock',
+		'InterfaceOptionsDisplayPanelColorblindMode',
+		'InterfaceOptionsDisplayPanelShowItemLevel',
+		'InterfaceOptionsObjectivesPanelInstantQuestText',
+		'InterfaceOptionsObjectivesPanelAutoQuestTracking',
+		'InterfaceOptionsObjectivesPanelAutoQuestProgress',
+		'InterfaceOptionsObjectivesPanelMapQuestDifficulty',
+		'InterfaceOptionsObjectivesPanelAdvancedWorldMap',
+		'InterfaceOptionsObjectivesPanelWatchFrameWidth',
+		'InterfaceOptionsSocialPanelProfanityFilter',
+		'InterfaceOptionsSocialPanelSpamFilter',
+		'InterfaceOptionsSocialPanelChatBubbles',
+		'InterfaceOptionsSocialPanelPartyChat',
+		'InterfaceOptionsSocialPanelChatHoverDelay',
+		'InterfaceOptionsSocialPanelGuildMemberAlert',
+		'InterfaceOptionsSocialPanelGuildRecruitment',
+		'InterfaceOptionsSocialPanelChatMouseScroll',
+		'InterfaceOptionsSocialPanelWholeChatWindowClickable',
+		'InterfaceOptionsActionBarsPanelLockActionBars',
+		'InterfaceOptionsActionBarsPanelSecureAbilityToggle',
+		'InterfaceOptionsActionBarsPanelAlwaysShowActionBars',
+		'InterfaceOptionsActionBarsPanelBottomLeft',
+		'InterfaceOptionsActionBarsPanelBottomRight',
+		'InterfaceOptionsActionBarsPanelRight',
+		'InterfaceOptionsActionBarsPanelRightTwo',
+		'InterfaceOptionsNamesPanelMyName',
+		'InterfaceOptionsNamesPanelFriendlyPlayerNames',
+		'InterfaceOptionsNamesPanelFriendlyPets',
+		'InterfaceOptionsNamesPanelFriendlyGuardians',
+		'InterfaceOptionsNamesPanelFriendlyTotems',
+		'InterfaceOptionsNamesPanelUnitNameplatesFriends',
+		'InterfaceOptionsNamesPanelUnitNameplatesFriendlyGuardians',
+		'InterfaceOptionsNamesPanelUnitNameplatesFriendlyPets',
+		'InterfaceOptionsNamesPanelUnitNameplatesFriendlyTotems',
+		'InterfaceOptionsNamesPanelGuilds',
+		'InterfaceOptionsNamesPanelNPCNames',
+		'InterfaceOptionsNamesPanelUnitNameplatesAllowOverlap',
+		'InterfaceOptionsNamesPanelTitles',
+		'InterfaceOptionsNamesPanelNonCombatCreature',
+		'InterfaceOptionsNamesPanelEnemyPlayerNames',
+		'InterfaceOptionsNamesPanelEnemyPets',
+		'InterfaceOptionsNamesPanelEnemyGuardians',
+		'InterfaceOptionsNamesPanelEnemyTotems',
+		'InterfaceOptionsNamesPanelUnitNameplatesEnemyPets',
+		'InterfaceOptionsNamesPanelUnitNameplatesEnemies',
+		'InterfaceOptionsNamesPanelUnitNameplatesEnemyGuardians',
+		'InterfaceOptionsNamesPanelUnitNameplatesEnemyTotems',
+		'InterfaceOptionsCombatTextPanelTargetDamage',
+		'InterfaceOptionsCombatTextPanelPeriodicDamage',
+		'InterfaceOptionsCombatTextPanelPetDamage',
+		'InterfaceOptionsCombatTextPanelHealing',
+		'InterfaceOptionsCombatTextPanelTargetEffects',
+		'InterfaceOptionsCombatTextPanelOtherTargetEffects',
+		'InterfaceOptionsCombatTextPanelEnableFCT',
+		'InterfaceOptionsCombatTextPanelDodgeParryMiss',
+		'InterfaceOptionsCombatTextPanelDamageReduction',
+		'InterfaceOptionsCombatTextPanelRepChanges',
+		'InterfaceOptionsCombatTextPanelReactiveAbilities',
+		'InterfaceOptionsCombatTextPanelFriendlyHealerNames',
+		'InterfaceOptionsCombatTextPanelCombatState',
+		'InterfaceOptionsCombatTextPanelComboPoints',
+		'InterfaceOptionsCombatTextPanelLowManaHealth',
+		'InterfaceOptionsCombatTextPanelEnergyGains',
+		'InterfaceOptionsCombatTextPanelPeriodicEnergyGains',
+		'InterfaceOptionsCombatTextPanelHonorGains',
+		'InterfaceOptionsCombatTextPanelAuras',
+		'InterfaceOptionsBuffsPanelBuffDurations',
+		'InterfaceOptionsBuffsPanelDispellableDebuffs',
+		'InterfaceOptionsBuffsPanelCastableBuffs',
+		'InterfaceOptionsBuffsPanelConsolidateBuffs',
+		'InterfaceOptionsBuffsPanelShowCastableDebuffs',
+		'InterfaceOptionsCameraPanelFollowTerrain',
+		'InterfaceOptionsCameraPanelHeadBob',
+		'InterfaceOptionsCameraPanelWaterCollision',
+		'InterfaceOptionsCameraPanelSmartPivot',
+		'InterfaceOptionsMousePanelInvertMouse',
+		'InterfaceOptionsMousePanelClickToMove',
+		'InterfaceOptionsMousePanelWoWMouse',
+		'InterfaceOptionsHelpPanelShowTutorials',
+		'InterfaceOptionsHelpPanelLoadingScreenTips',
+		'InterfaceOptionsHelpPanelEnhancedTooltips',
+		'InterfaceOptionsHelpPanelBeginnerTooltips',
+		'InterfaceOptionsHelpPanelShowLuaErrors',
+		'InterfaceOptionsStatusTextPanelPlayer',
+		'InterfaceOptionsStatusTextPanelPet',
+		'InterfaceOptionsStatusTextPanelParty',
+		'InterfaceOptionsStatusTextPanelTarget',
+		'InterfaceOptionsStatusTextPanelPercentages',
+		'InterfaceOptionsStatusTextPanelXP',
+		'InterfaceOptionsUnitFramePanelPartyBackground',
+		'InterfaceOptionsUnitFramePanelPartyPets',
+		'InterfaceOptionsUnitFramePanelArenaEnemyFrames',
+		'InterfaceOptionsUnitFramePanelArenaEnemyCastBar',
+		'InterfaceOptionsUnitFramePanelArenaEnemyPets',
+		'InterfaceOptionsUnitFramePanelPartyInRaid',
+		'InterfaceOptionsUnitFramePanelRaidRange',
+		'InterfaceOptionsUnitFramePanelFullSizeFocusFrame',
+		'InterfaceOptionsFeaturesPanelPreviewTalentChanges',
+		'InterfaceOptionsFeaturesPanelEquipmentManager',
+		'InterfaceOptionsBattlenetPanelOnlineFriends',
+		'InterfaceOptionsBattlenetPanelOfflineFriends',
+		'InterfaceOptionsBattlenetPanelBroadcasts',
+		'InterfaceOptionsBattlenetPanelFriendRequests',
+		'InterfaceOptionsBattlenetPanelConversations',
+		'InterfaceOptionsBattlenetPanelShowToastWindow',
+		'InterfaceOptionsLanguagesPanelUseEnglishAudio',
 
-		"AudioOptionsSoundPanelEnableSound",
-		"AudioOptionsSoundPanelSoundEffects",
-		"AudioOptionsSoundPanelErrorSpeech",
-		"AudioOptionsSoundPanelEmoteSounds",
-		"AudioOptionsSoundPanelPetSounds",
-		"AudioOptionsSoundPanelMusic",
-		"AudioOptionsSoundPanelLoopMusic",
-		"AudioOptionsSoundPanelAmbientSounds",
-		"AudioOptionsSoundPanelSoundInBG",
-		"AudioOptionsSoundPanelReverb",
-		"AudioOptionsSoundPanelHRTF",
-		"AudioOptionsSoundPanelEnableDSPs",
-		"AudioOptionsSoundPanelUseHardware",
-		"AudioOptionsVoicePanelEnableVoice",
-		"AudioOptionsVoicePanelEnableMicrophone",
-		"AudioOptionsVoicePanelPushToTalkSound",
+		'AudioOptionsSoundPanelEnableSound',
+		'AudioOptionsSoundPanelSoundEffects',
+		'AudioOptionsSoundPanelErrorSpeech',
+		'AudioOptionsSoundPanelEmoteSounds',
+		'AudioOptionsSoundPanelPetSounds',
+		'AudioOptionsSoundPanelMusic',
+		'AudioOptionsSoundPanelLoopMusic',
+		'AudioOptionsSoundPanelAmbientSounds',
+		'AudioOptionsSoundPanelSoundInBG',
+		'AudioOptionsSoundPanelReverb',
+		'AudioOptionsSoundPanelHRTF',
+		'AudioOptionsSoundPanelEnableDSPs',
+		'AudioOptionsSoundPanelUseHardware',
+		'AudioOptionsVoicePanelEnableVoice',
+		'AudioOptionsVoicePanelEnableMicrophone',
+		'AudioOptionsVoicePanelPushToTalkSound',
 
-		"VideoOptionsResolutionPanelVSync",
-		"VideoOptionsResolutionPanelTripleBuffer",
-		"VideoOptionsResolutionPanelHardwareCursor",
-		"VideoOptionsResolutionPanelFixInputLag",
-		"VideoOptionsResolutionPanelUseUIScale",
-		"VideoOptionsResolutionPanelWindowed",
-		"VideoOptionsResolutionPanelMaximized",
-		"VideoOptionsResolutionPanelDisableResize",
-		"VideoOptionsResolutionPanelDesktopGamma",
-		"VideoOptionsEffectsPanelSpecularLighting",
-		"VideoOptionsEffectsPanelFullScreenGlow",
-		"VideoOptionsEffectsPanelDeathEffect",
-		"VideoOptionsEffectsPanelProjectedTextures",
-		"VideoOptionsStereoPanelEnabled",
-		"VideoOptionsStereoPanelHardwareCursor",
+		'VideoOptionsResolutionPanelVSync',
+		'VideoOptionsResolutionPanelTripleBuffer',
+		'VideoOptionsResolutionPanelHardwareCursor',
+		'VideoOptionsResolutionPanelFixInputLag',
+		'VideoOptionsResolutionPanelUseUIScale',
+		'VideoOptionsResolutionPanelWindowed',
+		'VideoOptionsResolutionPanelMaximized',
+		'VideoOptionsResolutionPanelDisableResize',
+		'VideoOptionsResolutionPanelDesktopGamma',
+		'VideoOptionsEffectsPanelSpecularLighting',
+		'VideoOptionsEffectsPanelFullScreenGlow',
+		'VideoOptionsEffectsPanelDeathEffect',
+		'VideoOptionsEffectsPanelProjectedTextures',
+		'VideoOptionsStereoPanelEnabled',
+		'VideoOptionsStereoPanelHardwareCursor',
 	}
 	for _, checkbox in ipairs(checkboxes) do
 		checkbox = _G[checkbox]
@@ -274,90 +274,90 @@ S:AddCallback("Skin_BlizzardOptions", function()
 	end
 
 	local sliders = {
-		"InterfaceOptionsCameraPanelMaxDistanceSlider",
-		"InterfaceOptionsCameraPanelFollowSpeedSlider",
-		"InterfaceOptionsMousePanelMouseLookSpeedSlider",
-		"InterfaceOptionsMousePanelMouseSensitivitySlider",
-		"InterfaceOptionsBattlenetPanelToastDurationSlider",
+		'InterfaceOptionsCameraPanelMaxDistanceSlider',
+		'InterfaceOptionsCameraPanelFollowSpeedSlider',
+		'InterfaceOptionsMousePanelMouseLookSpeedSlider',
+		'InterfaceOptionsMousePanelMouseSensitivitySlider',
+		'InterfaceOptionsBattlenetPanelToastDurationSlider',
 
-		"AudioOptionsSoundPanelSoundQuality",
-		"AudioOptionsSoundPanelSoundChannels",
-		"AudioOptionsSoundPanelMasterVolume",
-		"AudioOptionsSoundPanelSoundVolume",
-		"AudioOptionsSoundPanelMusicVolume",
-		"AudioOptionsSoundPanelAmbienceVolume",
-		"AudioOptionsVoicePanelMicrophoneVolume",
-		"AudioOptionsVoicePanelVoiceActivateSlider",
-		"AudioOptionsVoicePanelSpeakerVolume",
-		"AudioOptionsVoicePanelSoundFade",
-		"AudioOptionsVoicePanelMusicFade",
-		"AudioOptionsVoicePanelAmbienceFade",
+		'AudioOptionsSoundPanelSoundQuality',
+		'AudioOptionsSoundPanelSoundChannels',
+		'AudioOptionsSoundPanelMasterVolume',
+		'AudioOptionsSoundPanelSoundVolume',
+		'AudioOptionsSoundPanelMusicVolume',
+		'AudioOptionsSoundPanelAmbienceVolume',
+		'AudioOptionsVoicePanelMicrophoneVolume',
+		'AudioOptionsVoicePanelVoiceActivateSlider',
+		'AudioOptionsVoicePanelSpeakerVolume',
+		'AudioOptionsVoicePanelSoundFade',
+		'AudioOptionsVoicePanelMusicFade',
+		'AudioOptionsVoicePanelAmbienceFade',
 
-		"VideoOptionsResolutionPanelUIScaleSlider",
-		"VideoOptionsEffectsPanelQualitySlider",
-		"VideoOptionsEffectsPanelViewDistance",
-		"VideoOptionsEffectsPanelEnvironmentDetail",
-		"VideoOptionsEffectsPanelTextureResolution",
-		"VideoOptionsEffectsPanelTerrainDetail",
-		"VideoOptionsEffectsPanelClutterDensity",
-		"VideoOptionsEffectsPanelTextureFiltering",
-		"VideoOptionsEffectsPanelParticleDensity",
-		"VideoOptionsEffectsPanelShadowQuality",
-		"VideoOptionsEffectsPanelClutterRadius",
-		"VideoOptionsEffectsPanelWeatherIntensity",
-		"VideoOptionsEffectsPanelPlayerTexture",
-		"VideoOptionsResolutionPanelGammaSlider",
-		"VideoOptionsStereoPanelConvergence",
-		"VideoOptionsStereoPanelEyeSeparation",
+		'VideoOptionsResolutionPanelUIScaleSlider',
+		'VideoOptionsEffectsPanelQualitySlider',
+		'VideoOptionsEffectsPanelViewDistance',
+		'VideoOptionsEffectsPanelEnvironmentDetail',
+		'VideoOptionsEffectsPanelTextureResolution',
+		'VideoOptionsEffectsPanelTerrainDetail',
+		'VideoOptionsEffectsPanelClutterDensity',
+		'VideoOptionsEffectsPanelTextureFiltering',
+		'VideoOptionsEffectsPanelParticleDensity',
+		'VideoOptionsEffectsPanelShadowQuality',
+		'VideoOptionsEffectsPanelClutterRadius',
+		'VideoOptionsEffectsPanelWeatherIntensity',
+		'VideoOptionsEffectsPanelPlayerTexture',
+		'VideoOptionsResolutionPanelGammaSlider',
+		'VideoOptionsStereoPanelConvergence',
+		'VideoOptionsStereoPanelEyeSeparation',
 	}
 	for _, slider in ipairs(sliders) do
 		S:HandleSliderFrame(_G[slider])
 	end
 
 	local buttons = {
-		"InterfaceOptionsFrameDefaults",
-		"InterfaceOptionsFrameOkay",
-		"InterfaceOptionsFrameCancel",
-		"InterfaceOptionsHelpPanelResetTutorials",
+		'InterfaceOptionsFrameDefaults',
+		'InterfaceOptionsFrameOkay',
+		'InterfaceOptionsFrameCancel',
+		'InterfaceOptionsHelpPanelResetTutorials',
 
-		"AudioOptionsFrameDefaults",
-		"AudioOptionsFrameOkay",
-		"AudioOptionsFrameCancel",
-		"AudioOptionsVoicePanelChatMode1KeyBindingButton",
-		"RecordLoopbackSoundButton",
-		"PlayLoopbackSoundButton",
+		'AudioOptionsFrameDefaults',
+		'AudioOptionsFrameOkay',
+		'AudioOptionsFrameCancel',
+		'AudioOptionsVoicePanelChatMode1KeyBindingButton',
+		'RecordLoopbackSoundButton',
+		'PlayLoopbackSoundButton',
 
-		"VideoOptionsFrameDefaults",
-		"VideoOptionsFrameOkay",
-		"VideoOptionsFrameCancel",
-		"VideoOptionsFrameApply",
+		'VideoOptionsFrameDefaults',
+		'VideoOptionsFrameOkay',
+		'VideoOptionsFrameCancel',
+		'VideoOptionsFrameApply',
 	}
 	for _, button in ipairs(buttons) do
 		S:HandleButton(_G[button])
 	end
 
 	local dropdowns = {
-		"InterfaceOptionsControlsPanelAutoLootKeyDropDown",
-		"InterfaceOptionsCombatPanelTOTDropDown",
-		"InterfaceOptionsCombatPanelFocusCastKeyDropDown",
-		"InterfaceOptionsCombatPanelSelfCastKeyDropDown",
-		"InterfaceOptionsDisplayPanelAggroWarningDisplay",
-		"InterfaceOptionsDisplayPanelWorldPVPObjectiveDisplay",
-		"InterfaceOptionsSocialPanelChatStyle",
-		"InterfaceOptionsSocialPanelTimestamps",
-		"InterfaceOptionsSocialPanelConversationMode",
-		"InterfaceOptionsCombatTextPanelFCTDropDown",
-		"InterfaceOptionsCameraPanelStyleDropDown",
-		"InterfaceOptionsMousePanelClickMoveStyleDropDown",
-		"InterfaceOptionsLanguagesPanelLocaleDropDown",
+		'InterfaceOptionsControlsPanelAutoLootKeyDropDown',
+		'InterfaceOptionsCombatPanelTOTDropDown',
+		'InterfaceOptionsCombatPanelFocusCastKeyDropDown',
+		'InterfaceOptionsCombatPanelSelfCastKeyDropDown',
+		'InterfaceOptionsDisplayPanelAggroWarningDisplay',
+		'InterfaceOptionsDisplayPanelWorldPVPObjectiveDisplay',
+		'InterfaceOptionsSocialPanelChatStyle',
+		'InterfaceOptionsSocialPanelTimestamps',
+		'InterfaceOptionsSocialPanelConversationMode',
+		'InterfaceOptionsCombatTextPanelFCTDropDown',
+		'InterfaceOptionsCameraPanelStyleDropDown',
+		'InterfaceOptionsMousePanelClickMoveStyleDropDown',
+		'InterfaceOptionsLanguagesPanelLocaleDropDown',
 
-		"AudioOptionsSoundPanelHardwareDropDown",
-		"AudioOptionsVoicePanelInputDeviceDropDown",
-		"AudioOptionsVoicePanelChatModeDropDown",
-		"AudioOptionsVoicePanelOutputDeviceDropDown",
+		'AudioOptionsSoundPanelHardwareDropDown',
+		'AudioOptionsVoicePanelInputDeviceDropDown',
+		'AudioOptionsVoicePanelChatModeDropDown',
+		'AudioOptionsVoicePanelOutputDeviceDropDown',
 
-		"VideoOptionsResolutionPanelResolutionDropDown",
-		"VideoOptionsResolutionPanelRefreshDropDown",
+		'VideoOptionsResolutionPanelResolutionDropDown',
+		'VideoOptionsResolutionPanelRefreshDropDown',
 	}
 	for _, dropdown in ipairs(dropdowns) do
 		dropdown = _G[dropdown]
@@ -369,29 +369,29 @@ S:AddCallback("Skin_BlizzardOptions", function()
 	InterfaceOptionsFrameCategoriesList:StripTextures()
 	InterfaceOptionsFrameAddOnsList:StripTextures()
 
-	S:HandleScrollBar(InterfaceOptionsFrameCategoriesListScrollBar)
-	S:HandleScrollBar(InterfaceOptionsFrameAddOnsListScrollBar)
+	S:HandleTrimScrollBar(InterfaceOptionsFrameCategoriesListScrollBar)
+	S:HandleTrimScrollBar(InterfaceOptionsFrameAddOnsListScrollBar)
 
-	InterfaceOptionsFrameCategoriesListScrollBar:Point("TOPRIGHT", 0, -20)
-	InterfaceOptionsFrameCategoriesListScrollBar:Point("BOTTOMLEFT", 6, 19)
+	InterfaceOptionsFrameCategoriesListScrollBar:Point('TOPRIGHT', 0, -20)
+	InterfaceOptionsFrameCategoriesListScrollBar:Point('BOTTOMLEFT', 6, 19)
 
-	InterfaceOptionsFrameAddOnsListScrollBar:Point("TOPRIGHT", 1, -18)
-	InterfaceOptionsFrameAddOnsListScrollBar:Point("BOTTOMLEFT", 7, 19)
+	InterfaceOptionsFrameAddOnsListScrollBar:Point('TOPRIGHT', 1, -18)
+	InterfaceOptionsFrameAddOnsListScrollBar:Point('BOTTOMLEFT', 7, 19)
 
 	S:HandleDropDownBox(VideoOptionsResolutionPanelMultiSampleDropDown, 195)
 
-	VideoOptionsFrameDefaults:Point("BOTTOMLEFT", 21, 16)
-	VideoOptionsFrameApply:Point("BOTTOMRIGHT", -22, 16)
-	VideoOptionsFrameCancel:Point("BOTTOMRIGHT", VideoOptionsFrameApply, "BOTTOMLEFT", -3, 0)
-	VideoOptionsFrameOkay:Point("BOTTOMRIGHT", VideoOptionsFrameCancel, "BOTTOMLEFT", -3, 0)
+	VideoOptionsFrameDefaults:Point('BOTTOMLEFT', 21, 16)
+	VideoOptionsFrameApply:Point('BOTTOMRIGHT', -22, 16)
+	VideoOptionsFrameCancel:Point('BOTTOMRIGHT', VideoOptionsFrameApply, 'BOTTOMLEFT', -3, 0)
+	VideoOptionsFrameOkay:Point('BOTTOMRIGHT', VideoOptionsFrameCancel, 'BOTTOMLEFT', -3, 0)
 
-	AudioOptionsFrameDefaults:Point("BOTTOMLEFT", 21, 16)
-	AudioOptionsFrameCancel:Point("BOTTOMRIGHT", -22, 16)
-	AudioOptionsFrameOkay:Point("BOTTOMRIGHT", AudioOptionsFrameCancel, "BOTTOMLEFT", -3, 0)
+	AudioOptionsFrameDefaults:Point('BOTTOMLEFT', 21, 16)
+	AudioOptionsFrameCancel:Point('BOTTOMRIGHT', -22, 16)
+	AudioOptionsFrameOkay:Point('BOTTOMRIGHT', AudioOptionsFrameCancel, 'BOTTOMLEFT', -3, 0)
 
-	InterfaceOptionsFrameDefaults:Point("BOTTOMLEFT", 21, 16)
-	InterfaceOptionsFrameCancel:Point("BOTTOMRIGHT", -22, 16)
-	InterfaceOptionsFrameOkay:Point("BOTTOMRIGHT", InterfaceOptionsFrameCancel, "BOTTOMLEFT", -3, 0)
+	InterfaceOptionsFrameDefaults:Point('BOTTOMLEFT', 21, 16)
+	InterfaceOptionsFrameCancel:Point('BOTTOMRIGHT', -22, 16)
+	InterfaceOptionsFrameOkay:Point('BOTTOMRIGHT', InterfaceOptionsFrameCancel, 'BOTTOMLEFT', -3, 0)
 
 	VideoOptionsResolutionPanelBrightnessGrayScale:SetTexture([[Interface\OptionsFrame\21stepgrayscale]])
 
@@ -399,12 +399,12 @@ S:AddCallback("Skin_BlizzardOptions", function()
 	if E.IsMacClient then
 		S:HandleButton(GameMenuButtonMacOptions)
 
-		MacOptionsFrame:SetTemplate("Transparent")
-		MacOptionsFrameHeader:SetTexture("")
-		MacOptionsFrameHeader:SetPoint("TOP", 0, 0)
+		MacOptionsFrame:SetTemplate('Transparent')
+		MacOptionsFrameHeader:SetTexture('')
+		MacOptionsFrameHeader:SetPoint('TOP', 0, 0)
 
-		MacOptionsFrameMovieRecording:SetTemplate("Transparent")
-		MacOptionsITunesRemote:SetTemplate("Transparent")
+		MacOptionsFrameMovieRecording:SetTemplate('Transparent')
+		MacOptionsITunesRemote:SetTemplate('Transparent')
 
 		S:HandleDropDownBox(MacOptionsFrameResolutionDropDown)
 		S:HandleDropDownBox(MacOptionsFrameFramerateDropDown)
@@ -413,7 +413,7 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		S:HandleSliderFrame(MacOptionsFrameQualitySlider)
 
 		for i = 1, 8 do
-			S:HandleCheckBox(_G["MacOptionsFrameCheckButton"..i])
+			S:HandleCheckBox(_G['MacOptionsFrameCheckButton'..i])
 		end
 
 		S:HandleButton(MacOptionsButtonCompress)
@@ -422,11 +422,11 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		S:HandleButton(MacOptionsFrameOkay)
 		S:HandleButton(MacOptionsFrameCancel)
 
-		MacOptionsFrameMovieRecording:Point("TOPLEFT", 8, -43)
+		MacOptionsFrameMovieRecording:Point('TOPLEFT', 8, -43)
 		MacOptionsFrameMovieRecording:Width(410)
 		MacOptionsITunesRemote:Width(410)
 
-		MacOptionsFrameCheckButton1:Point("TOPLEFT", MacOptionsFrameResolutionDropDown, "TOPRIGHT", 11, 0)
+		MacOptionsFrameCheckButton1:Point('TOPLEFT', MacOptionsFrameResolutionDropDown, 'TOPRIGHT', 11, 0)
 
 		MacOptionsButtonCompress:Height(22)
 
@@ -435,26 +435,26 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		MacOptionsFrameOkay:Height(22)
 		MacOptionsFrameCancel:Height(22)
 
-		MacOptionsFrameDefaults:Point("BOTTOMLEFT", 8, 9)
-		MacOptionsButtonKeybindings:Point("TOPLEFT", MacOptionsFrameDefaults, "TOPRIGHT", 3, 0)
-		MacOptionsFrameOkay:Point("RIGHT", MacOptionsFrameCancel, "LEFT", -3, 0)
-		MacOptionsFrameCancel:Point("BOTTOMRIGHT", -8, 9)
+		MacOptionsFrameDefaults:Point('BOTTOMLEFT', 8, 9)
+		MacOptionsButtonKeybindings:Point('TOPLEFT', MacOptionsFrameDefaults, 'TOPRIGHT', 3, 0)
+		MacOptionsFrameOkay:Point('RIGHT', MacOptionsFrameCancel, 'LEFT', -3, 0)
+		MacOptionsFrameCancel:Point('BOTTOMRIGHT', -8, 9)
 
 		-- CompressFrame
-		MacOptionsCompressFrame:SetTemplate("Transparent")
+		MacOptionsCompressFrame:SetTemplate('Transparent')
 
-		MacOptionsCompressFrameHeader:SetTexture("")
-		MacOptionsCompressFrameHeader:SetPoint("TOP", 0, 0)
+		MacOptionsCompressFrameHeader:SetTexture('')
+		MacOptionsCompressFrameHeader:SetPoint('TOP', 0, 0)
 
 		S:HandleButton(MacOptionsCompressFrameDelete)
 		S:HandleButton(MacOptionsCompressFrameSkip)
 		S:HandleButton(MacOptionsCompressFrameCompress)
 
 		-- CancelFrame
-		MacOptionsCancelFrame:SetTemplate("Transparent")
+		MacOptionsCancelFrame:SetTemplate('Transparent')
 
-		MacOptionsCancelFrameHeader:SetTexture("")
-		MacOptionsCancelFrameHeader:SetPoint("TOP", 0, 0)
+		MacOptionsCancelFrameHeader:SetTexture('')
+		MacOptionsCancelFrameHeader:SetPoint('TOP', 0, 0)
 
 		S:HandleButton(MacOptionsCancelFrameYes)
 		S:HandleButton(MacOptionsCancelFrameNo)
@@ -464,47 +464,47 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		S:HandleStatusBar(MovieProgressBar)
 
 		S:HandleCloseButton(MovieRecordingCancelButton)
-		MovieRecordingCancelButton:SetTemplate("Transparent")
+		MovieRecordingCancelButton:SetTemplate('Transparent')
 		MovieRecordingCancelButton:Size(22)
-		MovieRecordingCancelButton:Point("RIGHT", 2, 0)
+		MovieRecordingCancelButton:Point('RIGHT', 2, 0)
 		MovieRecordingCancelButton:SetHitRectInsets(0, 0, 0, 0)
 
-		MovieRecordingCancelButton:HookScript("OnEnter", S.SetModifiedBackdrop)
-		MovieRecordingCancelButton:HookScript("OnLeave", S.SetOriginalBackdrop)
+		MovieRecordingCancelButton:HookScript('OnEnter', S.SetModifiedBackdrop)
+		MovieRecordingCancelButton:HookScript('OnLeave', S.SetOriginalBackdrop)
 	end
 
 	-- Chat Config
 	ChatConfigFrame:StripTextures()
-	ChatConfigFrame:SetTemplate("Transparent")
-	ChatConfigCategoryFrame:SetTemplate("Transparent")
-	ChatConfigBackgroundFrame:SetTemplate("Transparent")
+	ChatConfigFrame:SetTemplate('Transparent')
+	ChatConfigCategoryFrame:SetTemplate('Transparent')
+	ChatConfigBackgroundFrame:SetTemplate('Transparent')
 
-	ChatConfigChatSettingsClassColorLegend:SetTemplate("Transparent")
-	ChatConfigChannelSettingsClassColorLegend:SetTemplate("Transparent")
+	ChatConfigChatSettingsClassColorLegend:SetTemplate('Transparent')
+	ChatConfigChannelSettingsClassColorLegend:SetTemplate('Transparent')
 
-	ChatConfigCombatSettingsFilters:SetTemplate("Transparent")
+	ChatConfigCombatSettingsFilters:SetTemplate('Transparent')
 
 	ChatConfigCombatSettingsFiltersScrollFrame:StripTextures()
 
-	S:HandleScrollBar(ChatConfigCombatSettingsFiltersScrollFrameScrollBar)
+	S:HandleTrimScrollBar(ChatConfigCombatSettingsFiltersScrollFrameScrollBar)
 	ChatConfigCombatSettingsFiltersScrollFrameScrollBarBorder:Kill()
 
 	S:HandleButton(ChatConfigCombatSettingsFiltersDeleteButton)
 	S:HandleButton(ChatConfigCombatSettingsFiltersAddFilterButton)
 	S:HandleButton(ChatConfigCombatSettingsFiltersCopyFilterButton)
 
-	ChatConfigCombatSettingsFiltersDeleteButton:Point("TOPRIGHT", ChatConfigCombatSettingsFilters, "BOTTOMRIGHT", 0, -1)
-	ChatConfigCombatSettingsFiltersAddFilterButton:Point("RIGHT", ChatConfigCombatSettingsFiltersDeleteButton, "LEFT", -1, 0)
-	ChatConfigCombatSettingsFiltersCopyFilterButton:Point("RIGHT", ChatConfigCombatSettingsFiltersAddFilterButton, "LEFT", -1, 0)
+	ChatConfigCombatSettingsFiltersDeleteButton:Point('TOPRIGHT', ChatConfigCombatSettingsFilters, 'BOTTOMRIGHT', 0, -1)
+	ChatConfigCombatSettingsFiltersAddFilterButton:Point('RIGHT', ChatConfigCombatSettingsFiltersDeleteButton, 'LEFT', -1, 0)
+	ChatConfigCombatSettingsFiltersCopyFilterButton:Point('RIGHT', ChatConfigCombatSettingsFiltersAddFilterButton, 'LEFT', -1, 0)
 
 	S:HandleNextPrevButton(ChatConfigMoveFilterUpButton)
 	ChatConfigMoveFilterUpButton:Size(26)
-	ChatConfigMoveFilterUpButton:Point("TOPLEFT", ChatConfigCombatSettingsFilters, "BOTTOMLEFT", 3, -1)
+	ChatConfigMoveFilterUpButton:Point('TOPLEFT', ChatConfigCombatSettingsFilters, 'BOTTOMLEFT', 3, -1)
 	ChatConfigMoveFilterUpButton:SetHitRectInsets(0, 0, 0, 0)
 
 	S:HandleNextPrevButton(ChatConfigMoveFilterDownButton)
 	ChatConfigMoveFilterDownButton:Size(26)
-	ChatConfigMoveFilterDownButton:Point("LEFT", ChatConfigMoveFilterUpButton, "RIGHT", 1, 0)
+	ChatConfigMoveFilterDownButton:Point('LEFT', ChatConfigMoveFilterUpButton, 'RIGHT', 1, 0)
 	ChatConfigMoveFilterDownButton:SetHitRectInsets(0, 0, 0, 0)
 
 	CombatConfigColorsHighlighting:StripTextures()
@@ -520,42 +520,42 @@ S:AddCallback("Skin_BlizzardOptions", function()
 	S:HandleButton(CombatConfigSettingsSaveButton)
 
 	local combatCheckboxes = {
-		"CombatConfigColorsHighlightingLine",
-		"CombatConfigColorsHighlightingAbility",
-		"CombatConfigColorsHighlightingDamage",
-		"CombatConfigColorsHighlightingSchool",
-		"CombatConfigColorsColorizeUnitNameCheck",
-		"CombatConfigColorsColorizeSpellNamesCheck",
-		"CombatConfigColorsColorizeSpellNamesSchoolColoring",
-		"CombatConfigColorsColorizeDamageNumberCheck",
-		"CombatConfigColorsColorizeDamageNumberSchoolColoring",
-		"CombatConfigColorsColorizeDamageSchoolCheck",
-		"CombatConfigColorsColorizeEntireLineCheck",
-		"CombatConfigFormattingShowTimeStamp",
-		"CombatConfigFormattingShowBraces",
-		"CombatConfigFormattingUnitNames",
-		"CombatConfigFormattingSpellNames",
-		"CombatConfigFormattingItemNames",
-		"CombatConfigFormattingFullText",
-		"CombatConfigSettingsShowQuickButton",
-		"CombatConfigSettingsSolo",
-		"CombatConfigSettingsParty",
-		"CombatConfigSettingsRaid"
+		'CombatConfigColorsHighlightingLine',
+		'CombatConfigColorsHighlightingAbility',
+		'CombatConfigColorsHighlightingDamage',
+		'CombatConfigColorsHighlightingSchool',
+		'CombatConfigColorsColorizeUnitNameCheck',
+		'CombatConfigColorsColorizeSpellNamesCheck',
+		'CombatConfigColorsColorizeSpellNamesSchoolColoring',
+		'CombatConfigColorsColorizeDamageNumberCheck',
+		'CombatConfigColorsColorizeDamageNumberSchoolColoring',
+		'CombatConfigColorsColorizeDamageSchoolCheck',
+		'CombatConfigColorsColorizeEntireLineCheck',
+		'CombatConfigFormattingShowTimeStamp',
+		'CombatConfigFormattingShowBraces',
+		'CombatConfigFormattingUnitNames',
+		'CombatConfigFormattingSpellNames',
+		'CombatConfigFormattingItemNames',
+		'CombatConfigFormattingFullText',
+		'CombatConfigSettingsShowQuickButton',
+		'CombatConfigSettingsSolo',
+		'CombatConfigSettingsParty',
+		'CombatConfigSettingsRaid'
 	}
 	for i = 1, #combatCheckboxes do
 		S:HandleCheckBox(_G[combatCheckboxes[i]])
 	end
 
 	for i = 1, 5 do
-		local tab = _G["CombatConfigTab"..i]
+		local tab = _G['CombatConfigTab'..i]
 
 		tab:StripTextures()
-		tab:CreateBackdrop("Default", true)
-		tab.backdrop:Point("TOPLEFT", 1, -10)
-		tab.backdrop:Point("BOTTOMRIGHT", -1, 2)
+		tab:CreateBackdrop('Default', true)
+		tab.backdrop:Point('TOPLEFT', 1, -10)
+		tab.backdrop:Point('BOTTOMRIGHT', -1, 2)
 
-		tab:HookScript("OnEnter", S.SetModifiedBackdrop)
-		tab:HookScript("OnLeave", S.SetOriginalBackdrop)
+		tab:HookScript('OnEnter', S.SetModifiedBackdrop)
+		tab:HookScript('OnLeave', S.SetOriginalBackdrop)
 	end
 
 	S:HandleButton(ChatConfigFrameDefaultButton)
@@ -564,17 +564,17 @@ S:AddCallback("Skin_BlizzardOptions", function()
 	S:HandleButton(ChatConfigFrameOkayButton)
 
 	ChatConfigFrameDefaultButton:Width(125)
-	ChatConfigFrameDefaultButton:Point("BOTTOMLEFT", 12, 8)
+	ChatConfigFrameDefaultButton:Point('BOTTOMLEFT', 12, 8)
 
-	ChatConfigFrameCancelButton:Point("BOTTOMRIGHT", -1, 8)
+	ChatConfigFrameCancelButton:Point('BOTTOMRIGHT', -1, 8)
 
 	S:HandleColorSwatch(CombatConfigColorsColorizeSpellNamesColorSwatch)
 	S:HandleColorSwatch(CombatConfigColorsColorizeDamageNumberColorSwatch)
 
-	hooksecurefunc("ChatConfig_CreateCheckboxes", function(frame, checkBoxTable, checkBoxTemplate)
-		frame:SetTemplate("Transparent")
+	hooksecurefunc('ChatConfig_CreateCheckboxes', function(frame, checkBoxTable, checkBoxTemplate)
+		frame:SetTemplate('Transparent')
 
-		local checkBoxNameString = frame:GetName().."CheckBox"
+		local checkBoxNameString = frame:GetName()..'CheckBox'
 		local checkBoxName, checkbox
 
 		for index in ipairs(checkBoxTable) do
@@ -584,25 +584,25 @@ S:AddCallback("Skin_BlizzardOptions", function()
 			if not checkbox.backdrop then
 				checkbox:StripTextures()
 				checkbox:CreateBackdrop()
-				checkbox.backdrop:Point("TOPLEFT", 3, -1)
-				checkbox.backdrop:Point("BOTTOMRIGHT", -3, 1)
+				checkbox.backdrop:Point('TOPLEFT', 3, -1)
+				checkbox.backdrop:Point('BOTTOMRIGHT', -3, 1)
 				checkbox.backdrop:OffsetFrameLevel(1, checkbox:GetParent())
 
-				S:HandleCheckBox(_G[checkBoxName.."Check"])
+				S:HandleCheckBox(_G[checkBoxName..'Check'])
 
-				if checkBoxTemplate == "ChatConfigCheckBoxWithSwatchTemplate" or checkBoxTemplate == "ChatConfigCheckBoxWithSwatchAndClassColorTemplate" then
-					if checkBoxTemplate == "ChatConfigCheckBoxWithSwatchAndClassColorTemplate" then
-						S:HandleCheckBox(_G[checkBoxName.."ColorClasses"])
+				if checkBoxTemplate == 'ChatConfigCheckBoxWithSwatchTemplate' or checkBoxTemplate == 'ChatConfigCheckBoxWithSwatchAndClassColorTemplate' then
+					if checkBoxTemplate == 'ChatConfigCheckBoxWithSwatchAndClassColorTemplate' then
+						S:HandleCheckBox(_G[checkBoxName..'ColorClasses'])
 					end
 
-					S:HandleColorSwatch(_G[checkBoxName.."ColorSwatch"])
+					S:HandleColorSwatch(_G[checkBoxName..'ColorSwatch'])
 				end
 			end
 		end
 	end)
 
-	hooksecurefunc("ChatConfig_CreateTieredCheckboxes", function(frame, checkBoxTable)
-		local checkBoxNameString = frame:GetName().."CheckBox"
+	hooksecurefunc('ChatConfig_CreateTieredCheckboxes', function(frame, checkBoxTable)
+		local checkBoxNameString = frame:GetName()..'CheckBox'
 		local checkBoxName
 
 		for index, value in ipairs(checkBoxTable) do
@@ -615,7 +615,7 @@ S:AddCallback("Skin_BlizzardOptions", function()
 					local subCheckBox
 
 					for i in ipairs(value.subTypes) do
-						subCheckBox = _G[checkBoxName.."_"..i]
+						subCheckBox = _G[checkBoxName..'_'..i]
 
 						if subCheckBox then
 							S:HandleCheckBox(subCheckBox)
@@ -626,10 +626,10 @@ S:AddCallback("Skin_BlizzardOptions", function()
 		end
 	end)
 
-	hooksecurefunc("ChatConfig_CreateColorSwatches", function(frame, swatchTable)
-		frame:SetTemplate("Transparent")
+	hooksecurefunc('ChatConfig_CreateColorSwatches', function(frame, swatchTable)
+		frame:SetTemplate('Transparent')
 
-		local nameString = frame:GetName().."Swatch"
+		local nameString = frame:GetName()..'Swatch'
 		local swatch
 
 		for index in ipairs(swatchTable) do
@@ -638,11 +638,11 @@ S:AddCallback("Skin_BlizzardOptions", function()
 			if not swatch.backdrop then
 				swatch:StripTextures()
 				swatch:CreateBackdrop()
-				swatch.backdrop:Point("TOPLEFT", 3, -1)
-				swatch.backdrop:Point("BOTTOMRIGHT", -3, 1)
+				swatch.backdrop:Point('TOPLEFT', 3, -1)
+				swatch.backdrop:Point('BOTTOMRIGHT', -3, 1)
 				swatch.backdrop:OffsetFrameLevel(1, swatch:GetParent())
 
-				S:HandleColorSwatch(_G[nameString..index.."ColorSwatch"])
+				S:HandleColorSwatch(_G[nameString..index..'ColorSwatch'])
 			end
 		end
 	end)

@@ -1,20 +1,20 @@
 local E, L, V, P, G = unpack(ElvUI)
-local S = E:GetModule("Skins")
+local S = E:GetModule('Skins')
 
 --Lua functions
 local _G = _G
 local select = select
 --WoW API / Variables
 
-S:AddCallback("Skin_ArenaRegistrar", function()
+S:AddCallback('Skin_ArenaRegistrar', function()
 	if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.arenaRegistrar then return end
 
 	ArenaRegistrarFrame:StripTextures(true)
-	ArenaRegistrarFrame:CreateBackdrop("Transparent")
-	ArenaRegistrarFrame.backdrop:Point("TOPLEFT", 11, -12)
-	ArenaRegistrarFrame.backdrop:Point("BOTTOMRIGHT", -32, 76)
+	ArenaRegistrarFrame:CreateBackdrop('Transparent')
+	ArenaRegistrarFrame.backdrop:Point('TOPLEFT', 11, -12)
+	ArenaRegistrarFrame.backdrop:Point('BOTTOMRIGHT', -32, 76)
 
-	S:SetUIPanelWindowInfo(ArenaRegistrarFrame, "width")
+	S:SetUIPanelWindowInfo(ArenaRegistrarFrame, 'width')
 	S:SetBackdropHitRect(ArenaRegistrarFrame)
 
 	S:HandleCloseButton(ArenaRegistrarFrameCloseButton, ArenaRegistrarFrame.backdrop)
@@ -26,7 +26,7 @@ S:AddCallback("Skin_ArenaRegistrar", function()
 	ArenaRegistrarPurchaseText:SetTextColor(1, 1, 1)
 
 	for i = 1, 6 do
-		local button = _G["ArenaRegistrarButton"..i]
+		local button = _G['ArenaRegistrarButton'..i]
 		S:HandleButtonHighlight(button)
 		select(3, button:GetRegions()):SetTextColor(1, 1, 1)
 	end
@@ -42,17 +42,17 @@ S:AddCallback("Skin_ArenaRegistrar", function()
 	ArenaRegistrarFrameEditBox:Height(18)
 
 	ArenaRegistrarFrameGoodbyeButton:Width(80)
-	ArenaRegistrarFrameGoodbyeButton:Point("BOTTOMRIGHT", -40, 84)
-	ArenaRegistrarFrameCancelButton:Point("BOTTOMRIGHT", -40, 84)
-	ArenaRegistrarFramePurchaseButton:Point("BOTTOMLEFT", 19, 84)
+	ArenaRegistrarFrameGoodbyeButton:Point('BOTTOMRIGHT', -40, 84)
+	ArenaRegistrarFrameCancelButton:Point('BOTTOMRIGHT', -40, 84)
+	ArenaRegistrarFramePurchaseButton:Point('BOTTOMLEFT', 19, 84)
 
 	-- PVP Banner
 	PVPBannerFrame:StripTextures()
-	PVPBannerFrame:CreateBackdrop("Transparent")
-	PVPBannerFrame.backdrop:Point("TOPLEFT", 11, -12)
-	PVPBannerFrame.backdrop:Point("BOTTOMRIGHT", -32, 76)
+	PVPBannerFrame:CreateBackdrop('Transparent')
+	PVPBannerFrame.backdrop:Point('TOPLEFT', 11, -12)
+	PVPBannerFrame.backdrop:Point('BOTTOMRIGHT', -32, 76)
 
-	S:SetUIPanelWindowInfo(PVPBannerFrame, "width")
+	S:SetUIPanelWindowInfo(PVPBannerFrame, 'width')
 	S:SetBackdropHitRect(PVPBannerFrame)
 
 	S:HandleCloseButton(PVPBannerFrameCloseButton, PVPBannerFrame.backdrop)
@@ -62,9 +62,9 @@ S:AddCallback("Skin_ArenaRegistrar", function()
 	PVPBannerFrameCustomizationFrame:StripTextures()
 
 	for i = 1, 2 do
-		_G["PVPBannerFrameCustomization"..i]:StripTextures()
-		S:HandleNextPrevButton(_G["PVPBannerFrameCustomization"..i.."LeftButton"])
-		S:HandleNextPrevButton(_G["PVPBannerFrameCustomization"..i.."RightButton"])
+		_G['PVPBannerFrameCustomization'..i]:StripTextures()
+		S:HandleNextPrevButton(_G['PVPBannerFrameCustomization'..i..'LeftButton'])
+		S:HandleNextPrevButton(_G['PVPBannerFrameCustomization'..i..'RightButton'])
 	end
 
 	S:HandleButton(PVPColorPickerButton1)
@@ -76,12 +76,12 @@ S:AddCallback("Skin_ArenaRegistrar", function()
 	local PVPBannerFrameCancelButton2 = select(4, PVPBannerFrame:GetChildren())
 	S:HandleButton(PVPBannerFrameCancelButton2)
 
-	PVPBannerFrameCustomization1:Point("TOPLEFT", PVPBannerFrameCustomizationBorder, "TOPLEFT", 48, -50)
+	PVPBannerFrameCustomization1:Point('TOPLEFT', PVPBannerFrameCustomizationBorder, 'TOPLEFT', 48, -50)
 
-	PVPColorPickerButton1:Point("TOP", PVPBannerFrameCustomization2, "BOTTOM", 1, -7)
-	PVPColorPickerButton2:Point("TOP", PVPBannerFrameCustomization2, "BOTTOM", 1, -33)
-	PVPColorPickerButton3:Point("TOP", PVPBannerFrameCustomization2, "BOTTOM", 1, -59)
+	PVPColorPickerButton1:Point('TOP', PVPBannerFrameCustomization2, 'BOTTOM', 1, -7)
+	PVPColorPickerButton2:Point('TOP', PVPBannerFrameCustomization2, 'BOTTOM', 1, -33)
+	PVPColorPickerButton3:Point('TOP', PVPBannerFrameCustomization2, 'BOTTOM', 1, -59)
 
-	PVPBannerFrameCancelButton2:Point("CENTER", PVPBannerFrame, "TOPLEFT", 304, -417)
-	PVPBannerFrameAcceptButton:Point("CENTER", PVPBannerFrame, "TOPLEFT", 221, -417)
+	PVPBannerFrameCancelButton2:Point('CENTER', PVPBannerFrame, 'TOPLEFT', 304, -417)
+	PVPBannerFrameAcceptButton:Point('CENTER', PVPBannerFrame, 'TOPLEFT', 221, -417)
 end)

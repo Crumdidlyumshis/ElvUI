@@ -1,5 +1,5 @@
 local E, L, V, P, G = unpack(ElvUI)
-local DB = E:GetModule("DataBars")
+local DB = E:GetModule('DataBars')
 local LC = E.Libs.Compat
 local ElvUF = E.oUF
 

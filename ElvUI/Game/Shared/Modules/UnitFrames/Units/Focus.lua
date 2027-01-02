@@ -1,20 +1,20 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 local ElvUF = E.oUF
 
 local _G = _G
 local tinsert = tinsert
 
 function UF:Construct_FocusFrame(frame)
-	frame.Health = self:Construct_HealthBar(frame, true, true, "RIGHT")
+	frame.Health = self:Construct_HealthBar(frame, true, true, 'RIGHT')
 	frame.Health.frequentUpdates = true
 
-	frame.Power = self:Construct_PowerBar(frame, true, true, "LEFT")
+	frame.Power = self:Construct_PowerBar(frame, true, true, 'LEFT')
 
 	frame.Name = self:Construct_NameText(frame)
 
-	frame.Portrait3D = self:Construct_Portrait(frame, "model")
-	frame.Portrait2D = self:Construct_Portrait(frame, "texture")
+	frame.Portrait3D = self:Construct_Portrait(frame, 'model')
+	frame.Portrait2D = self:Construct_Portrait(frame, 'texture')
 
 	frame.Buffs = self:Construct_Buffs(frame)
 	frame.Castbar = self:Construct_Castbar(frame, L["Focus Castbar"])
@@ -38,10 +38,10 @@ function UF:Construct_FocusFrame(frame)
 	frame.CombatIndicator = self:Construct_CombatIndicator(frame)
 
 	frame.customTexts = {}
-	frame:Point("BOTTOM", E.UIParent, "BOTTOM", 342, 59)
-	E:CreateMover(frame, frame:GetName().."Mover", L["Focus Frame"], nil, nil, nil, "ALL,SOLO", nil, "unitframe,individualUnits,focus,generalGroup")
+	frame:Point('BOTTOM', E.UIParent, 'BOTTOM', 342, 59)
+	E:CreateMover(frame, frame:GetName()..'Mover', L["Focus Frame"], nil, nil, nil, 'ALL,SOLO', nil, 'unitframe,individualUnits,focus,generalGroup')
 
-	frame.unitframeType = "focus"
+	frame.unitframeType = 'focus'
 end
 
 function UF:Update_FocusFrame(frame, db)
@@ -54,8 +54,8 @@ function UF:Update_FocusFrame(frame, db)
 
 		frame.USE_POWERBAR = db.power.enable
 		frame.POWERBAR_DETACHED = db.power.detachFromFrame
-		frame.USE_INSET_POWERBAR = not frame.POWERBAR_DETACHED and db.power.width == "inset" and frame.USE_POWERBAR
-		frame.USE_MINI_POWERBAR = (not frame.POWERBAR_DETACHED and db.power.width == "spaced" and frame.USE_POWERBAR)
+		frame.USE_INSET_POWERBAR = not frame.POWERBAR_DETACHED and db.power.width == 'inset' and frame.USE_POWERBAR
+		frame.USE_MINI_POWERBAR = (not frame.POWERBAR_DETACHED and db.power.width == 'spaced' and frame.USE_POWERBAR)
 		frame.USE_POWERBAR_OFFSET = db.power.offset ~= 0 and frame.USE_POWERBAR and not frame.POWERBAR_DETACHED
 		frame.POWERBAR_OFFSET = frame.USE_POWERBAR_OFFSET and db.power.offset or 0
 
@@ -63,7 +63,7 @@ function UF:Update_FocusFrame(frame, db)
 		frame.POWERBAR_WIDTH = frame.USE_MINI_POWERBAR and (frame.UNIT_WIDTH - (frame.BORDER*2))/2 or (frame.POWERBAR_DETACHED and db.power.detachedWidth or (frame.UNIT_WIDTH - ((frame.BORDER+frame.SPACING)*2)))
 
 		frame.USE_PORTRAIT = db.portrait and db.portrait.enable
-		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == "MIDDLE")
+		frame.USE_PORTRAIT_OVERLAY = frame.USE_PORTRAIT and (db.portrait.overlay or frame.ORIENTATION == 'MIDDLE')
 		frame.PORTRAIT_WIDTH = (frame.USE_PORTRAIT_OVERLAY or not frame.USE_PORTRAIT) and 0 or db.portrait.width
 
 		frame.USE_INFO_PANEL = not frame.USE_MINI_POWERBAR and not frame.USE_POWERBAR_OFFSET and db.infoPanel.enable
@@ -74,16 +74,16 @@ function UF:Update_FocusFrame(frame, db)
 		frame.VARIABLES_SET = true
 	end
 
-	frame.Portrait = frame.Portrait or (db.portrait.style == "3D" and frame.Portrait3D or frame.Portrait2D)
+	frame.Portrait = frame.Portrait or (db.portrait.style == '3D' and frame.Portrait3D or frame.Portrait2D)
 	UF:RegisterForClicks(frame, db)
 	UF:Configure_StrataAndLevel(frame, db)
 	frame.colors = ElvUF.colors
 	frame:Size(frame.UNIT_WIDTH, frame.UNIT_HEIGHT)
-	_G[frame:GetName().."Mover"]:Size(frame:GetSize())
+	_G[frame:GetName()..'Mover']:Size(frame:GetSize())
 
-	if not IsAddOnLoaded("Clique") then
-		frame:SetAttribute("type3", "macro")
-		frame:SetAttribute("macrotext", "/clearfocus")
+	if not IsAddOnLoaded('Clique') then
+		frame:SetAttribute('type3', 'macro')
+		frame:SetAttribute('macrotext', '/clearfocus')
 	end
 
 	UF:Configure_InfoPanel(frame)
@@ -137,7 +137,7 @@ function UF:Update_FocusFrame(frame, db)
 	--Debuff Highlight
 	UF:Configure_DebuffHighlight(frame)
 
-	frame:UpdateAllElements("ForceUpdate")
+	frame:UpdateAllElements('ForceUpdate')
 end
 
-tinsert(UF.unitstoload, "focus")
+tinsert(UF.unitstoload, 'focus')

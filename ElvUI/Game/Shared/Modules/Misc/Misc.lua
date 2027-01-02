@@ -1,6 +1,6 @@
 local E, L, V, P, G = unpack(ElvUI)
-local M = E:GetModule("Misc")
-local B = E:GetModule("Bags")
+local M = E:GetModule('Misc')
+local B = E:GetModule('Bags')
 local LC = E.Libs.Compat
 
 local _G = _G

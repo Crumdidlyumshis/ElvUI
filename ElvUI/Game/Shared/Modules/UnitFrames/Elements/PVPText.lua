@@ -1,11 +1,11 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 --Lua functions
 --WoW API / Variables
 
 function UF:Construct_PvPText(frame)
-	local pvp = frame.RaisedElementParent:CreateFontString(nil, "OVERLAY")
+	local pvp = frame.RaisedElementParent:CreateFontString(nil, 'OVERLAY')
 	UF:Configure_FontString(pvp)
 
 	return pvp

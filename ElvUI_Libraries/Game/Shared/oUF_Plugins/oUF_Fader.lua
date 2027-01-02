@@ -1,6 +1,6 @@
 local _, ns = ...
 local oUF = _G.oUF or ns.oUF
-assert(oUF, "oUF_Fader cannot find an instance of oUF. If your oUF is embedded into a layout, it may not be embedded properly.")
+assert(oUF, 'oUF_Fader cannot find an instance of oUF. If your oUF is embedded into a layout, it may not be embedded properly.')
 
 -------------
 -- Credits --  p3lim, Azilroka, Simpy
@@ -124,7 +124,7 @@ local function Update(self, _, unit)
 end
 
 local function ForceUpdate(element)
-	return Update(element.__owner, "ForceUpdate", element.__owner.unit)
+	return Update(element.__owner, 'ForceUpdate', element.__owner.unit)
 end
 
 local function onRangeUpdate(frame, elapsed)

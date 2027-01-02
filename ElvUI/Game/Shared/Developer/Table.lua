@@ -4,7 +4,7 @@ local setmetatable, getmetatable = setmetatable, getmetatable
 --WoW API / Variables
 
 local function table_copy(t, deep, seen)
-	if type(t) ~= "table" then return nil end
+	if type(t) ~= 'table' then return nil end
 
 	if not seen then
 		seen = {}
@@ -14,7 +14,7 @@ local function table_copy(t, deep, seen)
 
 	local nt = {}
 	for k, v in pairs(t) do
-		if deep and type(v) == "table" then
+		if deep and type(v) == 'table' then
 			nt[k] = table_copy(v, deep, seen)
 		else
 			nt[k] = v

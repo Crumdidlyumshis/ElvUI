@@ -1,25 +1,25 @@
 local E, L, V, P, G = unpack(ElvUI)
-local UF = E:GetModule("UnitFrames")
+local UF = E:GetModule('UnitFrames')
 
 local UnitAffectingCombat = UnitAffectingCombat
 
 local CombatTextures = {
-	["COMBAT"] = E.Media.Textures.Combat,
-	["DEFAULT"] = [[Interface\CharacterFrame\UI-StateIcon]],
-	["ATTACK"] = [[Interface\CURSOR\Attack]],
-	["ALERT"] = [[Interface\DialogFrame\UI-Dialog-Icon-AlertNew]],
-	["ALERT2"] = [[Interface\OptionsFrame\UI-OptionsFrame-NewFeatureIcon]],
-	["ARTHAS"] = [[Interface\LFGFRAME\UI-LFR-PORTRAIT]],
-	["SKULL"] = [[Interface\LootFrame\LootPanel-Icon]],
+	['COMBAT'] = E.Media.Textures.Combat,
+	['DEFAULT'] = [[Interface\CharacterFrame\UI-StateIcon]],
+	['ATTACK'] = [[Interface\CURSOR\Attack]],
+	['ALERT'] = [[Interface\DialogFrame\UI-Dialog-Icon-AlertNew]],
+	['ALERT2'] = [[Interface\OptionsFrame\UI-OptionsFrame-NewFeatureIcon]],
+	['ARTHAS'] = [[Interface\LFGFRAME\UI-LFR-PORTRAIT]],
+	['SKULL'] = [[Interface\LootFrame\LootPanel-Icon]],
 }
 
 function UF:Construct_CombatIndicator(frame)
-	return frame.RaisedElementParent.TextureParent:CreateTexture(nil, "OVERLAY")
+	return frame.RaisedElementParent.TextureParent:CreateTexture(nil, 'OVERLAY')
 end
 
 local TestingTimer, TestingFrame
 local function TestingFunc()
-	if TestingFrame and not UnitAffectingCombat("player") then
+	if TestingFrame and not UnitAffectingCombat('player') then
 		TestingFrame:Hide()
 	end
 end
@@ -50,7 +50,7 @@ function UF:Configure_CombatIndicator(frame)
 	local db = frame.db.CombatIcon
 
 	Icon:ClearAllPoints()
-	Icon:Point("CENTER", frame.Health, db.anchorPoint, db.xOffset, db.yOffset)
+	Icon:Point('CENTER', frame.Health, db.anchorPoint, db.xOffset, db.yOffset)
 	Icon:Size(db.size)
 
 	if db.defaultColor then
@@ -61,10 +61,10 @@ function UF:Configure_CombatIndicator(frame)
 		Icon:SetDesaturated(true)
 	end
 
-	if db.texture == "CUSTOM" and db.customTexture then
+	if db.texture == 'CUSTOM' and db.customTexture then
 		Icon:SetTexture(db.customTexture)
 		Icon:SetTexCoord(0, 1, 0, 1)
-	elseif db.texture ~= "DEFAULT" and CombatTextures[db.texture] then
+	elseif db.texture ~= 'DEFAULT' and CombatTextures[db.texture] then
 		Icon:SetTexture(CombatTextures[db.texture])
 		Icon:SetTexCoord(0, 1, 0, 1)
 	else
@@ -72,9 +72,9 @@ function UF:Configure_CombatIndicator(frame)
 		Icon:SetTexCoord(.5, 1, 0, .49)
 	end
 
-	if db.enable and not frame:IsElementEnabled("CombatIndicator") then
-		frame:EnableElement("CombatIndicator")
-	elseif not db.enable and frame:IsElementEnabled("CombatIndicator") then
-		frame:DisableElement("CombatIndicator")
+	if db.enable and not frame:IsElementEnabled('CombatIndicator') then
+		frame:EnableElement('CombatIndicator')
+	elseif not db.enable and frame:IsElementEnabled('CombatIndicator') then
+		frame:DisableElement('CombatIndicator')
 	end
 end

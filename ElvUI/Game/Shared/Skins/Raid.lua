@@ -19,11 +19,11 @@ local StripAllTextures = {
 
 function S:Blizzard_RaidUI()
 	if E.private.skins.blizzard.enable and E.private.skins.blizzard.friends then
-		_G.RaidClassButton1:HookScript("OnShow", function()
-			S:SetUIPanelWindowInfo(FriendsFrame, "width", nil, 21)
+		_G.RaidClassButton1:HookScript('OnShow', function()
+			S:SetUIPanelWindowInfo(FriendsFrame, 'width', nil, 21)
 		end)
-		_G.RaidClassButton1:HookScript("OnHide", function()
-			S:SetUIPanelWindowInfo(FriendsFrame, "width")
+		_G.RaidClassButton1:HookScript('OnHide', function()
+			S:SetUIPanelWindowInfo(FriendsFrame, 'width')
 		end)
 	end
 

@@ -4,11 +4,13 @@ local S = E:GetModule('Skins')
 local _G = _G
 local ipairs = ipairs
 local select = select
+local strfind = strfind
 local unpack, next = unpack, next
 local getmetatable = getmetatable
 local hooksecurefunc = hooksecurefunc
 
 local CreateFrame = CreateFrame
+local GetCurrencyListSize = GetCurrencyListSize
 local GetInventoryItemQuality = GetInventoryItemQuality
 local GetInventoryItemTexture = GetInventoryItemTexture
 local GetItemInfo = GetItemInfo
@@ -97,11 +99,50 @@ local function HandleTabs()
 		end
 
 		if IsAddOnLoaded('Blizzard_TokenUI') and index == 5 then
-			tab:Show()
+			if GetCurrencyListSize() > 0 then
+				tab:Show()
+			else -- nothing to show on it
+				tab:Hide()
+			end
 		end
 
 		lastTab = tab
 	end
+end
+
+-- the ones below a title only have white text
+local function UpdateFactionRow(row, rowType, hasRep)
+	local name = row:GetName()
+	local button = _G[name..'ExpandOrCollapseButton']
+	local title = _G[name..'FactionName']
+	local isTitle = rowType == 2
+
+	if isTitle then
+		S:UpdateListHeader(row, title, button:GetNormalTexture(), row.isCollapsed, true)
+
+		button:ClearAllPoints()
+		if hasRep then
+			button:SetPoint('RIGHT', _G[name..'ReputationBar'], 'LEFT', -12, 0)
+			button:SetHitRectInsets(1, -4, -2, -2)
+		else -- click anywhere on it
+			button:SetPoint('RIGHT', row, 'RIGHT', -12, 0)
+			button:SetHitRectInsets(-(row:GetWidth() - 25), -12, -3, -3)
+		end
+	else
+		row.headerBar:Hide()
+		row.listHighlight:Show()
+
+		if rowType == 3 then
+			button:ClearAllPoints()
+			button:SetPoint('LEFT', row, 'LEFT', 3, 0)
+			button:SetHitRectInsets(1, -4, -2, -2)
+			button:GetNormalTexture():SetVertexColor(1, 1, 1)
+
+			title:SetFontObject(_G.GameFontHighlightSmall)
+		end
+	end
+
+	getmetatable(title).__index.SetWidth(title, isTitle and not hasRep and 220 or 140)
 end
 
 local function HandleHappiness(frame)
@@ -191,37 +232,29 @@ local function UpdateCurrencySkins()
 				button.highlightTexture:SetBlendMode('ADD')
 				button.highlightTexture:SetInside(button.expandIcon)
 
-				-- these two only need to be called once
-				-- adding them here will prevent additional calls
-				button.expandIcon:ClearAllPoints()
-				button.expandIcon:Point('LEFT', 4, 0)
-				button.expandIcon:Size(15)
+				S:HandleListHeader(button, 0, 1)
+				S:HandleListHighlight(button)
 			end
 
 			if button.isHeader then
 				button.backdrop:Hide()
 
-				for _, region in next, { button:GetRegions() } do
-					if region:IsObjectType('FontString') and region:GetText() then
-						region:ClearAllPoints()
-						region:Point('LEFT', 25, 0)
-					end
-				end
-
-				if button.isExpanded then
-					button.expandIcon:SetTexture(E.Media.Textures.MinusButton)
-					button.expandIcon:SetTexCoord(0,1,0,1)
-				else
-					button.expandIcon:SetTexture(E.Media.Textures.PlusButton)
-					button.expandIcon:SetTexCoord(0,1,0,1)
-				end
+				S:UpdateListHeader(button, button:GetFontString(), button.expandIcon, not button.isExpanded)
 
 				button.highlightTexture:Show()
 			else
+				button.headerBar:Hide()
+				button.listHighlight:Show()
 				button.highlightTexture:Hide()
 			end
+
+			button.stripe:SetAlpha(button.isHeader and 0 or 1)
 		end
 	end
+end
+
+local function UpdateSkillHeader(button, texture)
+	S:UpdateListHeader(button, button:GetFontString(), button:GetNormalTexture(), strfind(texture, 'Plus') ~= nil)
 end
 
 local function HandleFrameTab(button)
@@ -298,7 +331,7 @@ S:AddCallback('Skin_Character', function()
 	_G.PlayerTitlePickerFrame.backdrop:Point('BOTTOMRIGHT', -13, 6)
 	_G.PlayerTitlePickerFrame.backdrop:OffsetFrameLevel(nil, _G.PlayerTitlePickerFrame)
 
-	S:HandleScrollBar(_G.PlayerTitlePickerScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.PlayerTitlePickerScrollFrameScrollBar, true)
 
 	_G.PlayerTitlePickerScrollFrameScrollBar:Point('TOPLEFT', _G.PlayerTitlePickerScrollFrame, 'TOPRIGHT', 1, -14)
 	_G.PlayerTitlePickerScrollFrameScrollBar:Point('BOTTOMLEFT', _G.PlayerTitlePickerScrollFrame, 'BOTTOMRIGHT', 1, 15)
@@ -446,7 +479,7 @@ S:AddCallback('Skin_Character', function()
 	S:SetBackdropHitRect(_G.GearManagerDialogPopup)
 
 	_G.GearManagerDialogPopupScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.GearManagerDialogPopupScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.GearManagerDialogPopupScrollFrameScrollBar)
 
 	S:HandleEditBox(_G.GearManagerDialogPopupEditBox)
 
@@ -613,6 +646,9 @@ S:AddCallback('Skin_Character', function()
 		local factionName = _G['ReputationBar'..i..'FactionName']
 
 		factionBar:StripTextures()
+		S:HandleListHeader(factionBar)
+		S:HandleListHighlight(factionBar, nil, 4)
+
 		factionStatusBar:StripTextures()
 		factionStatusBar:CreateBackdrop()
 		factionStatusBar:SetStatusBarTexture(E.media.normTex)
@@ -626,8 +662,10 @@ S:AddCallback('Skin_Character', function()
 		factionName.SetWidth = E.noop
 	end
 
+	hooksecurefunc('ReputationFrame_SetRowType', UpdateFactionRow)
+
 	_G.ReputationListScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.ReputationListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.ReputationListScrollFrameScrollBar, true)
 
 	_G.ReputationFrameFactionLabel:Point('TOPLEFT', 70, -60)
 	_G.ReputationFrameStandingLabel:Point('TOPLEFT', 235, -60)
@@ -674,10 +712,14 @@ S:AddCallback('Skin_Character', function()
 		statusBar:CreateBackdrop('Default')
 		statusBar:SetStatusBarTexture(E.media.normTex)
 
-		S:HandleCollapseTexture(skillTypeLabel, nil, true)
+		skillTypeLabel:Width(293) -- up to the end of the bars
+		skillTypeLabel:GetHighlightTexture():SetAllPoints(skillTypeLabel:GetNormalTexture())
+		S:HandleListHeader(skillTypeLabel, 0, 1)
+		hooksecurefunc(skillTypeLabel, 'SetNormalTexture', UpdateSkillHeader)
 		E:RegisterStatusBar(statusBar)
 
 		statusBarBorder:StripTextures()
+		S:HandleListHighlight(statusBarBorder, statusBar)
 		statusBarBackground:SetTexture(nil)
 	end
 
@@ -695,10 +737,10 @@ S:AddCallback('Skin_Character', function()
 	_G.SkillDetailStatusBarUnlearnButton:HookScript('OnLeave', function(btn) btn.Texture:SetVertexColor(1, 0, 0) end)
 
 	_G.SkillListScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.SkillListScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.SkillListScrollFrameScrollBar, true)
 
 	_G.SkillDetailScrollFrame:StripTextures()
-	S:HandleScrollBar(_G.SkillDetailScrollFrameScrollBar)
+	S:HandleTrimScrollBar(_G.SkillDetailScrollFrameScrollBar)
 
 	S:HandleButton(_G.SkillFrameCancelButton)
 
@@ -726,7 +768,7 @@ S:AddCallback('Skin_Character', function()
 
 	select(4, _G.TokenFrame:GetChildren()):Hide()
 
-	S:HandleScrollBar(_G.TokenFrameContainerScrollBar)
+	S:HandleTrimScrollBar(_G.TokenFrameContainerScrollBar, true)
 
 	S:HandleButton(_G.TokenFrameCancelButton)
 
@@ -777,11 +819,7 @@ S:AddCallback('Skin_Character', function()
 	-- Reposition Tabs
 	HandleTabs()
 
-	hooksecurefunc('PetPaperDollFrame_UpdateIsAvailable', function()
-		if not PetPaperDollFrame.hidden then
-			HandleTabs()
-		end
-	end)
+	hooksecurefunc('PetPaperDollFrame_UpdateIsAvailable', HandleTabs)
 
 	-- Handle other HD interface frames
 	if E:IsHDPatch() then

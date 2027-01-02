@@ -11,6 +11,7 @@ local MouseIsOver = MouseIsOver
 local IsShiftKeyDown = IsShiftKeyDown
 local GetQuestLogTitle = GetQuestLogTitle
 local GetQuestLogRewardXP = GetQuestLogRewardXP
+local GetQuestLogSelection = GetQuestLogSelection
 local SelectQuestLogEntry = SelectQuestLogEntry
 local GetQuestLogRewardMoney = GetQuestLogRewardMoney
 local BreakUpLargeNumbers = LC.BreakUpLargeNumbers
@@ -42,6 +43,7 @@ local function OnEnter()
 	DT.tooltip:AddLine(QUESTS_LABEL)
 	DT.tooltip:AddLine(' ')
 
+	local selected = GetQuestLogSelection()
 	for questIndex = 1, numEntries do
 		local info = GetQuestInfo(questIndex)
 		if info and not info.isHidden and not info.isHeader then
@@ -57,14 +59,16 @@ local function OnEnter()
 		end
 	end
 
+	SelectQuestLogEntry(selected)
+
 	if completedXP > 0 then
 		DT.tooltip:AddLine(' ')
-		DT.tooltip:AddDoubleLine('Completed XP:', format('%s (%.2f%%)', BreakUpLargeNumbers(completedXP), (completedXP / xpToLevel) * 100), nil, nil, nil, 1, 1, 1)
+		DT.tooltip:AddDoubleLine(L["Completed XP:"], format('%s (%.2f%%)', BreakUpLargeNumbers(completedXP), (completedXP / xpToLevel) * 100), nil, nil, nil, 1, 1, 1)
 	end
 
 	DT.tooltip:AddLine(' ')
-	DT.tooltip:AddDoubleLine('Total Gold:', E:FormatMoney(totalMoney, 'SMART'), nil, nil, nil, 1, 1, 1)
-	DT.tooltip:AddDoubleLine('Total XP:', format('%s (%.2f%%)', BreakUpLargeNumbers(totalXP), (totalXP / xpToLevel) * 100), nil, nil, nil, 1, 1, 1)
+	DT.tooltip:AddDoubleLine(L["Total Gold:"], E:FormatMoney(totalMoney, 'SMART'), nil, nil, nil, 1, 1, 1)
+	DT.tooltip:AddDoubleLine(L["Total XP:"], format('%s (%.2f%%)', BreakUpLargeNumbers(totalXP), (totalXP / xpToLevel) * 100), nil, nil, nil, 1, 1, 1)
 	DT.tooltip:Show()
 end
 
@@ -84,7 +88,7 @@ local function OnEvent(self)
 end
 
 local function ApplySettings(_, hex)
-	displayString = strjoin('', 'Quests: ', hex, '%d|r', '/', hex, '%d|r')
+	displayString = strjoin('', L["Quests:"], ' ', hex, '%d|r', '/', hex, '%d|r')
 end
 
 DT:RegisterDatatext('Quests', nil, { 'QUEST_ACCEPTED', 'QUEST_LOG_UPDATE', 'MODIFIER_STATE_CHANGED' }, OnEvent, nil, OnClick, OnEnter, nil, L["Quest Log"], nil, ApplySettings)
