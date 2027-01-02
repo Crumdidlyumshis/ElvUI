@@ -2,33 +2,17 @@ local E, L, V, P, G = unpack(ElvUI)
 local DT = E:GetModule('DataTexts')
 
 local strjoin = strjoin
-local IsFalling = IsFalling
-local IsFlying = IsFlying
-local IsSwimming = IsSwimming
+
 local GetUnitSpeed = GetUnitSpeed
 
 local BASE_MOVEMENT_SPEED = 7
 
 local displayString, db = ''
-local beforeFalling, wasFlying
 
-local function UpdateSpeed(self)
-	local unitSpeed = GetUnitSpeed('player')
-	local speed
-
-	if IsSwimming() or IsFlying() then
-		speed = unitSpeed
-		wasFlying = false
-	else
-		speed = unitSpeed
-		wasFlying = false
-	end
-
-	if IsFalling() and wasFlying and beforeFalling then
-		speed = beforeFalling
-	else
-		beforeFalling = speed
-	end
+local function OnEvent(self)
+	local speed = GetUnitSpeed('player')
+	if speed == self.movementSpeed then return end
+	self.movementSpeed = speed
 
 	local percent = speed / BASE_MOVEMENT_SPEED * 100
 	if db.NoLabel then
@@ -38,16 +22,15 @@ local function UpdateSpeed(self)
 	end
 end
 
+-- WotLK has no event for movement, so check the speed on a timer
 local function OnUpdate(self, elapsed)
 	self.timeSinceLastUpdate = (self.timeSinceLastUpdate or 0) + elapsed
-	if self.timeSinceLastUpdate >= 1 then
-		UpdateSpeed(self)
-		self.timeSinceLastUpdate = 0
-	end
-end
 
-local function OnEvent(self, event)
-	self:SetScript('OnUpdate', OnUpdate)
+	if self.timeSinceLastUpdate >= 0.2 then
+		self.timeSinceLastUpdate = 0
+
+		OnEvent(self)
+	end
 end
 
 local function ApplySettings(self, hex)
@@ -55,7 +38,8 @@ local function ApplySettings(self, hex)
 		db = E.global.datatexts.settings[self.name]
 	end
 
+	self.movementSpeed = nil -- redraw with the new settings
 	displayString = strjoin('', db.NoLabel and '' or '%s: ', hex, '%.'..db.decimalLength..'f%%|r')
 end
 
-DT:RegisterDatatext('MovementSpeed', L["Enhancements"], { 'UNIT_STATS', 'UNIT_AURA', 'UNIT_SPELL_HASTE' }, OnEvent, nil, nil, nil, nil, L["Movement Speed"], nil, ApplySettings)
+DT:RegisterDatatext('MovementSpeed', L["Enhancements"], nil, OnEvent, OnUpdate, nil, nil, nil, L["Movement Speed"], nil, ApplySettings)
