@@ -12,6 +12,7 @@ local UIParent = UIParent
 local GetRaidRosterInfo = GetRaidRosterInfo
 local IsPartyLeader = IsPartyLeader
 local IsRaidOfficer = IsRaidOfficer
+local InCombatLockdown = InCombatLockdown
 local UIDropDownMenu_Refresh = UIDropDownMenu_Refresh
 
 local hooksecurefunc = hooksecurefunc
@@ -115,11 +116,6 @@ local function CreateSecurePromoteButton(name, role)
     button:SetAttribute('unit', 'target')
     button:SetAttribute('action', 'toggle')
 
-    button:RegisterEvent('PLAYER_REGEN_DISABLED')
-    button:RegisterEvent('PLAYER_REGEN_ENABLED')
-
-    button.role = role
-
     return button
 end
 
@@ -132,7 +128,47 @@ local function CopyScript(scriptName, sourceButton, targetButton)
     end)
 end
 
+-- the whole menu is protected while a secure button is attached to it, so keep them off it in combat
+local function LockButton(button, locked)
+    button:SetAlpha(locked and 0.5 or 1)
+    button:EnableMouse(not locked)
+end
+
+local function DetachButton(newButton)
+    newButton:Hide()
+    newButton:ClearAllPoints()
+end
+
+local function ReleaseButton(newButton)
+    if not newButton.owner then return end
+
+    newButton:UnregisterAllEvents()
+    LockButton(newButton.owner, false)
+    newButton.owner = nil
+
+    if not InCombatLockdown() then
+        DetachButton(newButton)
+    end
+end
+
 local function SetButton(unit, button, newButton)
+    newButton.owner = button
+    newButton.unit = unit
+    newButton:RegisterEvent('PLAYER_REGEN_DISABLED')
+    newButton:RegisterEvent('PLAYER_REGEN_ENABLED')
+    newButton:SetScript('OnEvent', function(self, event)
+        if event == 'PLAYER_REGEN_DISABLED' then
+            LockButton(self.owner, true)
+            DetachButton(self)
+        else
+            SetButton(self.unit, self.owner, self)
+        end
+    end)
+
+    local inCombat = InCombatLockdown()
+    LockButton(button, inCombat)
+    if inCombat then return end
+
     newButton:SetAllPoints(button)
     newButton:SetAttribute('unit', unit or 'target')
 
@@ -142,12 +178,6 @@ local function SetButton(unit, button, newButton)
 
     newButton:SetScript('OnMouseDown', function() button:SetButtonState('PUSHED') end)
     newButton:SetScript('OnMouseUp', function() button:SetButtonState('NORMAL') end)
-
-    newButton:SetScript('OnEvent', function(self, event)
-        local isDisabled = event == 'PLAYER_REGEN_DISABLED'
-        self:SetAttribute('type', isDisabled and nil or self.role)
-        button:SetAlpha(isDisabled and 0.5 or 1)
-    end)
 
     newButton:Show()
 end
@@ -195,6 +225,6 @@ hooksecurefunc('UnitPopup_HideButtons', function()
 end)
 
 _G.DropDownList1:HookScript('OnHide', function()
-    secureTankButton:Hide()
-    secureAssistButton:Hide()
+    ReleaseButton(secureTankButton)
+    ReleaseButton(secureAssistButton)
 end)
