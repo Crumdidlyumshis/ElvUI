@@ -231,7 +231,7 @@ local function UpdateCurrencySkins()
 				button.highlightTexture:SetBlendMode('ADD')
 				button.highlightTexture:SetInside(button.expandIcon)
 
-				S:CreateListHeader(button, 0, 1)
+				S:HandleListHeader(button, 0, 1)
 			end
 
 			if button.isHeader then
@@ -643,7 +643,7 @@ S:AddCallback('Skin_Character', function()
 		local factionName = _G['ReputationBar'..i..'FactionName']
 
 		factionBar:StripTextures()
-		S:CreateListHeader(factionBar)
+		S:HandleListHeader(factionBar)
 
 		factionStatusBar:StripTextures()
 		factionStatusBar:CreateBackdrop()
@@ -710,7 +710,7 @@ S:AddCallback('Skin_Character', function()
 
 		skillTypeLabel:Width(293) -- up to the end of the bars
 		skillTypeLabel:GetHighlightTexture():SetAllPoints(skillTypeLabel:GetNormalTexture())
-		S:CreateListHeader(skillTypeLabel, 0, 1)
+		S:HandleListHeader(skillTypeLabel, 0, 1)
 		hooksecurefunc(skillTypeLabel, 'SetNormalTexture', UpdateSkillHeader)
 		E:RegisterStatusBar(statusBar)
 

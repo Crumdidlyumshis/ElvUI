@@ -1659,7 +1659,7 @@ end
 do -- Handle list headers: a bar with the plus / minus on the right (Reputation, Currency and Skills share it like retail)
 	S.ListHeader = { textOffset = 10, iconOffset = -6, iconSize = 16, iconColor = { 1, 0.45, 0.35 } }
 
-	function S:CreateListHeader(row, xOffset, yOffset)
+	function S:HandleListHeader(row, xOffset, yOffset)
 		if row.headerBar then return end
 
 		local bar = CreateFrame('Frame', nil, row)
