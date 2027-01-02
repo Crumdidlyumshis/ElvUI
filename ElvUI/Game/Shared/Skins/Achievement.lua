@@ -6,6 +6,7 @@ local _G = _G
 local getmetatable = getmetatable
 local ipairs = ipairs
 local unpack = unpack
+local strlower = strlower
 --WoW API / Variables
 local hooksecurefunc = hooksecurefunc
 local GetAchievementNumCriteria = GetAchievementNumCriteria
@@ -161,7 +162,13 @@ S:AddCallbackForAddon('Blizzard_AchievementUI', 'Skin_Blizzard_AchievementUI', f
 		S:SetUIPanelWindowInfo(AchievementFrame, 'width', nil, -11)
 	end
 
-	AchievementFrame:HookScript('OnShow', updatePanelInfo)
+	-- the game sets its own values once, when it needs the position for the first time
+	AchievementFrame:HookScript('OnAttributeChanged', function(self, name)
+		if strlower(name) == 'uipanellayout-enabled' then
+			updatePanelInfo(self)
+		end
+	end)
+
 	AchievementFrameComparison:HookScript('OnShow', updatePanelInfo)
 	AchievementFrameComparison:HookScript('OnHide', updatePanelInfo)
 
@@ -189,6 +196,7 @@ S:AddCallbackForAddon('Blizzard_AchievementUI', 'Skin_Blizzard_AchievementUI', f
 	AchievementFrameHeader.Show = E.noop
 
 	AchievementFrame:Size(737, 485)
+	updatePanelInfo(AchievementFrame)
 	AchievementFrame:SetTemplate('Transparent')
 
 	AchievementFrameFilterDropDown:Point('TOPRIGHT', AchievementFrame, 'TOPRIGHT', -21, -5)
