@@ -75,6 +75,7 @@ S:AddCallback('Skin_Help', function()
 	HelpFrameViewResponseMessageScrollFrame.backdrop:Point('BOTTOMRIGHT', 2, -2)
 
 	KnowledgeBaseFrame:StripTextures()
+	KnowledgeBaseErrorFrameText:SetFontObject('GameFontNormal') -- has the large font of the error messages
 
 	KnowledgeBaseFrame:HookScript('OnShow', function()
 		select(11, HelpFrame:GetRegions()):Hide()
