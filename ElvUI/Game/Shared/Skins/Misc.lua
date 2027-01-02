@@ -208,16 +208,23 @@ S:AddCallback('Skin_Misc', function()
 
 	-- Chat Menu
 	do
-		local rowHeight = 20 -- same as retail
+		local rowHeight, borderX, borderY = 20, 8, 6 -- same as retail
 		local menuBackdrop = function(s)
 			s:SetTemplate('Transparent')
 
 			-- the language menu resets these when it is filled
 			for i = 1, s.numButtons do
-				_G[s:GetName()..'Button'..i]:SetHeight(rowHeight)
+				_G[s:GetName()..'Button'..i]:SetSize(s:GetWidth() - borderX * 2, rowHeight)
 			end
 
-			s:SetHeight(s.numButtons * rowHeight + 24)
+			s:SetHeight(s.numButtons * rowHeight + borderY * 2)
+
+			if s ~= _G.ChatMenu then -- keep the last row next to the one which opened it
+				local point, anchor, relativePoint, x = s:GetPoint()
+				if point then
+					s:SetPoint(point, anchor, relativePoint, x, -borderY)
+				end
+			end
 		end
 
 		for _, menu in next, { _G.ChatMenu, _G.EmoteMenu, _G.LanguageMenu, _G.VoiceMacroMenu } do
@@ -227,21 +234,19 @@ S:AddCallback('Skin_Misc', function()
 
 			local name = menu:GetName()
 			local isChatMenu = menu == _G.ChatMenu
-			local width = isChatMenu and max(menu:GetWidth(), 172) -- as wide as retail
-			if width then menu:SetWidth(width) end
+			if isChatMenu then menu:SetWidth(max(menu:GetWidth(), 172)) end -- as wide as retail
 
 			for _, child in next, { menu:GetChildren() } do
 				if child:GetName() and child:GetName():find(name..'Button') then
 					child:SetHeight(rowHeight)
-					child:SetPoint('TOP', menu, 'TOP', 0, -(child:GetID() - 1) * rowHeight - 12)
+					child:SetPoint('TOP', menu, 'TOP', 0, -(child:GetID() - 1) * rowHeight - borderY)
 
-					if isChatMenu then
-						child:SetWidth(width - 24) -- without the border
-					else
+					if not isChatMenu then
 						child:SetNormalFontObject(_G.GameFontHighlightLeft)
 					end
 
 					S:HandleButtonHighlight(child, unpack(E.media.rgbvaluecolor))
+					child.highlightGradient:Point('RIGHT', child) -- the width of the menu changes later
 
 					if child.nested then -- opens a sub menu
 						local arrow = child:CreateTexture(nil, 'ARTWORK')
@@ -249,7 +254,7 @@ S:AddCallback('Skin_Misc', function()
 						arrow:SetRotation(S.ArrowRotation.right)
 						arrow:SetVertexColor(unpack(E.media.rgbvaluecolor))
 						arrow:Size(17) -- rotating makes it smaller, this looks like 12
-						arrow:Point('RIGHT', 4, 0)
+						arrow:Point('RIGHT', 1, 0)
 
 						_G[child:GetName()..'ShortcutText']:Point('RIGHT', -16, 0)
 					end
