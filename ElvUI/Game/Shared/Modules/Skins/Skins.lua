@@ -294,7 +294,8 @@ do -- DropDownMenu library support
 			end)
 
 			hooksecurefunc(lib or _G, (lib and '' or key..'_') .. 'UIDropDownMenu_AddButton', function(...)
-				S:DropDownMenu_AddButton(key..'_DropDownList', (select(lib and 3 or 2, ...)))
+				local info, level = select(lib and 2 or 1, ...)
+				S:DropDownMenu_AddButton(key..'_DropDownList', info, level)
 			end)
 		end
 	end
@@ -340,29 +341,19 @@ do -- WIM replaces Blizzard globals we need to rehook
 		S:DropDownMenu_SkinMenu(prefix, listName..'MenuBackdrop')
 	end
 
-	local menuFonts = {
-		[_G.GameFontHighlightSmallLeft] = _G.GameFontHighlightLeft,
-		[_G.GameFontNormalSmallLeft] = _G.GameFontNormalLeft,
-		[_G.GameFontDisableSmallLeft] = _G.GameFontDisableLeft
-	}
-
 	-- same font and space between the rows as retail, the globals of blizzard stay as they are to not taint the menus
-	function S:DropDownMenu_AddButton(prefix, level)
+	function S:DropDownMenu_AddButton(prefix, info, level)
 		local listFrame = prefix and _G[prefix..(level or 1)]
 		local index = listFrame and listFrame.numButtons
 		local button = index and _G[listFrame:GetName()..'Button'..index]
 		if not button then return end
 
-		local normal = menuFonts[button:GetNormalFontObject()]
-		if normal then
-			button:SetNormalFontObject(normal)
-			button:SetHighlightFontObject(normal)
+		if info and not info.fontObject then
+			button:SetNormalFontObject(_G.GameFontHighlightLeft)
+			button:SetHighlightFontObject(_G.GameFontHighlightLeft)
 		end
 
-		local disabled = menuFonts[button:GetDisabledFontObject()]
-		if disabled then
-			button:SetDisabledFontObject(disabled)
-		end
+		button:SetDisabledFontObject((info and info.isTitle and _G.GameFontNormalLeft) or (info and info.notClickable and _G.GameFontHighlightLeft) or _G.GameFontDisableLeft)
 
 		local _, size = _G.GameFontHighlightLeft:GetFont()
 		local height, first = max(20, size + 6), index
@@ -458,7 +449,7 @@ do -- WIM replaces Blizzard globals we need to rehook
 		S.DropDownMenu_Hooks[prefix] = true
 
 		hooksecurefunc('UIDropDownMenu_CreateFrames', function(level, index) S:DropDownMenu_CreateFrames(prefix, level, index) end)
-		hooksecurefunc('UIDropDownMenu_AddButton', function(_, level) S:DropDownMenu_AddButton(prefix, level) end)
+		hooksecurefunc('UIDropDownMenu_AddButton', function(info, level) S:DropDownMenu_AddButton(prefix, info, level) end)
 		hooksecurefunc('ToggleDropDownMenu', function(level) S:DropDownMenu_Toggle(prefix, level, textX, textY) end)
 	end
 end
@@ -1087,7 +1078,7 @@ function S:HandleDropDownBox(frame, width, template)
 	S:SetDropDownArrowSize(button, 20) -- looks like 14
 
 	if text then -- match the look of the retail dropdowns
-		if text:GetFontObject() == _G.GameFontHighlightSmall then
+		if text.SetFontObject then
 			text:SetFontObject(_G.GameFontHighlight)
 		end
 
