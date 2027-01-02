@@ -87,12 +87,13 @@ local function OnEvent(self, event, ...)
 end
 
 local itemCount = {}
-local totalItemCount = 0
 local function OnEnter()
 	DT.tooltip:ClearLines()
 
 	if E.myclass == 'HUNTER' or E.myclass == 'ROGUE' or E.myclass == 'WARRIOR' then
 		wipe(itemCount)
+
+		local totalItemCount = 0
 		DT.tooltip:AddLine(INVTYPE_AMMO)
 
 		for containerIndex = 0, NUM_BAG_FRAMES do

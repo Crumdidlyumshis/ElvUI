@@ -41,7 +41,7 @@ local function OnEvent(self, event, ...)
 
 		if sourceGUID == E.myguid or sourceGUID == petGUID then
 			if timeStamp == 0 then timeStamp = timestamp end
-			lastSegment = timeStamp
+			lastSegment = timestamp
 			combatTime = timestamp - timeStamp
 			healTotal = healTotal + max(0, lastHealAmount - overHeal)
 		end

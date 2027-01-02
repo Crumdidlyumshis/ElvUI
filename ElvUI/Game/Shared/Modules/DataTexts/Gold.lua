@@ -168,7 +168,18 @@ local function OnEnter()
 
 	sort(myGold, sortFunction)
 
-	for _, g in ipairs(myGold) do
+	local total, limit = #myGold, db.maxLimit
+	local useLimit = limit and limit > 0
+	for i, g in ipairs(myGold) do
+		if useLimit and i > limit then
+			local count = total - limit
+			if count > 1 then
+				DT.tooltip:AddLine(format('+%d %s', count, L["Hidden Characters"]), 0.75, 0.9, 1)
+			end
+
+			break
+		end
+
 		local nameLine = ''
 		if g.faction ~= '' and g.faction ~= 'Neutral' then
 			nameLine = format([[|TInterface\FriendsFrame\PlusManz-%s:24|t ]], g.faction)
@@ -197,8 +208,8 @@ local function OnEnter()
 		end
 
 		if info.quantity then
-			iconString = match(info and info.iconFileID or '', E.myfaction) ~= nil and gsub(iconString, '4:60:4:60', '4:38:2:36') or iconString
-			DT.tooltip:AddDoubleLine(format('%s %s', format(iconString, info.iconFileID), name), BreakUpLargeNumbers(info.quantity), 1, 1, 1, 1, 1, 1)
+			local icon = match(info.iconFileID or '', E.myfaction) ~= nil and gsub(iconString, '4:60:4:60', '4:38:2:36') or iconString
+			DT.tooltip:AddDoubleLine(format('%s %s', format(icon, info.iconFileID), name), BreakUpLargeNumbers(info.quantity), 1, 1, 1, 1, 1, 1)
 		end
 
 		index = index + 1

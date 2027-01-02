@@ -2,8 +2,6 @@ local E, L, V, P, G = unpack(ElvUI)
 local DT = E:GetModule('DataTexts')
 
 local _G = _G
-local sort = sort
-local ipairs = ipairs
 local strjoin = strjoin
 local tonumber = tonumber
 
@@ -11,7 +9,8 @@ local GetNumBattlefieldScores = GetNumBattlefieldScores
 local GetBattlefieldStatData = GetBattlefieldStatData
 local GetBattlefieldScore = GetBattlefieldScore
 
-local GetNumBattlefieldStats = GetNumBattlefieldStats()
+local GetNumBattlefieldStats = GetNumBattlefieldStats
+local GetBattlefieldStatInfo = GetBattlefieldStatInfo
 
 local displayString = ''
 local data = { killingBlows = 0, honorableKills = 0, healingDone = 0, deaths = 0, damageDone = 0, honorGained = 0 }
@@ -48,22 +47,17 @@ function DT:UPDATE_BATTLEFIELD_SCORE()
 	end
 end
 
-local function columnSort(lhs, rhs)
-	return lhs.orderIndex < rhs.orderIndex
-end
-
 function DT:HoverBattleStats() -- Objectives OnEnter -- Idea is to store this in a table and probably rotate it on the text field.
 	DT.tooltip:ClearLines()
 
 	if data.myIndex and DT.ShowingBattleStats == 'pvp' then
 		local columns = GetNumBattlefieldStats()
-		if columns then
-			sort(columns, columnSort)
-
+		if columns and columns > 0 then
 			-- Add extra statistics to watch based on what BG you are in.
-			for i, stat in ipairs(columns) do
-				if stat.name then
-					DT.tooltip:AddDoubleLine(stat.name, GetBattlefieldStatData(data.myIndex, i), 1,1,1)
+			for i = 1, columns do
+				local name = GetBattlefieldStatInfo(i)
+				if name then
+					DT.tooltip:AddDoubleLine(name, GetBattlefieldStatData(data.myIndex, i), 1,1,1)
 				end
 			end
 

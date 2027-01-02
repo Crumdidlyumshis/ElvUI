@@ -1035,6 +1035,19 @@ do
 			E.global.general.UIScale = G.general.UIScale
 		end
 
+		--Haste and Volume datatexts used their localized name
+		for _, panels in next, { E.db.datatexts.panels, E.db.datatexts.battlePanel } do
+			for _, panel in next, panels do
+				for i, name in next, type(panel) == 'table' and panel or {} do
+					if name == L["Volume"] then
+						panel[i] = 'Volume'
+					elseif name == _G.SPELL_HASTE_ABBR then
+						panel[i] = 'Haste'
+					end
+				end
+			end
+		end
+
 		--Combat & Resting Icon options update
 		if E.db.unitframe.units.player.combatIcon ~= nil then
 			E.db.unitframe.units.player.CombatIcon.enable = E.db.unitframe.units.player.combatIcon

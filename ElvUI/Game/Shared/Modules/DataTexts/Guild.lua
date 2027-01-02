@@ -175,7 +175,7 @@ local function Click(self, btn)
 				local name = format(levelNameString, levelc.r*255,levelc.g*255,levelc.b*255, info.level, classc.r*255,classc.g*255,classc.b*255, info.name)
 				if inGroup(info.name) ~= '' then
 					name = name..' |cffaaaaaa*|r'
-				elseif not info.zone then
+				else
 					menuCountInvites = menuCountInvites + 1
 					menuList[2].menuList[menuCountInvites] = {text = name, arg1 = info.name, notCheckable=true, func = inviteClick}
 				end
@@ -198,12 +198,8 @@ local function OnEnter(_, _, noUpdate)
 
 	local shiftDown = IsShiftKeyDown()
 	local total = GetNumGuildMembers()
-	local online = 0
 	if #guildTable == 0 then BuildGuildTable() end
-
-	for _, info in ipairs(guildTable) do
-		online = info.online
-	end
+	local online = #guildTable
 
 	SortGuildTable(shiftDown)
 
@@ -221,10 +217,16 @@ local function OnEnter(_, _, noUpdate)
 	local zonec
 
 	DT.tooltip:AddLine(' ')
+	local limit = db.maxLimit
+	local useLimit = limit and limit > 0
 	for i, info in ipairs(guildTable) do
-		-- if more then 30 guild members are online, we don't Show any more, but inform user there are more
-		if 30 - i < 1 then
-			if online - 30 > 1 then DT.tooltip:AddLine(format(moreMembersOnlineString, online - 30), ttsubh.r, ttsubh.g, ttsubh.b) end
+		-- if more then guild members are online, we don't Show any more, but inform user there are more
+		if useLimit and i > limit then
+			local count = online - limit
+			if count > 1 then
+				DT.tooltip:AddLine(format(moreMembersOnlineString, count), ttsubh.r, ttsubh.g, ttsubh.b)
+			end
+
 			break
 		end
 

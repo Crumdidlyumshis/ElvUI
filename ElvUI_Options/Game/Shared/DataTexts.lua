@@ -183,6 +183,8 @@ local function CreateDTOptions(name, data)
 				optionTable.args[key] = ACH:Toggle(L["Other AddOns"], nil, 4)
 			elseif key == 'decimalLength' then
 				optionTable.args[key] = ACH:Range(L["Decimal Length"], nil, 20, { min = 0, max = 5, step = 1 })
+			elseif key == 'maxLimit' then
+				optionTable.args[key] = ACH:Range(L["Max Limit"], L["Limit the maximum, zero will disable the limit"], 20, { min = 0, max = 60, step = 1 })
 			elseif key == 'goldFormat' then
 				optionTable.args[key] = ACH:Select(L["Gold Format"], L["The display format of the money text that is shown in the gold datatext and its tooltip."], 10, { SMART = L["Smart"], FULL = L["Full"], SHORT = L["SHORT"], SHORTSPACED = L["Short (Whole Numbers Spaced)"], SHORTINT = L["Short (Whole Numbers)"], CONDENSED = L["Condensed"], CONDENSED_SPACED = L["Condensed (Spaced)"], BLIZZARD = L["Blizzard Style"], BLIZZARD2 = L["Blizzard Style"].." 2" })
 			elseif key == 'goldCoins' then
@@ -228,13 +230,12 @@ local function CreateDTOptions(name, data)
 			end
 		elseif name == 'System' then
 			optionTable.args.separator = ACH:Input(L["Separator"], nil, 3, nil, nil, function(info) return escapeString(settings[info[#info]], true) end, function(info, value) settings[info[#info]] = escapeString(value) DT:ForceUpdate_DataText(name) end, function() return not settings.NoLabel end)
+			optionTable.args.showTooltip = ACH:Toggle(L["Tooltip"], nil, 20)
 		elseif name == 'Durability' then
 			optionTable.args.percThreshold = ACH:Range(L["Flash Threshold"], L["The durability percent that the datatext will start flashing.  Set to -1 to disable"], 5, { min = -1, max = 99, step = 1 }, nil, function(info) return settings[info[#info]] end, function(info, value) settings[info[#info]] = value; DT:ForceUpdate_DataText(name) end)
 		elseif name == 'Friends' then
 			optionTable.args.description = ACH:Description(L["Hide specific sections in the datatext tooltip."], 1)
 			optionTable.args.hideGroup1 = ACH:MultiSelect(L["Hide by Status"], nil, 5, { hideAFK = L["AFK"], hideDND = L["DND"] }, nil, nil, function(_, key) return settings[key] end, function(_, key, value) settings[key] = value; DT:ForceUpdate_DataText(name) end)
-			optionTable.args.hideGroup2 = ACH:MultiSelect(L["Hide by Application"], nil, 6, DT.clientFullName, nil, nil, function(_, key) return settings['hide'..key] end, function(_, key, value) settings['hide'..key] = value; DT:ForceUpdate_DataText(name) end)
-			optionTable.args.hideGroup2.sortByValue = true
 		elseif name == 'Item Level' then
 			optionTable.args.rarityColor = ACH:Toggle(L["Rarity Color"], nil, 1)
 			optionTable.args.onlyEquipped = ACH:Toggle(L["Only Equipped"], nil, 2)

@@ -62,13 +62,16 @@ DT.PanelPool = {
 DT.FontStrings = {}
 DT.AssignedDatatexts = {}
 DT.UnitEvents = {
-	UNIT_AURA = true,
-	UNIT_RESISTANCES = true,
-	UNIT_STATS = true,
-	UNIT_ATTACK_POWER = true,
-	UNIT_RANGED_ATTACK_POWER = true,
-	UNIT_TARGET = true,
-	UNIT_SPELL_HASTE = true
+	UNIT_PET = true,	-- DPS and HPS
+	UNIT_AURA = true,	-- multiple
+	UNIT_STATS = true,	-- multiple
+	UNIT_RESISTANCES = 'Armor',
+	UNIT_ATTACK_POWER = 'AttackPower',
+	UNIT_RANGED_ATTACK_POWER = 'AttackPower',
+	UNIT_TARGET = 'Avoidance',
+	UNIT_SPELL_HASTE = 'MovementSpeed',
+	UNIT_ATTACK_SPEED = 'Haste',
+	UNIT_INVENTORY_CHANGED = 'Ammo'
 }
 
 DT.SPECIALIZATION_CACHE = {}
@@ -163,6 +166,11 @@ function DT:EmptyPanel(panel)
 		dt:SetScript('OnEnter', nil)
 		dt:SetScript('OnLeave', nil)
 		dt:SetScript('OnClick', nil)
+
+		if dt.objectEvent and dt.objectEventFunc then
+			E:UnregisterAllEventsForObject(dt.objectEvent, dt.objectEventFunc)
+			dt.objectEvent, dt.objectEventFunc = nil, nil
+		end
 	end
 
 	UnregisterStateDriver(panel, 'visibility')
@@ -396,6 +404,13 @@ do
 	end
 end
 
+-- WotLK has no RegisterUnitEvent, so skip the other units here
+local function OnUnitEvent(dt, event, unit, ...)
+	if DT.UnitEvents[event] and unit ~= 'player' then return end
+
+	DT.AssignedDatatexts[dt].eventFunc(dt, event, unit, ...)
+end
+
 function DT:AssignPanelToDataText(dt, data, event, ...)
 	dt.name = data.name
 
@@ -434,7 +449,7 @@ function DT:AssignPanelToDataText(dt, data, event, ...)
 	local ev = event or 'ELVUI_FORCE_UPDATE'
 	if data.eventFunc then
 		if not data.objectEvent then
-			dt:SetScript('OnEvent', data.eventFunc)
+			dt:SetScript('OnEvent', data.events and OnUnitEvent or data.eventFunc)
 		end
 		data.eventFunc(dt, ev, ...)
 	end
@@ -849,8 +864,8 @@ function DT:CurrencyInfo(id)
 	info.maxQuantity = (id == honorID and honorMax) or (id == arenaID and arenaMax) or info.maxQuantity
 	info.iconFileID = (id == honorID and honorTex) or (id == arenaID and arenaTex) or info.iconFileID
 
-	iconString = strmatch(info and info.iconFileID or '', E.myfaction) ~= nil and gsub(iconString, '4:60:4:60', '4:38:2:36') or iconString
-	return info, info and info.name, format(iconString, info and info.iconFileID or [[Interface\Icons\Spell_Nature_Bloodlust]])
+	local icon = strmatch(info.iconFileID or '', E.myfaction) ~= nil and gsub(iconString, '4:60:4:60', '4:38:2:36') or iconString
+	return info, info and info.name, format(icon, info and info.iconFileID or [[Interface\Icons\Spell_Nature_Bloodlust]])
 end
 
 function DT:BackpackCurrencyInfo(index)
