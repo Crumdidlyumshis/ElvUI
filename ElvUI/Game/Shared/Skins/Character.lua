@@ -4,6 +4,7 @@ local S = E:GetModule('Skins')
 local _G = _G
 local ipairs = ipairs
 local select = select
+local strfind = strfind
 local unpack, next = unpack, next
 local getmetatable = getmetatable
 local hooksecurefunc = hooksecurefunc
@@ -109,7 +110,7 @@ local function HandleTabs()
 	end
 end
 
--- titles like retail: a bar with the button on the right, the ones below a title only have white text
+-- the ones below a title only have white text
 local function UpdateFactionRow(row, rowType, hasRep)
 	local name = row:GetName()
 	local button = _G[name..'ExpandOrCollapseButton']
@@ -117,7 +118,7 @@ local function UpdateFactionRow(row, rowType, hasRep)
 	local isTitle = rowType == 2
 
 	if isTitle then
-		row.backdrop:Show()
+		S:UpdateListHeader(row, title, button:GetNormalTexture(), row.isCollapsed, true)
 
 		button:ClearAllPoints()
 		if hasRep then
@@ -127,13 +128,8 @@ local function UpdateFactionRow(row, rowType, hasRep)
 			button:SetPoint('RIGHT', row, 'RIGHT', -12, 0)
 			button:SetHitRectInsets(-(row:GetWidth() - 25), -12, -3, -3)
 		end
-
-		button:SetNormalTexture(row.isCollapsed and E.Media.Textures.Plus or E.Media.Textures.Minus, true)
-		button:GetNormalTexture():SetVertexColor(1, 0.45, 0.35)
-
-		title:SetPoint('LEFT', row, 'LEFT', 10, 0)
 	else
-		row.backdrop:Hide()
+		row.headerBar:Hide()
 
 		if rowType == 3 then
 			button:ClearAllPoints()
@@ -235,37 +231,27 @@ local function UpdateCurrencySkins()
 				button.highlightTexture:SetBlendMode('ADD')
 				button.highlightTexture:SetInside(button.expandIcon)
 
-				-- these two only need to be called once
-				-- adding them here will prevent additional calls
-				button.expandIcon:ClearAllPoints()
-				button.expandIcon:Point('LEFT', 4, 0)
-				button.expandIcon:Size(15)
+				S:CreateListHeader(button, 0, 1)
 			end
 
 			if button.isHeader then
 				button.backdrop:Hide()
 
-				for _, region in next, { button:GetRegions() } do
-					if region:IsObjectType('FontString') and region:GetText() then
-						region:ClearAllPoints()
-						region:Point('LEFT', 25, 0)
-					end
-				end
-
-				if button.isExpanded then
-					button.expandIcon:SetTexture(E.Media.Textures.MinusButton)
-					button.expandIcon:SetTexCoord(0,1,0,1)
-				else
-					button.expandIcon:SetTexture(E.Media.Textures.PlusButton)
-					button.expandIcon:SetTexCoord(0,1,0,1)
-				end
+				S:UpdateListHeader(button, button:GetFontString(), button.expandIcon, not button.isExpanded)
 
 				button.highlightTexture:Show()
 			else
+				button.headerBar:Hide()
 				button.highlightTexture:Hide()
 			end
+
+			button.stripe:SetAlpha(button.isHeader and 0 or 1)
 		end
 	end
+end
+
+local function UpdateSkillHeader(button, texture)
+	S:UpdateListHeader(button, button:GetFontString(), button:GetNormalTexture(), strfind(texture, 'Plus'))
 end
 
 local function HandleFrameTab(button)
@@ -657,9 +643,7 @@ S:AddCallback('Skin_Character', function()
 		local factionName = _G['ReputationBar'..i..'FactionName']
 
 		factionBar:StripTextures()
-		factionBar:CreateBackdrop('Transparent')
-		factionBar.backdrop:SetInside(factionBar)
-		factionBar.backdrop:Hide()
+		S:CreateListHeader(factionBar)
 
 		factionStatusBar:StripTextures()
 		factionStatusBar:CreateBackdrop()
@@ -724,7 +708,10 @@ S:AddCallback('Skin_Character', function()
 		statusBar:CreateBackdrop('Default')
 		statusBar:SetStatusBarTexture(E.media.normTex)
 
-		S:HandleCollapseTexture(skillTypeLabel, nil, true)
+		skillTypeLabel:Width(293) -- up to the end of the bars
+		skillTypeLabel:GetHighlightTexture():SetAllPoints(skillTypeLabel:GetNormalTexture())
+		S:CreateListHeader(skillTypeLabel, 0, 1)
+		hooksecurefunc(skillTypeLabel, 'SetNormalTexture', UpdateSkillHeader)
 		E:RegisterStatusBar(statusBar)
 
 		statusBarBorder:StripTextures()

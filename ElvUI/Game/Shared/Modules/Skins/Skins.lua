@@ -1656,6 +1656,41 @@ do -- Handle collapse
 	end
 end
 
+do -- Handle list headers: a bar with the plus / minus on the right (Reputation, Currency and Skills share it like retail)
+	S.ListHeader = { textOffset = 10, iconOffset = -6, iconSize = 16, iconColor = { 1, 0.45, 0.35 } }
+
+	function S:CreateListHeader(row, xOffset, yOffset)
+		if row.headerBar then return end
+
+		local bar = CreateFrame('Frame', nil, row)
+		bar:SetFrameLevel(max(0, row:GetFrameLevel() - 1))
+		bar:SetTemplate('Transparent')
+		bar:SetOutside(row, xOffset or -E.Border, yOffset or -E.Border)
+		bar:Hide()
+
+		row.headerBar = bar
+	end
+
+	function S:UpdateListHeader(row, title, icon, collapsed, keepIconPoint)
+		local style = S.ListHeader
+
+		row.headerBar:Show()
+
+		title:ClearAllPoints()
+		title:SetPoint('LEFT', row, 'LEFT', style.textOffset, 0)
+
+		icon:SetTexture(collapsed and E.Media.Textures.Plus or E.Media.Textures.Minus)
+		icon:SetTexCoord(0, 1, 0, 1)
+		icon:SetVertexColor(unpack(style.iconColor))
+
+		if not keepIconPoint then
+			icon:ClearAllPoints()
+			icon:SetPoint('RIGHT', row, 'RIGHT', style.iconOffset, 0)
+			icon:Size(style.iconSize)
+		end
+	end
+end
+
 
 local function SetPanelWindowInfo(frame, name, value, igroneUpdate)
 	frame:SetAttribute(name, value)
