@@ -6,6 +6,7 @@ local _G = _G
 local hooksecurefunc = hooksecurefunc
 local tinsert, xpcall, next, ipairs, pairs = tinsert, xpcall, next, ipairs, pairs
 local unpack, assert, type, gsub, rad, strfind = unpack, assert, type, gsub, rad, strfind
+local max, select = max, select
 
 local CreateFrame = CreateFrame
 local IsAddOnLoaded = IsAddOnLoaded
@@ -281,12 +282,19 @@ do -- DropDownMenu library support
 
 		local lib = prefix == 'L4' and LibStub.libs['LibUIDropDownMenu-4.0']
 		if (lib and lib.UIDropDownMenu_CreateFrames) or _G[key..'_UIDropDownMenu_CreateFrames'] then
-			hooksecurefunc(lib or _G, (lib and '' or key..'_') .. 'UIDropDownMenu_CreateFrames', function()
+			hooksecurefunc(lib or _G, (lib and '' or key..'_') .. 'UIDropDownMenu_CreateFrames', function(...)
+				local level, index = select(lib and 2 or 1, ...)
+				S:DropDownMenu_CreateFrames(key..'_DropDownList', level, index)
+
 				local lvls = _G[(key == 'Lib' and 'LIB' or key)..'_UIDROPDOWNMENU_MAXLEVELS'] or 1
 				for i = 1, lvls do
 					HandleBackdrop(_G[key..'_DropDownList'..i..'Backdrop'])
 					HandleBackdrop(_G[key..'_DropDownList'..i..'MenuBackdrop'])
 				end
+			end)
+
+			hooksecurefunc(lib or _G, (lib and '' or key..'_') .. 'UIDropDownMenu_AddButton', function(...)
+				S:DropDownMenu_AddButton(key..'_DropDownList', (select(lib and 3 or 2, ...)))
 			end)
 		end
 	end
@@ -314,7 +322,7 @@ do -- WIM replaces Blizzard globals we need to rehook
 		local expandArrow = _G[listName..'Button'..index..'ExpandArrow']
 		if expandArrow then
 			expandArrow:SetNormalTexture(E.Media.Textures.ArrowUp)
-			expandArrow:Size(12)
+			expandArrow:Size(17) -- rotating makes it smaller, this looks like 12
 
 			local normTex = expandArrow:GetNormalTexture()
 			if normTex then
@@ -323,8 +331,55 @@ do -- WIM replaces Blizzard globals we need to rehook
 			end
 		end
 
+		local button = _G[listName..'Button'..index]
+		if button then -- the width of the menu is measured with this font
+			button:SetNormalFontObject(_G.GameFontHighlightLeft)
+		end
+
 		S:DropDownMenu_SkinMenu(prefix, listName..'Backdrop')
 		S:DropDownMenu_SkinMenu(prefix, listName..'MenuBackdrop')
+	end
+
+	local menuFonts = {
+		[_G.GameFontHighlightSmallLeft] = _G.GameFontHighlightLeft,
+		[_G.GameFontNormalSmallLeft] = _G.GameFontNormalLeft,
+		[_G.GameFontDisableSmallLeft] = _G.GameFontDisableLeft
+	}
+
+	-- same font and space between the rows as retail, the globals of blizzard stay as they are to not taint the menus
+	function S:DropDownMenu_AddButton(prefix, level)
+		local listFrame = prefix and _G[prefix..(level or 1)]
+		local index = listFrame and listFrame.numButtons
+		local button = index and _G[listFrame:GetName()..'Button'..index]
+		if not button then return end
+
+		local normal = menuFonts[button:GetNormalFontObject()]
+		if normal then
+			button:SetNormalFontObject(normal)
+			button:SetHighlightFontObject(normal)
+		end
+
+		local disabled = menuFonts[button:GetDisabledFontObject()]
+		if disabled then
+			button:SetDisabledFontObject(disabled)
+		end
+
+		local _, size = _G.GameFontHighlightLeft:GetFont()
+		local height, first = max(20, size + 6), index
+		if index * height + 30 > E.UIParent:GetHeight() then -- too long for the screen
+			height, first = 16, 1
+		end
+
+		for i = first, index do
+			local row = _G[listFrame:GetName()..'Button'..i]
+			local point, anchor, relativePoint, x = row:GetPoint()
+			if point then
+				row:SetHeight(height)
+				row:SetPoint(point, anchor, relativePoint, x, -(i - 1) * height - 15)
+			end
+		end
+
+		listFrame:SetHeight(index * height + 30)
 	end
 
 	function S:DropDownMenu_Toggle(prefix, level, textX, textY)
@@ -403,6 +458,7 @@ do -- WIM replaces Blizzard globals we need to rehook
 		S.DropDownMenu_Hooks[prefix] = true
 
 		hooksecurefunc('UIDropDownMenu_CreateFrames', function(level, index) S:DropDownMenu_CreateFrames(prefix, level, index) end)
+		hooksecurefunc('UIDropDownMenu_AddButton', function(_, level) S:DropDownMenu_AddButton(prefix, level) end)
 		hooksecurefunc('ToggleDropDownMenu', function(level) S:DropDownMenu_Toggle(prefix, level, textX, textY) end)
 	end
 end
@@ -989,6 +1045,15 @@ function S:HandleSearchBox(frame, unskinned)
 	frame.backdrop:Point('BOTTOMRIGHT', 2, -12)
 end
 
+-- rotating makes the arrow smaller, so it has to be larger than the button to look like retail
+function S:SetDropDownArrowSize(button, size)
+	for _, texture in next, { button:GetNormalTexture(), button:GetPushedTexture(), button:GetDisabledTexture() } do
+		texture:ClearAllPoints()
+		texture:Point('CENTER')
+		texture:Size(size)
+	end
+end
+
 function S:HandleDropDownBox(frame, width, template)
 	if not width then
 		width = 155
@@ -1019,8 +1084,13 @@ function S:HandleDropDownBox(frame, width, template)
 	S:HandleNextPrevButton(button, 'down', nil, true)
 	button:Size(16)
 	button:SetHitRectInsets(-4, -4, -4, -4)
+	S:SetDropDownArrowSize(button, 20) -- looks like 14
 
 	if text then -- match the look of the retail dropdowns
+		if text:GetFontObject() == _G.GameFontHighlightSmall then
+			text:SetFontObject(_G.GameFontHighlight)
+		end
+
 		text:ClearAllPoints()
 		text:Point('LEFT', frame.backdrop, 'LEFT', 7, 0)
 		text:Point('RIGHT', button, 'LEFT', -2, 0)
