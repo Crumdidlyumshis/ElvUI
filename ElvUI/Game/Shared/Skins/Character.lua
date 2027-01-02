@@ -251,7 +251,7 @@ local function UpdateCurrencySkins()
 end
 
 local function UpdateSkillHeader(button, texture)
-	S:UpdateListHeader(button, button:GetFontString(), button:GetNormalTexture(), strfind(texture, 'Plus'))
+	S:UpdateListHeader(button, button:GetFontString(), button:GetNormalTexture(), strfind(texture, 'Plus') ~= nil)
 end
 
 local function HandleFrameTab(button)
