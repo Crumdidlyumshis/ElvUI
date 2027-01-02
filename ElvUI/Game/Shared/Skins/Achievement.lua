@@ -12,13 +12,13 @@ local GetAchievementNumCriteria = GetAchievementNumCriteria
 local GetAchievementCriteriaInfo = GetAchievementCriteriaInfo
 local CRITERIA_TYPE_ACHIEVEMENT = CRITERIA_TYPE_ACHIEVEMENT
 
-local function SetupButtonHighlight(button, backdrop)
+local function SetupButtonHighlight(button)
 	button:SetHighlightTexture(E.media.normTex)
 
 	local hl = button:GetHighlightTexture()
 	hl:SetTexCoord(0, 1, 0, 1)
 	hl:SetVertexColor(0.8, 0.8, 0.8, .25)
-	hl:SetInside(backdrop)
+	hl:SetInside(button)
 end
 
 local achievementSaturate = function(self)
@@ -79,8 +79,8 @@ S:AddCallback("Skin_AchievementUI_HybridScrollButton", function()
 		if template == "AchievementCategoryTemplate" and parchmentRemover then
 			for _, button in ipairs(frame.buttons) do
 				if not button.isSkinned then
-					S:HandleFrame(button, true, nil, 0, -1)
-					SetupButtonHighlight(button, button.backdrop)
+					S:HandleFrame(button) -- a backdrop frame would cover the text in this list
+					SetupButtonHighlight(button)
 					button.isSkinned = true
 				end
 			end
